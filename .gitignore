@@ -29,3 +29,7 @@ dist/
 Thumbs.db
 *.bak
 *.bak_*
+
+# showcase render scratch
+media/out/
+media/showcase/**/.hyperframes/

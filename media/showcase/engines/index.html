@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1280, height=720" />
+<script src="assets/gsap.min.js"></script>
+<style>
+  @font-face { font-family: "Inter Tight"; src: url("assets/fonts/InterTight.ttf"); font-weight: 100 900; }
+  @font-face { font-family: "Cairo"; src: url("assets/fonts/Cairo-Bold.ttf"); font-weight: 700; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1280px; height: 720px; overflow: hidden; background: #0a0b0e; }
+  #root { position: relative; width: 1280px; height: 720px; font-family: "Inter Tight", sans-serif; color: #eef1f8; overflow: hidden; }
+  .bg { position: absolute; inset: 0; background: radial-gradient(70% 80% at 50% -10%, rgba(29,73,198,.35), transparent 60%), radial-gradient(60% 60% at 50% 120%, rgba(103,19,25,.3), transparent 60%), #0a0b0e; }
+  .eyebrow { position: absolute; left: 0; right: 0; top: 56px; text-align: center; color: #e3c9a6; font-weight: 700; letter-spacing: .22em; font-size: 15px; }
+  .title { position: absolute; left: 0; right: 0; top: 86px; text-align: center; font-size: 48px; font-weight: 800; letter-spacing: -.02em; }
+  .cards { position: absolute; left: 60px; right: 60px; top: 190px; height: 420px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 18px; }
+  .card { position: relative; border-radius: 22px; padding: 26px 20px; background: linear-gradient(180deg, rgba(26,29,36,.95), rgba(17,18,22,.95)); border: 1px solid #2a2f3a; overflow: hidden; }
+  .card .glow { position: absolute; width: 260px; height: 260px; right: -110px; top: -110px; border-radius: 50%; opacity: .55; }
+  .ic { width: 56px; height: 56px; border-radius: 16px; display: grid; place-items: center; margin-bottom: 22px; }
+  .ic svg { width: 28px; height: 28px; stroke-width: 2; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .card h3 { font-size: 22px; font-weight: 800; letter-spacing: -.01em; margin-bottom: 10px; }
+  .card p { font-size: 15px; line-height: 1.5; color: #9aa3b8; }
+  .num { position: absolute; left: 20px; bottom: 20px; font: 700 13px Consolas, monospace; color: #b08d6a; }
+  .bar { position: absolute; left: 0; bottom: 0; height: 4px; width: 100%; transform-origin: left center; }
+  .foot { position: absolute; left: 0; right: 0; bottom: 40px; text-align: center; font-size: 18px; color: #9aa3b8; }
+  .foot b { color: #fff; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="9" data-width="1280" data-height="720" data-fps="30">
+  <div id="scene" class="clip" data-start="0" data-duration="9" data-track-index="0">
+    <div class="bg"></div>
+    <div class="eyebrow" id="eyebrow">FIVE ENGINES · ONE WORKFLOW</div>
+    <div class="title" id="title">Everything a short-form editor needs.</div>
+    <div class="cards">
+      <div class="card" id="c0"><div class="glow" style="background:radial-gradient(circle,#4472d9,transparent 65%)"></div><div class="ic" style="background:rgba(68,114,217,.18);border:1px solid rgba(68,114,217,.5)"><svg viewBox="0 0 24 24" stroke="#4472d9"><path d="M9.9 3.6 11 7a2 2 0 0 0 1.3 1.3l3.4 1.1-3.4 1.1A2 2 0 0 0 11 11.8l-1.1 3.4-1.1-3.4a2 2 0 0 0-1.3-1.3L4.1 9.4l3.4-1.1A2 2 0 0 0 8.8 7z"/><path d="M18 14v4M16 16h4"/></svg></div><h3>Super anyheroespro</h3><p>Autonomous montage director: plans, cuts, zooms and captions.</p><div class="num">01</div><div class="bar" style="background:#4472d9"></div></div>
+      <div class="card" id="c1"><div class="glow" style="background:radial-gradient(circle,#b08d6a,transparent 65%)"></div><div class="ic" style="background:rgba(176,141,106,.18);border:1px solid rgba(176,141,106,.5)"><svg viewBox="0 0 24 24" stroke="#e3c9a6"><path d="m2 7 4.5 4L12 4l5.5 7L22 7l-2 12H4z"/><path d="M5 22h14"/></svg></div><h3>Master 1</h3><p>Precision dialogue: raw-audio silence map, zero-crossing cuts.</p><div class="num">02</div><div class="bar" style="background:#b08d6a"></div></div>
+      <div class="card" id="c2"><div class="glow" style="background:radial-gradient(circle,#7c83f2,transparent 65%)"></div><div class="ic" style="background:rgba(124,131,242,.18);border:1px solid rgba(124,131,242,.5)"><svg viewBox="0 0 24 24" stroke="#7c83f2"><path d="m12 2 10 5-10 5L2 7z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg></div><h3>Master 2</h3><p>Story editor: topic-axis coverage and take stitching.</p><div class="num">03</div><div class="bar" style="background:#7c83f2"></div></div>
+      <div class="card" id="c3"><div class="glow" style="background:radial-gradient(circle,#22d3ee,transparent 65%)"></div><div class="ic" style="background:rgba(34,211,238,.14);border:1px solid rgba(34,211,238,.45)"><svg viewBox="0 0 24 24" stroke="#22d3ee"><path d="M12 5a3 3 0 1 0-6 .1 4 4 0 0 0-2.5 5.8A4 4 0 0 0 6 18a4 4 0 0 0 6 1.5"/><path d="M12 5a3 3 0 1 1 6 .1 4 4 0 0 1 2.5 5.8A4 4 0 0 1 18 18a4 4 0 0 1-6 1.5"/><path d="M12 5v14.5"/></svg></div><h3>Super Intelligence</h3><p>Diarized, word-timed transcription — the single source of truth.</p><div class="num">04</div><div class="bar" style="background:#22d3ee"></div></div>
+      <div class="card" id="c4"><div class="glow" style="background:radial-gradient(circle,#e2475a,transparent 65%)"></div><div class="ic" style="background:rgba(226,71,90,.16);border:1px solid rgba(226,71,90,.5)"><svg viewBox="0 0 24 24" stroke="#ff8a92"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M7 15h4M15 15h2M7 11h2M13 11h4"/></svg></div><h3>Add Captions</h3><p>Word-by-word Arabic / English captions with BiDi isolation.</p><div class="num">05</div><div class="bar" style="background:#e2475a"></div></div>
+    </div>
+    <div class="foot" id="foot">Open source · <b>MIT</b> · by <b>MarGerges Plus</b></div>
+  </div>
+</div>
+<script>
+  var tl = gsap.timeline({ paused: true });
+  tl.from('#eyebrow', { y: -14, opacity: 0, duration: .5, ease: 'power2.out' }, .1)
+    .from('#title', { y: 24, opacity: 0, duration: .7, ease: 'power3.out' }, .25)
+    .from('.card', { y: 60, opacity: 0, scale: .94, duration: .7, stagger: .12, ease: 'back.out(1.4)' }, .6)
+    .from('.bar', { scaleX: 0, duration: .6, stagger: .12, ease: 'power3.out' }, 1.1)
+    .from('#foot', { opacity: 0, duration: .5 }, 1.8);
+  // spotlight each engine in turn
+  for (var i = 0; i < 5; i++) {
+    var t = 2.4 + i * 1.2;
+    tl.to('.card', { opacity: .45, scale: .97, duration: .3 }, t)
+      .to('#c' + i, { opacity: 1, scale: 1.05, y: -10, duration: .35, ease: 'back.out(1.6)' }, t)
+      .to('#c' + i, { y: 0, scale: 1, duration: .3 }, t + .9);
+  }
+  tl.to('.card', { opacity: 1, scale: 1, duration: .4 }, 8.4).to({}, { duration: .1 }, 8.9);
+  window.__timelines = window.__timelines || {};
+  window.__timelines['main'] = tl;
+</script>
+</body>
+</html>

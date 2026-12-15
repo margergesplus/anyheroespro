@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1280, height=640" />
+<script src="assets/gsap.min.js"></script>
+<style>
+  @font-face { font-family: "Inter Tight"; src: url("assets/fonts/InterTight.ttf"); font-weight: 100 900; }
+  @font-face { font-family: "Cairo"; src: url("assets/fonts/Cairo-Bold.ttf"); font-weight: 700; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1280px; height: 640px; overflow: hidden; background: #0a0b0e; }
+  #root { position: relative; width: 1280px; height: 640px; font-family: "Inter Tight", sans-serif; color: #eef1f8; overflow: hidden; }
+  .bg { position: absolute; inset: 0; background:
+      radial-gradient(60% 90% at 88% 0%, rgba(29,73,198,.55), transparent 60%),
+      radial-gradient(50% 80% at 0% 110%, rgba(103,19,25,.5), transparent 60%), #0a0b0e; }
+  .grid { position: absolute; inset: 0; opacity: .14;
+      background-image: linear-gradient(rgba(255,255,255,.12) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.12) 1px, transparent 1px);
+      background-size: 48px 48px; }
+  .logo { position: absolute; left: 72px; top: 70px; width: 84px; height: 84px; border-radius: 22px; box-shadow: 0 0 0 2px rgba(68,114,217,.6), 0 18px 50px rgba(29,73,198,.55); }
+  .brand { position: absolute; left: 176px; top: 80px; }
+  .brand b { display: block; font-size: 40px; font-weight: 800; letter-spacing: -.02em; }
+  .brand span { display: block; margin-top: 6px; font-size: 18px; color: #e3c9a6; font-weight: 600; letter-spacing: .04em; }
+  .h1 { position: absolute; left: 72px; top: 210px; font-size: 66px; line-height: 1.04; font-weight: 800; letter-spacing: -.03em; }
+  .h1 .g { background: linear-gradient(100deg,#bacbef 0%,#4472d9 40%,#7c83f2 70%,#e3c9a6 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .sub { position: absolute; left: 74px; top: 372px; font-size: 22px; color: #9aa3b8; width: 560px; line-height: 1.45; }
+  .chips { position: absolute; left: 72px; top: 470px; display: flex; gap: 10px; }
+  .chip { padding: 10px 16px; border-radius: 999px; font-size: 16px; font-weight: 700; border: 1px solid #2a2f3a; background: rgba(17,18,22,.85); }
+  .chip i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 8px; vertical-align: middle; }
+  .panel { position: absolute; left: 760px; top: 70px; width: 448px; height: 500px; border-radius: 22px; background: linear-gradient(180deg,#14161c,#0d0e12); border: 1px solid #2a2f3a; box-shadow: 0 40px 90px rgba(0,0,0,.6); overflow: hidden; }
+  .bar { display: flex; align-items: center; gap: 10px; height: 50px; padding: 0 16px; border-bottom: 1px solid #2a2f3a; background: #0f1014; font-weight: 800; font-size: 16px; }
+  .bar img { width: 26px; height: 26px; border-radius: 7px; }
+  .live { margin-left: auto; color: #ff8a92; font-size: 12px; font-weight: 700; }
+  .live:before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #b3202b; margin-right: 6px; box-shadow: 0 0 10px #b3202b; }
+  .tabs { display: grid; grid-template-columns: repeat(5,1fr); gap: 6px; padding: 12px; border-bottom: 1px solid #2a2f3a; }
+  .tab { height: 40px; border-radius: 10px; background: #1a1d24; border: 1px solid #2a2f3a; font-size: 10px; font-weight: 700; color: #9aa3b8; display: grid; place-items: center; text-align: center; line-height: 1.1; }
+  .tab.on { color: #fff; border-color: #4472d9; background: rgba(68,114,217,.22); }
+  .wave { position: absolute; left: 16px; right: 16px; top: 134px; height: 96px; border-radius: 14px; background: #1a1d24; display: flex; align-items: center; gap: 4px; padding: 0 14px; }
+  .wave i { flex: 1; border-radius: 3px; background: linear-gradient(180deg,#4472d9,#1d49c6); transform-origin: center; }
+  .wave i.cut { background: rgba(179,32,43,.7); }
+  .track { position: absolute; left: 16px; right: 16px; top: 246px; height: 36px; display: flex; gap: 5px; }
+  .track span { border-radius: 8px; background: rgba(68,114,217,.3); border: 1px solid rgba(68,114,217,.6); transform-origin: left center; }
+  .track span.b { background: rgba(176,141,106,.28); border-color: rgba(176,141,106,.7); }
+  .cap { position: absolute; left: 16px; right: 16px; top: 298px; height: 84px; border-radius: 14px; background: radial-gradient(120% 140% at 50% 0%,#1a1f2c,#0d0e12); display: flex; align-items: center; justify-content: center; gap: 10px; direction: rtl; font-family: "Cairo", sans-serif; font-size: 28px; }
+  .cap .w { opacity: .3; }
+  .cap .en { direction: ltr; font-family: "Inter Tight"; font-weight: 800; }
+  .log { position: absolute; left: 16px; right: 16px; top: 398px; border-radius: 12px; background: #0b0c10; border: 1px solid #2a2f3a; padding: 12px 14px; font: 600 13px/1.8 Consolas, monospace; color: #9aa3b8; }
+  .log b { color: #bacbef; font-weight: 600; }
+  .log em { color: #22c58b; font-style: normal; }
+  .shine { position: absolute; top: 0; left: -180px; width: 140px; height: 100%; background: linear-gradient(100deg, transparent, rgba(255,255,255,.07), transparent); }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="8" data-width="1280" data-height="640" data-fps="30">
+  <div id="scene" class="clip" data-start="0" data-duration="8" data-track-index="0">
+    <div class="bg"></div><div class="grid" id="grid"></div>
+    <img class="logo" id="logo" src="assets/anyheroes.png" alt="">
+    <div class="brand" id="brand"><b>anyheroespro</b><span>BY MARGERGES PLUS</span></div>
+    <div class="h1" id="h1"><div id="l1">Edit like a director.</div><div id="l2" class="g">Caption like a hero.</div></div>
+    <div class="sub" id="sub">Open-source AI montage, transcription and Arabic / English captions inside Adobe Premiere Pro.</div>
+    <div class="chips" id="chips">
+      <div class="chip"><i style="background:#4472d9"></i>5 AI engines</div>
+      <div class="chip"><i style="background:#b08d6a"></i>8 golden rules</div>
+      <div class="chip"><i style="background:#22c58b"></i>MIT · BYOK</div>
+    </div>
+    <div class="panel" id="panel">
+      <div class="bar"><img src="assets/anyheroes.png" alt="">anyheroespro<span class="live">LIVE</span></div>
+      <div class="tabs">
+        <div class="tab" id="t0">Super</div><div class="tab" id="t1">Master 1</div><div class="tab" id="t2">Master 2</div><div class="tab" id="t3">SI</div><div class="tab" id="t4">Captions</div>
+      </div>
+      <div class="wave" id="wave"></div>
+      <div class="track" id="track"><span style="flex:3"></span><span class="b" style="flex:1.2"></span><span style="flex:2.2"></span><span style="flex:.8"></span><span class="b" style="flex:1.6"></span><span style="flex:2"></span></div>
+      <div class="cap" id="cap"><span class="w">الذكاء</span><span class="w">الاصطناعي</span><span class="w">بيعمل</span><span class="w en">MONTAGE</span></div>
+      <div class="log">
+        <div id="g1"><b>transcribe</b> scribe-v2 · 1,284 words · 2 speakers <em>✓</em></div>
+        <div id="g2"><b>classify</b> 41 rehearsal · 12 retake · 9 crew_talk</div>
+        <div id="g3"><b>gate</b> silences &gt;0.50s = 0 · axes 7/7 <em>PASS</em></div>
+      </div>
+      <div class="shine" id="shine"></div>
+    </div>
+  </div>
+</div>
+<script>
+  // deterministic waveform
+  var wave = document.getElementById('wave');
+  for (var i = 0; i < 46; i++) {
+    var b = document.createElement('i');
+    var cut = (i > 14 && i < 19) || (i > 31 && i < 35);
+    if (cut) b.className = 'cut';
+    b.style.height = (cut ? 16 : 24 + Math.round(Math.abs(Math.sin(i * 1.7)) * 64)) + '%';
+    wave.appendChild(b);
+  }
+  var bars = wave.querySelectorAll('i');
+  var words = document.querySelectorAll('#cap .w');
+  var tl = gsap.timeline({ paused: true });
+  tl.from('#grid', { opacity: 0, duration: 1 }, 0)
+    .from('#logo', { scale: .6, opacity: 0, rotate: -8, duration: .7, ease: 'back.out(1.8)' }, .1)
+    .from('#brand', { x: -30, opacity: 0, duration: .6, ease: 'power3.out' }, .25)
+    .from('#l1', { y: 40, opacity: 0, duration: .7, ease: 'power3.out' }, .45)
+    .from('#l2', { y: 40, opacity: 0, duration: .7, ease: 'power3.out' }, .65)
+    .from('#sub', { y: 20, opacity: 0, duration: .6, ease: 'power2.out' }, .9)
+    .from('#chips .chip', { y: 16, opacity: 0, duration: .45, stagger: .1, ease: 'back.out(1.6)' }, 1.1)
+    .from('#panel', { x: 80, opacity: 0, duration: .9, ease: 'power3.out' }, .5);
+  // tabs cycle (style sets are seek-safe)
+  var tabIds = ['#t0','#t1','#t2','#t3','#t4','#t0'];
+  var OFF = { color: '#9aa3b8', borderColor: '#2a2f3a', backgroundColor: '#1a1d24' };
+  var ON = { color: '#ffffff', borderColor: '#4472d9', backgroundColor: 'rgba(68,114,217,0.22)' };
+  tabIds.forEach(function (id, k) {
+    var t = 1.2 + k * 1.1;
+    tl.set('.tab', OFF, t);
+    tl.set(id, ON, t);
+  });
+  // waveform pulse (finite loops)
+  for (var j = 0; j < bars.length; j++) {
+    tl.fromTo(bars[j], { scaleY: .2 }, { scaleY: 1, duration: .5, ease: 'power2.out' }, 1.0 + j * .015);
+    tl.to(bars[j], { scaleY: .55 + ((j * 37) % 40) / 100, duration: .8, ease: 'sine.inOut', yoyo: true, repeat: 5 }, 1.6 + (j % 7) * .05);
+  }
+  tl.from('#track span', { scaleX: 0, duration: .5, stagger: .08, ease: 'power3.out' }, 1.5);
+  // karaoke words
+  for (var w = 0; w < words.length; w++) {
+    tl.to(words[w], { opacity: 1, color: '#ffd166', scale: 1.08, duration: .25 }, 2.4 + w * .5);
+    tl.to(words[w], { color: '#ffffff', scale: 1, duration: .25 }, 2.9 + w * .5);
+  }
+  tl.from('#g1', { opacity: 0, x: -10, duration: .35 }, 2.2)
+    .from('#g2', { opacity: 0, x: -10, duration: .35 }, 3.0)
+    .from('#g3', { opacity: 0, x: -10, duration: .35 }, 3.8)
+    .fromTo('#shine', { x: 0 }, { x: 760, duration: 1.4, ease: 'power2.inOut' }, 5.2)
+    .to({}, { duration: .1 }, 7.9);
+  window.__timelines = window.__timelines || {};
+  window.__timelines['main'] = tl;
+</script>
+</body>
+</html>
