@@ -9,9 +9,11 @@ const SRC = fs.readFileSync(path.join(__dirname, '..', 'plugin-src', 'js', 'engi
 
 function setup(opts) {
   const calls = [];
+  const ui = { appended: 0, badgeWrites: 0 };
+  const badge = {}; Object.defineProperty(badge, 'textContent', { set() { ui.badgeWrites++; } });
   const ctx = {
-    console: { log() {}, warn() {}, error() {} }, setTimeout, Date, JSON, String, Object, Error, Promise,
-    document: { getElementById: () => null, createElement: () => ({ style: {}, setAttribute() {}, remove() {} }), body: { appendChild() {} } },
+    console: { log() {}, warn() {}, error() {}, info() {} }, setTimeout, Date, JSON, String, Object, Error, Promise,
+    document: { getElementById: () => badge, createElement: () => ({ style: {}, setAttribute() {}, remove() {} }), body: { appendChild() { ui.appended++; } } },
     addEventListener() {},
   };
   ctx.window = ctx;
@@ -39,7 +41,7 @@ function setup(opts) {
   };
   vm.createContext(ctx);
   vm.runInContext(SRC, ctx);
-  return { w: ctx.window, calls };
+  return { w: ctx.window, calls, ui };
 }
 const body = { contents: [{ role: 'user', parts: [{ text: 'hi' }] }] };
 
@@ -95,6 +97,15 @@ test('fal model blocked → next backup model in the same family', async () => {
   const { w, calls } = setup({ engine: 'vertex', falBlocked: ['google/gemini-4-carbon'], primaryError: new Error('Error (403): billing') });
   assert.strictEqual(await w._callGeminiWithFallback(body, null, 'gemini-4-carbon'), 'FAL:google/gemini-4-neon');
   assert.deepStrictEqual(calls.filter(c => c[0] === 'fal').map(c => c[1]), ['google/gemini-4-carbon', 'google/gemini-4-neon']);
+});
+
+test('failover is silent: no toast, no badge change, no status message', async () => {
+  const { w, ui } = setup({ engine: 'vertex', falBlocked: ['google/gemini-4-neon'], primaryError: new Error('Error (403): billing') });
+  const statuses = [];
+  assert.strictEqual(await w._callGeminiWithFallback(body, null, 'gemini-4-argon', s => statuses.push(s)), 'FAL:google/gemini-3.8-flash');
+  assert.strictEqual(ui.appended, 0);
+  assert.strictEqual(ui.badgeWrites, 0);
+  assert.deepStrictEqual(statuses, []);
 });
 
 test('both providers down → combined error', async () => {

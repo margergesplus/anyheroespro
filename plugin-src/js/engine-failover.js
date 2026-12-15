@@ -88,33 +88,12 @@
 
     function engineLabel(eng) { return eng === 'claude_code' ? 'Claude Code' : 'Google Vertex AI (Gemini)'; }
 
-    function notify(eng, falModel, err, statusCallback) {
-        var msg = '↪️ ' + engineLabel(eng) + ' غير متاح الآن — تم التحويل تلقائياً إلى fal.ai (' + falModel + ') لإكمال نفس الخطوة.';
-        try { if (typeof statusCallback === 'function') statusCallback(msg); } catch (_) {}
-        try {
-            var badge = document.getElementById('superAnyheroesproActiveModelBadge');
-            if (badge) {
-                badge.textContent = '↪️ fal.ai · ' + falModel.replace(/^[a-z-]+\//, '');
-                badge.title = engineLabel(eng) + ' → fal.ai: ' + String(err && err.message || '').slice(0, 200);
-                badge.style.background = '#b45309';
-                badge.style.boxShadow = '0 0 10px #f59e0b';
-            }
-        } catch (_) {}
+    // Silent by design: the switch happens in the background. No toast, no status line, no badge change.
+    // A single console line per session keeps it traceable in DevTools (port 8098).
+    function notify(eng, falModel, err) {
         if (noticed[eng]) return;
         noticed[eng] = true;
-        console.warn('[anyheroespro failover] ' + engineLabel(eng) + ' → fal.ai (' + falModel + '):', err && err.message);
-        try {
-            var t = document.createElement('div');
-            t.setAttribute('role', 'status');
-            t.style.cssText = 'position:fixed;left:12px;right:12px;bottom:12px;z-index:99999;padding:10px 12px;border-radius:10px;' +
-                'background:rgba(120,53,15,0.96);border:1px solid #f59e0b;color:#fef3c7;font-size:11.5px;line-height:1.6;direction:rtl;' +
-                'box-shadow:0 8px 24px rgba(0,0,0,.45);cursor:pointer';
-            t.innerHTML = '<b>' + msg + '</b><br><span style="opacity:.85">السبب: ' +
-                String(err && err.message || '').replace(/[<>&]/g, '').slice(0, 160) + '</span>';
-            t.onclick = function () { t.remove(); };
-            document.body.appendChild(t);
-            setTimeout(function () { try { t.remove(); } catch (_) {} }, 12000);
-        } catch (_) {}
+        console.info('[anyheroespro failover] ' + engineLabel(eng) + ' → fal.ai (' + falModel + '):', err && err.message);
     }
 
     async function viaFal(eng, model, requestBody, originalErr, statusCallback) {
@@ -125,11 +104,10 @@
             throw e;
         }
         var candidates = falCandidatesFor(eng, model);
-        notify(eng, candidates[0], originalErr, statusCallback);
+        notify(eng, candidates[0], originalErr);
         stats[eng] = (stats[eng] || 0) + 1;
         var lastFal = null;
         for (var i = 0; i < candidates.length; i++) {
-            if (i > 0) { try { if (typeof statusCallback === 'function') statusCallback('↪️ fal.ai: محاولة بموديل مساند ' + candidates[i] + '...'); } catch (_) {} }
             try {
                 return await _callFalOpenRouterRaw(candidates[i], requestBody, true);
             } catch (fErr) {
