@@ -4,7 +4,7 @@ window.AHP_I18N = {
     skip: 'تخطَّ إلى المحتوى',
     'nav.engines': 'المحركات', 'nav.rules': 'القواعد الذهبية', 'nav.captions': 'الكابشن', 'nav.install': 'التثبيت', 'nav.faq': 'الأسئلة', 'nav.contact': 'تواصل', 'nav.star': 'نجمة على GitHub',
     'hero.eyebrow': 'مفتوح المصدر · بلجن Premiere Pro',
-    'hero.t1': 'مَنْتِج زي المخرج.', 'hero.t2': 'واكتب كابشن زي البطل.',
+    'hero.t1': 'مَنْتِج زي المخرج.', 'hero.t2': 'واكتب كابشن زي\u00a0البطل.',
     'hero.lead': 'anyheroespro بيحوّل الفيديو الخام لمونتاج نهائي بالكابشن جوه <span class="nw">Adobe Premiere Pro</span> — مونتاج بالذكاء الاصطناعي، حذف البروفات والإعادات، قص دقيق على الصمت، وكابشن عربي/إنجليزي مضبوط بالبكسل، وكله محكوم بعقيدة مونتاج مكتوبة.',
     'hero.download': 'حمّل مجانًا', 'hero.source': 'شوف الكود',
     'hero.m1': 'رخصة MIT', 'hero.m2': 'مفاتيحك أنت', 'hero.m3': 'يدعم <span class="nw">Premiere Pro 2019</span> حتى <span class="nw">2026</span>',
