@@ -191,6 +191,12 @@
 .ahp .contact__info a.card{display: flex; gap: 14px; align-items: center; color: var(--ahp-text); transition: border-color .2s var(--ease);}
 .ahp .contact__info a.card:hover{border-color: #44506a;}
 .ahp .contact__info small{display: block; color: var(--ahp-text-muted);}
+.ahp .social-block{padding: 18px 20px; border-radius: var(--radius-l); background: var(--ahp-surface); border: 1px solid var(--ahp-border);}
+.ahp .social-title{font-size: 14px; margin: 0 0 10px; color: var(--ahp-bronze-soft); letter-spacing: .02em;}
+.ahp .social-title:not(:first-child){margin-top: 16px;}
+.ahp .social{list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px;}
+.ahp .social a{display: inline-flex; align-items: center; min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--ahp-border); background: rgba(255, 255, 255, .03); color: var(--ahp-text); font-size: 13px; font-weight: 600; transition: border-color .2s var(--ease), background .2s var(--ease);}
+.ahp .social a:hover{border-color: var(--ahp-primary); background: rgba(68, 114, 217, .14); color: #fff;}
 .ahp form{display: grid; gap: 16px; padding: 28px; border-radius: var(--radius-l); background: var(--ahp-surface); border: 1px solid var(--ahp-border);}
 .ahp .row{display: grid; grid-template-columns: 1fr 1fr; gap: 16px;}
 .ahp .field{display: grid; gap: 6px;}

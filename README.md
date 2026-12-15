@@ -74,6 +74,22 @@ The site lives on **margergesplus.com** (Squarespace). `node scripts/build-squar
 
 Issues and pull requests are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md).
 
+## Contact & social
+
+| | anyheroespro | MarGerges Plus |
+|---|---|---|
+| Email | [anyheroespro@margergesplus.com](mailto:anyheroespro@margergesplus.com) | [margergesplus@gmail.com](mailto:margergesplus@gmail.com) |
+| Web | [margergesplus.com](https://margergesplus.com) | [margergesplus.com](https://margergesplus.com) |
+| Facebook | [ANYHEROES](https://www.facebook.com/ANYHEROES) | [margergesplus](https://www.facebook.com/margergesplus) |
+| Instagram | [ANYHEROES](https://www.instagram.com/ANYHEROES) | [margergesplus](https://www.instagram.com/margergesplus) |
+| X | [ANYHEROES](https://x.com/ANYHEROES) | [margergesplus](https://x.com/margergesplus) |
+| LinkedIn | [ANYHEROES](https://www.linkedin.com/in/ANYHEROES) | [personal](https://www.linkedin.com/in/margergesplus) · [company](https://www.linkedin.com/company/margergesplus) |
+| Pinterest | [ANYHEROES](https://www.pinterest.com/ANYHEROES) | [margergesplus](https://www.pinterest.com/margergesplus) |
+| YouTube | — | [@MarGergesPlus](https://www.youtube.com/@MarGergesPlus) |
+| TikTok / Threads | — | [TikTok](https://www.tiktok.com/@margergesplus) · [Threads](https://www.threads.net/@margergesplus) |
+| Behance / Dribbble | [Behance](https://www.behance.net/ANYHEROES) · [Dribbble](https://dribbble.com/ANYHEROES) | — |
+| Vimeo / SoundCloud / Tumblr | [Vimeo](https://vimeo.com/ANYHEROES) · [SoundCloud](https://soundcloud.com/ANYHEROES) · [Tumblr](https://anyheroes.tumblr.com) | — |
+
 ## License
 
 MIT © 2026 MarGerges Plus. Adobe and Premiere Pro are trademarks of Adobe Inc.
