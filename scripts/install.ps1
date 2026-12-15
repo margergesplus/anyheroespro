@@ -7,7 +7,9 @@ param(
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path -Parent $PSScriptRoot
 $src = Join-Path $repo 'plugin'
-if (-not (Test-Path (Join-Path $src 'CSXS\manifest.xml'))) { throw "plugin/ not found next to scripts/ ($src)" }
+# release zip layout: install.ps1 sits inside the panel folder itself
+if (Test-Path (Join-Path $PSScriptRoot 'CSXS\manifest.xml')) { $src = $PSScriptRoot }
+if (-not (Test-Path (Join-Path $src 'CSXS\manifest.xml'))) { throw "anyheroespro panel files not found ($src)" }
 
 Write-Host "`n  anyheroespro  ·  by MarGerges Plus`n" -ForegroundColor Cyan
 
@@ -27,7 +29,7 @@ if (Test-Path (Join-Path $Dest 'keys')) {
 }
 if (Test-Path $Dest) { Remove-Item $Dest -Recurse -Force }
 New-Item -ItemType Directory -Force $Dest | Out-Null
-Copy-Item (Join-Path $src '*') $Dest -Recurse -Force
+Copy-Item (Join-Path $src '*') $Dest -Recurse -Force -Exclude 'install.ps1','install.sh'
 Copy-Item (Join-Path $src '.debug') $Dest -Force -ErrorAction SilentlyContinue
 if ($keepKeys) { Copy-Item (Join-Path $keepKeys '*') (Join-Path $Dest 'keys') -Recurse -Force; Remove-Item $keepKeys -Recurse -Force }
 Write-Host "  ✓ panel installed to $Dest"

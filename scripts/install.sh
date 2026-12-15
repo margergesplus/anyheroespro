@@ -4,8 +4,10 @@
 set -euo pipefail
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
 SRC="$REPO/plugin"
+HERE="$(cd "$(dirname "$0")" && pwd)"
+[ -f "$HERE/CSXS/manifest.xml" ] && SRC="$HERE"   # release zip layout
 DEST="$HOME/Library/Application Support/Adobe/CEP/extensions/anyheroespro"
-[ -f "$SRC/CSXS/manifest.xml" ] || { echo "plugin/ not found"; exit 1; }
+[ -f "$SRC/CSXS/manifest.xml" ] || { echo "anyheroespro panel files not found"; exit 1; }
 
 printf '\n  anyheroespro  ·  by MarGerges Plus\n\n'
 for v in 9 10 11 12; do defaults write "com.adobe.CSXS.$v" PlayerDebugMode 1; done
