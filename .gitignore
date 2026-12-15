@@ -1,0 +1,31 @@
+# ---- secrets: never commit keys ----
+plugin/keys/*
+!plugin/keys/README.md
+!plugin/keys/keys.example.txt
+*.pem
+*-key.json
+*service-account*.json
+.env
+.env.*
+!.env.example
+
+# ---- heavy binaries fetched at install time ----
+plugin/ffmpeg/bin/
+plugin/whisper/models/
+plugin/whisper/bin/
+plugin/runtime/
+plugin/node_modules/
+plugin/**/node_modules/
+
+# ---- build / tooling ----
+node_modules/
+server/data/
+dist/
+*.zxp
+*.log
+.firebase/
+.gitnexus/
+.DS_Store
+Thumbs.db
+*.bak
+*.bak_*

@@ -1,0 +1,48 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  secrets:
+    name: Secret scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  server:
+    name: Back end tests
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: server } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --no-audit --no-fund
+      - run: npm test
+
+  plugin:
+    name: Plugin checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Syntax-check panel JavaScript
+        run: |
+          find plugin/js -name '*.js' -not -path '*/vendor/*' -print0 | xargs -0 -n1 node --check
+      - name: No leftover Bebo branding in user-facing chrome
+        run: node scripts/check-branding.mjs
+      - name: Keys folder holds no keys
+        run: |
+          extra=$(git ls-files plugin/keys | grep -v -E 'README.md|keys.example.txt' || true)
+          if [ -n "$extra" ]; then echo "Committed key files: $extra"; exit 1; fi

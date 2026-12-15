@@ -1,0 +1,19 @@
+{
+  "name": "anyheroespro-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "anyheroespro website back end — contact relay, GitHub release/stats proxy, static hosting. By MarGerges Plus.",
+  "type": "module",
+  "main": "src/index.js",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js",
+    "test": "node --test \"test/*.test.js\""
+  },
+  "dependencies": {
+    "nodemailer": "^6.9.16"
+  },
+  "license": "MIT",
+  "author": "MarGerges Plus <anyheroespro@margergesplus.com>"
+}

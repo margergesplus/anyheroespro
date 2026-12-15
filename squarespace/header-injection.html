@@ -1,0 +1,11 @@
+<!-- anyheroespro page header injection (Page Settings → Advanced → Page Header Code Injection) -->
+<meta name="theme-color" content="#0a0b0e">
+<style>
+  /* full-bleed: remove Squarespace section/block padding around the anyheroespro block */
+  section:has(.ahp) .content-wrapper, section:has(.ahp) .fluid-engine, .sqs-block:has(.ahp) { padding: 0 !important; max-width: none !important; }
+  section:has(.ahp) .fluid-engine { display: block !important; }
+  section:has(.ahp) .section-background { background: #0a0b0e !important; }
+  body:has(.ahp) { background: #0a0b0e; }
+  /* the anyheroespro block brings its own navigation and footer */
+  body:has(.ahp) #header, body:has(.ahp) header.header, body:has(.ahp) #footer-sections { display: none !important; }
+</style>
