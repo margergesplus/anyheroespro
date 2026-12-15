@@ -17,7 +17,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const REPO = 'anyheroespro/anyheroespro';
+const REPO = 'margergesplus/anyheroespro';
 const refArg = process.argv.indexOf('--ref');
 const REF = refArg > -1 ? process.argv[refArg + 1] : 'main';
 const CDN = `https://cdn.jsdelivr.net/gh/${REPO}@${REF}/website`;

@@ -42,14 +42,14 @@ anyheroespro ships with **zero** credentials. Add yours either way; both activat
 
 ```powershell
 # Windows
-git clone https://github.com/anyheroespro/anyheroespro
+git clone https://github.com/margergesplus/anyheroespro
 cd anyheroespro
 powershell -ExecutionPolicy Bypass -File scripts\install.ps1
 ```
 
 ```bash
 # macOS
-git clone https://github.com/anyheroespro/anyheroespro && cd anyheroespro && bash scripts/install.sh
+git clone https://github.com/margergesplus/anyheroespro && cd anyheroespro && bash scripts/install.sh
 ```
 
 Then open Premiere Pro → **Window → Extensions → anyheroespro**.

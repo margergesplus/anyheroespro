@@ -5,10 +5,10 @@ export const config = {
   port: Number(env.PORT || 8080),
   host: env.HOST || '0.0.0.0',
   siteDir: env.SITE_DIR || new URL('../../website/', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'),
-  allowedOrigins: (env.ALLOWED_ORIGINS || 'https://margergesplus.com,https://www.margergesplus.com,https://anyheroespro.github.io,http://localhost:8080')
+  allowedOrigins: (env.ALLOWED_ORIGINS || 'https://margergesplus.com,https://www.margergesplus.com,https://margergesplus.github.io,http://localhost:8080')
     .split(',').map(s => s.trim()).filter(Boolean),
   github: {
-    repo: env.GITHUB_REPO || 'anyheroespro/anyheroespro',
+    repo: env.GITHUB_REPO || 'margergesplus/anyheroespro',
     token: env.GITHUB_TOKEN || '', // optional, raises rate limit
     cacheMs: Number(env.GITHUB_CACHE_MS || 10 * 60 * 1000),
   },

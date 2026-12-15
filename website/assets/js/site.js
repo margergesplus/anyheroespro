@@ -3,7 +3,7 @@
   'use strict';
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-  const REPO = 'anyheroespro/anyheroespro';
+  const REPO = 'margergesplus/anyheroespro';
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const dict = window.AHP_I18N || { ar: {}, en: {} };
   // Standalone site: <html> is the root. Embedded (Squarespace code block): #ahp-root is the root,

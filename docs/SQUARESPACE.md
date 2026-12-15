@@ -16,7 +16,7 @@ The domain and DNS stay at Squarespace. Google Workspace mail (MX) is untouched.
 ## Updating
 
 Edit `website/` → `node scripts/build-squarespace.mjs` → commit & push. The Code Block loads CSS/JS/images
-from `cdn.jsdelivr.net/gh/anyheroespro/anyheroespro@main`, so pushes go live automatically (jsDelivr caches `@main` ≈12 h;
+from `cdn.jsdelivr.net/gh/margergesplus/anyheroespro@main`, so pushes go live automatically (jsDelivr caches `@main` ≈12 h;
 for an instant update tag a release and run `node scripts/build-squarespace.mjs --ref v1.0.1`, then re-paste the block once).
 Re-paste `code-block.html` only when the page **HTML** structure changes.
 
