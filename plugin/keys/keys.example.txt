@@ -1,0 +1,7 @@
+# Copy this file to keys.txt and fill in the keys you use. Lines starting with # are ignored.
+GEMINI_API_KEY=your-key-here
+FAL_KEY=your-key-here
+DEEPGRAM_API_KEY=your-key-here
+ANTHROPIC_API_KEY=your-key-here
+VERTEX_REGION=us-central1
+# Vertex AI: drop your service-account .json file next to this one.

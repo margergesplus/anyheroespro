@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ExtensionManifest Version="11.0" ExtensionBundleId="com.margergesplus.anyheroespro" ExtensionBundleVersion="1.0.0" ExtensionBundleName="anyheroespro" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <Author>MarGerges Plus</Author>
+  <Contact mailto="anyheroespro@margergesplus.com"/>
+  <Legal href="https://github.com/margergesplus/anyheroespro/blob/main/LICENSE"/>
+  <Abstract href="https://margergesplus.com"/>
+  <ExtensionList>
+    <Extension Id="com.margergesplus.anyheroespro.panel" Version="1.0.0" />
+  </ExtensionList>
+  <ExecutionEnvironment>
+    <HostList>
+      <Host Name="PPRO" Version="[13.0,99.9]" />
+    </HostList>
+    <LocaleList>
+      <Locale Code="All" />
+    </LocaleList>
+    <RequiredRuntimeList>
+      <RequiredRuntime Name="CSXS" Version="9.0" />
+    </RequiredRuntimeList>
+  </ExecutionEnvironment>
+  <DispatchInfoList>
+    <Extension Id="com.margergesplus.anyheroespro.panel">
+      <DispatchInfo>
+        <Resources>
+          <MainPath>./index.html</MainPath>
+          <ScriptPath>./jsx/hostscript.jsx</ScriptPath>
+          <CEFCommandLine>
+            <Parameter>--enable-nodejs</Parameter>
+            <Parameter>--mixed-context</Parameter>
+            <Parameter>--allow-file-access</Parameter>
+            <Parameter>--allow-file-access-from-files</Parameter>
+          </CEFCommandLine>
+        </Resources>
+        <Lifecycle>
+          <AutoVisible>true</AutoVisible>
+        </Lifecycle>
+        <UI>
+          <Type>Panel</Type>
+          <Menu>anyheroespro</Menu>
+          <Geometry>
+            <Size><Height>820</Height><Width>420</Width></Size>
+            <MinSize><Height>420</Height><Width>320</Width></MinSize>
+          </Geometry>
+          <Icons>
+            <Icon Type="Normal">./assets/anyheroespro-icon.png</Icon>
+            <Icon Type="DarkNormal">./assets/anyheroespro-icon.png</Icon>
+          </Icons>
+        </UI>
+      </DispatchInfo>
+    </Extension>
+  </DispatchInfoList>
+</ExtensionManifest>

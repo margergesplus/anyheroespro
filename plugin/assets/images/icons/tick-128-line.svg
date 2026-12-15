@@ -1,0 +1,9 @@
+<svg version="1.2" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+	<title>tick-128</title>
+	<defs>
+		<image  width="70" height="54" id="img1" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEYAAAA2CAMAAABN0h93AAAAAXNSR0IB2cksfwAAADxQTFRFIsVeIsVeIsVeIsVeIsVeIsVeIsVeIsVeIsVeIsVeIsVeIsVeIsVeIsVeIsVeIsVeIsVeIsVeIsVeIsVeyOI9BwAAABR0Uk5TAFH/t9izw8/NrmyKJL6ZpoF4fO5cZuOTAAABBUlEQVR4nK3X7Q7CMAgFUGS66ea37/+umujMtgLlUvqzpSeU0iUjio4df0Z49zw65gTnpzQ6e+YEZ6E0OCsl7HTMCU6hhJxDqQScXlJgRswFZhQFZAZFwZhjipKTy8mljNO5XRlr2Wl3tNozCHOrIbyAckcvzqInumj1gpSruoIo23YoFPk1GicSHZdyrazTzaNQLcKnyAyjisLMUa7eNRiGcpkfkxzpV6xYRDH6AlKI7imK1MgRhWhKUYB8TMVdn4pC9EhRjP6BFIfjUqp96FSInimKee+AYvQhpKj5gIpSH1gR7yugCP0TUgonqGzeV1hZ1blBWdx7k/L//jQq3z/Slzv6Dc7nDh6mcZTtAAAAAElFTkSuQmCC"/>
+	</defs>
+	<style>
+	</style>
+	<use id="Background" href="#img1" x="29" y="41"/>
+</svg>

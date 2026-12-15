@@ -14,6 +14,7 @@
   /* ---------- i18n ---------- */
   const enSnapshot = {};
   $$('[data-i18n]').forEach(el => { enSnapshot[el.dataset.i18n] = el.textContent; });
+  $$('[data-i18n-html]').forEach(el => { enSnapshot[el.dataset.i18nHtml] = el.innerHTML; });
   let lang = localStorage.getItem('ahp.lang') || ((navigator.language || '').toLowerCase().startsWith('ar') ? 'ar' : 'en');
   const t = key => (dict[lang] && dict[lang][key]) || (lang === 'en' && enSnapshot[key]) || (dict.en && dict.en[key]) || enSnapshot[key] || key;
 
@@ -22,6 +23,7 @@
     root.lang = lang;
     root.dir = lang === 'ar' ? 'rtl' : 'ltr';
     $$('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+    $$('[data-i18n-html]').forEach(el => { el.innerHTML = t(el.dataset.i18nHtml); });
     const lb = $('#langBtn span');
     if (lb) lb.textContent = lang === 'ar' ? 'English' : 'العربية';
     localStorage.setItem('ahp.lang', lang);
@@ -37,6 +39,9 @@
     menuBtn.setAttribute('aria-expanded', String(open));
   });
   links?.addEventListener('click', e => { if (e.target.closest('a')) { links.classList.remove('open'); menuBtn?.setAttribute('aria-expanded', 'false'); } });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && links?.classList.contains('open')) { links.classList.remove('open'); menuBtn?.setAttribute('aria-expanded', 'false'); menuBtn?.focus(); }
+  });
 
   /* ---------- reveal ---------- */
   if (reduce || !('IntersectionObserver' in window)) {
@@ -106,7 +111,8 @@
     return v;
   }
   ghStats().then(v => {
-    if (typeof v.stars === 'number') $('#statStars').textContent = v.stars.toLocaleString();
+    const statStars = $('#statStars');
+    if (statStars && typeof v.stars === 'number' && v.stars > 0) statStars.textContent = v.stars.toLocaleString();
     if (v.tag) $('#statVersion').textContent = v.tag;
     if (v.asset) $('#downloadBtn').href = v.asset;
   });

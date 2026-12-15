@@ -1,0 +1,10 @@
+{
+  "name": "anyheroespro-clean-voice-backend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Backend Clean & Enhance Voice worker for anyheroespro using official @fal-ai/client + FFmpeg single-pass mastering + ebur128 verification",
+  "dependencies": {
+    "@fal-ai/client": "^1.2.0"
+  }
+}

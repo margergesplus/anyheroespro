@@ -39,7 +39,7 @@ jobs:
         with: { node-version: 22 }
       - name: Syntax-check panel JavaScript
         run: |
-          find plugin/js -name '*.js' -not -path '*/vendor/*' -print0 | xargs -0 -n1 node --check
+          find plugin/js plugin-src/js -name '*.js' -print0 | xargs -0 -n1 node --check
       - name: No leftover Bebo branding in user-facing chrome
         run: node scripts/check-branding.mjs
       - name: Keys folder holds no keys

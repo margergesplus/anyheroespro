@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="color-scheme" content="dark">
+    <meta http-equiv="Content-Security-Policy" content="default-src * 'self' 'unsafe-eval' 'unsafe-inline' data: blob: file:; connect-src * 'self' ws: wss:; font-src * data:; img-src * data: blob: file:; style-src * 'unsafe-inline' data: blob:">
+    <title>anyheroespro</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/addCaptions.css">
+    <link rel="stylesheet" href="css/anyheroespro-live-caption-studio.css">
+    <link rel="stylesheet" href="css/anyheroespro-theme.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Cairo:wght@400;600;700;800;900&family=Montserrat:wght@400;600;700;800;900&family=Tajawal:wght@400;700;800;900&family=Almarai:wght@400;700;800&family=Alexandria:wght@400;700;800;900&family=Poppins:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="js/CSInterface.js"></script>
+    <script src="js/director-cut-v8.js"></script>
+    <script src="js/mp4-fast-audio.js"></script>
+    <script>
+        function switchTab(tabId) {
+            try {
+                var mc = document.querySelector('.main-content');
+                if (mc) mc.scrollTop = 0;
+                var tabBtns = document.querySelectorAll('.app-tabs .tab-btn');
+                for (var i = 0; i < tabBtns.length; i++) {
+                    var on = tabBtns[i].getAttribute('data-tab') === tabId;
+                    tabBtns[i].classList.toggle('active', on);
+                    tabBtns[i].setAttribute('aria-selected', on ? 'true' : 'false');
+                }
+                var panes = document.querySelectorAll('.tab-pane');
+                for (var j = 0; j < panes.length; j++) panes[j].classList.add('hidden');
+                var activePane = document.getElementById(tabId);
+                if (activePane) activePane.classList.remove('hidden');
+                try { localStorage.setItem('anyheroespro_last_tab', tabId); } catch (_) {}
+                if (typeof window._updateSessionCacheUI === 'function') window._updateSessionCacheUI();
+                if (tabId === 'tabAddCaptions' && typeof window.initAddCaptionsFromAnyheroespro === 'function') window.initAddCaptionsFromAnyheroespro();
+                if (tabId === 'tabSuperAnyheroespro') {
+                    if (typeof window._capturePristineTimelineSnapshot === 'function') window._capturePristineTimelineSnapshot();
+                    if (typeof window._queryAndRefreshTimelineDuration === 'function') window._queryAndRefreshTimelineDuration();
+                }
+            } catch (err) {
+                console.warn('[anyheroespro] switchTab:', err);
+            }
+        }
+    </script>
+</head>
+<body>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <symbol id="ahp-i-sparkles" viewBox="0 0 24 24"><path d="M9.9 3.6 11 7a2 2 0 0 0 1.3 1.3l3.4 1.1-3.4 1.1A2 2 0 0 0 11 11.8l-1.1 3.4-1.1-3.4a2 2 0 0 0-1.3-1.3L4.1 9.4l3.4-1.1A2 2 0 0 0 8.8 7z"/><path d="M18 14v4M16 16h4M19 3v3M17.5 4.5h3"/></symbol>
+        <symbol id="ahp-i-crown" viewBox="0 0 24 24"><path d="m2 7 4.5 4L12 4l5.5 7L22 7l-2 12H4z"/><path d="M5 22h14"/></symbol>
+        <symbol id="ahp-i-layers" viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></symbol>
+        <symbol id="ahp-i-brain" viewBox="0 0 24 24"><path d="M12 5a3 3 0 1 0-6 .1 4 4 0 0 0-2.5 5.8A4 4 0 0 0 6 18a4 4 0 0 0 6 1.5"/><path d="M12 5a3 3 0 1 1 6 .1 4 4 0 0 1 2.5 5.8A4 4 0 0 1 18 18a4 4 0 0 1-6 1.5"/><path d="M12 5v14.5"/></symbol>
+        <symbol id="ahp-i-captions" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M7 15h4M15 15h2M7 11h2M13 11h4"/></symbol>
+        <symbol id="ahp-i-key" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3"/></symbol>
+        <symbol id="ahp-i-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M8 16H3v5"/></symbol>
+        <symbol id="ahp-i-folder" viewBox="0 0 24 24"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.7-.9L9.6 3.9A2 2 0 0 0 7.9 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2z"/></symbol>
+        <symbol id="ahp-i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+    </svg>
+
+    <div class="app-container">
+        <header class="app-header ahp-header">
+            <div class="ahp-brand">
+                <img src="assets/anyheroespro-logo.png" alt="" width="30" height="30">
+                <div>
+                    <div class="ahp-brand__name">anyheroespro</div>
+                    <div class="ahp-brand__by">by MarGerges Plus</div>
+                </div>
+            </div>
+            <div class="ahp-header__actions">
+                <span class="ahp-keys-pill" id="ahpKeysPill" title="حالة المفاتيح">
+                    <span class="ahp-dot" id="ahpKeysDot"></span><span id="ahpKeysPillText">المفاتيح</span>
+                </span>
+                <button type="button" class="ahp-icon-btn" id="ahpKeysBtn" title="مفاتيح الربط (API Keys)" aria-label="مفاتيح الربط">
+                    <svg class="ahp-icon"><use href="#ahp-i-key"/></svg>
+                </button>
+                <button type="button" class="ahp-icon-btn" id="btnReloadExtension" title="تحديث الإضافة" aria-label="تحديث الإضافة">
+                    <svg class="ahp-icon"><use href="#ahp-i-refresh"/></svg>
+                </button>
+                <span class="version-badge ahp-version">v1.0</span>
+            </div>
+        </header>
+
+        <nav class="app-tabs ahp-tabs" role="tablist" aria-label="anyheroespro engines">
+            <div class="tabs-row">
+                <button class="tab-btn ahp-tab" data-accent="blue" data-tab="tabSuperAnyheroespro" role="tab" onclick="switchTab('tabSuperAnyheroespro')"><svg class="ahp-icon"><use href="#ahp-i-sparkles"/></svg><span>Super anyheroespro</span></button>
+                <button class="tab-btn ahp-tab" data-accent="bronze" data-tab="tabAnyheroesproMaster1" role="tab" onclick="switchTab('tabAnyheroesproMaster1')"><svg class="ahp-icon"><use href="#ahp-i-crown"/></svg><span>Master 1</span></button>
+                <button class="tab-btn ahp-tab" data-accent="violet" data-tab="tabAnyheroesproMaster2" role="tab" onclick="switchTab('tabAnyheroesproMaster2')"><svg class="ahp-icon"><use href="#ahp-i-layers"/></svg><span>Master 2</span></button>
+                <button class="tab-btn ahp-tab active" data-accent="soft" data-tab="tabAI" role="tab" aria-selected="true" onclick="switchTab('tabAI')"><svg class="ahp-icon"><use href="#ahp-i-brain"/></svg><span>Super Intelligence</span></button>
+                <button class="tab-btn ahp-tab" data-accent="crimson" data-tab="tabAddCaptions" role="tab" onclick="switchTab('tabAddCaptions')"><svg class="ahp-icon"><use href="#ahp-i-captions"/></svg><span>Add Captions</span></button>
+            </div>
+        </nav>
+
+        <main class="main-content">
+<!--@@BEGIN-PORTED-->
+<!--@PANE_SUPER-->
+<!--@PANE_MASTER1-->
+<!--@PANE_MASTER2-->
+<!--@PANE_SI-->
+<!--@PANE_CAPTIONS-->
+<!--@RESULTS-->
+            <div class="ahp-legacy" aria-hidden="true" hidden>
+<!--@LEGACY_HOST-->
+            </div>
+<!--@@END-PORTED-->
+        </main>
+
+        <footer class="status-bar" id="status">🟢 جاهز</footer>
+    </div>
+
+    <!-- Keys centre -->
+    <div class="ahp-modal" id="ahpKeysModal" role="dialog" aria-modal="true" aria-labelledby="ahpKeysTitle" hidden>
+        <div class="ahp-modal__card">
+            <div class="ahp-modal__head">
+                <h2 id="ahpKeysTitle"><svg class="ahp-icon"><use href="#ahp-i-key"/></svg> مفاتيح الربط</h2>
+                <button type="button" class="ahp-icon-btn" data-ahp-close aria-label="إغلاق"><svg class="ahp-icon"><use href="#ahp-i-x"/></svg></button>
+            </div>
+            <p class="ahp-muted">anyheroespro لا يأتي بأي مفاتيح. أضف مفاتيحك بطريقة من اثنين — وتتفعّل فورًا بدون إعادة تشغيل.</p>
+            <div class="ahp-keys-grid" id="ahpKeysStatus"></div>
+
+            <div class="ahp-section">
+                <h3>1 · من الفولدر</h3>
+                <p class="ahp-muted">ضع ملف <code>keys.txt</code> (سطور KEY=value) أو ملف Service Account بصيغة <code>.json</code> داخل فولدر المفاتيح.</p>
+                <div class="ahp-row">
+                    <button type="button" class="btn outline-btn" id="ahpOpenKeysFolder"><svg class="ahp-icon"><use href="#ahp-i-folder"/></svg> فتح فولدر المفاتيح</button>
+                    <button type="button" class="btn outline-btn" id="ahpImportJson">استيراد ملف JSON…</button>
+                    <input type="file" id="ahpImportJsonInput" accept=".json,.txt,.env" hidden>
+                </div>
+                <code class="ahp-path" id="ahpKeysFolderPath"></code>
+            </div>
+
+            <div class="ahp-section">
+                <h3>2 · كتكست</h3>
+                <label for="ahpKeysText" class="ahp-muted">الصق سطر أو أكثر بصيغة KEY=value، أو الصق محتوى ملف Service Account كامل.</label>
+                <textarea id="ahpKeysText" dir="ltr" spellcheck="false" placeholder="GEMINI_API_KEY=...&#10;FAL_KEY=key_id:key_secret&#10;DEEPGRAM_API_KEY=...&#10;ANTHROPIC_API_KEY=..."></textarea>
+                <div class="ahp-row">
+                    <button type="button" class="btn primary-btn" id="ahpSaveKeysText">حفظ وتفعيل</button>
+                    <button type="button" class="btn outline-btn" id="ahpClearKeys">مسح المفاتيح المحفوظة</button>
+                </div>
+                <p class="ahp-feedback" id="ahpKeysFeedback" role="status"></p>
+            </div>
+        </div>
+    </div>
+
+    <div id="anyheroesproLiveCaptionStudioMount" style="display: none;"></div>
+
+    <script src="js/keystore.js"></script>
+    <script src="js/font-manager.js"></script>
+    <script src="js/audio-extractor.js"></script>
+    <script src="js/deepgram.js"></script>
+    <script src="js/anyheroespro-montage-memory.js"></script>
+    <script src="js/anyheroespro-montage-review.js"></script>
+    <script src="js/anyheroespro-montage-review-panel.js"></script>
+    <script src="js/super-anyheroespro-core.js"></script>
+    <script src="js/gemini.js"></script>
+    <script src="js/superAnyheroesproMontage.js"></script>
+    <script src="js/captions.js"></script>
+    <script src="js/arabic-reshaper.js"></script>
+    <script src="assets/js/jquery-2.0.3.min.js"></script>
+    <script src="assets/js/select2.full.js"></script>
+    <script src="assets/js/pickr.min.js"></script>
+    <script src="js/addCaptions.js"></script>
+    <script src="js/anyheroespro-shared-state.js"></script>
+    <script src="js/anyheroespro-multi-engine-asr.js"></script>
+    <script src="js/anyheroespro-visual-event-director.js"></script>
+    <script src="js/anyheroespro-rea-video-engine.js"></script>
+    <script src="js/anyheroespro-clean-enhance-voice.js"></script>
+    <script src="js/anyheroespro-earshot-sfx.js"></script>
+    <script src="js/main.js"></script>
+    <script src="js/anyheroespro-live-caption-studio.js"></script>
+    <script src="js/keys-center.js"></script>
+</body>
+</html>
