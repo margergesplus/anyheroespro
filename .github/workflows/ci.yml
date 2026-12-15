@@ -42,6 +42,10 @@ jobs:
           find plugin/js plugin-src/js -name '*.js' -print0 | xargs -0 -n1 node --check
       - name: No leftover Bebo branding in user-facing chrome
         run: node scripts/check-branding.mjs
+      - name: Engine failover (Vertex / Claude Code → fal.ai)
+        run: node --test scripts/test-engine-failover.cjs
+      - name: Sound library resolves
+        run: node scripts/check-sound-library.cjs plugin
       - name: Keys folder holds no keys
         run: |
           extra=$(git ls-files plugin/keys | grep -v -E 'README.md|keys.example.txt' || true)

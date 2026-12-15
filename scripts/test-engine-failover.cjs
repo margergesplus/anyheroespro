@@ -1,0 +1,103 @@
+// Unit test for plugin-src/js/engine-failover.js (run: node --test scripts/test-engine-failover.cjs)
+const test = require('node:test');
+const assert = require('node:assert');
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+
+const SRC = fs.readFileSync(path.join(__dirname, '..', 'plugin-src', 'js', 'engine-failover.js'), 'utf8');
+
+function setup(opts) {
+  const calls = [];
+  const ctx = {
+    console: { log() {}, warn() {}, error() {} }, setTimeout, Date, JSON, String, Object, Error, Promise,
+    document: { getElementById: () => null, createElement: () => ({ style: {}, setAttribute() {}, remove() {} }), body: { appendChild() {} } },
+    addEventListener() {},
+  };
+  ctx.window = ctx;
+  ctx._getActiveAnyheroesproProcessingEngine = () => opts.engine;
+  ctx._getSelectedAnyheroesproVertexModel = () => 'gemini-4-argon';
+  ctx._getSelectedAnyheroesproClaudeCodeModel = () => opts.ccModel || 'default';
+  ctx._normalizeFalModelId = m => (m.includes('/') ? m : 'google/' + m);
+  ctx._readFalKeyUnified = () => (opts.falKey === false ? '' : 'id:secret');
+  ctx._isAnyheroesproAbortError = e => !!(e && e.isAnyheroesproAbort);
+  ctx._callFalOpenRouterRaw = async (model, body) => {
+    calls.push(['fal', model]);
+    if (opts.falFails) throw new Error('fal 500');
+    if ((opts.falBlocked || []).includes(model)) throw Object.assign(new Error('Blocked by Google'), { statusCode: 403 });
+    return 'FAL:' + model;
+  };
+  ctx._callGeminiRaw = async (model) => { calls.push(['primary', model]); if (opts.primaryError) throw opts.primaryError; return 'PRIMARY:' + model; };
+  // mimics gemini.js: Vertex model loop calls the (possibly wrapped) global _callGeminiRaw
+  ctx._callGeminiWithFallback = async (body, key, preferred) => {
+    if (opts.engine === 'claude_code') { calls.push(['cc']); if (opts.primaryError) throw opts.primaryError; return 'CC'; }
+    let last;
+    for (const m of [preferred || 'gemini-4-argon', 'gemini-2.5-pro']) {
+      try { return await ctx.window._callGeminiRaw(m, body, key); } catch (e) { last = e; if (/PERMISSION_DENIED/.test(e.message)) throw e; }
+    }
+    throw last;
+  };
+  vm.createContext(ctx);
+  vm.runInContext(SRC, ctx);
+  return { w: ctx.window, calls };
+}
+const body = { contents: [{ role: 'user', parts: [{ text: 'hi' }] }] };
+
+test('Vertex works → stays on Vertex, fal never called', async () => {
+  const { w, calls } = setup({ engine: 'vertex' });
+  assert.strictEqual(await w._callGeminiWithFallback(body, null, 'gemini-4-argon'), 'PRIMARY:gemini-4-argon');
+  assert.ok(!calls.some(c => c[0] === 'fal'));
+});
+
+test('Vertex billing 403 → same request goes to fal with the matching Gemini model, then cooldown skips Vertex', async () => {
+  const { w, calls } = setup({ engine: 'vertex', primaryError: new Error('gemini-2.5-pro Error (403): This API method requires billing to be enabled') });
+  // Argon is blocked on fal → mapped straight to Neon
+  assert.strictEqual(await w._callGeminiWithFallback(body, null, 'gemini-4-argon'), 'FAL:google/gemini-4-neon');
+  const primaryBefore = calls.filter(c => c[0] === 'primary').length;
+  assert.strictEqual(await w._callGeminiRaw('gemini-3.1-pro-preview', body), 'FAL:google/gemini-3.1-pro-preview');
+  assert.strictEqual(calls.filter(c => c[0] === 'primary').length, primaryBefore, 'Vertex skipped during cooldown');
+  assert.ok(w.AnyheroesproEngineFailover.status().down.vertex);
+});
+
+test('Vertex per-model 500 on every model → after the model loop, fal takes over', async () => {
+  const { w, calls } = setup({ engine: 'vertex', primaryError: new Error('Error (500): internal') });
+  assert.strictEqual(await w._callGeminiWithFallback(body, null, 'gemini-4-carbon'), 'FAL:google/gemini-4-carbon');
+  assert.strictEqual(calls.filter(c => c[0] === 'primary').length, 2, 'both Vertex models tried first');
+});
+
+test('Claude Code logged out → fal anthropic model (sonnet choice kept)', async () => {
+  const { w } = setup({ engine: 'claude_code', ccModel: 'sonnet', primaryError: new Error('Claude Code CLI Error (1): Not logged in · Please run /login') });
+  assert.strictEqual(await w._callGeminiWithFallback(body, null, null), 'FAL:anthropic/claude-sonnet-5.5');
+  assert.strictEqual(await w._callGeminiRaw('x', body), 'FAL:anthropic/claude-sonnet-5.5');
+});
+
+test('fal engine selected → wrapper is transparent', async () => {
+  const { w, calls } = setup({ engine: 'fal' });
+  assert.strictEqual(await w._callGeminiRaw('openai/gpt-6.3-astra', body), 'PRIMARY:openai/gpt-6.3-astra');
+  assert.ok(!calls.some(c => c[0] === 'fal'));
+});
+
+test('user abort and spend-cap stop are never redirected', async () => {
+  const abort = Object.assign(new Error('🛑 stopped'), { isAnyheroesproAbort: true });
+  let s = setup({ engine: 'vertex', primaryError: abort });
+  await assert.rejects(s.w._callGeminiWithFallback(body, null, 'gemini-4-argon'), /stopped/);
+  s = setup({ engine: 'vertex', primaryError: new Error('🛑 spend cap reached') });
+  await assert.rejects(s.w._callGeminiRaw('gemini-4-argon', body), /spend cap/);
+  assert.ok(!s.calls.some(c => c[0] === 'fal'));
+});
+
+test('no fal key → clear error that names both causes', async () => {
+  const { w } = setup({ engine: 'vertex', falKey: false, primaryError: new Error('Error (403): PERMISSION_DENIED') });
+  await assert.rejects(w._callGeminiWithFallback(body, null, 'gemini-4-argon'), /fal\.ai.*PERMISSION_DENIED/s);
+});
+
+test('fal model blocked → next backup model in the same family', async () => {
+  const { w, calls } = setup({ engine: 'vertex', falBlocked: ['google/gemini-4-carbon'], primaryError: new Error('Error (403): billing') });
+  assert.strictEqual(await w._callGeminiWithFallback(body, null, 'gemini-4-carbon'), 'FAL:google/gemini-4-neon');
+  assert.deepStrictEqual(calls.filter(c => c[0] === 'fal').map(c => c[1]), ['google/gemini-4-carbon', 'google/gemini-4-neon']);
+});
+
+test('both providers down → combined error', async () => {
+  const { w } = setup({ engine: 'vertex', falFails: true, primaryError: new Error('Error (403): billing') });
+  await assert.rejects(w._callGeminiWithFallback(body, null, 'gemini-4-argon'), /fal\.ai: fal 500/);
+});
