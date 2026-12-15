@@ -91,8 +91,8 @@ const HOME_DIR = "require('path').join(require('os').homedir(), '.anyheroespro'"
 const JS_PATCHES = {
   'main.js': [
     ["'🎬 جاري إظهار النتائج ومزامنة anyheroespro شات...'", "'🎬 جاري إظهار النتائج...'"],
-    ["'✅ تم توليد الكابشن وربطه مباشرة بـ anyheroespro شات!'", "'✅ تم توليد الكابشن بنجاح!'"],
-    [" كابشن ومزامنته مباشرة مع anyheroespro شات (anyheroespro Chat)!'", " كابشن بنجاح!'"],
+    ["'✅ تم توليد الكابشن وربطه مباشرة بـ anyheroespro شات!'", "'✅ تم توليد الكابشن بنجاح!'", 0],
+    [" كابشن ومزامنته مباشرة مع anyheroespro شات (anyheroespro Chat)!'", " كابشن بنجاح!'", 0],
     ["'🟢 جاهز — اختر قالب المورجت أو الحركة واضغط تطبيق'", "'🟢 جاهز'", 1],
     [/var presetPath = '';/, `var presetPath = ${HOME_DIR}, 'presets', 'master_1_preset.json'); try { require('fs').mkdirSync(require('path').dirname(presetPath), { recursive: true }); } catch (_) {}`],
     [/var baseDir = '';/, `var baseDir = ${HOME_DIR}, 'marketing_packs');`],

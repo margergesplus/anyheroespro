@@ -575,6 +575,10 @@ function _anyheroesproTimelineFingerprint(snap) {
 
 function _anyheroesproSessionCacheMatchesTimeline(cObj, snap) {
     if (!cObj) return false;
+    if (Array.isArray(cObj.captions) && cObj.captions.length && !cObj.captions.some(function (c) {
+        return c && /[\p{L}\p{N}]/u.test(String(c.text || c.word || '').replace(/<[^>]*>/g, ''));
+    })) return false;
+    if (snap && cObj.sequenceId && snap.sequenceId && String(cObj.sequenceId) !== String(snap.sequenceId)) return false;
     if (!snap || !snap.success) return true; // nothing to compare against yet
     var cur = _anyheroesproTimelineFingerprint(snap);
     if (cObj.clipsFingerprint && cur) return cObj.clipsFingerprint === cur;
@@ -1419,18 +1423,15 @@ async function _generate() {
 
     var myAiToken = ++_aiRunToken;
     var mode = document.querySelector('input[name="sourceMode"]:checked').value;
+    var timelineRun = (mode === 'timeline' || mode === 'deepgram-only');
     var genBtn = document.getElementById('generateBtn');
 
     try {
         _state.isProcessing = true;
         genBtn.disabled = true;
-        _state.siCaptionsReady = false;
-        _state.superAnyheroesproFinalCaptionsReady = false;
-        _state.superAnyheroesproReorderedCaptions = null;
-        _state.superAnyheroesproReorderedSrtContent = null;
-        _state.originalAiCaptions = null;
+        // Keep the previous review and results available if extraction/ASR fails.
         var resSecStart = document.getElementById('resultSection');
-        if (resSecStart) resSecStart.classList.add('hidden');
+        if (!timelineRun && resSecStart) resSecStart.classList.add('hidden');
         if (window.AnyheroesproLiveCaptionStudio) {
             try {
                 if (typeof window.AnyheroesproLiveCaptionStudio.closeStudio === 'function') window.AnyheroesproLiveCaptionStudio.closeStudio();
@@ -1457,6 +1458,10 @@ async function _generate() {
         // POST-PROCESS: Show Results & Prompt Save (Manual Apply On User Command)
         // ════════════════════════════════════════════════
         if (_state.currentCaptions.length > 0) {
+            _state.siCaptionsReady = false;
+            _state.superAnyheroesproFinalCaptionsReady = false;
+            _state.superAnyheroesproReorderedCaptions = null;
+            _state.superAnyheroesproReorderedSrtContent = null;
             _state.originalAiCaptions = _state.currentCaptions.map(function (c) { return Object.assign({}, c); });
             // Ensure session cache is populated for all modes (Timeline, Deepgram-only, SRT+Gemini, Direct SRT)
             if (!_state.sessionSuperAnyheroesproCache || _state.sessionSuperAnyheroesproCache.captions !== _state.currentCaptions) {
@@ -1472,12 +1477,15 @@ async function _generate() {
             if (typeof window !== 'undefined') {
                 window._anyheroesproSessionCache = _state.sessionSuperAnyheroesproCache;
                 if (window.AnyheroesproSharedState) {
-                    window.AnyheroesproSharedState.refreshFromPremiere('').then(function (st) {
-                        window.AnyheroesproSharedState.setCaptions(_state.currentCaptions, {
+                    var generated = _state.sessionSuperAnyheroesproCache;
+                    window.AnyheroesproSharedState.refreshFromPremiere(generated.sequenceId || '').then(function (st) {
+                        if (myAiToken !== _aiRunToken || (generated.sequenceId && (!st || String(st.sequenceId) !== String(generated.sequenceId)))) return;
+                        window.AnyheroesproSharedState.setCaptions(generated.captions, {
                             sequenceId: st && st.sequenceId,
                             sequenceName: st && st.sequenceName,
-                            rawWords: (_state.sessionSuperAnyheroesproCache && _state.sessionSuperAnyheroesproCache.rawWords) || [],
+                            rawWords: generated.rawWords || [],
                             timeMapping: st && st.timeMapping,
+                            syncAnyheroesproChat: false, // _generate performs one explicit sync below
                             source: 'tabAI'
                         });
                     }).catch(function () {});
@@ -1499,8 +1507,8 @@ async function _generate() {
             }
 
             // 3. Complete Generation
-            _updateProgress(100, '✅ تم توليد الكابشن بنجاح!');
-            _setStatus('✅ تم توليد ' + _state.currentCaptions.length + ' كابشن بنجاح!', 'success');
+            _updateProgress(100, '✅ تم توليد الكابشن');
+            _setStatus('✅ تم توليد ' + _state.currentCaptions.length + ' كابشن.', 'success');
 
             // 4. Prompt user to choose where to save their SRT file
             setTimeout(function () {
@@ -1533,23 +1541,8 @@ async function _generate() {
 }
 
 
-// ── Helper: Unified Timeline Audio Extraction (Multi-Clip & Clean & Enhance Voice Support) ──
-async function _getOrExtractTimelineAudio(useOriginal, cleanVoiceOpts) {
-    cleanVoiceOpts = cleanVoiceOpts || {};
-    var selectedAudioRadio = (typeof document !== 'undefined') ? document.querySelector('input[name="audioMode"]:checked') : null;
-    var isSuperAnyheroesproCaller = Boolean(cleanVoiceOpts.caller === 'super_anyheroespro');
-    var sbCleanCheck = (typeof document !== 'undefined') ? document.getElementById('superAnyheroesproCleanEnhanceVoiceCheck') : null;
-    var useCleanEnhanceVoice = (cleanVoiceOpts.useCleanEnhanceVoice !== undefined)
-        ? Boolean(cleanVoiceOpts.useCleanEnhanceVoice)
-        : (isSuperAnyheroesproCaller
-            ? Boolean(sbCleanCheck ? sbCleanCheck.checked : true)
-            : Boolean(!useOriginal && selectedAudioRadio && selectedAudioRadio.value === 'clean_enhance_veed'));
-
-    var audioModeLabel = useCleanEnhanceVoice
-        ? '✨ Clean & Enhance Voice (-16 LUFS)'
-        : (useOriginal ? '🎤 صوت أصلي' : '⚡ صوت محسّن DynAudNorm');
-    
-    // 1. Inspect active sequence for multi-clip or master audio track across all tracks (A1, A2, A3...)
+// Existing montage callers may use a saved snapshot; SI must use the active audio tracks only.
+async function _readMontageExtractionSnapshot() {
     var timelineInfo = await new Promise(function (resolve) {
         _evalExtendScriptWithTimeout('typeof getTimelineMediaClipsInfo === "function" ? getTimelineMediaClipsInfo() : ""', 1800, function (result) {
             console.log('[Anyheroespro] getTimelineMediaClipsInfo response:', result);
@@ -1615,17 +1608,54 @@ async function _getOrExtractTimelineAudio(useOriginal, cleanVoiceOpts) {
         }
     }
 
+    return timelineInfo;
+}
+
+// ── Helper: Unified Timeline Audio Extraction (Multi-Clip & Clean & Enhance Voice Support) ──
+async function _getOrExtractTimelineAudio(useOriginal, cleanVoiceOpts) {
+    cleanVoiceOpts = cleanVoiceOpts || {};
+    var selectedAudioRadio = (typeof document !== 'undefined') ? document.querySelector('input[name="audioMode"]:checked') : null;
+    var isSuperAnyheroesproCaller = Boolean(cleanVoiceOpts.caller === 'super_anyheroespro');
+    var sbCleanCheck = (typeof document !== 'undefined') ? document.getElementById('superAnyheroesproCleanEnhanceVoiceCheck') : null;
+    var useCleanEnhanceVoice = (cleanVoiceOpts.useCleanEnhanceVoice !== undefined)
+        ? Boolean(cleanVoiceOpts.useCleanEnhanceVoice)
+        : (isSuperAnyheroesproCaller
+            ? Boolean(sbCleanCheck ? sbCleanCheck.checked : true)
+            : Boolean(!useOriginal && selectedAudioRadio && selectedAudioRadio.value === 'clean_enhance_veed'));
+
+    var audioModeLabel = useCleanEnhanceVoice
+        ? '✨ Clean & Enhance Voice (-16 LUFS)'
+        : (useOriginal ? '🎤 صوت أصلي' : '⚡ صوت محسّن DynAudNorm');
+    
+    // 1. Inspect active sequence for multi-clip or master audio track across all tracks (A1, A2, A3...)
+    var si = cleanVoiceOpts.caller === 'super_intelligence';
+    var timelineInfo = si ? await _siReadActiveAudio() : await _readMontageExtractionSnapshot();
+
     if (timelineInfo && timelineInfo.success && typeof extractTimelineAudio === 'function') {
         var seqDurVal = Number(timelineInfo.sequenceDuration) || Number(timelineInfo.duration) || 0;
         if (seqDurVal > 0) {
             _updateTargetDurationOptions(seqDurVal, timelineInfo.sequenceName || '');
         }
-        _applyTimelineSnapshotToState(timelineInfo);
+        if (si) {
+            cleanVoiceOpts.snapshot = timelineInfo;
+            timelineInfo.requireDialogueAudio = true;
+        } else {
+            _applyTimelineSnapshotToState(timelineInfo);
+        }
+        // A1 may contain a previously processed voice interleaved with camera audio.
+        // Assemble those edits as heard. Never run the whole mixed timeline through VEED again.
+        var containsMaster = (timelineInfo.clips || []).some(function (c) {
+            return c.isEnhancedVoice || /_enhanced_(48k_24bit\.wav|320k\.mp3)$/i.test(c.mediaPath || '');
+        });
+        if (containsMaster) {
+            useCleanEnhanceVoice = false;
+            useOriginal = true;
+            audioModeLabel = 'صوت التايم لاين بالمقاطع المحسّنة وتوقيتاتها';
+        }
         var numClips = (timelineInfo.clips && timelineInfo.clips.length) || 1;
         if (useCleanEnhanceVoice && window.AnyheroesproCleanEnhanceVoice && typeof window.AnyheroesproCleanEnhanceVoice.runForTimelineOrFile === 'function') {
             _updateProgress(18, '🎙️ [Clean & Enhance Voice] جاري سحب الصوت الخام وتنضيفه عبر veed/clean-audio وضبطه إلى -16 LUFS...', 0, 0, 'audio');
-            // Always apply enhanced.wav onto A1 immediately upon voice enhancement completion (both SI and Super anyheroespro),
-            // and in Super anyheroespro also preserve & slice enhanced.wav synchronously across all montage cuts!
+            // Caption-only reads must not change the timeline while validating its audio signature.
             var replaceNow = (cleanVoiceOpts.replaceTimelineAudio !== undefined)
                 ? Boolean(cleanVoiceOpts.replaceTimelineAudio)
                 : true;
@@ -1675,6 +1705,7 @@ async function _getOrExtractTimelineAudio(useOriginal, cleanVoiceOpts) {
         return await extractTimelineAudio(timelineInfo, useOriginal);
     }
 
+    if (si) throw new Error('تعذّر تجهيز صوت السيكونس بالكامل. لم يتم استخدام كليب بديل.');
     // Fallback: Selected Clip Path (with timeout so it never hangs)
     var clipPath = await new Promise(function (resolve, reject) {
         _evalExtendScriptWithTimeout('typeof getSelectedClipPath === "function" ? getSelectedClipPath() : "ERROR"', 2000, function (result) {
@@ -1740,6 +1771,36 @@ async function _getOrExtractTimelineAudio(useOriginal, cleanVoiceOpts) {
 }
 
 // ── Mode 1: Generate from Timeline ──────────────────────────
+async function _siReadActiveAudio() {
+    // A saved .prproj, a selected clip and a previous source snapshot are not proof of the active edit.
+    var raw = await new Promise(function (resolve) {
+        _evalExtendScriptWithTimeout('getTimelineMediaClipsInfo(true)', 30000, resolve);
+    });
+    var snap = null;
+    try { snap = JSON.parse(raw); } catch (_) {}
+    if (!snap || !snap.success || !snap.sequenceId || !Array.isArray(snap.clips) || !snap.clips.length) {
+        throw new Error((snap && snap.error) || 'تعذّر قراءة صوت السيكونس المفتوحة. افتح التايم لاين وأعد تحميل البانل وجرب تاني.');
+    }
+    return snap;
+}
+
+function _siHasSpeech(items) {
+    return Array.isArray(items) && items.some(function (row) {
+        return row && row.type !== 'audio_event' && /[\p{L}\p{N}]/u.test(String(row.text || row.word || '').replace(/<[^>]*>/g, ''));
+    });
+}
+
+async function _siConfirmSnapshot(snap) {
+    if (!snap) return;
+    var current = await _siReadActiveAudio();
+    function signature(info) {
+        return JSON.stringify(info.clips.map(function (c) { return [c.mediaPath, c.trackIndex, c.start, c.end, c.inPoint, c.outPoint]; }));
+    }
+    if (current.sequenceId !== snap.sequenceId || signature(current) !== signature(snap)) {
+        throw new Error('اتغيّر التايم لاين أثناء التفريغ. أعد التوليد عشان التوقيت يطابق التعديلات.');
+    }
+}
+
 async function _generateFromTimeline() {
     var gmCreds = null;
     try {
@@ -1753,9 +1814,9 @@ async function _generateFromTimeline() {
     var audioModeRadio = document.querySelector('input[name="audioMode"]:checked');
     var useOriginalAudio = (audioModeRadio && audioModeRadio.value === 'original');
     
-    var audioPath = await _getOrExtractTimelineAudio(useOriginalAudio);
+    var siRun = { caller: 'super_intelligence', replaceTimelineAudio: false }; // caption generation must not clear A1
+    var audioPath = await _getOrExtractTimelineAudio(useOriginalAudio, siRun);
     if (window._anyheroesproAbortRequested) throw new Error('🛑 تم إيقاف المعالجة بواسطة المستخدم');
-    _state.lastAudioPath = audioPath;
 
     // Step 3: Transcribe with Dual-Engine ASR (`Scribe v2` + `Deepgram Nova-3` by default)
     var dualModeEl = document.getElementById('aiDualEngineMode');
@@ -1821,7 +1882,7 @@ async function _generateFromTimeline() {
     }
 
     // Fallback: If Gemini was not run or failed, construct 100% accurate captions directly from raw words + Full Golden Rules Engine
-    if (!processedWords || processedWords.length === 0) {
+    if (!_siHasSpeech(processedWords)) {
         _updateProgress(75, '🔤 جاري تطبيق القواعد الذهبية والمعجم اللاتيني وضبط العامية المصرية على الكلمات...');
         if (typeof applyAnyheroesproGoldenRulesDeterministic === 'function') {
             processedWords = applyAnyheroesproGoldenRulesDeterministic(words, grouping || '5');
@@ -1832,8 +1893,13 @@ async function _generateFromTimeline() {
         }
     }
 
+    if (!_siHasSpeech(processedWords)) throw new Error('لم ينتج التنسيق كلمات صالحة للكابشن. لم يتم حفظ نتيجة فارغة.');
+    processedWords = processedWords.filter(function (c) { return _siHasSpeech([c]); });
+    await _siConfirmSnapshot(siRun.snapshot);
+    if (window._anyheroesproAbortRequested) throw new Error('تم إيقاف المعالجة');
     // Step 5: Build captions & Run Part III Pre-Delivery Audit Checklist (Rules 27–33)
     _updateProgress(98, '📝 [5/5] جاري بناء وتنسيق مصفوفة الكابشن الشاملة (' + processedWords.length + ' كابشن)...', words.length, words.length, 'assemble');
+    _state.lastAudioPath = audioPath;
     _state.currentCaptions = processedWords;
     _state.silentGaps = findSilentGaps(processedWords);
     if (window.AnyheroesproVerbatimAudit && typeof window.AnyheroesproVerbatimAudit.buildPreDeliveryReport === 'function') {
@@ -1849,6 +1915,10 @@ async function _generateFromTimeline() {
     _state.sessionSuperAnyheroesproCache = {
         captions: processedWords,
         rawWords: words,
+        sequenceId: siRun.snapshot && siRun.snapshot.sequenceId,
+        sequenceName: siRun.snapshot && siRun.snapshot.sequenceName,
+        duration: siRun.snapshot && siRun.snapshot.sequenceDuration,
+        clipsFingerprint: _anyheroesproTimelineFingerprint(siRun.snapshot),
         audioPath: audioPath,
         timestamp: Date.now(),
         source: 'tabAI'
@@ -1869,9 +1939,9 @@ async function _generateDeepgramOnly() {
     var audioModeRadio2 = document.querySelector('input[name="audioMode"]:checked');
     var useOriginal2 = (audioModeRadio2 && audioModeRadio2.value === 'original');
 
-    var audioPath = await _getOrExtractTimelineAudio(useOriginal2);
+    var siRun = { caller: 'super_intelligence', replaceTimelineAudio: false }; // caption generation must not clear A1
+    var audioPath = await _getOrExtractTimelineAudio(useOriginal2, siRun);
     if (window._anyheroesproAbortRequested) throw new Error('🛑 تم إيقاف المعالجة بواسطة المستخدم');
-    _state.lastAudioPath = audioPath;
 
     // Step 3: Transcribe with Deepgram pure (or Vertex AI fallback)
     var words = [];
@@ -1900,6 +1970,13 @@ async function _generateDeepgramOnly() {
         formattedCaptions = formatWordsToCaptions(words, 4);
     }
 
+    if (!_siHasSpeech(words) || !_siHasSpeech(formattedCaptions)) throw new Error('لم يكتشف المحرك كلامًا صالحًا. راجع تراك الصوت أو جرّب التفريغ المزدوج.');
+    formattedCaptions = formattedCaptions.filter(function (c) { return _siHasSpeech([c]); });
+    await _siConfirmSnapshot(siRun.snapshot);
+    if (window._anyheroesproAbortRequested) throw new Error('تم إيقاف المعالجة');
+    _state.sessionSuperAnyheroesproCache = {captions: formattedCaptions, rawWords: words, source: 'tabAI', audioPath: audioPath, timestamp: Date.now(),
+        sequenceId: siRun.snapshot.sequenceId, sequenceName: siRun.snapshot.sequenceName, duration: siRun.snapshot.sequenceDuration,
+        clipsFingerprint: _anyheroesproTimelineFingerprint(siRun.snapshot)};
     _state.currentCaptions = formattedCaptions;
     _state.silentGaps = findSilentGaps(formattedCaptions);
     _state.lastAudioPath = audioPath;
@@ -3880,10 +3957,12 @@ async function _runAnyHeroesVisualLayer(captions, cutParsed) {
     if (!VED || typeof VED.planBrollOverlayForSpine !== 'function' || typeof VED.classifyAssetsForHeroes !== 'function') {
         return { placed: 0, skipped: 'visual_director_api_missing' };
     }
-    var srcSnap = (_state && _state.originalSourceSnapshot) || (_state && _state.pristineRawSnapshot) || null;
-    if (!srcSnap || !Array.isArray(srcSnap.clips) || srcSnap.clips.length === 0) return { placed: 0, skipped: 'no_source_snapshot' };
-    var heroesSnap = _anyheroesproSnapshotToEventInspection(srcSnap);
-    var classified = await VED.classifyAssetsForHeroes(heroesSnap, { speechTimelineRanges: (captions || []).map(function (c) { return [Number(c.start) || 0, Number(c.end) || 0]; }) });
+    var heroesSnap = cutParsed && cutParsed.heroesSource;
+    if (!heroesSnap || !heroesSnap.videoClips || !heroesSnap.videoClips.length) return { placed: 0, skipped: 'no_source_snapshot' };
+    if (!cutParsed.clonedSequenceId || !cutParsed.clonedSequenceName || String(cutParsed.clonedSequenceId) === String(heroesSnap.sequenceId)) return { placed: 0, skipped: 'unverified_clone' };
+    // Classification needs source-time words, not the edited caption times used by the placement step.
+    var sourceSpeech = (cutParsed.heroesSpeech || _state.originalAiCaptions || []).filter(function (c) { return c && (c.text || c.word) && Number(c.end) > Number(c.start); });
+    var classified = await VED.classifyAssetsForHeroes(heroesSnap, { speechTimelineRanges: sourceSpeech });
     var byRole = (classified && classified.byRole) || {};
     var visuals = (byRole.still_photo || []).concat(byRole.silent_broll_video || []);
     if (visuals.length === 0) return { placed: 0, skipped: 'no_photos_or_broll_on_timeline' };
@@ -3899,15 +3978,17 @@ async function _runAnyHeroesVisualLayer(captions, cutParsed) {
     var overlays = (plan && (plan.v2_broll_overlay_plan || plan.overlays)) || [];
     if (overlays.length === 0) return { placed: 0, skipped: 'planner_returned_no_overlays' };
     var targetName = (cutParsed && cutParsed.clonedSequenceName) || '';
+    if (window._anyheroesproAbortRequested) return { placed: 0, skipped: 'cancelled' };
     var fsH = require('fs'), pathH = require('path'), osH = require('os');
     var planFile = pathH.join(osH.tmpdir(), 'anyheroespro_heroes_overlays_' + Date.now() + '.json');
-    fsH.writeFileSync(planFile, JSON.stringify({ targetSequenceName: targetName, overlays: overlays }), 'utf8');
+    fsH.writeFileSync(planFile, JSON.stringify({ targetSequenceName: targetName, targetSequenceId: cutParsed.clonedSequenceId, photo_motion: 'softflow_v2', overlays: overlays }), 'utf8');
     var res = await new Promise(function (resolve) {
         _evalExtendScriptWithTimeout("anyheroesproPlaceHeroesOverlaysOnV2FromFile('" + planFile.replace(/\\/g, '/') + "')", 180000, function (r) { resolve(r); });
     });
     try { fsH.unlinkSync(planFile); } catch (_) {}
     var parsed = null; try { parsed = JSON.parse(res); } catch (_) {}
-    return { placed: (parsed && parsed.placed) || 0, planned: overlays.length, result: parsed || res };
+    if (!parsed || !parsed.success) throw new Error((parsed && parsed.error) || 'SoftFlow: no placement confirmation');
+    return { placed: parsed.placed || 0, planned: overlays.length, result: parsed };
 }
 
 // 🧭 Material-aware routing for mode #10: decide from WHAT IS ON THE TIMELINE how to edit it.
@@ -3977,7 +4058,7 @@ async function _runAnyHeroesVisualOnlyMontage(reason) {
     var brief = [
         'ANY HEROES مونتاج سوبر برو — التايم لاين فيه صور ومشاهد فيديو صامتة بدون حوار كافي.',
         'حلّل كل صورة وكل لقطة بصرياً، رتّبها في قصة بصرية متصاعدة (افتتاحية قوية → تفاصيل → ذروة → ختام)،',
-        'اعمل حركة Ken Burns احترافية (Push/Pull/Pan) متنوعة وبدون تكرار، زووم آمن بدون حواف سوداء،',
+        'للصور فقط: SoftFlow، تقرّب وابتعد بالتبادل 3.3–3.8% طوال الصورة، مزج مباشر 0.9 ثانية من غير سواد أو فلاش،',
         'وحّد الألوان والإضاءة على لقطة مرجعية، وطبّق anyheroespro Master 1 (زووم + لمعة + SFX) على الإيقاع.',
         kw.length ? ('الكلمات المحورية: ' + kw.join('، ')) : ''
     ].filter(Boolean).join('\n');
@@ -3989,6 +4070,7 @@ async function _runAnyHeroesVisualOnlyMontage(reason) {
     }
     var env = await reg.execute('montage.fal_visual_event_director', {
         userBrief: brief,
+        photoMotion: 'softflow_v2',
         stylePreset: 'auto_tombola',
         applyCaptions: true,
         cloneSequence: true,
@@ -6329,6 +6411,7 @@ function _initSuperAnyheroespro() {
                 }
             }
             var sbDualModeEl = document.getElementById('superAnyheroesproDualEngineMode');
+            var sbDualModeEl = document.getElementById('superAnyheroesproDualEngineMode');
             var sbDualModeVal = sbDualModeEl ? sbDualModeEl.value : 'scribe_v2_plus_secondary';
             var sbSecEngineId = (window.AnyheroesproMultiEngineAsr && typeof window.AnyheroesproMultiEngineAsr.resolveSecondaryEngineFromDualMode === 'function')
                 ? window.AnyheroesproMultiEngineAsr.resolveSecondaryEngineFromDualMode(sbDualModeVal)
@@ -6349,7 +6432,8 @@ function _initSuperAnyheroespro() {
                 {
                     var triSb = await _anyheroesproTriEngineTranscribe(audioPath, sbSecEngineId, function (msg) {
                         _updateSuperAnyheroespro3dProgress(30, 'stage3', '⚖️ [3/6] ' + msg, 'تحقق مزدوج مستقل (Scribe v2 + محرك ثانٍ) بالتوازي', { task: 'Dual-Engine ASR', log: msg });
-                    }, sbDualModeVal);
+                    }, sbDualModeVal, _getSuperAnyheroesproWorkflowMode() === 'any_heroes_super_pro');
+                    if (triSb.noSpeech) return _executeCutWithPlan({workflow_mode:'any_heroes_super_pro', sequence_plan:[]});
                     dgWords = triSb.primary || [];
                     sbSecondaryComparison = triSb.comparison;
                     _state.lastDualEngineDiscrepancies = triSb.discrepancies || [];
@@ -7036,7 +7120,7 @@ function _initSuperAnyheroespro() {
         });
     });
 
-    function _executeCutWithPlan(plan, onCutSuccess) {
+    async function _executeCutWithPlan(plan, onCutSuccess) {
         if (window._anyheroesproAbortRequested) return;
         if (_anyHeroesNeedsVisualOnlyRoute(plan, (plan && plan.refined_captions) || _state.currentCaptions || [])) {
             _runAnyHeroesVisualOnlyMontage((!plan || !plan.sequence_plan || plan.sequence_plan.length === 0) ? 'empty_dialogue_spine' : 'too_little_dialogue').then(function (env) {
@@ -7071,12 +7155,27 @@ function _initSuperAnyheroespro() {
 
         var nonDestructiveEl = document.getElementById('superAnyheroesproNonDestructiveSeqCheck');
         var shouldCloneSeq = nonDestructiveEl ? !!nonDestructiveEl.checked : (plan.clone_sequence !== false);
+        var heroesSource = null;
+        if (plan.workflow_mode === 'any_heroes_super_pro') {
+            shouldCloneSeq = true;
+            // Capture V1/V2 BEFORE the cut. The transcription cache can contain only A1.
+            var sourceJson = await new Promise(function (resolve) {
+                _evalExtendScriptWithTimeout('anyheroesproInspectFullEventTimelineJson()', 30000, resolve);
+            });
+            try { heroesSource = JSON.parse(sourceJson); } catch (_) {}
+            if (window._anyheroesproAbortRequested) return;
+            if (!heroesSource || !heroesSource.success || !heroesSource.sequenceId || heroesSource.sequenceId !== heroesSource.activeSequenceId) {
+                _setStatus('تعذّر تأكيد صور وفيديوهات السيكونس المصدر. افتح السيكونس الأصلية وأعد التحليل.', 'error');
+                return;
+            }
+        }
         var sbCleanAudioOn = (document.getElementById('superAnyheroesproCleanEnhanceVoiceCheck') ? document.getElementById('superAnyheroesproCleanEnhanceVoiceCheck').checked : true);
         var masterEnhAudioPath = sbCleanAudioOn
             ? (plan.enhanced_master_audio_path || _state.lastEnhancedMasterAudioPath || (window._anyheroesproLastEnhancedVoiceResult && window._anyheroesproLastEnhancedVoiceResult.enhancedWavPath) || '')
             : '';
         var cutPayload = {
             sequence_plan: plan.sequence_plan,
+            sourceSequenceId: heroesSource ? heroesSource.sequenceId : '',
             deleted_segments: plan.deleted_segments || [],
             clone_sequence: shouldCloneSeq,
             workflow_mode: plan.workflow_mode || 'guest_only_story',
@@ -7141,6 +7240,10 @@ function _initSuperAnyheroespro() {
 
             // Success!
             _setStatus('✅ ' + parsed.message);
+            if (heroesSource) {
+                parsed.heroesSource = heroesSource;
+                parsed.heroesSpeech = _state.originalAiCaptions || [];
+            }
             onCutSuccess(parsed);
         }
 
@@ -7337,6 +7440,10 @@ function _initSuperAnyheroespro() {
                 try { await window.AnyheroesproEarshotSfx.applySmartOrientationToTimeline(); } catch (_) {}
             }
 
+            if (parsed.heroesSource && !window._anyheroesproAbortRequested) {
+                try { await _runAnyHeroesVisualLayer(reorderedCaps, parsed); }
+                catch (errPhoto) { console.warn('[ANY HEROES] photo layer:', errPhoto); }
+            }
             // STEP 3: Apply anyheroespro Master on the NEW reordered captions (post-montage keywords)
             var isOpt8Director = Boolean(_superAnyheroesproPlan && _superAnyheroesproPlan.workflow_mode === 'director_cut_v8');
             var autoZoomCheck = document.getElementById('superAnyheroesproAutoZoomFlashCheck');
@@ -7482,6 +7589,7 @@ function _initSuperAnyheroespro() {
                 }
             }
             var sbDualModeEl = document.getElementById('superAnyheroesproDualEngineMode');
+            var sbDualModeEl = document.getElementById('superAnyheroesproDualEngineMode');
             var sbDualModeVal = sbDualModeEl ? sbDualModeEl.value : 'scribe_v2_plus_secondary';
             var sbSecEngineId = (window.AnyheroesproMultiEngineAsr && typeof window.AnyheroesproMultiEngineAsr.resolveSecondaryEngineFromDualMode === 'function')
                 ? window.AnyheroesproMultiEngineAsr.resolveSecondaryEngineFromDualMode(sbDualModeVal)
@@ -7531,7 +7639,8 @@ function _initSuperAnyheroespro() {
                             task: 'Dual-Engine ASR',
                             log: msg
                         });
-                    }, sbDualModeVal);
+                    }, sbDualModeVal, _getSuperAnyheroesproWorkflowMode() === 'any_heroes_super_pro');
+                    if (tri1c.noSpeech) return _executeCutWithPlan({workflow_mode:'any_heroes_super_pro', sequence_plan:[]});
                     dgWords = tri1c.primary || [];
                     sbSecondaryComparison = tri1c.comparison;
                     _state.lastDualEngineDiscrepancies = tri1c.discrepancies || [];
@@ -8363,7 +8472,7 @@ window._rebuildSuperAnyheroesproWithAggressiveness = function() {
  * Gemini 2.5 Pro arbitration stage (processWithGemini) which listens to every audio slice,
  * compares the 3 transcripts word-by-word, applies the Golden Rules, and never drops a word.
  */
-async function _anyheroesproTriEngineTranscribe(audioPath, secEngineId, onStage, dualModeVal) {
+async function _anyheroesproTriEngineTranscribe(audioPath, secEngineId, onStage, dualModeVal, allowSilentEdit) {
     var dgKeyResolved = (_state && _state.deepgramKey) || '';
     if (!dgKeyResolved && typeof loadKeys === 'function') {
         try {
@@ -8428,8 +8537,9 @@ async function _anyheroesproTriEngineTranscribe(audioPath, secEngineId, onStage,
     });
 
     var out = await Promise.all([safePrimary, secProm]);
-    var primary = Array.isArray(out[0]) ? out[0] : [];
-    var secWords = Array.isArray(out[1]) ? out[1] : [];
+    // A nonempty array containing only punctuation is not a transcript. Keep the full raw array when speech exists.
+    var primary = _siHasSpeech(out[0]) ? out[0] : [];
+    var secWords = _siHasSpeech(out[1]) ? out[1] : [];
 
     var sources = [];
     if (secWords.length) sources.push({ engineId: effectiveSecEngineId, engineLabel: secLabel, words: secWords, hasRealWordTimestamps: true });
@@ -8444,11 +8554,13 @@ async function _anyheroesproTriEngineTranscribe(audioPath, secEngineId, onStage,
         }
         if (acousticBackupIdx === -1) {
             if (out[0] && out[0].__failed) throw out[0].__failed;
-            throw new Error('❌ فشل استخراج التوقيتات الصوتية الحقيقية لكل كلمة (Scribe v2 / Deepgram). تم إيقاف التقطيع لمنع استخدام توقيتات غير حقيقية.');
+            if (allowSilentEdit && Array.isArray(out[0])) return { noSpeech: true, primary: [], comparison: null, discrepancies: [] };
+            throw new Error('لم يتعرّف التفريغ على كلام في الصوت. راجع تراك الحوار وMute. لم يتم حفظ كابشن فارغ.');
         }
         var promoted = sources.splice(acousticBackupIdx, 1)[0];
         primary = promoted.words;
         primaryLabel = promoted.engineLabel;
+        secWords = []; // do not compare the promoted engine against itself
         console.warn('[Dual-Engine] Promoted acoustic engine ' + promoted.engineLabel + ' to primary timing reference.');
     }
 
@@ -8784,7 +8896,7 @@ window.syncCaptionsToAnyheroesproChat = async function (switchToTab) {
         return null;
     }
 
-    var seqName = (_state.pristineRawSnapshot && (_state.pristineRawSnapshot.sequenceName || _state.pristineRawSnapshot.name)) || '';
+    var seqName = (cache.source === 'tabAI' && cache.sequenceName) || (_state.pristineRawSnapshot && (_state.pristineRawSnapshot.sequenceName || _state.pristineRawSnapshot.name)) || '';
     if (!seqName && typeof csInterface !== 'undefined') {
         try {
             seqName = await new Promise(function (resolve) {

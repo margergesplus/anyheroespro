@@ -481,10 +481,12 @@ async function extractTimelineAudio(timelineInfo, useOriginal) {
 
     // 3. Single-Clip or Contiguous Same-Source Optimization (respecting exact timeline inPoint -> outPoint!)
     var allSameMedia = clips.length > 0 && clips.every(function(c) { return c.mediaPath === clips[0].mediaPath; });
-    var startsAtZero = (Number(clips[0].start) || 0) <= 0.08;
+    var startsAtZero = (Number(clips[0].start) || 0) <= 0.0005;
     var isContiguous = allSameMedia && startsAtZero && clips.every(function(c, idx) {
         if (idx === 0) return true;
-        return Math.abs((Number(c.inPoint) || 0) - (Number(clips[idx - 1].outPoint) || 0)) < 0.20;
+        var previous = clips[idx - 1];
+        return Math.abs(Number(c.start) - Number(previous.end)) < 0.0005 &&
+            Math.abs(Number(c.inPoint) - Number(previous.outPoint)) < 0.0005;
     });
 
     if (allSameMedia && isContiguous) {
@@ -577,7 +579,6 @@ async function extractTimelineAudio(timelineInfo, useOriginal) {
     var _cryptoPar = require('crypto');
     var _parFfmpeg = (typeof findFFmpeg === 'function') ? findFFmpeg() : 'ffmpeg';
     var _anyheroesproSsdM4aMap = (typeof window !== 'undefined' && window._anyheroesproSsdAudioCacheMap) ? window._anyheroesproSsdAudioCacheMap : {};
-    var _rawPartWavs = [];
 
     // ⚡ Parallel Pre-Extraction of Unique HDD/Slow Media Audio Tracks to SSD (.m4a stream copy)
     // Eliminates >40s HDD MP4 demux hangs by copying compressed audio streams concurrently (up to 20 ops/min workers).
@@ -585,7 +586,7 @@ async function extractTimelineAudio(timelineInfo, useOriginal) {
     var _seenSrcMap = {};
     for (var upi = 0; upi < clips.length; upi++) {
         var uPath = clips[upi] && clips[upi].mediaPath;
-        if (uPath && !_seenSrcMap[uPath] && _fsPar.existsSync(uPath)) {
+        if (uPath && !_isAudioFormat(uPath) && !_seenSrcMap[uPath] && _fsPar.existsSync(uPath)) {
             _seenSrcMap[uPath] = true;
             _uniquePaths.push(uPath);
         }
@@ -727,7 +728,7 @@ async function extractTimelineAudio(timelineInfo, useOriginal) {
         }
 
         // Gap detection: fill empty space on timeline with pristine silence
-        if (cStart > timelineCursor + 0.04) {
+        if (cStart > timelineCursor + 0.0005) {
             var gapDur = cStart - timelineCursor;
             var gapPath = _pathAudio.join(tempDir, 'gap_' + (i < 10 ? '0' + i : i) + '.wav');
             var gapArgs = ['-f', 'lavfi', '-i', 'anullsrc=r=16000:cl=mono', '-t', gapDur.toFixed(3), '-y', gapPath];
@@ -736,6 +737,8 @@ async function extractTimelineAudio(timelineInfo, useOriginal) {
             }
             if (_fsAudio.existsSync(gapPath) && _fsAudio.statSync(gapPath).size > 100) {
                 partFiles.push(gapPath);
+            } else {
+                throw new Error('تعذّر حفظ توقيت الفراغ الصوتي عند ' + timelineCursor.toFixed(3));
             }
             timelineCursor = cStart;
         }
@@ -750,6 +753,7 @@ async function extractTimelineAudio(timelineInfo, useOriginal) {
         var isStillOrSilentPart = !!(c.isStillImage === true || c.hasAudio === false || /\.(jpe?g|png|webp|bmp|tiff?|gif)$/i.test(String(c.mediaPath || c.name || '')));
         if (isStillOrSilentPart || !_fsAudio.existsSync(c.mediaPath)) {
             if (!isStillOrSilentPart) {
+                if (timelineInfo.requireDialogueAudio) throw new Error('ملف صوت غير متصل: ' + (c.name || c.mediaPath));
                 console.warn('[AudioExtractor] Media path not found on disk, using silent buffer:', c.mediaPath);
             }
             var silArgsMissing = ['-f', 'lavfi', '-i', 'anullsrc=r=16000:cl=mono', '-t', dur.toFixed(3), '-y', partPath];
@@ -760,7 +764,7 @@ async function extractTimelineAudio(timelineInfo, useOriginal) {
             // Audio-only index seeking: place -vn -sn -dn before -i and -t after -i for instant audio slice extraction
             var _fastSrcPath = (_anyheroesproSsdM4aMap && _anyheroesproSsdM4aMap[c.mediaPath] && _fsPar.existsSync(_anyheroesproSsdM4aMap[c.mediaPath])) ? _anyheroesproSsdM4aMap[c.mediaPath] : c.mediaPath;
             var args = (_fastSrcPath !== c.mediaPath) ? [] : ['-vn', '-sn', '-dn'];
-            if (inSec > 0.05) {
+            if (inSec > 0.0005) {
                 args.push('-ss', inSec.toFixed(3));
             }
             if (_fastSrcPath !== c.mediaPath) {
@@ -783,14 +787,12 @@ async function extractTimelineAudio(timelineInfo, useOriginal) {
                     '-y', partPath
                 );
             }
-            if (partPath && _rawPartWavs.indexOf(partPath) === -1) {
-                _rawPartWavs.push(partPath);
-            }
 
             try {
                 await _runAbortableFFmpeg(ffmpegPath, args, { timeout: 180000 });
             } catch (err) {
                 if (_isAudioAborted() || (err && err.isAnyheroesproAbort)) throw _audioAbortErr();
+                if (timelineInfo.requireDialogueAudio) throw new Error('تعذّر استخراج صوت ' + (c.name || c.mediaPath) + ': ' + err.message);
                 console.warn('[AudioExtractor] Part ' + i + ' extraction failed, using silent fallback:', err.message);
                 var silArgs = ['-f', 'lavfi', '-i', 'anullsrc=r=16000:cl=mono', '-t', dur.toFixed(3), '-y', partPath];
                 try { await _runAbortableFFmpeg(ffmpegPath, silArgs, { timeout: 15000 }); } catch(se1) {
@@ -801,6 +803,8 @@ async function extractTimelineAudio(timelineInfo, useOriginal) {
 
         if (_fsAudio.existsSync(partPath) && _fsAudio.statSync(partPath).size > 100) {
             partFiles.push(partPath);
+        } else if (timelineInfo.requireDialogueAudio) {
+            throw new Error('جزء الصوت فارغ: ' + (c.name || c.mediaPath));
         }
         timelineCursor += dur;
     }
@@ -844,19 +848,11 @@ async function extractTimelineAudio(timelineInfo, useOriginal) {
 
     // Persist fast concatenated Raw Un-Normalized 16kHz PCM WAV (Dual Audio Protocol: VAD/Pitch/LUFS without DynAudNorm)
     try {
-        var _validRawParts = _rawPartWavs.filter(function (p) {
-            try { return p && _fsPar.existsSync(p) && _fsPar.statSync(p).size > 44; } catch (_) { return false; }
-        });
-        if (_validRawParts.length > 0) {
+        // Reuse the pre-filter stitch, including all silence. A second concat of dialogue-only
+        // parts used to shift VAD and word verification by the total duration of all gaps.
+        if (_fsPar.existsSync(rawStitchedPath)) {
             var _rawOutWav = _pathPar.join(_osPar.tmpdir(), 'anyheroespro_tl_raw_unnorm_' + Date.now() + '.wav');
-            if (_validRawParts.length === 1) {
-                _fsPar.copyFileSync(_validRawParts[0], _rawOutWav);
-            } else {
-                var _rawListTxt = _pathPar.join(_osPar.tmpdir(), 'anyheroespro_tl_raw_list_' + Date.now() + '.txt');
-                _fsPar.writeFileSync(_rawListTxt, _validRawParts.map(function (p) { return "file '" + p.replace(/'/g, "'\\''") + "'"; }).join('\n'), 'utf8');
-                _cpPar.execFileSync(_parFfmpeg, ['-f', 'concat', '-safe', '0', '-i', _rawListTxt, '-c', 'copy', '-y', _rawOutWav], { timeout: 15000, windowsHide: true });
-                try { _fsPar.unlinkSync(_rawListTxt); } catch (_) {}
-            }
+            _fsPar.copyFileSync(rawStitchedPath, _rawOutWav);
             if (_fsPar.existsSync(_rawOutWav) && _fsPar.statSync(_rawOutWav).size > 44 && typeof window !== 'undefined') {
                 window._anyheroesproLastRawWavPath = _rawOutWav;
                 window._anyheroesproRawWavByAudioPath = window._anyheroesproRawWavByAudioPath || {};

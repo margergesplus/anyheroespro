@@ -291,11 +291,11 @@
             if (isStillOrSilentMedia(c)) return false;
             return true;
         }) : [];
-        // Prefer raw non-enhanced clips whenever present so re-runs never re-clean an already enhanced WAV
-        var nonEnhancedClips = allValidClips.filter(function (c) {
-            return !/_enhanced_48k_24bit\.wav$|_enhanced_320k\.mp3$/i.test(String(c.mediaPath || ''));
-        });
-        var clips = nonEnhancedClips.length > 0 ? nonEnhancedClips : (fallbackMediaPath && !/_enhanced_48k_24bit\.wav$/i.test(fallbackMediaPath) ? [] : allValidClips);
+        // Preserve each audible edit. An enhanced slice is not a duplicate of a different camera take.
+        var clips = allValidClips;
+        if (timelineInfo && timelineInfo.requireDialogueAudio && clips.length !== timelineInfo.clips.length) {
+            throw new Error('تعذّر الوصول لكل مقاطع الحوار في السيكونس.');
+        }
 
         if (clips.length === 0 && fallbackMediaPath && fs.existsSync(fallbackMediaPath) && !/\.(jpe?g|png|webp|bmp|tiff?|gif)$/i.test(fallbackMediaPath)) {
             try {
@@ -371,7 +371,8 @@
                                 if (!fs.existsSync(partOut) || fs.statSync(partOut).size <= 44) {
                                     throw new Error('No audio stream produced for clip part');
                                 }
-                            } catch (_) {
+                            } catch (decodeErr) {
+                                if (timelineInfo && timelineInfo.requireDialogueAudio) throw decodeErr;
                                 await runFf(['-f', 'lavfi', '-i', 'anullsrc=r=48000:cl=mono:d=' + wallDur.toFixed(4), '-ar', '48000', '-ac', '1', '-c:a', 'pcm_s16le', partOut]);
                             }
                         });

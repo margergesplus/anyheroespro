@@ -941,9 +941,10 @@ function anyheroesproHealOffscreenClips() {
  * Scans all clips on Audio 1 and Video 1 of active sequence.
  * Returns full metadata: media paths, inPoints, outPoints, and timeline start/end times.
  */
-function getTimelineMediaClipsInfo() {
+function getTimelineMediaClipsInfo(activeAudioOnly) {
     try {
         var seq = app.project.activeSequence;
+        if (activeAudioOnly && !seq) return JSON.stringify({success:false,error:'افتح السيكونس المطلوبة أولاً.'});
         if (!seq && app.project && app.project.sequences && app.project.sequences.numSequences > 0) {
             seq = app.project.sequences[app.project.sequences.numSequences - 1];
             try { app.project.activeSequence = seq; } catch(_eAct0) {}
@@ -967,11 +968,13 @@ function getTimelineMediaClipsInfo() {
 
         // 1. Scan Audio Tracks for speech/dialogue (A1, A2, A3, ...)
         var harvestedClips = [];
-        var enhancedAudioFallbackClips = [];
+        var hasAudioItems = false;
         if (seq.audioTracks && seq.audioTracks.numTracks > 0) {
             for (var t = 0; t < seq.audioTracks.numTracks; t++) {
                 var aTrk = seq.audioTracks[t];
                 if (!aTrk || !aTrk.clips) continue;
+                if (aTrk.clips.numItems) hasAudioItems = true;
+                if (typeof aTrk.isMuted === 'function' && aTrk.isMuted()) continue;
                 var trkName = (aTrk.name || "").toLowerCase();
                 // Skip dedicated SFX or Music tracks
                 if (trkName.indexOf("sfx") !== -1 || trkName.indexOf("music") !== -1 || trkName.indexOf("sound effect") !== -1) {
@@ -979,6 +982,7 @@ function getTimelineMediaClipsInfo() {
                 }
                 for (var c = 0; c < aTrk.clips.numItems; c++) {
                     var clp = aTrk.clips[c];
+                    if (clp && clp.disabled) continue;
                     if (clp && clp.projectItem && typeof clp.projectItem.getMediaPath === 'function') {
                         try {
                             var pth = clp.projectItem.getMediaPath();
@@ -1005,13 +1009,10 @@ function getTimelineMediaClipsInfo() {
                                     outPoint: cOut,
                                     duration: (cEnd - cStart)
                                 };
-                                // If A1 was already replaced with Clean & Enhance Voice master WAV/MP3,
-                                // prefer original V1 camera clips for raw extraction so re-runs never double-clean enhanced.wav!
-                                if (pthLower.indexOf("_enhanced_48k_24bit.wav") !== -1 || pthLower.indexOf("_enhanced_320k.mp3") !== -1) {
-                                    enhancedAudioFallbackClips.push(clipEntry);
-                                } else {
-                                    harvestedClips.push(clipEntry);
-                                }
+                                // A clean master can be cut into many pieces interleaved with camera audio.
+                                // Keep the actual timeline cuts, not the original video's unused sound.
+                                clipEntry.isEnhancedVoice = /_enhanced_(48k_24bit\.wav|320k\.mp3)$/i.test(pthLower);
+                                harvestedClips.push(clipEntry);
                             }
                         } catch(pe) {}
                     }
@@ -1019,8 +1020,9 @@ function getTimelineMediaClipsInfo() {
             }
         }
 
-        // 2. Fallback: If no raw audio tracks have clips (or A1 already holds enhanced.wav), scan ALL Video Tracks (V1, V2, ...)
-        if (harvestedClips.length === 0 && seq.videoTracks && seq.videoTracks.numTracks > 0) {
+        // Do not resurrect muted or disconnected camera sound in timeline transcription.
+        if (!harvestedClips.length && activeAudioOnly) return JSON.stringify({success:false,error:'مفيش مقاطع صوت مفعّلة للكلام في السيكونس. راجع تراك الصوت وMute.'});
+        if (!hasAudioItems && harvestedClips.length === 0 && seq.videoTracks && seq.videoTracks.numTracks > 0) {
             for (var vt = 0; vt < seq.videoTracks.numTracks; vt++) {
                 var vTrk = seq.videoTracks[vt];
                 if (vTrk && vTrk.clips) {
@@ -1064,11 +1066,6 @@ function getTimelineMediaClipsInfo() {
                     }
                 }
             }
-        }
-
-        // Audio-only sequence fallback when A1 only has enhanced.wav and no video tracks exist
-        if (harvestedClips.length === 0 && enhancedAudioFallbackClips.length > 0) {
-            harvestedClips = enhancedAudioFallbackClips;
         }
 
         if (harvestedClips.length === 0) {
@@ -4263,6 +4260,7 @@ function applyAnyheroesproMaster1FullPipeline(configStr) {
         // ═══════════════════════════════════════════════════════
         for (var c = 0; c < vTrack0.clips.numItems; c++) {
             var vClip = vTrack0.clips[c];
+            if (config.preserveSoftFlowPhotos && _anyheroesproIsStillImageMediaPath(vClip.projectItem ? vClip.projectItem.getMediaPath() : vClip.name)) continue;
             var qeClip = null;
             try {
                 if (qeVTrack0 && typeof qeVTrack0.getItemAt === 'function' && typeof qeVTrack0.numItems !== 'undefined' && c < qeVTrack0.numItems) {
@@ -5004,6 +5002,10 @@ function executeSuperAnyheroesproMasterDirector(planJsonStr) {
         if (!plan) return JSON.stringify({ success: false, error: "بيانات خطة التقطيع فارغة" });
 
         var seq = app.project.activeSequence;
+        var guardHeroes = plan.workflow_mode === 'any_heroes_super_pro';
+        if (guardHeroes && (!seq || !plan.sourceSequenceId || String(seq.sequenceID) !== String(plan.sourceSequenceId) || /_SUPERANYHEROESPRO_| - SUPER anyheroespro Edit/.test(String(seq.name)))) {
+            return JSON.stringify({success:false, error:'ANY HEROES: open the inspected original sequence before cutting'});
+        }
         if (!seq && app.project && app.project.sequences && app.project.sequences.numSequences > 0) {
             seq = app.project.sequences[app.project.sequences.numSequences - 1];
             try { app.project.activeSequence = seq; } catch(_eActDir) {}
@@ -5193,6 +5195,7 @@ function executeSuperAnyheroesproMasterDirector(planJsonStr) {
                 if (typeof seq.clone === "function") {
                     seq.clone();
                     var numSeqAfter = (app.project.sequences && app.project.sequences.numSequences) ? app.project.sequences.numSequences : 0;
+                    if (guardHeroes && numSeqAfter !== numSeqBefore + 1) return JSON.stringify({success:false,error:'ANY HEROES: ambiguous clone'});
                     if (numSeqAfter > numSeqBefore) {
                         var clonedSeq = null;
                         for (var nsi = 0; nsi < numSeqAfter; nsi++) {
@@ -5203,6 +5206,7 @@ function executeSuperAnyheroesproMasterDirector(planJsonStr) {
                             }
                         }
                         if (!clonedSeq) {
+                            if (guardHeroes) return JSON.stringify({success:false,error:'ANY HEROES: unverified clone'});
                             clonedSeq = app.project.sequences[numSeqAfter - 1];
                         }
                         if (clonedSeq) {
@@ -5261,6 +5265,9 @@ function executeSuperAnyheroesproMasterDirector(planJsonStr) {
             } catch(eClone) {}
         }
 
+        if (guardHeroes && (!seq || !seq.sequenceID || !preCloneIds || preCloneIds[String(seq.sequenceID)] || !app.project.activeSequence || String(seq.sequenceID) !== String(app.project.activeSequence.sequenceID))) {
+            return JSON.stringify({success:false,error:'ANY HEROES: verified clone is not active'});
+        }
         // Rename Option 8 Director's Cut cloned sequence clearly and enforce 2-frame Constant Power crossfade
         if (plan && plan.workflow_mode === "director_cut_v8") {
             if (clonedSeqName && clonedSeqName.indexOf("_M8_DC_") === -1) {
@@ -9609,6 +9616,7 @@ function applyAnyheroesproMaster1FullPipeline(configStr) {
         // ═══════════════════════════════════════════════════════
         for (var c = 0; c < vTrack0.clips.numItems; c++) {
             var vClip = vTrack0.clips[c];
+            if (config.preserveSoftFlowPhotos && _anyheroesproIsStillImageMediaPath(vClip.projectItem ? vClip.projectItem.getMediaPath() : vClip.name)) continue;
             var qeClip = null;
             try {
                 if (qeVTrack0) {
@@ -13868,6 +13876,132 @@ function _anyheroesproApplyVisualEventClipPolish(clip, qeVTrack, clipTrackIdx, s
     }
 }
 
+// SoftFlow v2. All key times use source time (Premiere stills often start at 3600 s).
+function _anyheroesproSoftFlowCovered(track, from, to) {
+    if (!track || !track.clips || !(to > from) || (track.isMuted && track.isMuted())) return false;
+    var cursor = from;
+    for (var i = 0; i < track.clips.numItems; i++) {
+        var c = track.clips[i];
+        if (!c || c.disabled || c.end.seconds <= cursor) continue;
+        if (c.start.seconds > cursor + 0.0001) return false;
+        var opacity = _anyheroesproFindComponent(c, 'Opacity', 'Opacity');
+        if (opacity) {
+            for (var j = 0; j < opacity.properties.numItems; j++) {
+                var pr = opacity.properties[j];
+                if (pr.displayName === 'Opacity' || pr.displayName === 'العتامة') {
+                    if (pr.isTimeVarying() || Number(pr.getValue()) < 99.99) return false;
+                }
+            }
+        }
+        cursor = c.end.seconds;
+        if (cursor >= to - 0.0001) return true;
+    }
+    return false;
+}
+
+function _anyheroesproSoftFlowPhoto(clip, cover, ordinal, fadeIn, fadeOut, fps, lead, tail, handle) {
+    var motion = _anyheroesproFindComponent(clip, 'Motion', 'Motion');
+    var opacity = _anyheroesproFindComponent(clip, 'Opacity', 'Opacity');
+    var scale = null, alpha = null, i, p;
+    if (motion) for (i = 0; i < motion.properties.numItems; i++) {
+        p = motion.properties[i];
+        if (/^(Scale|المقياس|الحجم)$/.test(p.displayName)) scale = p;
+    }
+    if (opacity) for (i = 0; i < opacity.properties.numItems; i++) {
+        p = opacity.properties[i];
+        if (/^(Opacity|العتامة|الشفافية)$/.test(p.displayName)) alpha = p;
+    }
+    if (!scale || !(cover > 0) || ((fadeIn || fadeOut) && !alpha)) throw new Error('SoftFlow: missing scale, coverage or opacity');
+    var duration = clip.end.seconds - clip.start.seconds, origin = Number(clip.inPoint.seconds);
+    if (!(duration > 0)) throw new Error('SoftFlow: invalid duration');
+    fps = fps || 30;
+    lead = lead || 0; tail = tail || 0;
+    var span = duration + lead + tail;
+    var amount = [0.034, 0.038, 0.033, 0.037][ordinal % 4] * Math.min(1, span / 2.5);
+    function key(prop, t, v) {
+        var kt = new Time(); kt.seconds = origin + t;
+        prop.addKey(kt);
+        var rc = prop.setValueAtKey(kt, v, false);
+        if (typeof rc === 'number' && rc !== 0) throw new Error('SoftFlow: key write failed');
+        if (typeof prop.setInterpolationTypeAtKey === 'function') {
+            try { prop.setInterpolationTypeAtKey(kt, 0, false); } catch (_linearDefault) {}
+        }
+    }
+    // Sample the approved 72% linear / 28% cosine camera curve. Never zoom below cover.
+    scale.setTimeVarying(false); scale.setTimeVarying(true);
+    var count = Math.min(16, Math.max(1, Math.floor(duration * fps)));
+    for (i = 0; i <= count; i++) {
+        var t = duration * i / count, u = (t + lead) / span;
+        var ease = 0.72 * u + 0.14 * (1 - Math.cos(Math.PI * u));
+        key(scale, t, cover * (1.001 + amount * (ordinal % 2 ? 1 - ease : ease)));
+    }
+    if (!fadeIn && !fadeOut) return;
+    var width = handle ? duration : Math.min(Math.round(0.9 * fps) / fps, duration * 0.38);
+    var steps = Math.max(1, Math.min(16, Math.floor(width * fps)));
+    alpha.setTimeVarying(false); alpha.setValue(100, false); alpha.setTimeVarying(true);
+    function ramp(start, incoming) {
+        for (var k = 0; k <= steps; k++) {
+            var f = k / steps, mix = f * f * (3 - 2 * f);
+            key(alpha, start + width * f, 100 * (incoming ? mix : 1 - mix));
+        }
+    }
+    if (fadeIn) ramp(0, true);
+    if (fadeOut) ramp(duration - width, false);
+}
+
+function _anyheroesproSoftFlowOverlay(seq, clip, cover, ordinal) {
+    var start = clip.start.seconds, end = clip.end.seconds;
+    var safe = _anyheroesproSoftFlowCovered(seq.videoTracks[0], start, end);
+    var fps = Number(seq.timebase) > 0 ? 254016000000 / Number(seq.timebase) : 30;
+    var baseClips = seq.videoTracks[0].clips;
+    var baseEnd = baseClips.numItems ? baseClips[baseClips.numItems-1].end.seconds : 0;
+    _anyheroesproSoftFlowPhoto(clip, cover, ordinal, safe && start > 0.5 / fps, safe && end < baseEnd - 0.5 / fps, fps);
+}
+
+// Add only still-image handles on an EMPTY V2 of a verified visual clone. V1 remains opaque.
+// At photo -> photo, incoming photo begins over the outgoing shot. At photo -> video,
+// extend the outgoing photo over the video. Never overwrite pre-existing overlays.
+function _anyheroesproSoftFlowSpine(seq, photos, warnings, lumFx) {
+    var v1 = seq.videoTracks[0], top = seq.videoTracks[1];
+    var fps = Number(seq.timebase) > 0 ? 254016000000 / Number(seq.timebase) : 30;
+    var free = top && !top.clips.numItems && !(top.isLocked && top.isLocked()) && !(top.isMuted && top.isMuted());
+    var mix = Math.round(0.9 * fps) / fps;
+    function addHandle(ph, at, width, incoming) {
+        var tm = new Time(); tm.seconds = at;
+        var before = top.clips.numItems;
+        top.overwriteClip(ph.clip.projectItem, tm);
+        if (top.clips.numItems !== before + 1) throw new Error('SoftFlow: could not place handle');
+        var h = top.clips[before];
+        if (Math.abs(h.start.seconds - at) > 0.51 / fps || String(h.projectItem.nodeId) !== String(ph.clip.projectItem.nodeId)) throw new Error('SoftFlow: handle mismatch');
+        var finish = new Time(); finish.seconds = at + width; h.end = finish;
+        if (Math.abs(h.end.seconds - finish.seconds) > 0.51 / fps) throw new Error('SoftFlow: handle trim failed');
+        var qeTr = qe.project.getActiveSequence().getVideoTrackAt(1);
+        _anyheroesproApplyVisualEventClipPolish(h, qeTr, before, { cover_scale_pct: ph.cover, target_zoom_pct: 0, tilt_deg: 0, lumetri_adjustments: ph.lum }, lumFx, null);
+        var d = ph.clip.end.seconds - ph.clip.start.seconds;
+        _anyheroesproSoftFlowPhoto(h, ph.cover, ph.ordinal, incoming, !incoming, fps, incoming ? 0 : d + ph.lead, incoming ? d + ph.tail : 0, true);
+    }
+    var i, p, prev, next;
+    for (i = 0; i < photos.length; i++) {
+        p = photos[i]; p.lead = p.tail = 0;
+        if (!free) continue;
+        prev = p.index > 0 ? v1.clips[p.index-1] : null;
+        next = p.index + 1 < v1.clips.numItems ? v1.clips[p.index+1] : null;
+        if (prev && Math.abs(prev.end.seconds - p.clip.start.seconds) < 0.0001 && _anyheroesproSoftFlowCovered(v1, prev.start.seconds, prev.end.seconds)) {
+            p.lead = Math.min(mix, Math.floor((prev.end.seconds - prev.start.seconds) * fps * 0.44) / fps);
+        }
+        if (next && !_anyheroesproIsStillImageMediaPath(next.projectItem.getMediaPath()) && Math.abs(p.clip.end.seconds - next.start.seconds) < 0.0001 && _anyheroesproSoftFlowCovered(v1, next.start.seconds, next.end.seconds)) {
+            p.tail = Math.min(mix, Math.floor((next.end.seconds - next.start.seconds) * fps * 0.44) / fps);
+        }
+    }
+    if (!free && photos.length) warnings.push('SoftFlow: V2 reserved; no extra transition handles.');
+    for (i = 0; i < photos.length; i++) {
+        p = photos[i];
+        _anyheroesproSoftFlowPhoto(p.clip, p.cover, p.ordinal, false, false, fps, p.lead, p.tail);
+        if (p.lead) addHandle(p, p.clip.start.seconds - p.lead, p.lead, true);
+        if (p.tail) addHandle(p, p.clip.end.seconds, p.tail, false);
+    }
+}
+
 function executeAnyheroesproVisualEventDirector(planJsonStr) {
     try {
         var plan = (typeof planJsonStr === "string") ? JSON.parse(planJsonStr || "{}") : (planJsonStr || {});
@@ -13884,6 +14018,8 @@ function executeAnyheroesproVisualEventDirector(planJsonStr) {
             try { ensureAnyheroesproOriginalSnapshot(); } catch (_eSnap) {}
         }
 
+        var softFlow = plan.photo_motion === "softflow_v2", softPhotos = [], softOverlayIndex = 0;
+        if (softFlow && (!plan.sourceSequenceId || String(plan.sourceSequenceId) !== String(seq.sequenceID))) return JSON.stringify({success:false,error:'SoftFlow source sequence changed'});
         var v1Plan = plan.v1_spine_plan || [];
         var v2Plan = plan.v2_broll_overlay_plan || [];
         var sfxPlan = plan.sfx_plan || [];
@@ -14128,14 +14264,16 @@ function executeAnyheroesproVisualEventDirector(planJsonStr) {
                         target_zoom_pct: seg.target_zoom_pct,
                         zoom_mode: seg.zoom_mode,
                         is_still_photo: isPhotoSeg,
-                        pan_norm_delta: isPhotoSeg ? 0.012 : 0,
+                        pan_norm_delta: isPhotoSeg && !softFlow ? 0.012 : 0,
                         tilt_deg: 0,
                         lumetri_adjustments: seg.lumetri_adjustments,
-                        flash_accent: (i === 0),
+                        flash_accent: (i === 0) && !(softFlow && isPhotoSeg),
                         shine_opacity: 16
                     }, lumFx, bcFx);
 
-                    if (i > 0 && crossDissolveFx && qeVTrack1 && String(seg.transition || "").indexOf("dissolve") !== -1) {
+                    if (softFlow && isPhotoSeg) softPhotos.push({clip:placedClip, index:placedIdx, cover:Number(seg.cover_scale_pct), ordinal:softPhotos.length, lum:seg.lumetri_adjustments});
+                    var photoBoundary = softFlow && (isPhotoSeg || (softPhotos.length && softPhotos[softPhotos.length-1].index === placedIdx - 1));
+                    if (!photoBoundary && i > 0 && crossDissolveFx && qeVTrack1 && String(seg.transition || "").indexOf("dissolve") !== -1) {
                         try {
                             var qIt1 = _anyheroesproFindMatchingQeClip(qeVTrack1, placedClip, placedIdx);
                             if (qIt1 && typeof qIt1.addTransition === "function") {
@@ -14242,19 +14380,21 @@ function executeAnyheroesproVisualEventDirector(planJsonStr) {
                         target_zoom_pct: ov.target_zoom_pct,
                         motion_preset: ov.motion_preset,
                         is_still_photo: isOvPhoto,
-                        pan_norm_delta: ov.pan_norm_delta !== undefined ? ov.pan_norm_delta : (isOvPhoto ? 0.015 : 0),
-                        tilt_deg: ov.tilt_deg || 0,
+                        pan_norm_delta: softFlow && isOvPhoto ? 0 : (ov.pan_norm_delta !== undefined ? ov.pan_norm_delta : (isOvPhoto ? 0.015 : 0)),
+                        tilt_deg: softFlow && isOvPhoto ? 0 : (ov.tilt_deg || 0),
                         lumetri_adjustments: ov.lumetri_adjustments,
-                        flash_accent: ov.flash_accent !== false,
+                        flash_accent: !(softFlow && isOvPhoto) && ov.flash_accent !== false,
                         shine_opacity: ov.shine_opacity || 20
                     }, lumFx, bcFx);
 
+                    if (softFlow && isOvPhoto) _anyheroesproSoftFlowOverlay(seq, v2Clip, Number(ov.cover_scale_pct), softOverlayIndex++);
                     placedV2BrollCount++;
                     if (isOvPhoto) placedPhotosCount++;
                 }
             }
         }
 
+        if (softFlow && softPhotos.length) _anyheroesproSoftFlowSpine(seq, softPhotos, execWarnings, lumFx);
         // 3.5 Standalone / Overhanging A1 Audio Bed Placement & Clean Tail Trim on Cloned Sequence
         var a1BedPlan = plan.a1_audio_bed_plan || null;
         var a1AudioTrimmed = false;
@@ -14406,7 +14546,7 @@ function anyheroesproPlaceHeroesOverlaysOnV2FromFile(planPath) {
         var plan = JSON.parse(txt);
         var seq = app.project.activeSequence;
         if (!seq) return JSON.stringify({ success: false, error: "no active sequence" });
-        if (plan.targetSequenceName && seq.name !== plan.targetSequenceName) {
+        if (!plan.targetSequenceId || String(seq.sequenceID) !== String(plan.targetSequenceId) || !plan.targetSequenceName || seq.name !== plan.targetSequenceName) {
             return JSON.stringify({ success: false, error: "active sequence mismatch", active: seq.name, expected: plan.targetSequenceName });
         }
         if (seq.videoTracks.numTracks < 2) {
@@ -14418,6 +14558,8 @@ function anyheroesproPlaceHeroesOverlaysOnV2FromFile(planPath) {
         var idx = {};
         (function walk(bin) { for (var b = 0; b < bin.children.numItems; b++) { var it = bin.children[b]; if (it.type === 2) walk(it); else { try { var mp = N(it.getMediaPath()); if (mp && !idx[mp]) idx[mp] = it; } catch (e) {} } } })(app.project.rootItem);
         var placed = 0, skipped = [];
+        var photoNumber = 0;
+        if (!V2 || V2.clips.numItems || (V2.isLocked && V2.isLocked())) return JSON.stringify({success:false,error:'V2 unavailable or occupied'});
         var ovs = plan.overlays || [];
         for (var i = 0; i < ovs.length; i++) {
             var o = ovs[i];
@@ -14438,6 +14580,11 @@ function anyheroesproPlaceHeroesOverlaysOnV2FromFile(planPath) {
             for (var c = 0; c < V2.clips.numItems; c++) { if (Math.abs(V2.clips[c].start.seconds - tlStart) < 0.05) { clip = V2.clips[c]; break; } }
             if (!clip) continue;
             try { var te = new Time(); te.seconds = tlStart + dur; clip.end = te; } catch (eEnd) {}
+            if (o.is_still_photo && plan.photo_motion === "softflow_v2") {
+                _anyheroesproSoftFlowOverlay(seq, clip, Number(o.cover_scale_pct), photoNumber++);
+                placed++;
+                continue;
+            }
             // remove linked audio dropped by overwrite (B-roll must stay silent; voice lives on A1)
             try {
                 for (var at = 0; at < seq.audioTracks.numTracks; at++) {
@@ -14533,6 +14680,80 @@ function anyheroesproApplyColorUnifyFromFile(planPath) {
             if (setAny) applied++;
         }
         return JSON.stringify({ success: applied > 0, applied: applied, planned: items.length, skipped: skipped.slice(0, 10) });
+    } catch (e) {
+        return JSON.stringify({ success: false, error: String(e), line: e.line });
+    }
+}
+
+// 🌊 Smooth & calm motion (user request 2026-12-15): soften Ken Burns zoom in/out (smaller amplitude, eased Bezier
+// keyframes) and add long soft Cross Dissolves between consecutive clips. Sequence-guarded; never removes/moves clips.
+// payload: { sequenceId, tracks:[0,1], maxZoomPct:6, transitionSec:0.7 }
+function anyheroesproSmoothMotionAndTransitions(payloadJson) {
+    try {
+        var p = (typeof payloadJson === "string") ? JSON.parse(payloadJson) : (payloadJson || {});
+        var seq = app.project.activeSequence;
+        if (!seq) return JSON.stringify({ success: false, error: "no active sequence" });
+        if (p.sequenceId && String(seq.sequenceID) !== String(p.sequenceId)) {
+            return JSON.stringify({ success: false, error: "active sequence mismatch", active: seq.name });
+        }
+        var maxZoom = Math.max(2, Math.min(12, Number(p.maxZoomPct) || 6));
+        var trSec = Math.max(0.3, Math.min(1.5, Number(p.transitionSec) || 0.7));
+        var tracks = p.tracks || [0, 1];
+        app.enableQE();
+        var qeSeq = qe.project.getActiveSequence();
+        var dissolve = null;
+        try { dissolve = qe.project.getVideoTransitionByName("Cross Dissolve") || qe.project.getVideoTransitionByName("Film Dissolve"); } catch (eD) {}
+        var tb = Number(seq.timebase) || 0;
+        var fps = tb > 0 ? Math.round(254016000000 / tb) : 30;
+        var frames = Math.max(6, Math.round(trSec * fps));
+        var tc = "00:00:00:" + (frames < 10 ? "0" : "") + frames;
+        if (frames >= fps) { var ss = Math.floor(frames / fps), ff = frames % fps; tc = "00:00:0" + ss + ":" + (ff < 10 ? "0" : "") + ff; }
+        var zoomFixed = 0, eased = 0, transitions = 0, log = [];
+        for (var ti = 0; ti < tracks.length; ti++) {
+            var tIdx = tracks[ti];
+            var tr = seq.videoTracks[tIdx];
+            if (!tr) continue;
+            var qeTr = qeSeq ? qeSeq.getVideoTrackAt(tIdx) : null;
+            for (var c = 0; c < tr.clips.numItems; c++) {
+                var clip = tr.clips[c];
+                if (/^caption_\d+/i.test(String(clip.name || ""))) continue;
+                // 1) soften zoom: keep the LOWER (cover) scale as base so black edges never appear
+                for (var k = 0; k < clip.components.numItems; k++) {
+                    var cp = clip.components[k];
+                    if (String(cp.matchName).indexOf("Motion") === -1 && String(cp.displayName) !== "Motion") continue;
+                    for (var pi = 0; pi < cp.properties.numItems; pi++) {
+                        var pr = cp.properties[pi];
+                        if (String(pr.displayName) !== "Scale" && String(pr.displayName) !== "المقياس") continue;
+                        try {
+                            if (!pr.isTimeVarying()) continue;
+                            var keys = pr.getKeys();
+                            if (!keys || keys.length < 2) continue;
+                            var v0 = Number(pr.getValueAtKey(keys[0])), v1 = Number(pr.getValueAtKey(keys[keys.length - 1]));
+                            var base = Math.min(v0, v1);
+                            var top = base * (1 + maxZoom / 100);
+                            var zoomIn = v1 >= v0;
+                            pr.setValueAtKey(keys[0], zoomIn ? base : top, true);
+                            pr.setValueAtKey(keys[keys.length - 1], zoomIn ? top : base, true);
+                            for (var m = 1; m < keys.length - 1; m++) { try { pr.removeKey(keys[m]); } catch (eRm) {} }
+                            for (var q = 0; q < keys.length; q++) { try { pr.setInterpolationTypeAtKey(keys[q], 5, true); eased++; } catch (eI) {} }
+                            zoomFixed++;
+                            log.push([String(clip.name), Math.round(v0 * 10) / 10 + ">" + Math.round(v1 * 10) / 10, Math.round((zoomIn ? base : top) * 10) / 10 + ">" + Math.round((zoomIn ? top : base) * 10) / 10]);
+                        } catch (eS) {}
+                    }
+                }
+                // 2) long soft dissolve into every clip after the first on this track (only where clips touch)
+                if (c > 0 && dissolve && qeTr) {
+                    var prev = tr.clips[c - 1];
+                    if (Math.abs(prev.end.seconds - clip.start.seconds) < 0.05) {
+                        try {
+                            var qIt = _anyheroesproFindMatchingQeClip(qeTr, clip, c);
+                            if (qIt && typeof qIt.addTransition === "function") { qIt.addTransition(dissolve, true, tc); transitions++; }
+                        } catch (eT) {}
+                    }
+                }
+            }
+        }
+        return JSON.stringify({ success: true, sequence: seq.name, zoomFixed: zoomFixed, easedKeys: eased, transitions: transitions, transitionTc: tc, fps: fps, maxZoomPct: maxZoom, log: log.slice(0, 20) });
     } catch (e) {
         return JSON.stringify({ success: false, error: String(e), line: e.line });
     }
