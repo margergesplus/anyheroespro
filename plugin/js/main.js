@@ -3910,6 +3910,93 @@ async function _runAnyHeroesVisualLayer(captions, cutParsed) {
     return { placed: (parsed && parsed.placed) || 0, planned: overlays.length, result: parsed || res };
 }
 
+// 🧭 Material-aware routing for mode #10: decide from WHAT IS ON THE TIMELINE how to edit it.
+//   visual_only            → photos / silent B-roll (no dialogue)      → 720 Visual Director highlights reel
+//   dialogue_plus_visuals  → talking clips + photos/B-roll             → conference spine + V2 heroes layer
+//   dialogue_only          → talking clips only                        → conference spine
+// Pure: clips = [{track:'video'|'audio', mediaPath, start, end}], speechWords = transcript word count (or -1 unknown).
+function _anyheroesproClassifyTimelineMaterial(clips, speechWords) {
+    var isPhoto = function (p) { return /\.(jpe?g|png|webp|heic|tiff?|bmp|gif)$/i.test(String(p || '')); };
+    var isAudioFile = function (p) { return /\.(wav|mp3|aac|m4a|flac|ogg)$/i.test(String(p || '')); };
+    var base = function (p) { return String(p || '').split(/[\\/]/).pop().toLowerCase(); };
+    var audioByMedia = {};
+    var voiceover = 0;
+    (clips || []).forEach(function (c) {
+        if (c && c.track === 'audio') {
+            if (isAudioFile(c.mediaPath)) { if (!/sfx|whoosh|music|bgm|_enhanced_/i.test(base(c.mediaPath))) voiceover++; }
+            else (audioByMedia[base(c.mediaPath)] = audioByMedia[base(c.mediaPath)] || []).push(c);
+        }
+    });
+    var photos = 0, silent = 0, talking = 0, talkingSec = 0, visualSec = 0;
+    (clips || []).forEach(function (c) {
+        if (!c || c.track !== 'video' || /^caption_\d+/i.test(base(c.mediaPath))) return;
+        var dur = Math.max(0, (Number(c.end) || 0) - (Number(c.start) || 0));
+        if (isPhoto(c.mediaPath)) { photos++; visualSec += dur; return; }
+        var linked = (audioByMedia[base(c.mediaPath)] || []).some(function (a) { return Math.min(a.end, c.end) - Math.max(a.start, c.start) > 0.2; });
+        if (linked) { talking++; talkingSec += dur; } else { silent++; visualSec += dur; }
+    });
+    var words = Number(speechWords);
+    var hasDialogue = (talking > 0 || voiceover > 0) && !(words >= 0 && words < 8);
+    var visuals = photos + silent;
+    var route = !hasDialogue ? 'visual_only' : (visuals > 0 ? 'dialogue_plus_visuals' : 'dialogue_only');
+    return { route: route, photos: photos, silentVideos: silent, talkingVideos: talking, voiceoverAudio: voiceover, talkingSec: Math.round(talkingSec * 10) / 10, visualSec: Math.round(visualSec * 10) / 10, speechWords: words };
+}
+
+var _ANYHEROESPRO_READ_MATERIAL_JSX = '(function(){try{var s=app.project.activeSequence;if(!s)return "";var o=[];' +
+    'for(var v=0;v<s.videoTracks.numTracks;v++){var t=s.videoTracks[v];for(var i=0;i<t.clips.numItems;i++){var c=t.clips[i];var mp="";try{mp=String(c.projectItem.getMediaPath());}catch(e){}o.push({track:"video",mediaPath:mp,start:c.start.seconds,end:c.end.seconds});}}' +
+    'for(var a=0;a<s.audioTracks.numTracks;a++){var u=s.audioTracks[a];for(var j=0;j<u.clips.numItems;j++){var d=u.clips[j];var mq="";try{mq=String(d.projectItem.getMediaPath());}catch(e2){}o.push({track:"audio",mediaPath:mq,start:d.start.seconds,end:d.end.seconds});}}' +
+    'return JSON.stringify({name:s.name,clips:o});}catch(e){return "";}})()';
+
+async function _anyheroesproReadTimelineMaterial(speechWords) {
+    var raw = await new Promise(function (resolve) { _evalExtendScriptWithTimeout(_ANYHEROESPRO_READ_MATERIAL_JSX, 15000, resolve); });
+    var parsed = null; try { parsed = JSON.parse(raw); } catch (_) {}
+    if (!parsed) return null;
+    var m = _anyheroesproClassifyTimelineMaterial(parsed.clips, speechWords);
+    m.sequenceName = parsed.name;
+    return m;
+}
+
+// 🦸 Mode #10 with (almost) no dialogue: photos + silent B-roll only → the dialogue spine is empty by design.
+// Route automatically to the anyheroespro Chat 720 Visual Event Director (Highlights Reel / layered B-roll), which analyses
+// every photo & clip on Fal Vision, orders them, adds Ken Burns motion, Lumetri unification, SFX and anyheroespro Master 1.
+function _anyHeroesNeedsVisualOnlyRoute(plan, captions) {
+    var wf = (plan && plan.workflow_mode) || (typeof _getSuperAnyheroesproWorkflowMode === 'function' ? _getSuperAnyheroesproWorkflowMode() : '');
+    if (wf !== 'any_heroes_super_pro') return false;
+    var spineEmpty = !plan || !Array.isArray(plan.sequence_plan) || plan.sequence_plan.length === 0;
+    var words = 0;
+    (captions || []).forEach(function (c) { words += String((c && (c.text || c.word)) || '').split(/\s+/).filter(Boolean).length; });
+    return spineEmpty || words < 8;
+}
+
+async function _runAnyHeroesVisualOnlyMontage(reason) {
+    var reg = (typeof window !== 'undefined') ? window.AnyheroesproToolRegistry : null;
+    if (!reg || typeof reg.execute !== 'function' || !reg.getTool('montage.fal_visual_event_director')) {
+        return { ok: false, error: 'visual_event_director_missing' };
+    }
+    var kw = (typeof _superAnyheroesproPlan !== 'undefined' && _superAnyheroesproPlan && Array.isArray(_superAnyheroesproPlan.hot_keywords)) ? _superAnyheroesproPlan.hot_keywords.slice(0, 12) : [];
+    var brief = [
+        'ANY HEROES مونتاج سوبر برو — التايم لاين فيه صور ومشاهد فيديو صامتة بدون حوار كافي.',
+        'حلّل كل صورة وكل لقطة بصرياً، رتّبها في قصة بصرية متصاعدة (افتتاحية قوية → تفاصيل → ذروة → ختام)،',
+        'اعمل حركة Ken Burns احترافية (Push/Pull/Pan) متنوعة وبدون تكرار، زووم آمن بدون حواف سوداء،',
+        'وحّد الألوان والإضاءة على لقطة مرجعية، وطبّق anyheroespro Master 1 (زووم + لمعة + SFX) على الإيقاع.',
+        kw.length ? ('الكلمات المحورية: ' + kw.join('، ')) : ''
+    ].filter(Boolean).join('\n');
+    _setStatus('🦸 ANY HEROES: مفيش حوار كفاية للعمود الفقري — بيتم مونتاج الصور والمشاهد الصامتة بالتحليل البصري (720p Fal Vision) تلقائياً...');
+    if (typeof _updateSuperAnyheroespro3dProgress === 'function') {
+        _updateSuperAnyheroespro3dProgress(80, 'stage5', '🦸 [ANY HEROES] مونتاج بصري للصور والمشاهد الصامتة...', 'تحليل بصري 720p + ترتيب سردي + Ken Burns + توحيد ألوان + anyheroespro Master 1', {
+            task: 'المخرج البصري 720', log: 'Visual-only route: ' + (reason || 'no_dialogue_spine')
+        });
+    }
+    var env = await reg.execute('montage.fal_visual_event_director', {
+        userBrief: brief,
+        stylePreset: 'auto_tombola',
+        applyCaptions: true,
+        cloneSequence: true,
+        applyMasterProfile: 'anyheroespro_master_1'
+    }, { opId: 'any_heroes_visual_' + Date.now() });
+    return env || { ok: false, error: 'empty_result' };
+}
+
 // 🎓 After every SUPER anyheroespro montage: ask for the user's verdict (مونتاج مبدع / غير مقبول) BEFORE learning anything.
 function _requestSuperAnyheroesproMontageReview() {
     try {
@@ -6215,7 +6302,32 @@ function _initSuperAnyheroespro() {
                 captions = _resolveValidSourceFallbackCaptions();
             }
 
-            var sbDualModeEl = document.getElementById('superAnyheroesproDualEngineMode');
+            // 🧭 Mode #10: understand the MATERIAL first (silent photos/B-roll vs. talking footage vs. both).
+            if (_getSuperAnyheroesproWorkflowMode() === 'any_heroes_super_pro') {
+                var knownWords = -1;
+                if (captions && captions.length) {
+                    knownWords = 0;
+                    captions.forEach(function (c) { knownWords += String((c && (c.text || c.word)) || '').split(/\s+/).filter(Boolean).length; });
+                }
+                var material = null;
+                try { material = await _anyheroesproReadTimelineMaterial(knownWords); } catch (_) {}
+                _state.anyHeroesMaterial = material;
+                if (material) {
+                    var matLabel = material.route === 'visual_only' ? 'صور ومشاهد صامتة فقط' : (material.route === 'dialogue_plus_visuals' ? 'حوار + صور/مشاهد صامتة' : 'حوار فقط');
+                    _setStatus('🧭 ANY HEROES حلّل الماتريال: ' + matLabel + ' (' + material.talkingVideos + ' فيديو بكلام، ' + material.silentVideos + ' فيديو صامت، ' + material.photos + ' صورة)');
+                    console.log('[ANY HEROES] material:', material);
+                    if (material.route === 'visual_only') {
+                        var envV = await _runAnyHeroesVisualOnlyMontage('material_visual_only');
+                        var rV = (envV && envV.result) || {};
+                        var msgV = (envV && envV.ok)
+                            ? ('🦸✅ ANY HEROES (مونتاج بصري): ' + (rV.placedV1Count || 0) + ' لقطة/صورة على V1 + ' + (rV.placedV2BrollCount || 0) + ' على V2 بحركة احترافية' + (rV.appliedMasterProfile ? ' + anyheroespro Master 1' : '') + ' — سيكونس: ' + (rV.sequenceName || ''))
+                            : ('⚠️ ANY HEROES المونتاج البصري فشل: ' + ((envV && (envV.error || envV.message)) || 'غير معروف'));
+                        _setStatus(msgV, (envV && envV.ok) ? 'success' : 'error');
+                        _finishSuperAnyheroespro3dProgress(msgV);
+                        return;
+                    }
+                }
+            }
             var sbDualModeVal = sbDualModeEl ? sbDualModeEl.value : 'scribe_v2_plus_secondary';
             var sbSecEngineId = (window.AnyheroesproMultiEngineAsr && typeof window.AnyheroesproMultiEngineAsr.resolveSecondaryEngineFromDualMode === 'function')
                 ? window.AnyheroesproMultiEngineAsr.resolveSecondaryEngineFromDualMode(sbDualModeVal)
@@ -6925,6 +7037,23 @@ function _initSuperAnyheroespro() {
 
     function _executeCutWithPlan(plan, onCutSuccess) {
         if (window._anyheroesproAbortRequested) return;
+        if (_anyHeroesNeedsVisualOnlyRoute(plan, (plan && plan.refined_captions) || _state.currentCaptions || [])) {
+            _runAnyHeroesVisualOnlyMontage((!plan || !plan.sequence_plan || plan.sequence_plan.length === 0) ? 'empty_dialogue_spine' : 'too_little_dialogue').then(function (env) {
+                var r = (env && env.result) || {};
+                if (env && env.ok) {
+                    var msg = '🦸✅ ANY HEROES: تم مونتاج ' + (r.placedV1Count || 0) + ' لقطة/صورة على V1 و' + (r.placedV2BrollCount || 0) + ' على V2 بحركة احترافية (' + (r.appliedStyleNameAr || r.appliedStyleId || '') + ')' + (r.appliedMasterProfile ? ' + anyheroespro Master 1' : '') + ' على سيكونس جديدة: ' + (r.sequenceName || '');
+                    _setStatus(msg, 'success');
+                    if (typeof _finishSuperAnyheroespro3dProgress === 'function') _finishSuperAnyheroespro3dProgress(msg);
+                } else {
+                    var em = '⚠️ ANY HEROES (مونتاج الصور والمشاهد الصامتة) فشل: ' + ((env && (env.error || env.message)) || 'غير معروف');
+                    _setStatus(em, 'error');
+                    if (typeof _finishSuperAnyheroespro3dProgress === 'function') _finishSuperAnyheroespro3dProgress(em);
+                }
+            }).catch(function (e) {
+                _setStatus('⚠️ ANY HEROES visual route error: ' + (e && e.message ? e.message : e), 'error');
+            });
+            return;
+        }
         if (!plan || !plan.sequence_plan || plan.sequence_plan.length === 0) {
             _setStatus('⚠️ مخطط التقطيع غير متوفر أو فارغ', 'error');
             alert('⚠️ مخطط التقطيع فارغ. يرجى الضغط على زر (1. تحليل السرد الدرامي) أولاً.');
@@ -7325,7 +7454,32 @@ function _initSuperAnyheroespro() {
                 captions = _resolveValidSourceFallbackCaptions();
             }
 
-            var sbDualModeEl = document.getElementById('superAnyheroesproDualEngineMode');
+            // 🧭 Mode #10: understand the MATERIAL first (silent photos/B-roll vs. talking footage vs. both).
+            if (_getSuperAnyheroesproWorkflowMode() === 'any_heroes_super_pro') {
+                var knownWords = -1;
+                if (captions && captions.length) {
+                    knownWords = 0;
+                    captions.forEach(function (c) { knownWords += String((c && (c.text || c.word)) || '').split(/\s+/).filter(Boolean).length; });
+                }
+                var material = null;
+                try { material = await _anyheroesproReadTimelineMaterial(knownWords); } catch (_) {}
+                _state.anyHeroesMaterial = material;
+                if (material) {
+                    var matLabel = material.route === 'visual_only' ? 'صور ومشاهد صامتة فقط' : (material.route === 'dialogue_plus_visuals' ? 'حوار + صور/مشاهد صامتة' : 'حوار فقط');
+                    _setStatus('🧭 ANY HEROES حلّل الماتريال: ' + matLabel + ' (' + material.talkingVideos + ' فيديو بكلام، ' + material.silentVideos + ' فيديو صامت، ' + material.photos + ' صورة)');
+                    console.log('[ANY HEROES] material:', material);
+                    if (material.route === 'visual_only') {
+                        var envV = await _runAnyHeroesVisualOnlyMontage('material_visual_only');
+                        var rV = (envV && envV.result) || {};
+                        var msgV = (envV && envV.ok)
+                            ? ('🦸✅ ANY HEROES (مونتاج بصري): ' + (rV.placedV1Count || 0) + ' لقطة/صورة على V1 + ' + (rV.placedV2BrollCount || 0) + ' على V2 بحركة احترافية' + (rV.appliedMasterProfile ? ' + anyheroespro Master 1' : '') + ' — سيكونس: ' + (rV.sequenceName || ''))
+                            : ('⚠️ ANY HEROES المونتاج البصري فشل: ' + ((envV && (envV.error || envV.message)) || 'غير معروف'));
+                        _setStatus(msgV, (envV && envV.ok) ? 'success' : 'error');
+                        _finishSuperAnyheroespro3dProgress(msgV);
+                        return;
+                    }
+                }
+            }
             var sbDualModeVal = sbDualModeEl ? sbDualModeEl.value : 'scribe_v2_plus_secondary';
             var sbSecEngineId = (window.AnyheroesproMultiEngineAsr && typeof window.AnyheroesproMultiEngineAsr.resolveSecondaryEngineFromDualMode === 'function')
                 ? window.AnyheroesproMultiEngineAsr.resolveSecondaryEngineFromDualMode(sbDualModeVal)
@@ -7769,6 +7923,16 @@ function _initSuperAnyheroespro() {
                         }
                     } catch (heroesErr) {
                         console.warn('[ANY HEROES] visual layer warning:', heroesErr);
+                    }
+                    // 🎨 Unified colour & lighting across speaker clips + photos/B-roll (user review Rmxogh2hwivts)
+                    if (typeof window.anyheroesproUnifyColorOnTimeline === 'function') {
+                        try {
+                            _setStatus('🎨 ANY HEROES: توحيد الألوان والإضاءة بين الفيديو والصور على لقطة مرجعية...');
+                            var colorRes = await window.anyheroesproUnifyColorOnTimeline({ targetSequenceName: (cutParsed && cutParsed.clonedSequenceName) || undefined });
+                            console.log('[ANY HEROES] Color unify:', colorRes);
+                        } catch (colorErr) {
+                            console.warn('[ANY HEROES] color unify warning:', colorErr);
+                        }
                     }
                 }
                 if (window._anyheroesproAbortRequested) return;
@@ -9242,6 +9406,47 @@ setTimeout(function () {
 // ═══════════════════════════════════════════════════════════════════════════
 // anyheroespro overrides (appended to main.js by scripts/port-from-source.mjs)
 // ═══════════════════════════════════════════════════════════════════════════
+
+// Bundled sound library: seed ~/.anyheroespro/earshot/takes/crisp from <ext>/assets/earshot/crisp
+// (Earshot "crisp" kit + mastered Openverse one-shots) so Super / Master 1 / Master 2 always have
+// their caption-aware SFX on the timeline. Existing user files are never overwritten.
+(function _ahpSeedSoundLibrary() {
+    try {
+        var fs = require('fs'), path = require('path'), os = require('os');
+        var ext = '';
+        try { ext = decodeURI(String(new CSInterface().getSystemPath('extension') || '')).replace(/^file:\/{2,3}/i, ''); } catch (_) {}
+        if (!ext) return;
+        var src = path.join(ext, 'assets', 'earshot', 'crisp');
+        if (!fs.existsSync(path.join(src, 'kit.lock.json'))) return;
+        var dst = path.join(os.homedir(), '.anyheroespro', 'earshot', 'takes', 'crisp');
+        var copyDir = function (s, d) {
+            fs.mkdirSync(d, { recursive: true });
+            fs.readdirSync(s).forEach(function (n) {
+                var sp = path.join(s, n), dp = path.join(d, n);
+                if (fs.statSync(sp).isDirectory()) return copyDir(sp, dp);
+                if (n === 'openverse_index.json') return;
+                if (!fs.existsSync(dp)) fs.copyFileSync(sp, dp);
+            });
+        };
+        copyDir(src, dst);
+        // Openverse index: bundled entries carry a relative "file"; the engine expects an absolute wavPath.
+        var bIdxPath = path.join(src, 'openverse', 'openverse_index.json');
+        var uIdxPath = path.join(dst, 'openverse', 'openverse_index.json');
+        if (fs.existsSync(bIdxPath)) {
+            var bIdx = JSON.parse(fs.readFileSync(bIdxPath, 'utf8') || '{}');
+            var uIdx = fs.existsSync(uIdxPath) ? (JSON.parse(fs.readFileSync(uIdxPath, 'utf8') || '{}') || {}) : {};
+            var changed = false;
+            Object.keys(bIdx).forEach(function (k) {
+                var cur = uIdx[k];
+                if (cur && cur.wavPath && fs.existsSync(cur.wavPath)) return;
+                var e = Object.assign({}, bIdx[k]);
+                e.wavPath = path.join(dst, 'openverse', e.file || (k + '.wav')).replace(/\\/g, '/');
+                uIdx[k] = e; changed = true;
+            });
+            if (changed) fs.writeFileSync(uIdxPath, JSON.stringify(uIdx, null, 2), 'utf8');
+        }
+    } catch (e) { console.warn('[anyheroespro] sound library seed:', e); }
+})();
 
 // The external chat panel is not part of anyheroespro: keep the call sites working as a no-op.
 window.syncCaptionsToAnyheroesproChat = function () { return Promise.resolve({ skipped: true }); };

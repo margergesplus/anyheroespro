@@ -4297,9 +4297,25 @@
      * Uses the user's saved Add Captions settings. Never alerts. Resolves { success, count, movCount, ms, insert }.
      * opts.targetSequenceName: abort (no timeline change) unless that sequence is the active one.
      */
+    // 🎯 Before ANY render: lock captions to the timeline as it is NOW (user may have deleted/trimmed clips after the montage).
+    async function _realignChunksToEditedTimelineBeforeRender(targetSequenceName) {
+        if (typeof window.anyheroesproRealignCaptionsToEditedTimeline !== 'function') return null;
+        try {
+            var rr = await window.anyheroesproRealignCaptionsToEditedTimeline({ targetSequenceName: targetSequenceName || undefined, realignChunks: true, reason: 'add_captions_render' });
+            if (rr && rr.success && rr.changed) {
+                try { renderCaptionsPreview(); renderTranscriptEditor(); } catch (_) {}
+            }
+            return rr;
+        } catch (eRe) {
+            console.warn('[AddCaptions] realign before render failed:', eRe);
+            return null;
+        }
+    }
+
     async function renderAndInsertStyledCaptionsHeadless(opts) {
         opts = opts || {};
         var t0 = Date.now();
+        var realignInfo = (opts.skipRealign === true) ? null : await _realignChunksToEditedTimelineBeforeRender(opts.targetSequenceName);
         var chunks = (window.g_captions_styled.editedCaptions && window.g_captions_styled.editedCaptions.chunks) || [];
         if (!chunks.length) return { success: false, error: 'no_caption_chunks' };
         var cs = new CSInterface();
@@ -4335,7 +4351,7 @@
         var insRaw = await ev('insertCaptionClipsBatch("' + binName + '", ' + JSON.stringify(JSON.stringify(built.clipsData)) + ')', opts.insertTimeoutMs || 600000);
         var ins = null; try { ins = JSON.parse(insRaw); } catch (_) {}
         try { updateCaptionsTempSizeUI(); } catch (_) {}
-        return { success: !!(ins && ins.success), count: built.clipsData.length, movCount: built.movCount, workers: built.concurrencyUsed, ms: Date.now() - t0, insert: ins || insRaw, exportDir: exportDir, params: { font_size: params.font_size, font_weight: params.font_weight, word_spacing: params.font_word_spacing, shadow: params.shadow, arabic_font: params.arabic_font } };
+        return { success: !!(ins && ins.success), count: built.clipsData.length, movCount: built.movCount, workers: built.concurrencyUsed, ms: Date.now() - t0, insert: ins || insRaw, exportDir: exportDir, realign: realignInfo ? { changed: realignInfo.changed, dropped: (realignInfo.dropped || []).length, segments: realignInfo.stats && realignInfo.stats.segments, skipped: realignInfo.skipped ? realignInfo.reason : undefined } : null, params: { font_size: params.font_size, font_weight: params.font_weight, word_spacing: params.font_word_spacing, shadow: params.shadow, arabic_font: params.arabic_font } };
     }
 
     if (typeof window !== 'undefined' && window.g_captions_styled) {
@@ -4355,7 +4371,13 @@
 
         var $btn = $('#button-add-captions-graphics-go');
         var originalText = $btn.text();
-        $btn.text('⏳ جاري إنشاء الكابشن المتحرك وتطبيقه على التايم لاين...').prop('disabled', true);
+        $btn.text('🎯 مطابقة الكابشن مع التايم لاين بعد تعديلاتك...').prop('disabled', true);
+        var realignManual = await _realignChunksToEditedTimelineBeforeRender('');
+        if (realignManual && realignManual.success && realignManual.changed) {
+            console.log('[AddCaptions] realigned to edited timeline:', realignManual.stats && realignManual.stats.segments, 'dropped', (realignManual.dropped || []).length);
+        }
+        chunks = window.g_captions_styled.editedCaptions.chunks || chunks;
+        $btn.text('⏳ جاري إنشاء الكابشن المتحرك وتطبيقه على التايم لاين...');
 
         try {
             var params = getCaptionRenderParams();

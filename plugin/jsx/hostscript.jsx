@@ -14472,3 +14472,68 @@ function anyheroesproPlaceHeroesOverlaysOnV2FromFile(planPath) {
         return JSON.stringify({ success: false, error: String(e), line: e.line });
     }
 }
+
+// 🎨 anyheroespro Color Unify (review Rmxogh2hwivts): apply per-clip Lumetri from a plan file. Sequence-guarded; only adds/sets
+// Lumetri Color on the listed clips (matched by track + start). Never removes or moves clips.
+function anyheroesproApplyColorUnifyFromFile(planPath) {
+    try {
+        var f = new File(planPath);
+        if (!f.exists) return JSON.stringify({ success: false, error: "plan file missing" });
+        f.encoding = "UTF-8"; f.open("r"); var txt = f.read(); f.close();
+        var plan = JSON.parse(txt);
+        var seq = app.project.activeSequence;
+        if (!seq) return JSON.stringify({ success: false, error: "no active sequence" });
+        if (plan.sequenceId && String(seq.sequenceID) !== String(plan.sequenceId)) {
+            return JSON.stringify({ success: false, error: "active sequence mismatch", active: seq.name, expected: plan.sequenceName });
+        }
+        app.enableQE();
+        var qeSeq = qe.project.getActiveSequence();
+        var lumFx = null;
+        try { lumFx = qe.project.getVideoEffectByName("Lumetri Color"); } catch (eLf) {}
+        var matchers = [
+            { key: "temperature", names: ["Temperature", "درجة الحرارة"] }, { key: "tint", names: ["Tint", "الصبغة"] },
+            { key: "exposure", names: ["Exposure", "التعريض"] }, { key: "contrast", names: ["Contrast", "التباين"] },
+            { key: "highlights", names: ["Highlights", "الإضاءات"] }, { key: "shadows", names: ["Shadows", "الظلال"] },
+            { key: "saturation", names: ["Saturation", "التشبع"] }
+        ];
+        var applied = 0, skipped = [];
+        var items = plan.items || [];
+        for (var i = 0; i < items.length; i++) {
+            var it = items[i];
+            var tr = seq.videoTracks[it.track];
+            if (!tr) { skipped.push("track" + it.track); continue; }
+            var clip = null, clipIdx = -1;
+            for (var c = 0; c < tr.clips.numItems; c++) {
+                if (Math.abs(tr.clips[c].start.seconds - Number(it.start)) < 0.02) { clip = tr.clips[c]; clipIdx = c; break; }
+            }
+            if (!clip) { skipped.push("nf@" + it.start); continue; }
+            var lumComp = _anyheroesproFindComponent(clip, "Lumetri", "Lumetri");
+            if (!lumComp && lumFx && qeSeq) {
+                var qeTr = qeSeq.getVideoTrackAt(it.track);
+                var qIt = _anyheroesproFindMatchingQeClip(qeTr, clip, clipIdx);
+                if (qIt && typeof qIt.addVideoEffect === "function") { try { qIt.addVideoEffect(lumFx); } catch (eAdd) {} }
+                lumComp = _anyheroesproFindComponent(clip, "Lumetri", "Lumetri");
+            }
+            if (!lumComp || !lumComp.properties) { skipped.push("nolum@" + it.start); continue; }
+            var L = it.lumetri || {};
+            var setAny = false;
+            for (var m = 0; m < matchers.length; m++) {
+                var sp = matchers[m];
+                if (L[sp.key] === undefined || L[sp.key] === null || isNaN(Number(L[sp.key]))) continue;
+                for (var p = 0; p < lumComp.properties.numItems; p++) {
+                    var pr = lumComp.properties[p];
+                    var dn = String(pr.displayName || "");
+                    var hit = false;
+                    for (var n = 0; n < sp.names.length; n++) { if (dn === sp.names[n]) { hit = true; break; } }
+                    if (!hit) continue;
+                    try { pr.setValue(Number(L[sp.key]), true); setAny = true; } catch (eS) {}
+                    break;
+                }
+            }
+            if (setAny) applied++;
+        }
+        return JSON.stringify({ success: applied > 0, applied: applied, planned: items.length, skipped: skipped.slice(0, 10) });
+    } catch (e) {
+        return JSON.stringify({ success: false, error: String(e), line: e.line });
+    }
+}

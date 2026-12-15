@@ -131,7 +131,7 @@ const JS_KEEP = [
   'bebo-clean-enhance-voice.js', 'bebo-earshot-sfx.js', 'main.js', 'bebo-live-caption-studio.js', 'CSInterface.js',
 ];
 const CSS_KEEP = ['style.css', 'addCaptions.css', 'bebo-live-caption-studio.css'];
-const ASSET_DIRS = ['images', 'safe-zones', 'videos', 'sfx', 'remotion_sfx'];
+const ASSET_DIRS = ['images', 'safe-zones', 'videos', 'remotion_sfx']; // sfx + earshot come clean from plugin-src
 const ASSET_FILES = ['js/jquery-2.0.3.min.js', 'js/select2.full.js', 'js/pickr.min.js'];
 const TEXT_EXT = new Set(['.js', '.jsx', '.css', '.html', '.json', '.md', '.mjs', '.py', '.xml', '.txt', '.svg']);
 
@@ -204,6 +204,17 @@ for (const f of ASSET_FILES) { mkdirSync(join(OUT, 'assets/js'), { recursive: tr
   writeFileSync(p, JSON.stringify(cat, null, 2));
 }
 for (const f of readdirSync(join(SHELL, 'assets'))) copyFileSync(join(SHELL, 'assets', f), join(OUT, 'assets', f));
+// sound library (metadata-stripped, no website names): hook/keyword SFX + Earshot crisp kit + Openverse one-shots
+function copyShellTree(srcAbs, dstRel) {
+  for (const name of readdirSync(srcAbs)) {
+    const sp = join(srcAbs, name);
+    if (statSync(sp).isDirectory()) { copyShellTree(sp, join(dstRel, name)); continue; }
+    mkdirSync(join(OUT, dstRel), { recursive: true });
+    copyFileSync(sp, join(OUT, dstRel, name));
+  }
+}
+copyShellTree(join(SHELL, 'sfx'), 'assets/sfx');
+copyShellTree(join(SHELL, 'earshot'), 'assets/earshot');
 mkdirSync(join(OUT, 'keys'), { recursive: true });
 for (const f of readdirSync(join(SHELL, 'keys'))) copyFileSync(join(SHELL, 'keys', f), join(OUT, 'keys', f));
 // clean-voice backend (no node_modules — installed by scripts/install.*)

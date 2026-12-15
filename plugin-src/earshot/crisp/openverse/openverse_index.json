@@ -1,0 +1,41 @@
+{
+  "scene_number_pop": {
+    "slug": "scene_number_pop",
+    "query": "pop click sound effect",
+    "file": "scene_number_pop.wav",
+    "openverseId": "bb937bd7-8419-46ab-82fb-c39c16ca3722",
+    "openverseCreator": "waveplaySFX",
+    "openverseLicense": "cc0",
+    "dur_s": 0.85,
+    "onset_s": 0.02,
+    "peak_s": 0.22,
+    "end_s": 0.7999999999999999,
+    "lufs_i": -16.5
+  },
+  "scene_hook_hit": {
+    "slug": "scene_hook_hit",
+    "query": "cinematic impact hit",
+    "file": "scene_hook_hit.wav",
+    "openverseId": "4eefa3d1-d85b-422a-91dc-3ae12ee26d03",
+    "openverseCreator": "MeijstroAudio",
+    "openverseLicense": "by",
+    "dur_s": 1.35,
+    "onset_s": 0.02,
+    "peak_s": 0.22,
+    "end_s": 1.3,
+    "lufs_i": -16.5
+  },
+  "scene_transition_whoosh": {
+    "slug": "scene_transition_whoosh",
+    "query": "whoosh transition sound",
+    "file": "scene_transition_whoosh.wav",
+    "openverseId": "210a2965-2408-40d4-a1fc-97caed05f251",
+    "openverseCreator": "chriskalos",
+    "openverseLicense": "cc0",
+    "dur_s": 1.1,
+    "onset_s": 0.02,
+    "peak_s": 0.22,
+    "end_s": 1.05,
+    "lufs_i": -16.5
+  }
+}
