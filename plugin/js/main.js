@@ -6328,6 +6328,7 @@ function _initSuperAnyheroespro() {
                     }
                 }
             }
+            var sbDualModeEl = document.getElementById('superAnyheroesproDualEngineMode');
             var sbDualModeVal = sbDualModeEl ? sbDualModeEl.value : 'scribe_v2_plus_secondary';
             var sbSecEngineId = (window.AnyheroesproMultiEngineAsr && typeof window.AnyheroesproMultiEngineAsr.resolveSecondaryEngineFromDualMode === 'function')
                 ? window.AnyheroesproMultiEngineAsr.resolveSecondaryEngineFromDualMode(sbDualModeVal)
@@ -7480,6 +7481,7 @@ function _initSuperAnyheroespro() {
                     }
                 }
             }
+            var sbDualModeEl = document.getElementById('superAnyheroesproDualEngineMode');
             var sbDualModeVal = sbDualModeEl ? sbDualModeEl.value : 'scribe_v2_plus_secondary';
             var sbSecEngineId = (window.AnyheroesproMultiEngineAsr && typeof window.AnyheroesproMultiEngineAsr.resolveSecondaryEngineFromDualMode === 'function')
                 ? window.AnyheroesproMultiEngineAsr.resolveSecondaryEngineFromDualMode(sbDualModeVal)

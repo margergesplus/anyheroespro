@@ -98,6 +98,9 @@ const JS_PATCHES = {
     [/var baseDir = '';/, `var baseDir = ${HOME_DIR}, 'marketing_packs');`],
     [/var dTempDir = '';/, "var dTempDir = require('os').tmpdir();"],
     ["iframe.getAttribute('data-src') || 'plugins_ae/legacychatstudio/panel.html'", "iframe.getAttribute('data-src') || ''"],
+    // upstream (2026-12-15) dropped the declaration when it added the material-routing block → "sbDualModeEl is not defined"
+    [/(\n(\s*))var sbDualModeVal = sbDualModeEl \? /g,
+      (m, nl, ind) => `${nl}var sbDualModeEl = document.getElementById('superAnyheroesproDualEngineMode');${nl}var sbDualModeVal = sbDualModeEl ? `, 2],
   ],
   'gemini.js': [
     [/path\.join\(appData, 'LegacyChatStudio', 'settings\.json'\)/g, "''", 3],

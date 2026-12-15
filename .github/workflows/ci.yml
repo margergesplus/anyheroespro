@@ -46,6 +46,10 @@ jobs:
         run: node --test scripts/test-engine-failover.cjs
       - name: Sound library resolves
         run: node scripts/check-sound-library.cjs plugin
+      - name: No undeclared element/value variables (regression guard for "is not defined")
+        run: |
+          out=$(node scripts/check-undeclared.cjs plugin/js)
+          if [ -n "$out" ]; then echo "$out"; exit 1; fi
       - name: Keys folder holds no keys
         run: |
           extra=$(git ls-files plugin/keys | grep -v -E 'README.md|keys.example.txt' || true)
