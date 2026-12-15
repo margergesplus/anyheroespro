@@ -61,7 +61,7 @@ The code block loads CSS/JS/images from `cdn.jsdelivr.net/gh/margergesplus/anyhe
 `Invoke-WebRequest https://purge.jsdelivr.net/gh/margergesplus/anyheroespro@main/squarespace/ahp.css`).
 Re-paste `code-block.html` only when the page **structure** changes.
 
-A free mirror is always live at https://margergesplus.github.io/anyheroespro/ (GitHub Pages).
+A free mirror is always live at https://margergesplus.com (GitHub Pages).
 
 ## 5 · Contact form
 

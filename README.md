@@ -115,7 +115,7 @@ Restart Premiere Pro → **Window → Extensions → anyheroespro**. Full walkth
 
 <div align="center"><a href="https://margergesplus.com"><img src="media/site-en.jpg" width="100%" alt="anyheroespro website"></a></div>
 
-Bilingual (EN / AR) site on **margergesplus.com** (Squarespace) with a live mirror on [GitHub Pages](https://margergesplus.github.io/anyheroespro/). Source in [`website/`](website), embed package in [`squarespace/`](squarespace) — see [docs/SQUARESPACE.md](docs/SQUARESPACE.md).
+Bilingual (EN / AR) site on **margergesplus.com** (Squarespace) with a live mirror on [GitHub Pages](https://margergesplus.com). Source in [`website/`](website), embed package in [`squarespace/`](squarespace) — see [docs/SQUARESPACE.md](docs/SQUARESPACE.md).
 
 ## 🧱 Repository
 
