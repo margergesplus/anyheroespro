@@ -40,7 +40,7 @@
 
 ### Option 1 — Release zip (easiest)
 
-1. Download **`anyheroespro-v1.1.0.zip`** from [Releases](https://github.com/margergesplus/anyheroespro/releases/latest).
+1. Download **`anyheroespro-v1.2.0.zip`** from [Releases](https://github.com/margergesplus/anyheroespro/releases/latest).
 2. Unzip anywhere.
 3. **Windows:** right-click `install.ps1` → *Run with PowerShell*.
    **macOS:** open Terminal in the folder → `bash install.sh`.

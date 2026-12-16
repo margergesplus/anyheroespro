@@ -34,7 +34,7 @@
 
 ## 2. التثبيت
 
-1. نزّل **`anyheroespro-v1.1.0.zip`** من [Releases](https://github.com/margergesplus/anyheroespro/releases/latest) وفكّه.
+1. نزّل **`anyheroespro-v1.2.0.zip`** من [Releases](https://github.com/margergesplus/anyheroespro/releases/latest) وفكّه.
 2. **ويندوز:** كليك يمين على `install.ps1` ← *Run with PowerShell*.
    **ماك:** افتح Terminal في الفولدر واكتب `bash install.sh`.
 3. اقفل Premiere وافتحه ← **Window ← Extensions ← anyheroespro**.
