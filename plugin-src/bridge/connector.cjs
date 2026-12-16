@@ -33,7 +33,7 @@ exports.attach=function attach(win,cs){
   const prefs={get(k){try{return storage.getItem(prefix+k)||local[k];}catch(_){return local[k];}},
     set(k,v){local[k]=v;try{storage.setItem(prefix+k,v);}catch(_){}}};
   if(!prefs.get('dir'))prefs.set('dir',defaultDir());
-  let controller,validated='',lastStop=0;
+  let controller,validated='';
   const transport=createTransport(cs,win,(message,level)=>{
     controller.record(level==='cmd'?'request':level==='ok'?'reply':'failed');
   });
@@ -41,21 +41,13 @@ exports.attach=function attach(win,cs){
     const list=cs.getExtensions(known);
     return list.some(item=>known.indexOf(item.id)!==-1 && item.isActive===true);
   }
-  function recent(dir){
-    try{
-      const file=path.join(dir,'bridge-heartbeat.json');
-      const stat=fs.lstatSync(file);
-      if(!stat.isFile()||stat.size>1024)throw Error('Invalid connector heartbeat');
-      return stat.mtimeMs>lastStop && Date.now()-stat.mtimeMs<3500 && JSON.parse(fs.readFileSync(file,'utf8')).state==='running';
-    }catch(e){if(e.code!=='ENOENT')throw e;return false;}
-  }
   const adapter={
     probe:()=>probe(cs),
     other(dir){
       if(otherPanel())return true;
       if(!path.isAbsolute(dir)||/^[/\\]{2}/.test(dir)||path.resolve(dir)===path.parse(dir).root)throw Error('Local directory required');
       validated=transport.validate(dir);
-      return recent(validated);
+      return transport.occupied(validated);
     },
     start(dir){
       if(!validated||path.resolve(dir)!==validated)return false;
@@ -63,14 +55,17 @@ exports.attach=function attach(win,cs){
       if(fs.readdirSync(validated).some(n=>/^cmd_.*\.jsx$/i.test(n)))return false;
       return transport.start(validated);
     },
-    stop(){transport.stop();lastStop=Date.now()+1;},
+    stop(){transport.stop();},
     read:()=>transport.read()
   };
   controller=create(adapter,prefs);
+  let nextCheck=0;
   const interval=win.setInterval(()=>{
-    if(!controller.snapshot().owned)return;
-    controller.refresh();
-    try{if(otherPanel()){controller.stop();controller.record('external');}}catch(_){controller.stop();controller.record('host');}
+    const state=controller.refresh();
+    if(!state.owned)return;
+    try { if(otherPanel()){controller.yieldListener();return;} }
+    catch(_){controller.stop();controller.record('host');return;}
+    if(Date.now()>=nextCheck){nextCheck=Date.now()+12000;controller.monitor();}
   },2500);
   win.addEventListener('unload',()=>{win.clearInterval(interval);controller.dispose();});
   return controller;

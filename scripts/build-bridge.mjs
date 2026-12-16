@@ -37,14 +37,39 @@ async function vendor(dir){
   // Exclude panel chrome, automatic startup, updater and device-specific defaults.
   const code=read(join(dir,'cep-plugin','main.js'),'utf8').replace(/\r\n/g,'\n');
   function part(a,b){const i=code.indexOf(a),j=code.indexOf(b,i+1);if(i<0||j<=i) throw Error('Connector source layout changed: '+a);return code.slice(i,j);}
-  const transport=`// Adapted from premiere-pro-mcp 1.32.0 cep-plugin/main.js (MIT, see LICENSE).\nmodule.exports = function createTransport(cs, window, log) {\nvar MCPPanelCommands = require('./panel-commands.cjs');\nvar MCPBridgeDirectorySecurity = require('./bridge-directory-security.cjs');\nvar document = { getElementById: function () { return null; } };\n`+part('var bridgeRunning','// ---- Logging')+part('function nodeRequire','function defaultBridgeDirectory')+part('function ensureDir','// ---- Bridge Control')+`
+  const transport=`// Adapted from premiere-pro-mcp 1.32.0 cep-plugin/main.js (MIT, see LICENSE).\nmodule.exports = function createTransport(cs, window, log) {\nvar MCPPanelCommands = require('./panel-commands.cjs');\nvar MCPBridgeDirectorySecurity = require('./bridge-directory-security.cjs');\nvar document = { getElementById: function () { return null; } };\n`+part('var bridgeRunning','// ---- Logging')+part('function nodeRequire','function defaultBridgeDirectory')+part('function ensureDir','// ---- Bridge Control')
+    .replace('protocolVersion: 1,','protocolVersion: 1, listener: ENGINE_ID,')
+    .replace('if (!tempDir) return;', 'if (!tempDir || conflict || (published && !ownsHeartbeat())) return;')
+    .replace('fs.renameSync(stagedPath, heartbeatPath);','fs.renameSync(stagedPath, heartbeatPath); published = true;')
+    .replace('if (bridgeStopRequested()) return;', 'if (bridgeStopRequested() || !ownsHeartbeat()) return;')+`
+// Match the owner per folder. A foreign writer wins, even during a reconnect.
+var conflict = false, published = false;
+function heartbeat(dir) {
+  try {
+    var file = path.join(dir, 'bridge-heartbeat.json');
+    var stat = fs.lstatSync(file);
+    if (!stat.isFile() || stat.size > 4096) throw Error('Invalid connector heartbeat');
+    var value = JSON.parse(fs.readFileSync(file, 'utf8'));
+    return {listener:value.listener, live:value.state==='running' && Date.now()-stat.mtimeMs<3500};
+  } catch(e) { if(e.code==='ENOENT')return {};throw e; }
+}
+function ownsHeartbeat() {
+  if (conflict) return false;
+  try { conflict = heartbeat(tempDir).listener !== ENGINE_ID; }
+  catch (_) { conflict = true; }
+  return !conflict;
+}
 return {
   validate: ensureDir,
+  occupied: function(dir) { return heartbeat(dir).live; },
   start: function (dir) {
+    if (bridgeRunning || commandInFlight || heartbeat(dir).live) return false;
     tempDir = dir;
-    if (bridgeRunning || commandInFlight || bridgeStopRequested()) return false;
+    if (bridgeStopRequested()) return false;
+    conflict = false; published = false;
     bridgeRunning = true;
     startBridgeHeartbeat();
+    if (!published || !ownsHeartbeat()) { bridgeRunning=false; stopBridgeHeartbeat();return false; }
     pollInterval = setInterval(function () { if (bridgeRunning) processCommands(); }, POLL_MS);
     return true;
   },
@@ -53,13 +78,17 @@ return {
     clearInterval(pollInterval);
     pollInterval = null;
     stopBridgeHeartbeat();
-    // Leave other panels and their saved stop state alone. Heartbeat ages out naturally.
+    if (published && ownsHeartbeat()) writeBridgeHeartbeat();
+    published = false;
   },
   read: function () {
-    return {count:commandCount, queued:bridgeRunning ? listCommandFiles().length : 0, busy:commandInFlight, stopped:bridgeStopRequested()};
+    return {count:commandCount, queued:bridgeRunning ? listCommandFiles().length : 0, busy:commandInFlight, stopped:bridgeStopRequested(), conflict:bridgeRunning && !ownsHeartbeat()};
   }
 };
 };\n`;
+  for(const marker of ['listener: ENGINE_ID','bridgeStopRequested() || !ownsHeartbeat()', 'published = true;', 'published && !ownsHeartbeat()']){
+    if(!transport.includes(marker))throw Error('Ownership patch did not apply: '+marker);
+  }
   write(join(src,'transport.cjs'),transport);
   console.log(version,report.byStatus);
 }

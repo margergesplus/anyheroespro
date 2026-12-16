@@ -28,7 +28,7 @@
         checked:['تم فحص Premiere','Premiere checked'],failed:['تعذّر تنفيذ أمر','Command failed'],reply:['تم استلام نتيجة','Result received'],request:['استقبال أمر','Command received'],
         busy:['جارٍ تنفيذ أمر','Command in progress'],preset:['تم تجهيز إعدادات محلية','Local settings prepared'], missing:['افتح مشروعًا وسيكوانس ثم أعد الفحص.','Open a project and a sequence, then check again.']
     };
-    var lang = 0, bridge, catalog, view, page = 0, pageSize = 15, active = 'home', timer, lastLog, lastProbe = 0, probing = false;
+    var lang = 0, bridge, catalog, view, page = 0, pageSize = 15, active = 'home', timer, lastLog, probing = false;
     var text = function (key) {return (labels[key] || [key,key])[lang];};
     try { lang = localStorage.getItem('ahp.bridge.lang') === 'en' ? 1 : 0; } catch (_) {}
     try {
@@ -64,7 +64,7 @@
         put('brToggle',text(s.owned||s.state==='starting'?'stop':'start'));
         by('brToggle').disabled=!bridge;by('brCheck').disabled=!bridge||probing||s.state==='starting';
         by('brRetry').disabled=!bridge||s.state==='starting'||!!s.busy;
-        by('brDir').disabled=!bridge||!!s.owned||s.state==='starting';by('brAuto').disabled=!s.owned;by('brAuto').checked=!!s.auto;
+        by('brDir').disabled=!bridge||!!s.owned||s.state==='starting';by('brAuto').disabled=!s.canSetAuto;by('brAuto').checked=!!s.auto;
         by('brM1').disabled=by('brM2').disabled=!view;
         if(active==='events' && lastLog!==s.events[0]){
             lastLog=s.events[0];var list=by('brLog');list.textContent='';
@@ -98,13 +98,13 @@
     }
     async function check(){
         if(!bridge||probing)return;probing=true;render();
-        try{await bridge.diagnose();}finally{probing=false;lastProbe=Date.now();render();}
+        try{await bridge.diagnose();}finally{probing=false;render();}
     }
     function open(){
         if(modal.open)return;
         by('brDir').value=bridge?bridge.snapshot().dir:'';
         modal.showModal();translate();show('home');by('brClose').focus();
-        timer=setInterval(function(){render();if(bridge&&bridge.snapshot().owned&&Date.now()-lastProbe>12000)check();},1000);
+        timer=setInterval(render,1000);
         if(bridge && bridge.snapshot().owned)check();
     }
     modal.addEventListener('close',function(){clearInterval(timer);by('brText').value='';trigger.focus();});
@@ -131,6 +131,6 @@
     by('brM1').onclick=function(){master(1,window._getAnyheroesproMaster1Config());};
     by('brM2').onclick=function(){master(2,window._getAnyheroesproMaster2Config());};
     window.AnyheroesproBridge={master:master,open:open};
-    if(bridge){Promise.resolve(bridge.restore()).then(render,render);window.setInterval(function(){if(!modal.open && trigger.dataset.state==='running')render();},3500);}
+    if(bridge){Promise.resolve(bridge.restore()).then(render,render);window.setInterval(function(){if(!modal.open && trigger.dataset.state!==bridge.snapshot().state)render();},2500);}
     else render();
 })();

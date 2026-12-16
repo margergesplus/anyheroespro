@@ -11,20 +11,28 @@ exports.create = function create(host, prefs) {
   function snapshot() {
     return {state, fault, dir, project:context.project || '', sequence:context.sequence || '',
       count:last.count || 0, busy:!!last.busy, queued:last.queued || 0, owned,
-      auto:prefs.get('auto') === '1', events:events.slice()};
+      auto:prefs.get('auto') === '1', canSetAuto:owned || prefs.get('auto')==='1', events:events.slice()};
   }
   function refresh() {
-    if (owned) {
+    if (owned || last.busy) {
       last = host.read();
-      if (last.stopped) stop();
+      if (owned && last.conflict) yieldListener();
+      else if (owned && last.stopped) stop();
     }
     return snapshot();
   }
   function stop() {
     ++generation;
-    if (owned) host.stop();
+    if (owned) { host.stop(); last=host.read(); }
     owned = false; state = 'stopped'; fault = ''; context = {}; last.queued=0;
     prefs.set('auto','0'); record('stopped'); return snapshot();
+  }
+  function yieldListener() {
+    stop();state='external';record(state);return snapshot();
+  }
+  async function monitor() {
+    if (!owned || last.busy) return snapshot();
+    return diagnose(true);
   }
   function fail(code) {
     fault = code; state = 'error'; context = {}; record(code); return snapshot();
@@ -46,19 +54,19 @@ exports.create = function create(host, prefs) {
       prefs.set('dir',dir); record(state); return refresh();
     } catch (_) { return fail('directory'); }
   }
-  async function diagnose() {
+  async function diagnose(background) {
     if (state === 'starting') return snapshot();
     const run=++generation;
     let info;
     try {info=await host.probe();} catch (_) {return run===generation?fail('host'):snapshot();}
     if(run!==generation)return snapshot();
-    context=info;fault='';state=owned?'running':'stopped';record('checked');return refresh();
+    context=info;fault='';state=owned?'running':'stopped';if(!background)record('checked');return refresh();
   }
   async function reconnect(folder) {
     if(host.read().busy) {record('busy');return snapshot();}
     const auto = prefs.get('auto'); stop();prefs.set('auto',auto || '0');return start(folder);
   }
-  return {snapshot,refresh,start,stop,reconnect,diagnose,record,
+  return {snapshot,refresh,start,stop,reconnect,diagnose,monitor,yieldListener,record,
     restore:()=>prefs.get('auto')==='1'?start(dir,true):snapshot(),
     setAuto:on=>{prefs.set('auto',on?'1':'0');return snapshot();},
     clear:()=>{events.length=0;return snapshot();},

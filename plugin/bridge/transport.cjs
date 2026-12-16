@@ -121,7 +121,7 @@ function deleteFile(filePath) {
 // The heartbeat carries only protocol state. It is published by rename so a
 // server never observes partial JSON, and an older server can ignore it.
 function writeBridgeHeartbeat() {
-  if (!tempDir) return;
+  if (!tempDir || conflict || (published && !ownsHeartbeat())) return;
   var heartbeatPath = path.join(tempDir, "bridge-heartbeat.json");
   var stagedPath = heartbeatPath + "." + ENGINE_ID + ".staged";
   var stagedOwned = false;
@@ -129,13 +129,13 @@ function writeBridgeHeartbeat() {
     var descriptor = fs.openSync(stagedPath, "wx", 384);
     stagedOwned = true;
     try { fs.writeFileSync(descriptor, JSON.stringify({
-      protocolVersion: 1,
+      protocolVersion: 1, listener: ENGINE_ID,
       commandSchemaVersion: 1,
       receiptVersion: 1,
       state: bridgeRunning && !bridgeStopRequested() ? "running" : "waiting"
     }), "utf-8"); }
     finally { fs.closeSync(descriptor); }
-    fs.renameSync(stagedPath, heartbeatPath);
+    fs.renameSync(stagedPath, heartbeatPath); published = true;
   } catch (e) {
     if (stagedOwned) deleteFile(stagedPath);
   }
@@ -179,7 +179,7 @@ function executeScript(script, callback) {
 
 // ---- Command Processing ----
 function processCommands() {
-  if (bridgeStopRequested()) return;
+  if (bridgeStopRequested() || !ownsHeartbeat()) return;
   if (commandInFlight) return;
   var cmdFiles = listCommandFiles();
   // Premiere's scripting engine is stateful. Starting every discovered command
@@ -315,13 +315,34 @@ function processOneCommand(cmdFileName) {
 }
 
 
+// Match the owner per folder. A foreign writer wins, even during a reconnect.
+var conflict = false, published = false;
+function heartbeat(dir) {
+  try {
+    var file = path.join(dir, 'bridge-heartbeat.json');
+    var stat = fs.lstatSync(file);
+    if (!stat.isFile() || stat.size > 4096) throw Error('Invalid connector heartbeat');
+    var value = JSON.parse(fs.readFileSync(file, 'utf8'));
+    return {listener:value.listener, live:value.state==='running' && Date.now()-stat.mtimeMs<3500};
+  } catch(e) { if(e.code==='ENOENT')return {};throw e; }
+}
+function ownsHeartbeat() {
+  if (conflict) return false;
+  try { conflict = heartbeat(tempDir).listener !== ENGINE_ID; }
+  catch (_) { conflict = true; }
+  return !conflict;
+}
 return {
   validate: ensureDir,
+  occupied: function(dir) { return heartbeat(dir).live; },
   start: function (dir) {
+    if (bridgeRunning || commandInFlight || heartbeat(dir).live) return false;
     tempDir = dir;
-    if (bridgeRunning || commandInFlight || bridgeStopRequested()) return false;
+    if (bridgeStopRequested()) return false;
+    conflict = false; published = false;
     bridgeRunning = true;
     startBridgeHeartbeat();
+    if (!published || !ownsHeartbeat()) { bridgeRunning=false; stopBridgeHeartbeat();return false; }
     pollInterval = setInterval(function () { if (bridgeRunning) processCommands(); }, POLL_MS);
     return true;
   },
@@ -330,10 +351,11 @@ return {
     clearInterval(pollInterval);
     pollInterval = null;
     stopBridgeHeartbeat();
-    // Leave other panels and their saved stop state alone. Heartbeat ages out naturally.
+    if (published && ownsHeartbeat()) writeBridgeHeartbeat();
+    published = false;
   },
   read: function () {
-    return {count:commandCount, queued:bridgeRunning ? listCommandFiles().length : 0, busy:commandInFlight, stopped:bridgeStopRequested()};
+    return {count:commandCount, queued:bridgeRunning ? listCommandFiles().length : 0, busy:commandInFlight, stopped:bridgeStopRequested(), conflict:bridgeRunning && !ownsHeartbeat()};
   }
 };
 };

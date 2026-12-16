@@ -74,3 +74,37 @@ test('Actual CEP transport: private synthetic queue delivers one read-only reply
   assert.equal(JSON.parse(fs.readFileSync(path.join(dir,'res_100.json'))).success,true);tr.stop();
   fs.writeFileSync(path.join(dir,'bridge-stopped.json'),'{}');assert.equal(tr.start(dir),false);
 });
+
+test('Stopping a busy connector still picks up the final count and returns to idle',async()=>{
+  const {host,bridge}=fixture();host.read=()=>({busy:true,count:4});await bridge.start('A');
+  bridge.stop();host.read=()=>({busy:false,count:5});const state=bridge.refresh();
+  assert.equal(state.busy,false);assert.equal(state.count,5);assert.equal(state.state,'stopped');
+});
+test('Periodic host check detects a lost host while the dialog is closed, without another command',async()=>{
+  const {host,bridge}=fixture();await bridge.start('A');host.probe=async()=>{throw Error('unreachable')};
+  assert.equal(typeof bridge.monitor,'function');await bridge.monitor();
+  assert.equal(bridge.snapshot().state,'error');assert.equal(bridge.snapshot().project,'');
+  host.probe=async()=>({project:'Back'}); await bridge.monitor();assert.equal(bridge.snapshot().project,'Back');
+});
+test('Reopening after a clean unload does not mistake our old heartbeat for an active connector',t=>{
+ const dir=fs.mkdtempSync(path.join(require('os').tmpdir(),'ahp-reload-'));
+ const build=load('transport.cjs');const first=build({}, {},()=>{}), second=build({}, {},()=>{});
+ t.after(()=>{first.stop();second.stop();fs.rmSync(dir,{recursive:true,force:true});});
+ assert.ok(first.start(dir));first.stop();
+ const state=JSON.parse(fs.readFileSync(path.join(dir,'bridge-heartbeat.json'))).state;
+ assert.equal(state,'waiting');assert.ok(second.start(dir));
+});
+test('Stopping A never overrides a fresh owner in B; later foreign heartbeat yields before polling',async t=>{
+ const dir=fs.mkdtempSync(path.join(require('os').tmpdir(),'ahp-owner-'));const b=path.join(dir,'B');fs.mkdirSync(b);
+ const beat=d=>path.join(d,'bridge-heartbeat.json');const foreign=JSON.stringify({state:'running',protocolVersion:1});
+ const tr=load('transport.cjs')({}, {},()=>{});t.after(()=>{tr.stop();fs.rmSync(dir,{recursive:true,force:true});});
+ fs.writeFileSync(beat(b),foreign);assert.ok(tr.start(dir));tr.stop();
+ assert.equal(tr.start(b),false);assert.equal(fs.readFileSync(beat(b),'utf8'),foreign);
+ assert.ok(tr.start(dir));fs.writeFileSync(beat(dir),foreign);assert.equal(tr.read().conflict,true);
+ tr.stop();assert.equal(fs.readFileSync(beat(dir),'utf8'),foreign);
+});
+test('Automatic startup can be revoked even after a failed restore',async()=>{
+ const {host,bridge}=fixture();bridge.setAuto(true);host.probe=async()=>{throw Error('offline')};
+ await bridge.restore();assert.equal(bridge.snapshot().state,'error');
+ assert.equal(bridge.snapshot().canSetAuto,true);bridge.setAuto(false);assert.equal(bridge.snapshot().auto,false);
+});
