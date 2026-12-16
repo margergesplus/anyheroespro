@@ -34,7 +34,7 @@
 
 ## 2. التثبيت
 
-1. نزّل **`anyheroespro-v1.0.0.zip`** من [Releases](https://github.com/margergesplus/anyheroespro/releases/latest) وفكّه.
+1. نزّل **`anyheroespro-v1.1.0.zip`** من [Releases](https://github.com/margergesplus/anyheroespro/releases/latest) وفكّه.
 2. **ويندوز:** كليك يمين على `install.ps1` ← *Run with PowerShell*.
    **ماك:** افتح Terminal في الفولدر واكتب `bash install.sh`.
 3. اقفل Premiere وافتحه ← **Window ← Extensions ← anyheroespro**.
@@ -78,7 +78,7 @@ ANTHROPIC_API_KEY=...
 
 ### Premiere Bridge
 
-1. استخدم نسخة `main` الحالية، مش أرشيف 1.0.0 القديم. الربط يحتاج Premiere Pro 2020 أو أحدث وعميل MCP موثوق يشغّل `premiere-pro-mcp` إصدار 1.32.0 على Node 20.19 أو أحدث. موصّل CEP مدمج في البلجن، لكن المساعد والسيرفر منفصلين.
+1. استخدم إصدار 1.1.0 أو أحدث. الربط يحتاج Premiere Pro 2020 أو أحدث وعميل MCP موثوق يشغّل `premiere-pro-mcp` إصدار 1.32.0 على Node 20.19 أو أحدث. موصّل CEP مدمج في البلجن، لكن المساعد والسيرفر منفصلين.
 2. افتح مشروع وسيكوانس، واضغط **Bridge** بجوار المفاتيح ثم **فحص**. الأسماء بتظهر محليًا، والفحص ده لوحده مش إثبات اتصال Antigravity.
 3. اتأكد إن المجلد الخاص مطابق لـ `runtime.tempDirectory` في نتيجة `get_capabilities` عند العميل. ما تستخدمش مجلد مشترك أو سحابي. اقفل أي موصّل تاني شغال على نفس المجلد. **تشغيل** بيسمح باستقبال أوامر محلية ممكن تعدّل المشروع. لو فيه أمر قديم أو إيقاف محفوظ من موصّل آخر، راجعه من موصّله الأصلي، وما تمسحش ملفات الحماية.
 4. اطلب من Antigravity تشغيل `verify_premiere_connection` مع `backend: cep`. راجع المشروع والسيكوانس قبل التعديل. التشغيل التلقائي اختياري. قفل نافذة Bridge لا يوقف الجسر ما دام البلجن مفتوح. **إيقاف** يعطّل التشغيل التلقائي للبلجن نفسه، لكنه لا يلغي أمر بدأ بالفعل ولا يوقف موصّل تاني.

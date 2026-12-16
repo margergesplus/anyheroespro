@@ -40,7 +40,7 @@
 
 ### Option 1 — Release zip (easiest)
 
-1. Download **`anyheroespro-v1.0.0.zip`** from [Releases](https://github.com/margergesplus/anyheroespro/releases/latest).
+1. Download **`anyheroespro-v1.1.0.zip`** from [Releases](https://github.com/margergesplus/anyheroespro/releases/latest).
 2. Unzip anywhere.
 3. **Windows:** right-click `install.ps1` → *Run with PowerShell*.
    **macOS:** open Terminal in the folder → `bash install.sh`.
@@ -114,7 +114,7 @@ The **status bar** at the bottom shows what is running. The **results card** app
 
 ### Premiere Bridge
 
-1. Use the current `main` build, not the original v1.0.0 ZIP. For MCP use Premiere Pro 2020 or later and a trusted local [premiere-pro-mcp](https://www.npmjs.com/package/premiere-pro-mcp) 1.32.0 client (Node 20.19+). This panel includes the CEP connector, not the external assistant/server. Do not run a second connector against the same folder.
+1. Use v1.1.0 or later. For MCP use Premiere Pro 2020 or later and a trusted local [premiere-pro-mcp](https://www.npmjs.com/package/premiere-pro-mcp) 1.32.0 client (Node 20.19+). This panel includes the CEP connector, not the external assistant/server. Do not run a second connector against the same folder.
 2. Open a project and sequence. Select **Bridge → Check** beside Keys. Check reads the names locally, not proof that an assistant is connected. Confirm the private local directory matches the client's `get_capabilities` → `runtime.tempDirectory`. The initial default uses `PREMIERE_TEMP_DIR`, then the local `directory` setting in `~/.anyheroespro/bridge.json`, then the OS temporary directory's `premiere-mcp-bridge` subfolder. A saved selection takes precedence.
 3. Only use a private, dedicated folder. Never use shared downloads or a synced folder. **Start** allows local MCP commands, including edits, in Premiere. Stop other listeners first. A rejected folder, saved external Stop or pending command requires review in the original connector; do not remove its safety files. **Stop** disables this panel’s automatic startup, not another connector, and does not cancel an in-progress host operation.
 4. Ask your assistant to call `verify_premiere_connection` with `backend: cep`. Check the project and sequence before edits. **Start when the panel opens** is opt-in. Closing the dialog leaves the connector running; unloading the extension ends this instance. The activity log is session-only.

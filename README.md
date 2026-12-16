@@ -33,7 +33,7 @@
 
 ## Premiere Bridge · العربية / English
 
-Open **Bridge** beside Keys in the current `main` build. Search **453** Premiere MCP 1.32.0 entries, filter by support level, or prepare a Master 1/2 request for Antigravity. The five editing tabs stay in place. The local connector is **off by default**. Catalog support is not a live connection test; execution requires a compatible, authorized MCP client. The original v1.0.0 archive predates this feature.
+Open **Bridge** beside Keys in the current `main` build. Search **453** Premiere MCP 1.32.0 entries, filter by support level, or prepare a Master 1/2 request for Antigravity. The five editing tabs stay in place. The local connector is **off by default**. Catalog support is not a live connection test; execution requires a compatible, authorized MCP client. Available in v1.1.0 and later.
 
 [Setup & safeguards](docs/USER_GUIDE.md#premiere-bridge) · [التشغيل بالعربي](docs/USER_GUIDE.ar.md#premiere-bridge) · [Upstream MIT license](plugin/bridge/LICENSE)
 
@@ -96,7 +96,7 @@ Numbers, steps, cause → effect, definitions, specialist terms, advice and the 
 
 ## ⬇ Install
 
-**Release zip** — download [`anyheroespro-v1.0.0.zip`](https://github.com/margergesplus/anyheroespro/releases/latest), unzip, then run `install.ps1` (Windows) or `bash install.sh` (macOS).
+**Release zip** — download [`anyheroespro-v1.1.0.zip`](https://github.com/margergesplus/anyheroespro/releases/latest), unzip, then run `install.ps1` (Windows) or `bash install.sh` (macOS).
 
 **From source**
 

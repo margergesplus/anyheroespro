@@ -49,6 +49,8 @@ jobs:
           node --test scripts/test-bridge*.cjs
           node scripts/build-bridge.mjs --sync
           git diff --exit-code -- plugin
+      - name: Verify reviewed panel assets, dynamic audio catalogs and all preview references
+        run: node scripts/check-assets.mjs
       - name: Sound library resolves
         run: node scripts/check-sound-library.cjs plugin
       - name: No undeclared element/value variables (regression guard for "is not defined")

@@ -13,6 +13,7 @@
 import { readFileSync, writeFileSync, mkdirSync, copyFileSync, readdirSync, statSync, existsSync, rmSync } from 'node:fs';
 import { join, dirname, extname, basename, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { prepareAssets, cleanAssetMarkup } from './panel-assets.mjs';
 import { copyBridge, integrateMaster, bridgeLabels } from './build-bridge.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -135,8 +136,7 @@ const JS_KEEP = [
   'bebo-clean-enhance-voice.js', 'bebo-earshot-sfx.js', 'main.js', 'bebo-live-caption-studio.js', 'CSInterface.js',
 ];
 const CSS_KEEP = ['style.css', 'addCaptions.css', 'bebo-live-caption-studio.css'];
-const ASSET_DIRS = ['images', 'safe-zones', 'videos', 'remotion_sfx']; // sfx + earshot come clean from plugin-src
-const ASSET_FILES = ['js/jquery-2.0.3.min.js', 'js/select2.full.js', 'js/pickr.min.js'];
+const writeAssets = prepareAssets(SRC, SHELL);
 const TEXT_EXT = new Set(['.js', '.jsx', '.css', '.html', '.json', '.md', '.mjs', '.py', '.xml', '.txt', '.svg']);
 
 function writeOut(rel, content) {
@@ -144,20 +144,6 @@ function writeOut(rel, content) {
   mkdirSync(dirname(p), { recursive: true });
   writeFileSync(p, content);
 }
-function copyTree(srcRel, dstRel) {
-  const s = join(SRC, srcRel);
-  for (const name of readdirSync(s)) {
-    const sp = join(s, name);
-    const st = statSync(sp);
-    const dn = renameFile(name);
-    if (st.isDirectory()) { copyTree(join(srcRel, name), join(dstRel, dn)); continue; }
-    if (/\.bak/.test(name)) continue;
-    const ext = extname(name).toLowerCase();
-    if (TEXT_EXT.has(ext) && ext !== '.svg') writeOut(join(dstRel, dn), sanitize(renameText(readFileSync(sp, 'utf8')), name));
-    else { mkdirSync(join(OUT, dstRel), { recursive: true }); copyFileSync(sp, join(OUT, dstRel, dn)); }
-  }
-}
-
 /* ───────────────────────── 5. build ───────────────────────── */
 for (const d of ['js', 'jsx', 'css', 'assets', 'modules', 'tools', 'docs', 'CSXS']) rmSync(join(OUT, d), { recursive: true, force: true });
 rmSync(join(OUT, 'index.html'), { force: true });
@@ -193,34 +179,8 @@ copyBridge();
 // css
 for (const f of CSS_KEEP) writeOut('css/' + renameFile(f), sanitize(renameText(read('css/' + f)), f));
 for (const f of readdirSync(join(SHELL, 'css'))) copyFileSync(join(SHELL, 'css', f), join(OUT, 'css', f));
-// assets
-for (const d of ASSET_DIRS) copyTree('assets/' + d, 'assets/' + d);
-for (const f of ASSET_FILES) { mkdirSync(join(OUT, 'assets/js'), { recursive: true }); copyFileSync(join(SRC, 'assets', f), join(OUT, 'assets', f)); }
-// remotion catalog → relative file names
-{
-  const p = join(OUT, 'assets/remotion_sfx/remotion_sfx_catalog.json');
-  const cat = JSON.parse(readFileSync(join(SRC, 'assets/remotion_sfx/remotion_sfx_catalog.json'), 'utf8'));
-  for (const k of Object.keys(cat)) {
-    const it = cat[k];
-    if (it && typeof it === 'object') {
-      it.file = basename(String(it.wavPath || it.backupWavPath || k + '.wav').replace(/\\/g, '/'));
-      delete it.wavPath; delete it.backupWavPath;
-    }
-  }
-  writeFileSync(p, JSON.stringify(cat, null, 2));
-}
-for (const f of readdirSync(join(SHELL, 'assets'))) copyFileSync(join(SHELL, 'assets', f), join(OUT, 'assets', f));
-// sound library (metadata-stripped, no website names): hook/keyword SFX + Earshot crisp kit + Openverse one-shots
-function copyShellTree(srcAbs, dstRel) {
-  for (const name of readdirSync(srcAbs)) {
-    const sp = join(srcAbs, name);
-    if (statSync(sp).isDirectory()) { copyShellTree(sp, join(dstRel, name)); continue; }
-    mkdirSync(join(OUT, dstRel), { recursive: true });
-    copyFileSync(sp, join(OUT, dstRel, name));
-  }
-}
-copyShellTree(join(SHELL, 'sfx'), 'assets/sfx');
-copyShellTree(join(SHELL, 'earshot'), 'assets/earshot');
+// Only files on the reviewed manifest can enter a distributable panel.
+writeAssets(join(OUT, 'assets'));
 mkdirSync(join(OUT, 'keys'), { recursive: true });
 for (const f of readdirSync(join(SHELL, 'keys'))) copyFileSync(join(SHELL, 'keys', f), join(OUT, 'keys', f));
 // clean-voice backend (no node_modules — installed by scripts/install.*)
@@ -309,7 +269,7 @@ writeOut('.debug', readFileSync(join(SHELL, 'debug.xml'), 'utf8'));
   const parts = html.split(/(<!--@@BEGIN-PORTED-->[\s\S]*?<!--@@END-PORTED-->)/);
   html = parts.map(p => (p.startsWith('<!--@@BEGIN-PORTED-->') ? sanitize(renameText(p), 'index') : p)).join('');
   html = html.replace(/(<option value="vertex"[^>]*>)[^<]*(<\/option>)/, '$1🌟 Google Vertex AI (Service Account JSON)$2');
-  writeOut('index.html', bridgeLabels(html));
+  writeOut('index.html', cleanAssetMarkup(bridgeLabels(html)));
 }
 
 /* ───────────────────────── 7. verification ───────────────────────── */
