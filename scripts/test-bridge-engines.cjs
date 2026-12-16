@@ -42,6 +42,8 @@ test('Bridge dialog shows engine card with live status region; build ships engin
     assert.match(html,/id="brEngines"/);
   }
   assert.match(fs.readFileSync(path.join(root,'scripts/build-bridge.mjs'),'utf8'),/'engines\.cjs'/);
+  assert.match(fs.readFileSync(path.join(root,'scripts/build-bridge.mjs'),'utf8'),/'verified\.json'/);
+  assert.ok(fs.existsSync(path.join(root,'plugin/bridge/verified.json')));
   assert.ok(fs.existsSync(path.join(root,'plugin/bridge/engines.cjs')));
   const ui=fs.readFileSync(path.join(root,'plugin-src/js/bridge-center.js'),'utf8');
   assert.match(ui,/engines\.cjs/);assert.doesNotMatch(ui,/\.innerHTML/);

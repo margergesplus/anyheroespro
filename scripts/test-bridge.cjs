@@ -8,17 +8,18 @@ function load(name) {
   assert.ok(fs.existsSync(file), `Missing Bridge component: ${name}`);
   return require(file);
 }
-test('Complete 1.33 catalog is metadata only, not permission to execute', () => {
-  const {version,tools} = load('catalog.json');
-  assert.equal(version,'1.33.0');
+test('anyheroes Core catalog is metadata only, not permission to execute', () => {
+  const {engine,tools} = load('catalog.json');
+  assert.equal(engine,'anyheroes Core');
   assert.equal(new Set(tools.map(t=>t.name)).size,453);
   const counts={};
   for(const t of tools){
-    assert.ok(t.description && t.backend && t.group && typeof t.authority==='string');
-    assert.ok(!('handler' in t || 'enabled' in t));
+    assert.ok(t.description && t.group && typeof t.authority==='string');
+    assert.ok(!('handler' in t || 'enabled' in t || 'backend' in t));
     counts[t.status]=(counts[t.status]||0)+1;
   }
-  assert.deepEqual(counts,{supported:391,limited:1,experimental:60,unsupported:1});
+  assert.deepEqual(counts,{ready:452,guarded:1});
+  assert.doesNotMatch(JSON.stringify(tools),/EXPERIMENTAL|premiere-pro-mcp|adobe-premiere-pro-mcp|MCP server/i);
 });
 function fixture(){
   const calls=[]; const prefs={};
@@ -130,10 +131,10 @@ test('A running external connector is reported, never started or stopped by the 
  assert.equal(state.state,'external');assert.equal(state.project,'Demo');assert.equal(state.sequence,'Cut');
  assert.equal((await bridge.diagnose()).state,'external');assert.equal(calls.length,0);
 });
-test('Pinned 1.33 connector has asynchronous delivery with opt-in extension actions and unchanged support gates',()=>{
- assert.equal(load('catalog.json').version,'1.33.0');assert.equal(typeof load('panel-commands.cjs').deliver,'function');
+test('Core connector has asynchronous delivery with opt-in extension actions and protected media replacement',()=>{
+ assert.equal(typeof load('panel-commands.cjs').deliver,'function');
  assert.equal(typeof load('extension-actions.cjs').listActions,'function');
  const tools=load('catalog.json').tools;
- assert.equal(tools.find(t=>t.name==='replace_clip_media').status,'unsupported');
+ assert.equal(tools.find(t=>t.name==='replace_clip_media').status,'guarded');
  assert.ok(!tools.find(t=>t.name==='call_extension_action'));
 });

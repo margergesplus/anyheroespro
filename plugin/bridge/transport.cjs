@@ -1,4 +1,4 @@
-// Adapted from premiere-pro-mcp 1.33.0 cep-plugin/main.js (MIT, see LICENSE).
+// anyheroes Core transport. Adapted from MIT-licensed code; see LICENSE.
 module.exports = function createTransport(cs, window, log) {
 var MCPPanelCommands = require('./panel-commands.cjs');
 var MCPBridgeDirectorySecurity = require('./bridge-directory-security.cjs');

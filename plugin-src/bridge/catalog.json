@@ -1,4081 +1,3175 @@
 {
-  "version": "1.33.0",
+  "engine": "anyheroes Core",
   "tools": [
     {
       "name": "acknowledge_operation_recovery",
       "group": "diagnostics",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Acknowledge user-reviewed reconciliation of uncertain execution after current-state inspection."
     },
     {
       "name": "add_adjustment_layer",
       "group": "project",
-      "status": "experimental",
-      "backend": "CEP/ExtendScript + QE",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020 (QE availability varies by build)",
-      "description": "EXPERIMENTAL (QE DOM): add an adjustment layer at the playhead on the specified track."
+      "description": "add an adjustment layer at the playhead on the specified track."
     },
     {
       "name": "add_audio_keyframes",
       "group": "audio",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Add audio level keyframes to create fades or level changes"
     },
     {
       "name": "add_audio_transition",
       "group": "audio",
-      "status": "experimental",
-      "backend": "CEP/ExtendScript + QE",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020 (QE availability varies by build)",
-      "description": "EXPERIMENTAL (undocumented QE DOM): Add a native audio crossfade at the cut between two adjacent clips on one audio track."
+      "description": "Add a native audio crossfade at the cut between two adjacent clips on one audio track."
     },
     {
       "name": "add_audio_transition_to_clip",
       "group": "audio",
-      "status": "experimental",
-      "backend": "CEP/ExtendScript + QE",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020 (QE availability varies by build)",
-      "description": "EXPERIMENTAL (undocumented QE DOM): Add a native audio transition to the start (fade-in) or end (fade-out) of a particular audio clip."
+      "description": "Add a native audio transition to the start (fade-in) or end (fade-out) of a particular audio clip."
     },
     {
       "name": "add_caption_graphics",
       "group": "captions",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Burn captions into the timeline as MOGRT / Essential Graphics clips on an existing video track, one clip per caption (word_mode single or accumulate: one per word)."
     },
     {
       "name": "add_custom_metadata_field",
       "group": "project",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Add a custom metadata field to the project's metadata schema."
     },
     {
       "name": "add_keyframe",
       "group": "motion",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Add and read back a keyframe on an effect property."
     },
     {
       "name": "add_marker",
       "group": "timeline",
-      "status": "experimental",
-      "backend": "CEP/ExtendScript + QE",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020 (QE availability varies by build)",
       "description": "Add a marker to the active sequence or a clip and read its name, comments, color and duration back."
     },
     {
       "name": "add_marker_to_project_item",
       "group": "timeline",
-      "status": "experimental",
-      "backend": "CEP/ExtendScript + QE",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020 (QE availability varies by build)",
       "description": "Add a marker to a project item (source clip marker)."
     },
     {
       "name": "add_markers_batch",
       "group": "timeline",
-      "status": "experimental",
-      "backend": "CEP/ExtendScript + QE",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020 (QE availability varies by build)",
       "description": "Add up to 200 sequence or clip markers in one verified CEP request (beat grids, chapters, silence reviews, client notes)."
     },
     {
       "name": "add_text_overlay",
       "group": "motion",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Unavailable: Premiere does not expose a supported scripting API to create caption clips directly from raw text."
     },
     {
       "name": "add_title",
       "group": "motion",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Add an on-screen title from plain text using a stock Essential Graphics template that ships with Premiere (default: Basic Title)."
     },
     {
       "name": "add_to_render_queue",
       "group": "delivery",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "export",
-      "minimumPremiereVersion": "2020",
       "description": "Request an Adobe Media Encoder render-queue handoff for the active sequence."
     },
     {
       "name": "add_to_timeline",
       "group": "timeline",
-      "status": "experimental",
-      "backend": "CEP/ExtendScript + QE",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020 (QE availability varies by build)",
       "description": "Insert a project item at a timeline position."
     },
     {
       "name": "add_to_timeline_batch",
       "group": "timeline",
-      "status": "experimental",
-      "backend": "CEP/ExtendScript + QE",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020 (QE availability varies by build)",
       "description": "Insert up to 32 project items with insert-edit semantics in one validated CEP request."
     },
     {
       "name": "add_track",
       "group": "timeline",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Add verified video or audio tracks to the active sequence."
     },
     {
       "name": "add_tracks",
       "group": "timeline",
-      "status": "experimental",
-      "backend": "CEP/ExtendScript + QE",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020 (QE availability varies by build)",
       "description": "Add video and/or audio tracks through QE, verify the active sequence gained the exact requested counts, and report explicitly when QE inserted the new tracks at index 0 and shifted every existing track up."
     },
     {
       "name": "add_transition",
       "group": "transitions",
-      "status": "experimental",
-      "backend": "CEP/ExtendScript + QE",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020 (QE availability varies by build)",
-      "description": "EXPERIMENTAL (undocumented QE DOM): Add a video transition between two clips at a cut point."
+      "description": "Add a video transition between two clips at a cut point."
     },
     {
       "name": "add_transition_to_clip",
       "group": "transitions",
-      "status": "experimental",
-      "backend": "CEP/ExtendScript + QE",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020 (QE availability varies by build)",
-      "description": "EXPERIMENTAL (undocumented QE DOM): Add a transition to a specific video clip's start, end, or both edges, then read back the requested placement."
+      "description": "Add a transition to a specific video clip's start, end, or both edges, then read back the requested placement."
     },
     {
       "name": "adjust_audio_levels",
       "group": "audio",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Adjust a clip's Volume > Level in dB."
     },
     {
       "name": "analyze_dialogue_edit_candidates",
       "group": "captions",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "Analyze caller-supplied, revision-bound transcript segments and optional local silence ranges for deterministic dialogue-edit candidates."
     },
     {
       "name": "analyze_loudness",
       "group": "audio",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "filesystem",
-      "minimumPremiereVersion": "2020",
       "description": "Measure integrated loudness (LUFS), loudness range (LU), and true peak (dBFS) from a local media file using FFmpeg's EBU R128 filter."
     },
     {
       "name": "analyze_video_interlacing",
       "group": "planning",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "filesystem",
-      "minimumPremiereVersion": "2020",
       "description": "Classify decoded video frames as progressive, top-field-first, bottom-field-first, mixed, or undetermined using FFmpeg idet."
     },
     {
       "name": "analyze_video_qc",
       "group": "delivery",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "filesystem",
-      "minimumPremiereVersion": "2020",
       "description": "Analyze a local video delivery for sustained black and frozen sections with FFmpeg."
     },
     {
       "name": "apply_after_effects_render_handoff",
       "group": "motion",
-      "status": "supported",
-      "backend": "local + CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": null,
       "description": "Import exactly one previewed completed AE render into its approved Premiere bin after rechecking both hosts and file metadata."
     },
     {
       "name": "apply_audio_effect",
       "group": "audio",
-      "status": "experimental",
-      "backend": "CEP/ExtendScript + QE",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020 (QE availability varies by build)",
       "description": "Apply an audio effect to a clip."
     },
     {
       "name": "apply_edit_plan",
       "group": "planning",
-      "status": "experimental",
-      "backend": "orchestrator",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020 (QE availability varies by build)",
       "description": "Apply a previously previewed compound edit after revalidating stable project, sequence and target identities before activation or mutation."
     },
     {
       "name": "apply_effect",
       "group": "motion",
-      "status": "experimental",
-      "backend": "CEP/ExtendScript + QE",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020 (QE availability varies by build)",
       "description": "Apply a video effect to a clip."
     },
     {
       "name": "apply_extended_edit_plan",
       "group": "planning",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Consume a reviewed compound CEP token once and invoke only its existing typed tools with same-command project/sequence/clip/effect guards."
     },
     {
       "name": "apply_lut",
       "group": "color",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "filesystem",
-      "minimumPremiereVersion": "2020",
       "description": "Unavailable on the CEP backend: Premiere's scripting API cannot load a LUT file into Lumetri Color."
     },
     {
       "name": "apply_mogrt_premiere_handoff",
       "group": "motion",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Import exactly one previewed MOGRT into the empty track of the explicit disposable Premiere verification sequence, then read back insertion and control descriptors."
     },
     {
       "name": "apply_scene_review_workflow",
       "group": "planning",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Consume approved source-scene preview once, create reviewed source markers and/or subclips requesting audio in a new verified bin using existing typed CEP tools."
     },
     {
       "name": "apply_send_clip_to_after_effects",
       "group": "motion",
-      "status": "supported",
-      "backend": "local + CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": null,
       "description": "Send the previewed clip to After Effects: recheck the clip, add a comp with its exact source range (footage layer audio off) to the open AE project and save it, import the comp into Premiere over Dynamic Link, then replace the clip with it at the same timeline span."
     },
     {
       "name": "apply_spot_workflow_plan",
       "group": "planning",
-      "status": "limited",
-      "backend": "orchestrator",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Apply one exact previewed motion-demo, product-spot, or brand-spot plan."
     },
     {
       "name": "apply_stacked_camera_edit",
       "group": "timeline",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Apply one single-use reviewed ordinary stacked-camera plan to a newly cloned sequence."
     },
     {
       "name": "attach_custom_property",
       "group": "project",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Attach a custom property (key/value pair) to the active sequence and confirm it against the sequence project item's XMP packet."
     },
     {
       "name": "audit_project_structure",
       "group": "project",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Audit the Project panel against explicit layout rules (allowed root names, extension-to-bin placement, a sequences bin, maximum bin depth, empty bins, an explicit target_tree of bins with item node IDs, renames, remove_empty) and report violations by node ID."
     },
     {
       "name": "audit_timeline_health",
       "group": "diagnostics",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "Audit one sequence snapshot for flash frames, gaps, overlaps, disabled clips, repeated shots, video without audio, extreme speed, invalid times, empty tracks, leading black, and trailing gaps; returns a 0..100 score, findings with timecodes, and fix routes."
     },
     {
       "name": "auto_reframe_sequence",
       "group": "motion",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Auto-reframe a sequence into a new sequence of target_width x target_height."
     },
     {
       "name": "batch_add_transitions",
       "group": "transitions",
-      "status": "experimental",
-      "backend": "CEP/ExtendScript + QE",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020 (QE availability varies by build)",
-      "description": "EXPERIMENTAL (undocumented QE DOM): Add the same video transition at each eligible cut point on a track and report per-cut readback."
+      "description": "Add the same video transition at each eligible cut point on a track and report per-cut readback."
     },
     {
       "name": "batch_apply_effect",
       "group": "motion",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Apply one audio or video effect to compatible selected clips, a compatible track, or all compatible clips."
     },
     {
       "name": "batch_enable_disable",
       "group": "project",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Enable or disable multiple clips at once (selected, track, or all)."
     },
     {
       "name": "batch_rename_clips",
       "group": "timeline",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Rename multiple clips on the timeline using a pattern."
     },
     {
       "name": "bind_media_provenance",
       "group": "project",
-      "status": "supported",
-      "backend": "local",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": null,
       "description": "Bind approved source/proxy content hashes and original availability to an analysis provider and timeline revision."
     },
     {
       "name": "build_caption_artifact",
       "group": "captions",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "filesystem",
-      "minimumPremiereVersion": "2020",
       "description": "Build a CapCut/Submagic-style SRT or VTT caption artifact from a caller-supplied word timeline: balanced word groups, sentence-aware breaks, min/max cue durations, optional karaoke word timestamps (VTT), emphasis and speaker markup."
     },
     {
       "name": "build_edit_review_evidence",
       "group": "planning",
-      "status": "supported",
-      "backend": "local",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": null,
       "description": "Create new before/after contact sheets, optional bounded MP4 excerpts, and checksum receipts from two reviewed rendered videos."
     },
     {
       "name": "build_project_handoff_manifest",
       "group": "delivery",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Inspect explicitly listed dependencies inside an approved consolidated workspace."
     },
     {
       "name": "can_execute",
       "group": "timeline",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "Validate an exact tool invocation, authority, live backend and bounded CEP targets without applying it."
     },
     {
       "name": "cancel_workflow_job",
       "group": "planning",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Request cancellation of an owned local process or undispatched local job."
     },
     {
       "name": "capture_frame",
       "group": "project",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "export",
-      "minimumPremiereVersion": "2020",
       "description": "Capture the current frame and return it as inline image data for the LLM to see."
     },
     {
       "name": "check_caption_safe_zone",
       "group": "captions",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "Check caption, title, logo, and graphic rectangles against approximate platform UI overlay zones (reels_9_16 shared box, TikTok, Reels, Shorts, feed, YouTube, LinkedIn, X) and suggest the nearest clear position."
     },
     {
       "name": "check_captions",
       "group": "captions",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "Read-only caption QA against a published standard (default netflix_adult): reading speed, line length and count, durations, gaps, overlaps, line-break grammar, shot changes (cut_times) and an estimated safe area for 9:16."
     },
     {
       "name": "check_offline_media",
       "group": "project",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "Check for offline (missing) media in the project"
     },
     {
       "name": "clear_item_in_out",
       "group": "project",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Clear in and/or out points on a project item (reset to full duration)."
     },
     {
       "name": "clear_sequence_in_out",
       "group": "timeline",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Clear the in and/or out points on the active sequence so they read back as unset, and leave the other point unchanged."
     },
     {
       "name": "close_all_source_clips",
       "group": "timeline",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Close all clips in the Source Monitor."
     },
     {
       "name": "close_project",
       "group": "project",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Close an open Premiere Pro project: the active one, or the open project at project_path."
     },
     {
       "name": "close_sequence",
       "group": "timeline",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Request closing a sequence timeline tab."
     },
     {
       "name": "close_source_monitor",
       "group": "project",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Close the clip currently showing in the Source Monitor."
     },
     {
       "name": "color_correct",
       "group": "color",
-      "status": "experimental",
-      "backend": "CEP/ExtendScript + QE",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020 (QE availability varies by build)",
-      "description": "Apply basic color correction through experimental QE Lumetri insertion."
+      "description": "Apply basic color correction through QE Lumetri insertion."
     },
     {
       "name": "compare_cmx3600_edls",
       "group": "delivery",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "filesystem",
-      "minimumPremiereVersion": "2020",
       "description": "Compare two local CMX 3600 EDLs by event number and report bounded added, removed, and changed editorial events."
     },
     {
       "name": "compute_mask_fit_motion",
       "group": "motion",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "Inspect only."
     },
     {
       "name": "consolidate_and_transfer",
       "group": "project",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "filesystem",
-      "minimumPremiereVersion": "2020",
       "description": "Collect (copy) or transcode project media into a new project with Premiere's Project Manager."
     },
     {
       "name": "consolidate_duplicates",
       "group": "project",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "filesystem",
-      "minimumPremiereVersion": "2020",
       "description": "Consolidate duplicate project items and report success only when duplicate media groups decrease."
     },
     {
       "name": "convert_timeline_time",
       "group": "timeline",
-      "status": "supported",
-      "backend": "local",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": null,
       "description": "Convert exact Premiere tick strings, rational frames, samples, decimal seconds and signed/drop-frame timecode locally."
     },
     {
       "name": "copy_effect_values",
       "group": "motion",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Copy verified scalar, numeric-array and colour effect-property values from one effect to the matching effect on another clip."
     },
     {
       "name": "copy_effects_between_clips",
       "group": "motion",
-      "status": "experimental",
-      "backend": "CEP/ExtendScript + QE",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020 (QE availability varies by build)",
       "description": "Copy all effects (or a specific effect) from one clip to another, including parameter values and keyframes, and read every written value back."
     },
     {
       "name": "create_bars_and_tone",
       "group": "project",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Create a Bars and Tone synthetic media item in the project (useful for leader/calibration)."
     },
     {
       "name": "create_bin",
       "group": "project",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Create a new bin (folder) in the project panel, optionally nested inside an existing bin."
     },
     {
       "name": "create_caption_track",
       "group": "captions",
-      "status": "experimental",
-      "backend": "CEP/ExtendScript + QE",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020 (QE availability varies by build)",
       "description": "Import an already reviewed caption artifact into the active sequence, create a local lecture-caption timing and review workflow plan, or (action import_plan) plan captions from a transcript or saved plan at the sequence's own frame rate, write an SRT inside approved_workspace_path (never overwriting), import it and create the native caption track, each host "
     },
     {
       "name": "create_context_edit_plan",
       "group": "planning",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "Create a non-mutating, evidence-backed edit-plan scaffold from indexed Premiere context."
     },
     {
       "name": "create_editorial_context_pack",
       "group": "planning",
-      "status": "supported",
-      "backend": "local",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": null,
       "description": "Create a compact Markdown reading view from already captured local transcript, shot, audio, note, source, or timeline context."
     },
     {
       "name": "create_editorial_plan",
       "group": "planning",
-      "status": "supported",
-      "backend": "local",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": null,
       "description": "Create a local, evidence-backed editorial workflow plan from captured project context."
     },
     {
       "name": "create_mogrt_batch",
       "group": "motion",
-      "status": "supported",
-      "backend": "local + CEP/ExtendScript",
+      "status": "ready",
       "authority": "export",
-      "minimumPremiereVersion": null,
       "description": "Create the exact MOGRT recipes from a one-time batch preview."
     },
     {
       "name": "create_mogrt_recipe",
       "group": "motion",
-      "status": "supported",
-      "backend": "local + CEP/ExtendScript",
+      "status": "ready",
       "authority": "export",
-      "minimumPremiereVersion": null,
       "description": "Create exactly one previewed MOGRT recipe in a saved After Effects project inside the approved workspace."
     },
     {
       "name": "create_project",
       "group": "project",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "filesystem",
-      "minimumPremiereVersion": "2020",
       "description": "Create a new Premiere Pro project at the specified path"
     },
     {
       "name": "create_project_backup",
       "group": "project",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "filesystem",
-      "minimumPremiereVersion": "2020",
       "description": "Create a collision-safe, byte-verified backup beside an existing .prproj file without opening or modifying the source project."
     },
     {
       "name": "create_sequence",
       "group": "timeline",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Create a new sequence in the project"
     },
     {
       "name": "create_sequence_checkpoint",
       "group": "timeline",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Clone a sequence into a named '[checkpoint]' copy before a risky edit and return a diff_sequence_snapshots-compatible snapshot of the original."
     },
     {
       "name": "create_sequence_from_clips",
       "group": "timeline",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Create a new sequence from project items, then verify its registered identity, name and source-item placements."
     },
     {
       "name": "create_sequence_from_preset",
       "group": "timeline",
-      "status": "experimental",
-      "backend": "CEP/ExtendScript + QE",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020 (QE availability varies by build)",
-      "description": "EXPERIMENTAL (undocumented QE DOM): create a new sequence from a specific preset file (.sqpreset) using qe.project.newSequence."
+      "description": "create a new sequence from a specific preset file (.sqpreset) using qe.project.newSequence."
     },
     {
       "name": "create_smart_bin",
       "group": "project",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Create a smart bin (search bin) and inspect its new identity and name."
     },
     {
       "name": "create_source_freeze_frame",
       "group": "timeline",
-      "status": "experimental",
-      "backend": "CEP/ExtendScript + QE",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020 (QE availability varies by build)",
       "description": "Create a freeze frame from a project item at a SOURCE-media time (not a sequence time; for a sequence time use freeze_frame)."
     },
     {
       "name": "create_subclip",
       "group": "timeline",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Create a subclip from a project item with in/out points (seconds from the start of the file, even when the media carries a start timecode)."
     },
     {
       "name": "create_subsequence",
       "group": "timeline",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Create a separate subsequence from selected clips or a time range."
     },
     {
       "name": "crop_clip",
       "group": "motion",
-      "status": "experimental",
-      "backend": "CEP/ExtendScript + QE",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020 (QE availability varies by build)",
       "description": "Apply or update Premiere's Crop effect on one video clip and read back every requested value."
     },
     {
       "name": "delete_bin",
       "group": "project",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Delete a bin (folder) and everything inside it from the project panel, and read back that it is gone."
     },
     {
       "name": "delete_marker",
       "group": "timeline",
-      "status": "experimental",
-      "backend": "CEP/ExtendScript + QE",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020 (QE availability varies by build)",
       "description": "Delete a marker at a specific time position."
     },
     {
       "name": "delete_multiple_project_items",
       "group": "project",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Delete several project items (bins, sequences, clips or files) and read back that each is gone."
     },
     {
       "name": "delete_preview_files",
       "group": "planning",
-      "status": "experimental",
-      "backend": "CEP/ExtendScript + QE",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020 (QE availability varies by build)",
-      "description": "Request preview/render cache deletion through experimental QE DOM."
+      "description": "Request preview/render cache deletion through QE DOM."
     },
     {
       "name": "delete_project_item",
       "group": "project",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Delete a project item (bin, sequence, clip or file) from the project panel and read back that it is gone."
     },
     {
       "name": "delete_sequence",
       "group": "timeline",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Delete a sequence from the project and read back that it is gone."
     },
     {
       "name": "delete_track",
       "group": "timeline",
-      "status": "experimental",
-      "backend": "CEP/ExtendScript + QE",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020 (QE availability varies by build)",
-      "description": "EXPERIMENTAL (undocumented QE DOM: removeVideoTrack/removeAudioTrack)."
+      "description": "Delete a video or audio track from the active sequence through QE and verify that exactly that track was removed (the remaining tracks keep their clips, custom names and lock/mute state in order)."
     },
     {
       "name": "deselect_all_clips",
       "group": "timeline",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Deselect all clips in the active sequence."
     },
     {
       "name": "detach_proxy",
       "group": "project",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Detach/remove the proxy from a project item and read hasProxy back; unavailable readback reports committed_unverified."
     },
     {
       "name": "detect_active_picture_bounds",
       "group": "project",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "filesystem",
-      "minimumPremiereVersion": "2020",
       "description": "Detect the most frequent active-picture crop rectangle in decoded video, exposing probable letterbox or pillarbox bars without modifying the source."
     },
     {
       "name": "detect_audio_transients",
       "group": "audio",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "filesystem",
-      "minimumPremiereVersion": "2020",
       "description": "Find probable beat or edit-point transients from decoded audio peaks."
     },
     {
       "name": "detect_beats",
       "group": "audio",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "filesystem",
-      "minimumPremiereVersion": "2020",
       "description": "Estimate a steady beat grid from a local audio or video file without changing Premiere."
     },
     {
       "name": "detect_motion_peaks",
       "group": "motion",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "filesystem",
-      "minimumPremiereVersion": "2020",
       "description": "Find probable high-motion moments in a bounded local video sample from decoded frame differences."
     },
     {
       "name": "detect_repeated_takes",
       "group": "project",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "Detect repeated sentence takes (retakes) in a word timeline using token similarity within a time window, and plan removal of all but the kept take."
     },
     {
       "name": "detect_scene_edits",
       "group": "timeline",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Safe scene-edit facade."
     },
     {
       "name": "detect_silence",
       "group": "audio",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "filesystem",
-      "minimumPremiereVersion": "2020",
       "description": "Find silent ranges in a media file and return both the silences and the complementary segments worth keeping."
     },
     {
       "name": "detect_source_scene_changes",
       "group": "project",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "filesystem",
-      "minimumPremiereVersion": "2020",
       "description": "Detect probable visual cuts in a local source file using FFmpeg scene scores."
     },
     {
       "name": "diff_sequence_snapshots",
       "group": "timeline",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "Diff two sequence snapshots (from get_sequence_structure or inspect_sequence_structure_uxp) into added, removed, moved, trimmed, retimed, enabled, and renamed clip changes with frame deltas, per-track counts, and EDL-like timecode lines."
     },
     {
       "name": "duplicate_clip",
       "group": "timeline",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
-      "description": "EXPERIMENTAL: Duplicate a timeline clip, with its linked audio/video partner, onto the first tracks above it that are empty for the clip's time range."
+      "description": "Duplicate a timeline clip, with its linked audio/video partner, onto the first tracks above it that are empty for the clip's time range."
     },
     {
       "name": "duplicate_sequence",
       "group": "timeline",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Duplicate an existing sequence and report the new copy's sequence ID (id) and, when Premiere exposes it, its project item node ID (projectItemNodeId)."
     },
     {
       "name": "enable_disable_clip",
       "group": "timeline",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Enable or disable a clip on the timeline"
     },
     {
       "name": "encode_file",
       "group": "delivery",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "export",
-      "minimumPremiereVersion": "2020",
       "description": "Request an Adobe Media Encoder encode for an external file."
     },
     {
       "name": "encode_project_item",
       "group": "delivery",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "export",
-      "minimumPremiereVersion": "2020",
       "description": "Request an Adobe Media Encoder encode for a project item."
     },
     {
       "name": "enqueue_after_effects_render",
       "group": "motion",
-      "status": "supported",
-      "backend": "local + CEP/ExtendScript",
+      "status": "ready",
       "authority": "export",
-      "minimumPremiereVersion": null,
       "description": "Queue exactly one previewed After Effects render with named host templates."
     },
     {
       "name": "evaluate_expression",
       "group": "diagnostics",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "unsafe-script",
-      "minimumPremiereVersion": "2020",
       "description": "Evaluate a simple ExtendScript expression and return its value."
     },
     {
       "name": "execute_extendscript",
       "group": "diagnostics",
-      "status": "experimental",
-      "backend": "CEP/ExtendScript + QE",
+      "status": "ready",
       "authority": "unsafe-script",
-      "minimumPremiereVersion": "2020 (QE availability varies by build)",
       "description": "Execute custom ExtendScript code in Premiere Pro."
     },
     {
       "name": "export_aaf",
       "group": "delivery",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "export",
-      "minimumPremiereVersion": "26.3",
       "description": "Unavailable on the CEP backend."
     },
     {
       "name": "export_and_verify",
       "group": "delivery",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "export",
-      "minimumPremiereVersion": "2020",
       "description": "Preflight and directly render a guarded CEP sequence, then independently hash and probe the exact output against a delivery contract and optional decoded QC."
     },
     {
       "name": "export_as_fcp_xml",
       "group": "delivery",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "export",
-      "minimumPremiereVersion": "2020",
       "description": "Export the active sequence as a Final Cut Pro XML file."
     },
     {
       "name": "export_as_project",
       "group": "delivery",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "export",
-      "minimumPremiereVersion": "2020",
       "description": "Export a sequence as a standalone Premiere Pro project file."
     },
     {
       "name": "export_facility_metadata_table",
       "group": "delivery",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "export",
-      "minimumPremiereVersion": "2020",
       "description": "Create a new bounded ALE facility metadata table from reviewed named field rows."
     },
     {
       "name": "export_frame",
       "group": "delivery",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "export",
-      "minimumPremiereVersion": "2020",
       "description": "Export a file-verified still image."
     },
     {
       "name": "export_omf",
       "group": "delivery",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "export",
-      "minimumPremiereVersion": "2020",
       "description": "Export the active sequence as an OMF file (Open Media Framework, for audio post-production)."
     },
     {
       "name": "export_review_markers",
       "group": "delivery",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "export",
-      "minimumPremiereVersion": "2020",
       "description": "Create a new bounded review-marker CSV or JSON from caller-reviewed marker readback."
     },
     {
       "name": "export_sequence",
       "group": "delivery",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "export",
-      "minimumPremiereVersion": "2020",
       "description": "Export the active sequence directly (Premiere renders it; blocks until done) with an Adobe Media Encoder preset."
     },
     {
       "name": "export_sequence_clip_review_frames",
       "group": "delivery",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "export",
-      "minimumPremiereVersion": "2020",
       "description": "Export one file-verified still frame at the midpoint of each clip on a chosen video track in one bridge request."
     },
     {
       "name": "export_sequence_edl",
       "group": "delivery",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "export",
-      "minimumPremiereVersion": "2020",
       "description": "Generate a CMX 3600 EDL for one video or audio track of a sequence from Premiere timeline readback (cuts, reels, source/record timecode, M2 lines for retimed clips), self-validate it, and return it inline or write it inside an approved workspace."
     },
     {
       "name": "export_sequence_job_start",
       "group": "delivery",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "export",
-      "minimumPremiereVersion": "2020",
-      "description": "Start an asynchronous Adobe Media Encoder export of the active sequence and return a job id at once, so long renders (such as full episodes) do not hold the MCP call open."
+      "description": "Start an asynchronous Adobe Media Encoder export of the active sequence and return a job id at once, so long renders (such as full episodes) do not hold the request open."
     },
     {
       "name": "export_sequence_marker_review_frames",
       "group": "delivery",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "export",
-      "minimumPremiereVersion": "2020",
       "description": "Export up to 24 file-verified still frames at active-sequence marker positions in one bridge request for marker-driven review."
     },
     {
       "name": "export_sequence_review_frames",
       "group": "delivery",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "export",
-      "minimumPremiereVersion": "2020",
       "description": "Export 2-24 evenly spaced, file-verified frames from an active-sequence range in one bridge round trip for visual review."
     },
     {
       "name": "extract_selection",
       "group": "timeline",
-      "status": "experimental",
-      "backend": "CEP/ExtendScript + QE",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020 (QE availability varies by build)",
-      "description": "EXPERIMENTAL (undocumented QE DOM: extract())."
+      "description": "Extract (remove and close the gap) the content between the sequence in/out points on every targeted, unlocked track, then verify each targeted track lost exactly the range and its later clips moved up by the range."
     },
     {
       "name": "find_item_usages",
       "group": "project",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "Read-only: list where project items are used on timelines, as sequence name/ID, track type/index and clip count."
     },
     {
       "name": "find_items_by_media_path",
       "group": "project",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "Find project items whose media path contains the given search string"
     },
     {
       "name": "find_project_item_by_name",
       "group": "project",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "Find a project item by name (searches recursively through bins)"
     },
     {
       "name": "freeze_frame",
       "group": "timeline",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Create a freeze frame from a clip at a specific SEQUENCE time (for a source-media time, use create_source_freeze_frame)."
     },
     {
       "name": "generate_media_contact_sheet",
       "group": "project",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "filesystem",
-      "minimumPremiereVersion": "2020",
       "description": "Generate a new, disk-verified PNG contact sheet from evenly sampled source frames."
     },
     {
       "name": "get_active_sequence",
       "group": "timeline",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "Get bounded, paged information about the currently active sequence (50 clips by default)."
     },
     {
       "name": "get_advanced_feature_support",
       "group": "project",
-      "status": "supported",
-      "backend": "local",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": null,
       "description": "Report public-API support, prerequisites, entitlements, and user-assisted boundaries for Premiere collaboration and AI features"
     },
     {
       "name": "get_all_project_paths",
       "group": "project",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "Get all unique media file paths used in the project."
     },
     {
       "name": "get_av_feature_support",
       "group": "project",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "Report the documented automation boundary for advanced audio and modern color management, including actionable reasons for UI-only features."
     },
     {
       "name": "get_bin_contents",
       "group": "project",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "Get detailed contents of a specific bin (folder) including all nested items, media paths, offline status, color labels, and metadata."
     },
     {
       "name": "get_bridge_telemetry",
       "group": "diagnostics",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "Read-only, sends no command: inspect privacy-preserving aggregate bridge health (pending command/response counts, busy operations, queue age, CEP heartbeat state) and diagnose whether the CEP bridge is blocked."
     },
     {
       "name": "get_capabilities",
       "group": "diagnostics",
-      "status": "supported",
-      "backend": "local",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": null,
       "description": "Discover Premiere operations and report backend coverage, authority, and verification requirements."
     },
     {
       "name": "get_caption_style_guidance",
       "group": "captions",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "Read-only caption style guidance: a preset and/or custom_style as Premiere Properties-panel Track Style steps, plus keyword_highlight steps, manual Upgrade Caption to Graphic steps, render-verification routes, and a standard's rules (standard)."
     },
     {
       "name": "get_clip_adjustment_layer",
       "group": "timeline",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "Check if a clip is an adjustment layer"
     },
     {
       "name": "get_clip_at_playhead",
       "group": "timeline",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "Get all clips at the current playhead position across all tracks."
     },
     {
       "name": "get_clip_at_position",
       "group": "motion",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "Get the clip at a specific time position on a track"
     },
     {
       "name": "get_clip_links",
       "group": "timeline",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "Get information about linked clips (audio/video linked together) for a given clip."
     },
     {
       "name": "get_clip_markers",
       "group": "timeline",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "Get all markers on a specific project item (source clip markers, not sequence markers)."
     },
     {
       "name": "get_clip_properties",
       "group": "timeline",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "Get detailed properties of a specific clip by its node ID"
     },
     {
       "name": "get_clip_speed",
       "group": "timeline",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "Get the playback speed and reverse state of a clip"
     },
     {
       "name": "get_clip_volume",
       "group": "audio",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "Read an audio clip's Volume > Level in dB."
     },
     {
       "name": "get_color_label",
       "group": "color",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "Get the color label of a project item"
     },
     {
       "name": "get_color_space",
       "group": "color",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "Get the color space information for a project item"
     },
     {
       "name": "get_duplicate_media",
       "group": "project",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "Find project items that reference the same source media file."
     },
     {
       "name": "get_effect_properties",
       "group": "motion",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "List all properties of a specific effect on a clip, including current values."
     },
     {
       "name": "get_encoder_presets",
       "group": "delivery",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "List available Adobe Media Encoder export presets, with the .epr path of each so it can be passed to export_sequence or encode_project_item."
     },
     {
       "name": "get_export_file_extension",
       "group": "delivery",
-      "status": "supported",
-      "backend": "local + CEP/ExtendScript",
+      "status": "ready",
       "authority": "filesystem",
-      "minimumPremiereVersion": "2020",
       "description": "Get the export file extension from Premiere."
     },
     {
       "name": "get_export_job_status",
       "group": "delivery",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "Read the status of an export job started by export_sequence_job_start: queued, encoding (with AME-reported progress when events arrive), finalizing, completed, failed, cancelled, or unknown."
     },
     {
       "name": "get_footage_interpretation",
       "group": "project",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "Get footage interpretation settings for a project item"
     },
     {
       "name": "get_full_clip_info",
       "group": "timeline",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "Get exhaustive information about a specific clip: all effects with every property value, source media details, footage interpretation, metadata, markers, speed, enabled state, color label, linked clips, and proxy status."
     },
     {
       "name": "get_full_project_overview",
       "group": "project",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "Get a comprehensive overview of the project."
     },
     {
       "name": "get_full_sequence_info",
       "group": "timeline",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "Get bounded information about a sequence (50 clips by default; follow pagination.nextOffset; markers and transitions capped at 50 per collection): settings, all tracks with lock/mute/target state, paged clips with positions/effects/speed/enabled state, bounded markers, transitions, in/out points, and work area."
     },
     {
       "name": "get_graphics_white_luminance",
       "group": "motion",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "Get the graphics white luminance value (HDR setting) for the project"
     },
     {
       "name": "get_insertion_bin",
       "group": "project",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "Get the current target bin for new imports (the bin that is currently focused in the Project panel)"
     },
     {
       "name": "get_item_info",
       "group": "project",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "Get detailed type info about a project item (is it a sequence, multicam, merged clip, etc.)"
     },
     {
       "name": "get_keyframes",
       "group": "motion",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "Get all keyframes for a specific effect property on a clip."
     },
     {
       "name": "get_last_operations",
       "group": "diagnostics",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
-      "description": "Read-only: list the most recent state-changing tool calls this MCP server process handled, newest first, with status (running, succeeded, failed), receipt outcome and timing."
+      "description": "Read-only: list the most recent state-changing tool calls this anyheroes engine handled, newest first, with status (running, succeeded, failed), receipt outcome and timing."
     },
     {
       "name": "get_linked_items",
       "group": "project",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "Get all clips in the sequence that are linked to the same source as a given clip"
     },
     {
       "name": "get_metadata",
       "group": "project",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "Get metadata for a project item."
     },
     {
       "name": "get_mogrt_component",
       "group": "motion",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "Get MOGRT (Motion Graphics Template) component parameters from a clip."
     },
     {
       "name": "get_next_edit_point",
       "group": "timeline",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "Find the next or previous edit point (clip boundary) from the playhead position."
     },
     {
       "name": "get_offline_media",
       "group": "project",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "Find all offline/missing media in the project with their expected file paths."
     },
     {
       "name": "get_operation_performance",
       "group": "diagnostics",
-      "status": "supported",
-      "backend": "local",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": null,
       "description": "Read content-free local median/p95 stage timing, payload sizes, and bounded analysis cache occupancy."
     },
     {
       "name": "get_playhead_position",
       "group": "motion",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "Get the current playhead (CTI) position in the active sequence"
     },
     {
       "name": "get_premiere_state",
       "group": "project",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "Get a comprehensive snapshot of the current Premiere Pro state: project info, active sequence, playhead position, selected clips, and available sequences."
     },
     {
       "name": "get_project_info",
       "group": "project",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "Get information about the currently open Premiere Pro project"
     },
     {
       "name": "get_project_item_info",
       "group": "project",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "Get detailed information about a project item (media file in the project panel): media path, resolution, duration, frame rate, codec info, metadata, color label, offline status, in/out points, and proxy status."
     },
     {
       "name": "get_project_panel_metadata",
       "group": "project",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "Get the current Project-panel column layout as XML."
     },
     {
       "name": "get_project_scratch_disks",
       "group": "project",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "Get the project's scratch disk locations (captured media, previews, auto-save, Motion Graphics template media, and more)."
     },
     {
       "name": "get_qe_clip_info",
       "group": "timeline",
-      "status": "experimental",
-      "backend": "CEP/ExtendScript + QE",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020 (QE availability varies by build)",
       "description": "Get QE DOM information about a clip, including properties not available through the standard API."
     },
     {
       "name": "get_render_queue_status",
       "group": "delivery",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "Report the Adobe Media Encoder queue running state, or fail closed with a named capability error when this Premiere build exposes no queue-status method on app.encoder."
     },
     {
       "name": "get_selected_clips",
       "group": "timeline",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "Get the currently selected clips in the active sequence"
     },
     {
       "name": "get_sequence_count",
       "group": "timeline",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "Get the total number of sequences in the project."
     },
     {
       "name": "get_sequence_in_out_points",
       "group": "timeline",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "Get the current sequence in and out points"
     },
     {
       "name": "get_sequence_markers_by_type",
       "group": "timeline",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "Get all markers of a specific type (comment, chapter, web link, etc.) from a sequence."
     },
     {
       "name": "get_sequence_settings",
       "group": "timeline",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "Get the settings (resolution, frame rate, etc.) of a sequence"
     },
     {
       "name": "get_sequence_structure",
       "group": "timeline",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "Get a bounded structural page of the active sequence (50 clips by default; follow pagination.nextOffset): all track counts, paged clips with positions, gaps, and clip metadata."
     },
     {
       "name": "get_source_monitor_info",
       "group": "project",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "Get information about the clip currently loaded in the Source Monitor."
     },
     {
       "name": "get_source_monitor_position",
       "group": "motion",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "Get the current time indicator position in the Source Monitor"
     },
     {
       "name": "get_target_tracks",
       "group": "timeline",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "Get which tracks are currently targeted for editing."
     },
     {
       "name": "get_timeline_gaps",
       "group": "timeline",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "Find a bounded page of gaps (50 by default; follow pagination.nextOffset) on the timeline between clips."
     },
     {
       "name": "get_timeline_summary",
       "group": "timeline",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "Get a human-readable summary of the timeline: total duration, clip count per track, total gaps, coverage percentage, used media files, effect usage, and marker overview."
     },
     {
       "name": "get_total_clip_count",
       "group": "timeline",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "Get the total number of clips across all tracks in the active sequence."
     },
     {
       "name": "get_track_info",
       "group": "timeline",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "Get detailed information about a specific track: name, clip count, muted, locked, targeted, and list of all clips."
     },
     {
       "name": "get_unused_media",
       "group": "project",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "Find project items that are NOT used in any sequence."
     },
     {
       "name": "get_used_media_report",
       "group": "project",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "Get a report of all media files used in a sequence: which source files are used, how many times each appears, on which tracks, and whether any sources are offline."
     },
     {
       "name": "get_value_at_time",
       "group": "project",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "Get the interpolated value of an effect property at a time, in seconds from the clip's start"
     },
     {
       "name": "get_version_info",
       "group": "diagnostics",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "Get Premiere Pro version and build information."
     },
     {
       "name": "get_work_area",
       "group": "project",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "Get the current work area in and out points"
     },
     {
       "name": "get_workspaces",
       "group": "diagnostics",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "List all available workspace layouts in Premiere Pro"
     },
     {
       "name": "get_xmp_metadata",
       "group": "project",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "Inspect bounded file/clip XMP fields with GPS, serials, author and contact data omitted by default."
     },
     {
       "name": "has_proxy",
       "group": "project",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "Check if a project item has a proxy attached"
     },
     {
       "name": "import_ae_comps",
       "group": "project",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "filesystem",
-      "minimumPremiereVersion": "2020",
       "description": "Import After Effects compositions from an .aep file as Dynamic Link clips, failing closed when the file does not exist or when the target bin gains no items."
     },
     {
       "name": "import_edl",
       "group": "delivery",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "filesystem",
-      "minimumPremiereVersion": "2020",
       "description": "Unavailable by design: CMX 3600 EDL import opens Premiere UI that can block the CEP bridge."
     },
     {
       "name": "import_fcp_xml",
       "group": "delivery",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "filesystem",
-      "minimumPremiereVersion": "2020",
       "description": "Import a Final Cut Pro XML file."
     },
     {
       "name": "import_folder",
       "group": "project",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "filesystem",
-      "minimumPremiereVersion": "2020",
       "description": "Import the media files directly inside a folder and read the destination tree back."
     },
     {
       "name": "import_image_sequence",
       "group": "timeline",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "filesystem",
-      "minimumPremiereVersion": "2020",
       "description": "Import a numbered image sequence as a single video clip."
     },
     {
       "name": "import_media",
       "group": "project",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "filesystem",
-      "minimumPremiereVersion": "2020",
       "description": "Import media files into the project and confirm a new project item for each file"
     },
     {
       "name": "import_mogrt",
       "group": "motion",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "filesystem",
-      "minimumPremiereVersion": "2020",
       "description": "Import a Motion Graphics Template (.mogrt) file and add it to the timeline."
     },
     {
       "name": "import_mogrt_from_library",
       "group": "motion",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "filesystem",
-      "minimumPremiereVersion": "2020",
       "description": "Request importing a MOGRT from a named Adobe Creative Cloud Library."
     },
     {
       "name": "import_sequences",
       "group": "timeline",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "filesystem",
-      "minimumPremiereVersion": "2020",
       "description": "Import sequences from another Premiere Pro project file"
     },
     {
       "name": "insert_from_source",
       "group": "project",
-      "status": "experimental",
-      "backend": "CEP/ExtendScript + QE",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020 (QE availability varies by build)",
       "description": "Insert the clip from the Source Monitor at the playhead (insert edit)."
     },
     {
       "name": "inspect_after_effects_render_templates",
       "group": "motion",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": null,
       "description": "Read available render and output-module template names from the first existing After Effects render-queue item."
     },
     {
       "name": "inspect_after_effects_template_source",
       "group": "motion",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": null,
       "description": "Inspect a saved After Effects source composition for MOGRT-relevant dimensions, duration, text fonts, layer-source kinds, and Essential Graphics controller names when the host exposes the AE 16.1+ readback API."
     },
     {
       "name": "inspect_cmx3600_edl",
       "group": "delivery",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "filesystem",
-      "minimumPremiereVersion": "2020",
       "description": "Parse a local CMX 3600 EDL into bounded event, reel, track, transition, and timecode facts without importing it into Premiere."
     },
     {
       "name": "inspect_dom_object",
       "group": "diagnostics",
-      "status": "experimental",
-      "backend": "CEP/ExtendScript + QE",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020 (QE availability varies by build)",
       "description": "Inspect a Premiere Pro DOM object and list its properties, methods, and values."
     },
     {
       "name": "inspect_edit_readiness",
       "group": "diagnostics",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "Audit the active sequence in one read-only bridge request for empty timelines, primary-track gaps, disabled clips, muted tracks, and excessive Motion scale."
     },
     {
       "name": "inspect_fcpxml_interchange",
       "group": "delivery",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "filesystem",
-      "minimumPremiereVersion": "2020",
       "description": "Inspect a local FCPXML or FCP7 XML (xmeml, what Premiere's export_as_fcp_xml writes) document: format, version, sequence/clip counts, bounded media declarations, and text-only parser warnings, before deliberate Premiere import."
     },
     {
       "name": "inspect_film_editorial_workflow",
       "group": "planning",
-      "status": "supported",
-      "backend": "local",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": null,
       "description": "Validate a revision-bound film editorial manifest against captured source and timeline identities."
     },
     {
       "name": "inspect_interchange_artifact",
       "group": "delivery",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "Read caller-selected artifact bytes, hash them and identify actual OTIO/FCP7 xmeml/FCPXML/EDL structure."
     },
     {
       "name": "inspect_interchange_loss_report",
       "group": "delivery",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "Build per-feature inspected/approximated/dropped/unknown loss evidence for OTIO, FCP7 XML, FCPXML, CMX EDL, AAF or OMF."
     },
     {
       "name": "inspect_media_streams",
       "group": "project",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "filesystem",
-      "minimumPremiereVersion": "2020",
       "description": "Inspect a local media file with ffprobe and return container, stream, codec, time-base, channel, and chapter metadata."
     },
     {
       "name": "inspect_mogrt_library",
       "group": "motion",
-      "status": "supported",
-      "backend": "local",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": null,
       "description": "List bounded top-level template names and version directories in an existing workspace-contained local MOGRT library."
     },
     {
       "name": "inspect_operation_recovery",
       "group": "diagnostics",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "Inspect unknown execution outcomes and a bounded current host-state revision."
     },
     {
       "name": "inspect_otio_interchange",
       "group": "delivery",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "Parse a bounded local OTIO Timeline.1 into exact-tick offline tracks/clips/gaps/transitions."
     },
     {
       "name": "inspect_project_item_av_metadata",
       "group": "project",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "Inspect a project item's documented effective/original color space, LUT IDs, available color-space overrides, and audio channel shape."
     },
     {
       "name": "inspect_project_recovery",
       "group": "project",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "Read-only recovery inspection: diagnose the active project path and list adjacent Premiere Auto-Save project candidates without opening, copying, or restoring anything."
     },
     {
       "name": "inspect_rendered_video_scopes",
       "group": "color",
-      "status": "supported",
-      "backend": "local",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": null,
       "description": "Sample a caller-owned exported video using existing decoded RGB scopes and declare range/transfer/primaries evidence."
     },
     {
       "name": "inspect_sequence_av_settings",
       "group": "timeline",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "Inspect documented audio, tone-mapping, linear-compositing, bit-depth, render-quality, and display settings for the active sequence."
     },
     {
       "name": "inspect_sequence_review_report",
       "group": "planning",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "Build one read-only sequence handoff report with timeline structure, primary-track gaps, disabled clips, muted tracks, marker timing, and offline-source evidence."
     },
     {
       "name": "inspect_stabilizer_status",
       "group": "motion",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "Read Warp Stabilizer presence, exposed status properties, and conservative analysis state for one clip or every video clip in the active sequence."
     },
     {
       "name": "inspect_timeline_snapshot",
       "group": "timeline",
-      "status": "experimental",
-      "backend": "CEP/ExtendScript + QE",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020 (QE availability varies by build)",
       "description": "Inspect one exact CEP sequence into version1 canonical snapshot preserving raw tick strings, source/link identities, bounded clips and explicit unknown fields."
     },
     {
       "name": "inspect_workflow_checkpoint",
       "group": "planning",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "Read one private saved workflow checkpoint after restart."
     },
     {
       "name": "inspect_workflow_job",
       "group": "planning",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "Inspect exact local or UXP job identity."
     },
     {
       "name": "invert_selection",
       "group": "timeline",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Invert the current clip selection in the active sequence (selected become deselected and vice versa)."
     },
     {
       "name": "is_work_area_enabled",
       "group": "project",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "Check whether the work area bar is enabled on the active sequence"
     },
     {
       "name": "lift_selection",
       "group": "timeline",
-      "status": "experimental",
-      "backend": "CEP/ExtendScript + QE",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020 (QE availability varies by build)",
-      "description": "EXPERIMENTAL (undocumented QE DOM: the sequence lift command, exposed as left() on 25.2)."
+      "description": "Lift (remove without closing the gap) the content between the sequence in/out points on every targeted, unlocked track, then verify the range is empty on those tracks and nothing else on them moved."
     },
     {
       "name": "link_selection",
       "group": "timeline",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Link the currently selected video and audio clips in the active sequence, then read the links back."
     },
     {
       "name": "list_available_audio_effects",
       "group": "audio",
-      "status": "experimental",
-      "backend": "CEP/ExtendScript + QE",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020 (QE availability varies by build)",
       "description": "List all available audio effects in Premiere Pro."
     },
     {
       "name": "list_available_audio_transitions",
       "group": "audio",
-      "status": "experimental",
-      "backend": "CEP/ExtendScript + QE",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020 (QE availability varies by build)",
-      "description": "EXPERIMENTAL (undocumented QE DOM): List audio transitions."
+      "description": "List audio transitions."
     },
     {
       "name": "list_available_effects",
       "group": "motion",
-      "status": "experimental",
-      "backend": "CEP/ExtendScript + QE",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020 (QE availability varies by build)",
       "description": "List available video effects in Premiere Pro."
     },
     {
       "name": "list_available_transitions",
       "group": "transitions",
-      "status": "experimental",
-      "backend": "CEP/ExtendScript + QE",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020 (QE availability varies by build)",
-      "description": "EXPERIMENTAL (undocumented QE DOM): List video transitions."
+      "description": "List video transitions."
     },
     {
       "name": "list_clip_effects",
       "group": "motion",
-      "status": "experimental",
-      "backend": "CEP/ExtendScript + QE",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020 (QE availability varies by build)",
       "description": "List effects/components exposed by the clip's standard DOM collection, with properties and current values."
     },
     {
       "name": "list_extensions",
       "group": "diagnostics",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "List the CEP extension panels installed in Premiere Pro (id, name, window type, and the isActive flag CEP reports)."
     },
     {
       "name": "list_markers",
       "group": "timeline",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "List markers on the active sequence, or on a source project item that exposes a marker collection, including marker GUID and color when readable."
     },
     {
       "name": "list_project_items",
       "group": "project",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "List all items in the project panel (clips, bins, sequences)"
     },
     {
       "name": "list_sequence_checkpoints",
       "group": "timeline",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "List '[checkpoint]' sequences created by create_sequence_checkpoint, optionally only those cloned from one sequence, with their labels, timestamps, track and clip counts."
     },
     {
       "name": "list_sequence_tracks",
       "group": "timeline",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "List all tracks (video and audio) in a sequence"
     },
     {
       "name": "list_sequences",
       "group": "timeline",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "List all sequences in the project"
     },
     {
       "name": "list_stock_titles",
       "group": "motion",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "List the Essential Graphics title templates that ship with the installed Premiere Pro (Basic Title, Lower Thirds, Credits, Social Media, and more), with each template's text fields in order and their default text."
     },
     {
       "name": "lock_track",
       "group": "timeline",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Set a video track's lock state and read it back to verify the change."
     },
     {
       "name": "manage_media_watch",
       "group": "project",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "filesystem",
-      "minimumPremiereVersion": "2020",
       "description": "Start, inspect, rescan, or stop one session-scoped local media-folder monitor."
     },
     {
       "name": "manage_project_context",
       "group": "project",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Capture, enrich, import revision-bound editorial evidence, inspect, or clear a durable local Premiere project-context index."
     },
     {
       "name": "manage_proxies",
       "group": "project",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Create or attach proxies for a project item, or set Premiere's proxy display."
     },
     {
       "name": "map_keyframe_time_domain",
       "group": "motion",
-      "status": "supported",
-      "backend": "local",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": null,
       "description": "Translate source, clip-relative and sequence ticks from an inspected snapshot."
     },
     {
       "name": "map_source_ranges_to_timeline",
       "group": "timeline",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "Read-only mapping from source-media time ranges to placements on one sequence track."
     },
     {
       "name": "map_word_timeline_occurrences",
       "group": "timeline",
-      "status": "supported",
-      "backend": "local",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": null,
       "description": "Map revision-bound transcript words to every forward1x source placement, with occurrence IDs and exact snapshot placement ticks."
     },
     {
       "name": "match_frame",
       "group": "project",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "Get source media info for the frame at the current playhead on a specific track."
     },
     {
       "name": "move_clip",
       "group": "timeline",
-      "status": "experimental",
-      "backend": "CEP/ExtendScript + QE",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020 (QE availability varies by build)",
       "description": "Move a clip in time, including its linked partners by default."
     },
     {
       "name": "move_clip_to_track",
       "group": "timeline",
-      "status": "experimental",
-      "backend": "CEP/ExtendScript + QE",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020 (QE availability varies by build)",
       "description": "Move a clip to a different track of the same type, keeping its start, duration, and source in/out."
     },
     {
       "name": "move_item_to_bin",
       "group": "project",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Move a project item to a different bin and confirm where it landed"
     },
     {
       "name": "move_items_to_bin",
       "group": "project",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Move multiple project items to a target bin at once."
     },
     {
       "name": "move_playhead_to_edit",
       "group": "timeline",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Move the playhead to the next or previous edit point."
     },
     {
       "name": "multiple_undo",
       "group": "timeline",
-      "status": "experimental",
-      "backend": "CEP/ExtendScript + QE",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020 (QE availability varies by build)",
-      "description": "EXPERIMENTAL (undocumented QE DOM: qe.project.undo / undoStackIndex)."
+      "description": "Undo several Premiere project actions through QE, checking each step against Premiere's undo-stack position (stackVerified; the timeline itself is not read back) and reporting how many were undone."
     },
     {
       "name": "mute_track",
       "group": "timeline",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Mute or unmute an audio track"
     },
     {
       "name": "navigate_playhead",
       "group": "timeline",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Move the active-sequence playhead to the start, end, in/out point, work-area bound, next/previous edit or marker, or step a number of frames, then read back the resulting position."
     },
     {
       "name": "nest_clips",
       "group": "timeline",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Unavailable on the legacy CEP backend: Premiere's documented createSubsequence API only creates a separate sequence and cannot safely replace the selected timeline clips with a nested-sequence reference."
     },
     {
       "name": "normalize_loudness_file",
       "group": "audio",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "filesystem",
-      "minimumPremiereVersion": "2020",
       "description": "Create a new loudness-normalized media derivative with FFmpeg, then remeasure that exact output using EBU R128."
     },
     {
       "name": "open_extension",
       "group": "diagnostics",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Open an installed CEP extension panel in Premiere Pro by its extension id (see list_extensions)."
     },
     {
       "name": "open_in_source",
       "group": "project",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Open a project item in the Source Monitor for preview and trimming, and confirm it is the clip now showing."
     },
     {
       "name": "open_project",
       "group": "project",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "filesystem",
-      "minimumPremiereVersion": "2020",
       "description": "Open a Premiere Pro project file and make it the active project, verifying it is open."
     },
     {
       "name": "overwrite_clip",
       "group": "timeline",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Overwrite a project item onto validated timeline tracks and verify a new source placement at the requested time."
     },
     {
       "name": "overwrite_from_source",
       "group": "timeline",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Overwrite the clip from the Source Monitor at the playhead position (overwrite edit — replaces existing clips) and verify a new placement on the requested tracks."
     },
     {
       "name": "paste_clip_attributes",
       "group": "timeline",
-      "status": "experimental",
-      "backend": "CEP/ExtendScript + QE",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020 (QE availability varies by build)",
       "description": "Paste Attributes for one timeline clip: copy the source clip's effect stack (Motion, Opacity, other intrinsic components, and every applied effect) onto a target clip of the same track type, including keyframes."
     },
     {
       "name": "ping",
       "group": "diagnostics",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "Health check — verify the CEP plugin is running and connected to Premiere Pro."
     },
     {
       "name": "plan_active_speaker_reframe",
       "group": "motion",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "Plan an active-speaker vertical reframe (Motion Scale/Position keyframes that follow whoever is talking) or a static stacked/split layout from a word timeline and static speaker regions."
     },
     {
       "name": "plan_audio_post_turnover",
       "group": "audio",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "Preview a bounded AAF/OMF audio-post turnover contract: exact exclusive range, handles, rational rate, channels, requested gain automation, media hashes and reference picture."
     },
     {
       "name": "plan_beat_montage",
       "group": "audio",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "Plan a beat-synced montage: carve a detect_beats grid into shots every N beats (merging short and splitting long spans), assign clips in order, and emit add_to_timeline_batch chunks, trim ranges, and cut markers."
     },
     {
       "name": "plan_captions",
       "group": "captions",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Plan captions to a published standard (netflix_adult, netflix_kids, bbc, dcmp, social_9x16) from a transcript (word_timeline, text or file; SRT, VTT, ElevenLabs Scribe or Premiere transcript JSON): chunking, line breaks, timing, gaps, speakers, SDH."
     },
     {
       "name": "plan_chapter_markers",
       "group": "planning",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "Plan YouTube-style chapters from a word-timed transcript using local TextTiling-lite topic-shift detection, titling each chapter from its distinctive tokens."
     },
     {
       "name": "plan_client_notes_checklist",
       "group": "planning",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "Turn pasted client or reviewer feedback into a prioritized checklist: finds timecodes and ranges, classifies each note (audio, color, graphics, text, timing, cut, legal, delivery), infers must/should/nice priority, separates approvals and questions, and emits an add_markers_batch payload."
     },
     {
       "name": "plan_cross_app_workflow",
       "group": "planning",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "Plan an After Effects MOGRT or rendered-file handoff to Premiere using existing tools."
     },
     {
       "name": "plan_emphasis_zoom_keyframes",
       "group": "motion",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "Plan CapCut-style punch-in zoom keyframes (Motion Scale + subject-anchored Position) from a word timeline or supplied trigger times, with cooldown, easing, and hold controls."
     },
     {
       "name": "plan_filler_word_removal",
       "group": "captions",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "Plan word-level filler removal (um, uh, you know...) from a revision-bound word timeline."
     },
     {
       "name": "plan_media_synchronization",
       "group": "planning",
-      "status": "supported",
-      "backend": "local",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": null,
       "description": "Plan synchronization locally from bounded normalized mono PCM correlation or caller-matched marker/timecode tick anchors."
     },
     {
       "name": "plan_multicam_angle_switches",
       "group": "planning",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "Plan active-speaker camera switching for stacked, synced camera tracks: from speaker segments and a camera-to-speaker map it produces an angle cut list with minimum holds, crosstalk cover shots, optional lead-in cuts and periodic cutaways, plus razor times, per-camera enable/disable ranges, and markers."
     },
     {
       "name": "plan_music_remix",
       "group": "audio",
-      "status": "supported",
-      "backend": "local",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": null,
       "description": "Plan deterministic music shortening from an approved measured beat grid, protected intro/outro and crossfade handles."
     },
     {
       "name": "plan_pause_tightening",
       "group": "planning",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "Plan shortening (not deleting) of inter-word pauses longer than max_pause_seconds down to a target, respecting sentence boundaries."
     },
     {
       "name": "plan_platform_delivery_matrix",
       "group": "delivery",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "Plan multi-ratio delivery of one source sequence to TikTok, Reels, Shorts, YouTube, LinkedIn, X, and Facebook from a local spec table: sequence settings, reframe scale math, duration and file-size fit, caption safe zones, and ordered apply routes."
     },
     {
       "name": "plan_reaction_captions",
       "group": "captions",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "Plan stacked, speaker-colored reaction captions from a word timeline and an explicit speaker palette."
     },
     {
       "name": "plan_scene_segments",
       "group": "planning",
-      "status": "supported",
-      "backend": "local",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": null,
       "description": "Turn reviewed source scene candidates into exact nonoverlapping segments with bounded source handles, rejected-candidate report and existing marker/subclip/bin routes."
     },
     {
       "name": "plan_short_export_folder",
       "group": "delivery",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "Plan a series-named export folder inside an approved Shorts root and remind the caller to create it when missing."
     },
     {
       "name": "plan_short_subscribe_cta",
       "group": "captions",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "Plan a brief subscribe overlay about two-thirds through a Short, after an optional hook, in a platform-safe lower-third."
     },
     {
       "name": "plan_shot_match",
       "group": "planning",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "filesystem",
-      "minimumPremiereVersion": "2020",
       "description": "Compare two bounded local-media frame samples and return measured waveform/parade/saturation deltas plus coarse correction directions."
     },
     {
       "name": "plan_silence_review_markers",
       "group": "audio",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "Create a bounded, non-mutating review plan that maps FFmpeg-detected source-media silences onto one known 1x timeline placement."
     },
     {
       "name": "plan_speaker_checkerboard",
       "group": "planning",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "Plan a speaker checkerboard (each speaker's turns on their own video/audio track) from a caller-supplied word timeline."
     },
     {
       "name": "plan_word_mute_ranges",
       "group": "captions",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "Plan mute or bleep ranges for listed words/phrases in a word timeline."
     },
     {
       "name": "play_source_monitor",
       "group": "timeline",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Request playback of the clip in the Source Monitor."
     },
     {
       "name": "play_timeline",
       "group": "timeline",
-      "status": "experimental",
-      "backend": "CEP/ExtendScript + QE",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020 (QE availability varies by build)",
       "description": "Request playback of the active sequence timeline through QE."
     },
     {
       "name": "predict_timeline_edit",
       "group": "planning",
-      "status": "supported",
-      "backend": "local",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": null,
       "description": "Predict exact affected clips for a conservative supported insert/overwrite/trim/split/move/remove/ripple/enable subset using complete canonical state."
     },
     {
       "name": "prepare_transcript_workflow",
       "group": "captions",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Inspect native UXP transcript readiness before optionally starting Speech-to-Text once per operation."
     },
     {
       "name": "preview_after_effects_render",
       "group": "motion",
-      "status": "supported",
-      "backend": "local",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": null,
       "description": "Preview a bounded queue-only After Effects render request for one named composition and existing workspace output directory."
     },
     {
       "name": "preview_after_effects_render_handoff",
       "group": "motion",
-      "status": "supported",
-      "backend": "local + CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": null,
       "description": "Preview import of one completed After Effects single-file render into an existing Premiere bin."
     },
     {
       "name": "preview_brand_spot",
       "group": "planning",
-      "status": "supported",
-      "backend": "local",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": null,
       "description": "Preview a brand-spot assembly from existing project items with an optional workspace-contained MOGRT overlay."
     },
     {
       "name": "preview_edit_plan",
       "group": "planning",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": null,
       "description": "Inspect sequence, project item, clip and requested track targets before previewing a compound timeline edit without changing Premiere."
     },
     {
       "name": "preview_editorial_plan",
       "group": "planning",
-      "status": "supported",
-      "backend": "local",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": null,
       "description": "Revalidate an exact server-issued editorial plan against the saved project-context revisions and return an opaque confirmation token."
     },
     {
       "name": "preview_extended_edit_plan",
       "group": "planning",
-      "status": "experimental",
-      "backend": "CEP/ExtendScript + QE",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020 (QE availability varies by build)",
       "description": "Refuses attached transitions or unreadable transition collections before structural edits; inspect transitionsAffected and use remove_transition first."
     },
     {
       "name": "preview_facility_metadata_intake",
       "group": "planning",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Read a bounded ALE table and preview explicit column-to-named-field mappings against reviewed source IDs/filenames."
     },
     {
       "name": "preview_mogrt_batch",
       "group": "motion",
-      "status": "supported",
-      "backend": "local",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": null,
       "description": "Preview up to 20 bounded MOGRT recipe exports from a workspace-contained JSON or CSV data file."
     },
     {
       "name": "preview_mogrt_library_publish",
       "group": "motion",
-      "status": "supported",
-      "backend": "local",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": null,
       "description": "Preview a no-overwrite publish of a validated MOGRT into a workspace-contained, versioned local library."
     },
     {
       "name": "preview_mogrt_premiere_handoff",
       "group": "motion",
-      "status": "supported",
-      "backend": "local",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": null,
       "description": "Preview a contained MOGRT import into one explicitly named disposable Premiere verification sequence and empty video track."
     },
     {
       "name": "preview_mogrt_recipe",
       "group": "motion",
-      "status": "supported",
-      "backend": "local",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": null,
       "description": "Preview a bounded After Effects MOGRT recipe from the supported title, callout, quote, social, and media-placeholder template library."
     },
     {
       "name": "preview_motion_graphics_demo",
       "group": "motion",
-      "status": "supported",
-      "backend": "local",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": null,
       "description": "Preview a contained motion-graphics demo assembly from existing project items."
     },
     {
       "name": "preview_otio_snapshot_export",
       "group": "delivery",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "Serialize the declared bounded linear offline snapshot subset to OTIO, then parse it back and compare exact supported structure."
     },
     {
       "name": "preview_product_spot",
       "group": "planning",
-      "status": "supported",
-      "backend": "local",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": null,
       "description": "Preview a product-spot assembly from existing project items."
     },
     {
       "name": "preview_project_intake",
       "group": "planning",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "Inspect a bounded Premiere project against an explicit facility intake template and return a path-redacted report plus a non-mutating organization proposal."
     },
     {
       "name": "preview_scene_review_workflow",
       "group": "planning",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Preview reviewed scene candidates against one exact CEP source and measured physical media duration."
     },
     {
       "name": "preview_send_clip_to_after_effects",
       "group": "motion",
-      "status": "supported",
-      "backend": "local + CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": null,
       "description": "Preview sending one video timeline clip to After Effects, like Premiere's Replace with After Effects Composition."
     },
     {
       "name": "preview_stacked_camera_edit",
       "group": "planning",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "Preview exact enable states for pre-razored ordinary stacked camera clips and preserve master audio."
     },
     {
       "name": "preview_watched_media_import",
       "group": "planning",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "filesystem",
-      "minimumPremiereVersion": "2020",
       "description": "Compare the active watch baseline with a fresh contained scan and return a path-redacted import proposal."
     },
     {
       "name": "preview_workflow_recipe",
       "group": "planning",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "filesystem",
-      "minimumPremiereVersion": "2020",
-      "description": "Validate and expand one declarative workflow recipe into guarded MCP routes."
+      "description": "Validate and expand one declarative workflow recipe into guarded anyheroes routes."
     },
     {
       "name": "publish_mogrt_to_library",
       "group": "motion",
-      "status": "supported",
-      "backend": "local",
+      "status": "ready",
       "authority": "filesystem",
-      "minimumPremiereVersion": null,
       "description": "Publish the exact previewed MOGRT as an immutable local-library version."
     },
     {
       "name": "rank_short_form_candidates",
       "group": "planning",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "Rank long-video transcript windows as short-form clip candidates using explainable local heuristics (hook, completeness, density, supplied evidence peaks, keywords, duration fit, speaker consistency) with overlap suppression."
     },
     {
       "name": "razor_all_tracks",
       "group": "timeline",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Razor (split) all clips at the playhead position across all tracks, or at a specific time."
     },
     {
       "name": "read_sequence_captions",
       "group": "captions",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "Diagnose whether the active Premiere scripting host can enumerate caption tracks."
     },
     {
       "name": "read_video_scopes",
       "group": "color",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "filesystem",
-      "minimumPremiereVersion": "2020",
       "description": "Read waveform percentiles, RGB parade percentiles, saturation, and near-black/near-white RGB occupancy from one bounded decoded local-media frame."
     },
     {
       "name": "redo",
       "group": "timeline",
-      "status": "experimental",
-      "backend": "CEP/ExtendScript + QE",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020 (QE availability varies by build)",
-      "description": "EXPERIMENTAL (undocumented QE DOM: qe.project.redo / undoStackIndex)."
+      "description": "Redo the most recently undone Premiere project action(s) through QE, checked step by step against Premiere's undo-stack position (stackVerified; the timeline itself is not read back)."
     },
     {
       "name": "refresh_media",
       "group": "project",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Refresh a project item to pick up changes to the source file."
     },
     {
       "name": "relink_media",
       "group": "project",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "filesystem",
-      "minimumPremiereVersion": "2020",
       "description": "Legacy CEP relink can block Premiere indefinitely, even for an existing file on Premiere 26.5.2."
     },
     {
       "name": "remove_all_effects",
       "group": "motion",
-      "status": "experimental",
-      "backend": "CEP/ExtendScript + QE",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020 (QE availability varies by build)",
       "description": "Remove every effect from a clip, keeping its built-in components (Opacity, Motion, Volume, Channel Volume, Panner), and verify the result."
     },
     {
       "name": "remove_effect",
       "group": "motion",
-      "status": "experimental",
-      "backend": "CEP/ExtendScript + QE",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020 (QE availability varies by build)",
       "description": "Remove one effect from a clip by its index or name (the last instance when names repeat) and verify the clip's components afterwards."
     },
     {
       "name": "remove_effect_by_name",
       "group": "motion",
-      "status": "experimental",
-      "backend": "CEP/ExtendScript + QE",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020 (QE availability varies by build)",
       "description": "Remove all instances of a specific effect from a clip by display name and verify the clip's components afterwards."
     },
     {
       "name": "remove_from_timeline",
       "group": "timeline",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Remove a clip from the timeline."
     },
     {
       "name": "remove_keyframe",
       "group": "motion",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Remove the keyframe at a time from an effect property and read the remaining keys back."
     },
     {
       "name": "remove_keyframe_range",
       "group": "motion",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Remove every keyframe in a time range (inclusive) from an effect property and read the remaining keys back."
     },
     {
       "name": "remove_selected_clips",
       "group": "timeline",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Remove all currently selected clips and verify their absence."
     },
     {
       "name": "remove_transition",
       "group": "transitions",
-      "status": "experimental",
-      "backend": "CEP/ExtendScript + QE",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020 (QE availability varies by build)",
       "description": "Remove one CEP track transition by exact index or a cut contained in its stored span."
     },
     {
       "name": "rename_bin",
       "group": "project",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Rename a bin (folder) in the project panel"
     },
     {
       "name": "rename_clip",
       "group": "timeline",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Rename a clip on the timeline and verify the new name."
     },
     {
       "name": "rename_project_item",
       "group": "project",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Rename a project item in the project panel."
     },
     {
       "name": "rename_track",
       "group": "timeline",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Rename a video or audio track."
     },
     {
       "name": "replace_clip",
       "group": "timeline",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Replace one timeline clip with a different project item on the same track, keeping the exact timeline start and end."
     },
     {
       "name": "replace_clip_media",
       "group": "timeline",
-      "status": "unsupported",
-      "backend": "local",
+      "status": "guarded",
       "authority": "edit",
-      "minimumPremiereVersion": null,
       "description": "Unavailable by design: the legacy ExtendScript overwrite route cannot prove that replacing media preserves the original clip's trim, position, linked audio, or adjacent clips, so this tool performs no mutation."
     },
     {
       "name": "retime_caption_file",
       "group": "captions",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "Retime a local SRT/VTT file after ripple edits; Premiere captions do not follow ripple_remove_timeline_ranges or insert_from_source."
     },
     {
       "name": "reverse_clip",
       "group": "timeline",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Unavailable: Premiere does not expose a supported scripting API for reversing a timeline clip's playback direction."
     },
     {
       "name": "review_broll_placements",
       "group": "planning",
-      "status": "supported",
-      "backend": "local",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": null,
       "description": "Review caller-proposed owned-footage B-roll picks with matched quote, reason, alternatives, source/sequence revisions and explicit decisions."
     },
     {
       "name": "review_dialogue_candidates",
       "group": "captions",
-      "status": "supported",
-      "backend": "local",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": null,
       "description": "Review revision-bound dialogue candidates with surrounding words, silence padding, explicit keep/reject decisions and unioned source-time removal duration."
     },
     {
       "name": "review_quote_paper_edit",
       "group": "captions",
-      "status": "supported",
-      "backend": "local",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": null,
       "description": "Review a transcript quote library, explicitly order approved quotes, and return running timings and a formula-neutralized CSV paper edit inline."
     },
     {
       "name": "review_sync_evidence",
       "group": "planning",
-      "status": "supported",
-      "backend": "local",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": null,
       "description": "Review caller-supplied camera/recorder offset estimates for independent-method agreement, confidence and conflicting alternatives."
     },
     {
       "name": "review_text_changes",
       "group": "planning",
-      "status": "supported",
-      "backend": "local",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": null,
       "description": "Preview literal replacements or supplied copy changes for inspected MOGRT text and supplied caption artifacts."
     },
     {
       "name": "ripple_delete",
       "group": "timeline",
-      "status": "experimental",
-      "backend": "CEP/ExtendScript + QE",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020 (QE availability varies by build)",
       "description": "Refuses attached transitions or unreadable transition collections before structural edits; inspect transitionsAffected and use remove_transition first."
     },
     {
       "name": "ripple_remove_timeline_ranges",
       "group": "timeline",
-      "status": "experimental",
-      "backend": "CEP/ExtendScript + QE",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": null,
       "description": "Refuses attached transitions or unreadable transition collections before structural edits; inspect transitionsAffected and use remove_transition first."
     },
     {
       "name": "roll_edit",
       "group": "timeline",
-      "status": "supported",
-      "backend": "local + CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Perform a verified roll edit at the outgoing cut of a clip using the public timeline DOM, moving both visible edges and their source in/out points and verifying all four."
     },
     {
       "name": "save_project",
       "group": "project",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "filesystem",
-      "minimumPremiereVersion": "2020",
       "description": "Save the current Premiere Pro project to its existing path."
     },
     {
       "name": "save_project_as",
       "group": "project",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "filesystem",
-      "minimumPremiereVersion": "2020",
       "description": "Save the current project to a new .prproj path."
     },
     {
       "name": "save_workflow_checkpoint",
       "group": "planning",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "filesystem",
-      "minimumPremiereVersion": "2020",
       "description": "Persist version1 project/sequence checkpoint references and bounded operation receipt digests in the private bridge directory."
     },
     {
       "name": "scene_edit_detection",
       "group": "timeline",
-      "status": "experimental",
-      "backend": "CEP/ExtendScript + QE",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020 (QE availability varies by build)",
       "description": "Perform Premiere's scene edit detection on the selected clips in the active sequence (it analyses the footage and can take minutes on long clips)."
     },
     {
       "name": "search_project_context",
       "group": "project",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "Search a durable Premiere project-context index for relevant sources, timeline placements, transcript passages, shots, audio observations, and notes."
     },
     {
       "name": "search_project_items",
       "group": "project",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "Search for project items by name, media file extension, offline status, or color label."
     },
     {
       "name": "search_workflow_recipes",
       "group": "planning",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "filesystem",
-      "minimumPremiereVersion": "2020",
       "description": "Search audited built-in and explicitly supplied workspace-local workflow recipes."
     },
     {
       "name": "select_all_clips",
       "group": "timeline",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Select all clips in the active sequence, or all clips on a specific track."
     },
     {
       "name": "select_clips_by_color",
       "group": "color",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Select clips by their source project item color label."
     },
     {
       "name": "select_clips_by_name",
       "group": "timeline",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Select all clips in the active sequence that match a name (substring match)."
     },
     {
       "name": "select_clips_by_pattern",
       "group": "timeline",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Select every Nth clip (with an offset) among clips that match optional name, duration, time-range, track, and enabled filters, then read back the selection count."
     },
     {
       "name": "select_clips_in_range",
       "group": "timeline",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Select all clips that overlap a time range in the active sequence."
     },
     {
       "name": "select_disabled_clips",
       "group": "timeline",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Select all disabled clips in the active sequence."
     },
     {
       "name": "select_item",
       "group": "project",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Select a project item and verify its node ID in the current Project-panel selection."
     },
     {
       "name": "set_active_sequence",
       "group": "timeline",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Set the active sequence by name or ID"
     },
     {
       "name": "set_all_tracks_targeted",
       "group": "timeline",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Set all tracks targeted or untargeted."
     },
     {
       "name": "set_anti_alias_quality",
       "group": "project",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Set the anti-alias quality on a clip's Motion effect (useful for scaled/rotated clips)."
     },
     {
       "name": "set_blend_mode",
       "group": "motion",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Set a video clip's blend mode through its Opacity effect and read the stored mode back."
     },
     {
       "name": "set_clip_anchor_point",
       "group": "motion",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Set and read back Motion Anchor Point in source-frame pixels by default, or explicit normalized 0–1 source-frame fractions."
     },
     {
       "name": "set_clip_duration",
       "group": "timeline",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Refuses attached transitions or unreadable transition collections before structural edits; inspect transitionsAffected and use remove_transition first."
     },
     {
       "name": "set_clip_opacity",
       "group": "motion",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Set the opacity of a video clip (0-100) using English or measured Spanish built-in names, then read it back."
     },
     {
       "name": "set_clip_pan",
       "group": "audio",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Set and read back the pan (left/right balance) on an audio clip, including Channel Volume layouts."
     },
     {
       "name": "set_clip_position",
       "group": "motion",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Set the Position property on a video clip's Motion effect using English or measured Spanish built-in names, then read it back."
     },
     {
       "name": "set_clip_properties",
       "group": "timeline",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Set supported clip properties (opacity, scale, position, rotation) and read each requested value back."
     },
     {
       "name": "set_clip_properties_batch",
       "group": "timeline",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Apply Motion/Opacity values to up to 16 clips after preflighting every target property."
     },
     {
       "name": "set_clip_rotation",
       "group": "motion",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Set the Rotation property on a video clip's Motion effect using English or measured Spanish built-in names, then read it back."
     },
     {
       "name": "set_clip_scale",
       "group": "motion",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Scale a video clip evenly through its Motion effect using English or measured Spanish built-in names, and read the result back."
     },
     {
       "name": "set_clip_selection",
       "group": "timeline",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Select or deselect a clip in the active sequence and read its selection state back."
     },
     {
       "name": "set_clip_speed_qe",
       "group": "timeline",
-      "status": "experimental",
-      "backend": "CEP/ExtendScript + QE",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020 (QE availability varies by build)",
       "description": "Unavailable: Premiere's documented ExtendScript and UXP APIs have no setter for a timeline clip's speed (only getters), and the undocumented QE setSpeed is deliberately not used."
     },
     {
       "name": "set_clip_start_time",
       "group": "timeline",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Alias of set_start_time: set and verify the source project item start timecode offset."
     },
     {
       "name": "set_clip_volume",
       "group": "audio",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Set an audio clip's Volume > Level in dB."
     },
     {
       "name": "set_clips_volume",
       "group": "audio",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Set the volume (in dB) on every audio clip of a track, or on a list of clip indices."
     },
     {
       "name": "set_color_label",
       "group": "color",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Set the color label on a project item or clip and read it back"
     },
     {
       "name": "set_color_value",
       "group": "color",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Set a color value on an effect property (e.g., tint color, fill color)"
     },
     {
       "name": "set_effect_property",
       "group": "motion",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Set one effect property."
     },
     {
       "name": "set_footage_interpretation",
       "group": "project",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Set footage interpretation settings for a project item and read them back, including fields that were not meant to change"
     },
     {
       "name": "set_frame_blend",
       "group": "motion",
-      "status": "experimental",
-      "backend": "CEP/ExtendScript + QE",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020 (QE availability varies by build)",
       "description": "Request frame blending on a clip through QE DOM."
     },
     {
       "name": "set_graphics_white_luminance",
       "group": "motion",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Set the graphics white luminance value (HDR setting) for the project"
     },
     {
       "name": "set_item_in_out",
       "group": "project",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Set in and/or out points on a project item in the project panel (marks source range for editing)."
     },
     {
       "name": "set_keyframe_interpolation",
       "group": "motion",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Set the interpolation type of an existing keyframe (Linear, Hold, or Bezier)."
     },
     {
       "name": "set_metadata",
       "group": "project",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Update project metadata on a project item."
     },
     {
       "name": "set_offline",
       "group": "project",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Set a project item offline, or ask Premiere to refresh it back online when offline is false."
     },
     {
       "name": "set_override_frame_rate",
       "group": "project",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Override the frame rate of a project item (useful for image sequences or misinterpreted media) and read it back"
     },
     {
       "name": "set_override_pixel_aspect_ratio",
       "group": "project",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Override the pixel aspect ratio of a project item and read it back"
     },
     {
       "name": "set_playhead_position",
       "group": "motion",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Set the playhead (CTI) position, clamp it to the active sequence's end, and read the stored position back."
     },
     {
       "name": "set_poster_frame",
       "group": "project",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Unavailable: Premiere's scripting API cannot set a project item's poster frame."
     },
     {
       "name": "set_project_item_audio_channel_mapping",
       "group": "audio",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Request one output-to-source audio channel mapping using the documented API."
     },
     {
       "name": "set_project_panel_metadata",
       "group": "project",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Set the project panel metadata/column configuration from XML and verify that Premiere reads back the exact XML"
     },
     {
       "name": "set_project_scratch_disk",
       "group": "project",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Set the project's scratch disks for captured video, captured audio, video previews and audio previews in one call."
     },
     {
       "name": "set_scale_to_frame_size",
       "group": "motion",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Enable 'Scale to Frame Size' so media fills the sequence frame."
     },
     {
       "name": "set_scale_width_height",
       "group": "motion",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Set independent width and height scale on a clip."
     },
     {
       "name": "set_scratch_disk_path",
       "group": "project",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Set one project scratch disk (captured media, previews, auto-save, CC Libraries or Motion Graphics template media) to an existing folder or \"SameAsProject\", using Premiere's ScratchDiskType constants."
     },
     {
       "name": "set_sequence_audio_settings",
       "group": "audio",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Change audio settings of the active sequence (sample rate, channel type)."
     },
     {
       "name": "set_sequence_display_format",
       "group": "timeline",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Set the timecode display format for the active sequence and read it back."
     },
     {
       "name": "set_sequence_field_type",
       "group": "timeline",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Set the field order of the active sequence."
     },
     {
       "name": "set_sequence_frame_rate",
       "group": "timeline",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Change the frame rate of the active sequence and verify it."
     },
     {
       "name": "set_sequence_in_out_points",
       "group": "timeline",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Set the sequence in and out points (for an export range, etc.) and read them back."
     },
     {
       "name": "set_sequence_pixel_aspect_ratio",
       "group": "timeline",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Change the pixel aspect ratio of the active sequence, or return a capability error when the legacy host does not expose a writable setting."
     },
     {
       "name": "set_sequence_resolution",
       "group": "timeline",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Change the resolution (frame size) of the active sequence."
     },
     {
       "name": "set_sequence_settings",
       "group": "timeline",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Modify and read back sequence frame-size settings."
     },
     {
       "name": "set_source_in_out",
       "group": "project",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Set in and/or out points on the clip currently open in the Source Monitor."
     },
     {
       "name": "set_start_time",
       "group": "project",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Set the start time (timecode offset) for a project item"
     },
     {
       "name": "set_target_track",
       "group": "timeline",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Target or untarget one video or audio track for source-patched insert/overwrite edits."
     },
     {
       "name": "set_time_interpolation",
       "group": "project",
-      "status": "experimental",
-      "backend": "CEP/ExtendScript + QE",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020 (QE availability varies by build)",
       "description": "Request time interpolation for a clip (Frame Sampling, Frame Blending, Optical Flow) through QE DOM."
     },
     {
       "name": "set_track_states",
       "group": "timeline",
-      "status": "experimental",
-      "backend": "CEP/ExtendScript + QE",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020 (QE availability varies by build)",
       "description": "Set mute, solo and lock on several video or audio tracks of the active sequence in one host command, with per-track readback."
     },
     {
       "name": "set_transcode_on_ingest",
       "group": "project",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Request enabling or disabling project transcoding on ingest."
     },
     {
       "name": "set_uniform_scale",
       "group": "motion",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Toggle uniform scale on a clip's Motion effect."
     },
     {
       "name": "set_work_area",
       "group": "project",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Set and verify the work-area points, turning the bar on first through the public Sequence API when it is off."
     },
     {
       "name": "set_workspace",
       "group": "diagnostics",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Request a workspace layout."
     },
     {
       "name": "set_xmp_metadata",
       "group": "project",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Merge a raw XMP XML patch into a project item's existing XMP metadata without removing unrelated fields."
     },
     {
       "name": "set_zero_point",
       "group": "project",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Set the starting timecode (zero point) of a sequence and read it back."
     },
     {
       "name": "setup_ducking",
       "group": "audio",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Build a verified Volume > Level keyframe curve for one audio clip."
     },
     {
       "name": "slide_edit",
       "group": "timeline",
-      "status": "supported",
-      "backend": "local + CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Perform a verified slide edit on a clip using adjacent clips from the public timeline DOM."
     },
     {
       "name": "slip_edit",
       "group": "timeline",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Perform a verified slip edit on a clip using public source in/out properties."
     },
     {
       "name": "speed_change",
       "group": "timeline",
-      "status": "experimental",
-      "backend": "CEP/ExtendScript + QE",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020 (QE availability varies by build)",
       "description": "Unavailable: Premiere's documented ExtendScript and UXP APIs have no setter for a timeline clip's speed (only getters), and the undocumented QE setSpeed is deliberately not used."
     },
     {
       "name": "split_clip",
       "group": "timeline",
-      "status": "experimental",
-      "backend": "CEP/ExtendScript + QE",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020 (QE availability varies by build)",
-      "description": "EXPERIMENTAL (undocumented QE DOM): Split every clip on one track that spans a timeline time, then verify both resulting boundaries."
+      "description": "Split every clip on one track that spans a timeline time, then verify both resulting boundaries."
     },
     {
       "name": "stabilize_clip",
       "group": "motion",
-      "status": "experimental",
-      "backend": "CEP/ExtendScript + QE",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020 (QE availability varies by build)",
-      "description": "Apply Warp Stabilizer using the experimental QE DOM."
+      "description": "Apply Warp Stabilizer using the QE DOM."
     },
     {
       "name": "start_batch_encode",
       "group": "delivery",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "export",
-      "minimumPremiereVersion": "2020",
       "description": "Request Adobe Media Encoder to start the render queue; reports only accepted handoff, not queue progress or output-file creation."
     },
     {
       "name": "start_local_analysis_job",
       "group": "planning",
-      "status": "supported",
-      "backend": "local",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": null,
       "description": "Start one allowlisted read-only local media analysis as a bounded cancellable process job."
     },
     {
       "name": "stop_playback",
       "group": "timeline",
-      "status": "experimental",
-      "backend": "CEP/ExtendScript + QE",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020 (QE availability varies by build)",
       "description": "Request that active-sequence timeline playback stop through QE."
     },
     {
       "name": "toggle_track_visibility",
       "group": "timeline",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Set video track visibility using Premiere's track mute state (eye icon) and read the mute state back."
     },
     {
       "name": "transcribe_audio",
       "group": "captions",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Transcribe speech to word-level JSON with a THIRD-PARTY engine (ElevenLabs Scribe), not Adobe: an audio or video file is UPLOADED to ElevenLabs (US-hosted; the picture is uploaded too when the source is a video file) and needs ELEVENLABS_API_KEY; confirm_upload: true is required and nothing is sent without it."
     },
     {
       "name": "trim_clip",
       "group": "timeline",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Refuses attached transitions or unreadable transition collections before structural edits; inspect transitionsAffected and use remove_transition first."
     },
     {
       "name": "undo",
       "group": "timeline",
-      "status": "experimental",
-      "backend": "CEP/ExtendScript + QE",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020 (QE availability varies by build)",
-      "description": "EXPERIMENTAL (undocumented QE DOM: qe.project.undo / undoStackIndex)."
+      "description": "Undo the most recent Premiere project action(s) through QE, checked step by step against Premiere's undo-stack position (stackVerified; the timeline itself is not read back)."
     },
     {
       "name": "unlink_selection",
       "group": "timeline",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Unlink the currently selected video and audio clips in the active sequence, then read the links back."
     },
     {
       "name": "unnest_sequence",
       "group": "timeline",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Unnest a nested sequence clip, replacing it with the nested sequence's clips at their exact source in/out and timeline positions."
     },
     {
       "name": "update_marker",
       "group": "timeline",
-      "status": "experimental",
-      "backend": "CEP/ExtendScript + QE",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020 (QE availability varies by build)",
       "description": "Update the name, comments or color of the sequence marker at a time and read them back."
     },
     {
       "name": "validate_cmx3600_edl",
       "group": "delivery",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "filesystem",
-      "minimumPremiereVersion": "2020",
       "description": "Validate a local CMX 3600 EDL's supported event grammar, timecodes, durations, duplicate event IDs, record overlaps, and record gaps before user-assisted Premiere interchange."
     },
     {
       "name": "validate_export_preset",
       "group": "delivery",
-      "status": "supported",
-      "backend": "local + CEP/ExtendScript",
+      "status": "ready",
       "authority": "export",
-      "minimumPremiereVersion": "2020",
       "description": "Validate that an Adobe Media Encoder .epr preset exists and ask the active Premiere sequence which output extension it produces"
     },
     {
       "name": "validate_mogrt_brand_kit",
       "group": "motion",
-      "status": "supported",
-      "backend": "local",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": null,
       "description": "Validate an operator-approved local MOGRT brand kit before using it in a template or batch preview."
     },
     {
       "name": "validate_platform_publish_package",
       "group": "delivery",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "Validate a rendered file plus title, description, hashtags, and content flags against one platform's approximate 2026 publish limits."
     },
     {
       "name": "validate_project_for_export",
       "group": "delivery",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "Run a non-mutating export preflight for an active or named sequence."
     },
     {
       "name": "verify_after_effects_connection",
       "group": "motion",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": null,
       "description": "Read-only check that the dedicated After Effects CEP connector is running."
     },
     {
       "name": "verify_caption_render_evidence",
       "group": "captions",
-      "status": "supported",
-      "backend": "local",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": null,
       "description": "Check caller-measured caption/title bounds, missing glyphs, line-break and bidirectional-text review against a rendered-artifact SHA256 and target safe zone."
     },
     {
       "name": "verify_delivery_conformance",
       "group": "delivery",
-      "status": "supported",
-      "backend": "local",
+      "status": "ready",
       "authority": "filesystem",
-      "minimumPremiereVersion": null,
       "description": "Verify a local exported file against an explicit delivery contract using ffprobe and optional EBU R128 analysis."
     },
     {
       "name": "verify_delivery_file",
       "group": "delivery",
-      "status": "supported",
-      "backend": "local",
+      "status": "ready",
       "authority": "filesystem",
-      "minimumPremiereVersion": null,
       "description": "Verify that an exported delivery is a non-empty regular file and calculate a SHA-256 or SHA-512 checksum; optionally compare expected size and checksum"
     },
     {
       "name": "verify_fcpxml_media_references",
       "group": "delivery",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "filesystem",
-      "minimumPremiereVersion": "2020",
       "description": "Verify the file:// media references of an FCPXML or FCP7 XML (xmeml) document, only inside caller-approved existing roots."
     },
     {
       "name": "verify_mogrt_artifact",
       "group": "motion",
-      "status": "supported",
-      "backend": "local",
+      "status": "ready",
       "authority": "filesystem",
-      "minimumPremiereVersion": null,
       "description": "Verify that a workspace-contained .mogrt artifact exists locally and has a ZIP header."
     },
     {
       "name": "verify_premiere_connection",
       "group": "diagnostics",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "Run a safe, read-only first-run check."
     },
     {
       "name": "verify_temporal_render_artifact",
       "group": "delivery",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "edit",
-      "minimumPremiereVersion": "2020",
       "description": "Validate actual short exported video at 2–32 times with decoded RGB tolerances and optional decoded-audio RMS windows."
     },
     {
       "name": "verify_timeline_postconditions",
       "group": "timeline",
-      "status": "supported",
-      "backend": "local",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": null,
       "description": "Compare exact canonical snapshots for source continuity, linked identities, preserved neighbors and unexpected pieces."
     },
     {
       "name": "wait_workflow_job",
       "group": "planning",
-      "status": "supported",
-      "backend": "CEP/ExtendScript",
+      "status": "ready",
       "authority": "inspect",
-      "minimumPremiereVersion": "2020",
       "description": "Wait up to 60 seconds for an exact native or local job."
     }
   ]

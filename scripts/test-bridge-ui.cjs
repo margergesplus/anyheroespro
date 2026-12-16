@@ -18,9 +18,9 @@ test('Arabic and English queries narrow the catalog, statuses filter, unsupporte
  const has=(q,n)=>v.search(tools,q,'','').some(t=>t.name===n);
  assert.ok(has('تصدير','export_sequence'));assert.ok(has('صوت','adjust_audio_levels'));assert.ok(has('قص','trim_clip'));
  assert.ok(has('تحريك','add_keyframe'));assert.ok(has('كابشن','create_caption_track'));assert.ok(has('keyframe','add_keyframe'));
- assert.equal(v.search(tools,'','','experimental').length,60);assert.equal(v.search(tools,'','audio','').length,23);
+ assert.equal(v.search(tools,'','','guarded').length,1);assert.equal(v.search(tools,'','audio','').length,23);
  assert.equal(v.search(tools,'zzzz_no_such_tool_93827','','').length,0);
- assert.equal(v.handoff(tools.find(t=>t.status==='unsupported')),null);
+ assert.equal(v.handoff(tools.find(t=>t.status==='guarded')),null);
  assert.equal(v.handoff(tools.find(t=>t.name==='execute_extendscript')),null);
  assert.match(v.handoff(tools.find(t=>t.name==='trim_clip')),/trim_clip/);
 });
@@ -40,12 +40,24 @@ test('Preserve Master 1 private preset file, wire both actual buttons and keep f
  assert.ok(html.includes('تجهيز إعدادات Master 2 في Bridge'));
 });
 
-test('Secondary catalog contains only complementary tools with explicit routing, not invented support levels',()=>{
+test('Studio catalog contains only complementary tools with anyheroes routing; live-verified badge comes from real checks only',()=>{
  const view=model(), main=require('../plugin-src/bridge/catalog.json').tools;
  assert.equal(typeof view.extraTools,'function');const extra=view.extraTools();
  assert.equal(extra.length,11);assert.equal(new Set(main.concat(extra).map(t=>t.name)).size,464);
- assert.ok(extra.every(t=>t.status==='companion' && t.backend==='adobe-premiere-pro-mcp'));
+ assert.ok(extra.every(t=>t.engine==='studio'));
  const sync=view.search(extra,'مزامنة الصوت','','')[0];assert.equal(sync.name,'sync_clips_by_audio');
- assert.match(view.handoff(sync),/adobe-premiere-pro-mcp/);assert.match(view.handoff(sync),/omit apply/);
+ assert.match(view.handoff(sync),/anyheroes Studio/);assert.match(view.handoff(sync),/omit apply/);
  assert.equal(view.handoff(extra.find(t=>t.name==='invoke_tool')),null);
+ const verified=require('../plugin-src/bridge/verified.json');
+ assert.ok(verified.tools.length>=90 && verified.tools.includes('verify_premiere_connection'));
+ const all=view.decorate(main.concat(extra),verified.tools);
+ assert.equal(all.filter(t=>t.status==='verified').length,new Set(verified.tools.filter(n=>all.some(t=>t.name===n))).size);
+ assert.equal(view.search(all,'','','studio').length,11);
+ assert.ok(!all.some(t=>/experimental|unsupported|companion|supported|limited/.test(t.status)));
+ assert.doesNotMatch(JSON.stringify(all)+JSON.stringify(view.handoff(all[0])),/premiere-pro-mcp|adobe-premiere|EXPERIMENTAL|Premiere MCP/i);
+});
+test('Visible plugin text never names third-party MCP packages or versions',()=>{
+ const root=path.join(dir,'..');
+ for(const f of ['plugin-src/js/bridge-center.js','plugin-src/index.template.html','plugin/index.html','plugin/js/bridge-center.js','plugin-src/bridge/view.cjs','README.md','docs/USER_GUIDE.md','docs/USER_GUIDE.ar.md'])
+  assert.doesNotMatch(fs.readFileSync(path.join(root,f),'utf8'),/premiere-pro-mcp|Premiere Pro MCP|Premiere MCP|adobe-premiere-pro-mcp|MCP 1\.3|1\.33\.0/i,f);
 });

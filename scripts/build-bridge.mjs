@@ -4,7 +4,7 @@ import {join,dirname,resolve} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 const root=dirname(dirname(fileURLToPath(import.meta.url)));
 const src=join(root,'plugin-src','bridge');
-const files=['view.cjs','controller.cjs','connector.cjs','engines.cjs','transport.cjs','bridge-directory-security.cjs','extension-actions.cjs','panel-commands.cjs','catalog.json','LICENSE'];
+const files=['view.cjs','controller.cjs','connector.cjs','engines.cjs','verified.json','transport.cjs','bridge-directory-security.cjs','extension-actions.cjs','panel-commands.cjs','catalog.json','LICENSE'];
 const groups=[
  ['captions',/caption|transcri|subtitle|scribe|filler_word|retake|dialogue|quote_paper|word_mute/],
  ['audio',/audio|music|ducking|volume|pan$|silence|loudness|beat|sound/],
@@ -15,6 +15,12 @@ const groups=[
  ['planning',/plan|workflow|editorial|review|predict|analy|montage|highlight|emphasis|reaction|candidate|assistant|demo|spot|sync|broll/],
  ['timeline',/track|sequence|clip|timeline|play|marker|slip|slide|ripple|trim|razor|edit|speed|freeze|snap|selection|undo|redo|overwrite|cut|nest/]
 ];
+// anyheroes wording: drop upstream maturity labels and package names, keep the first useful sentence.
+export function clean(text){
+  let s=String(text).replace(/^EXPERIMENTAL\s*(\((?:[^()]|\([^()]*\))*\))?\s*[:.]?\s*/i,'').replace(/\bthrough experimental\b/gi,'through').replace(/\busing the experimental\b/gi,'using the').replace(/\bexperimental\s+/gi,'');
+  s=s.replace(/\bthis MCP server process\b/g,'this anyheroes engine').replace(/\bMCP server\b/g,'anyheroes engine').replace(/\bthe MCP call\b/g,'the request').replace(/\bMCP routes\b/g,'anyheroes routes');
+  return (s.split(/(?<=\.)\s/)[0]||s).slice(0,360);
+}
 async function vendor(dir){
   const {name,version}=JSON.parse(read(join(dir,'package.json'),'utf8'));
   if(name!=='premiere-pro-mcp'||version!=='1.33.0') throw Error('Expected premiere-pro-mcp 1.33.0');
@@ -25,19 +31,19 @@ async function vendor(dir){
   const caps=resolveCapabilities(); const registry=collectTools({},caps);
   const report=buildToolCapabilityReport(registry,caps);
   if(report.total!==453) throw Error('Unexpected catalog size');
-  const tools=report.tools.map(t=>({name:t.name,group:groups.find(([,re])=>re.test(t.name))?.[0]||'project',status:t.status,backend:t.backend,
-    authority:t.authority.required,minimumPremiereVersion:t.minimumPremiereVersion,
-    description:registry[t.name].description.split(/(?<=\.)\s/)[0].slice(0,360)}));
-  const data=JSON.stringify({version,tools},null,2)+'\n';
+  const tools=report.tools.map(t=>({name:t.name,group:groups.find(([,re])=>re.test(t.name))?.[0]||'project',
+    status:t.status==='unsupported'?'guarded':'ready',authority:t.authority.required,
+    description:clean(registry[t.name].description)}));
+  const data=JSON.stringify({engine:'anyheroes Core',tools},null,2)+'\n';
   if(/(?:\b[A-Z]:[\\/]|\/Users\/|\/home\/|PRIVATE KEY|\bAIza\w{20})/i.test(data)) throw Error('Nonportable metadata');
   mkdirSync(src,{recursive:true});write(join(src,'catalog.json'),data);
   copyFileSync(join(dir,'LICENSE'),join(src,'LICENSE'));
   for(const f of ['panel-commands.cjs','extension-actions.cjs','bridge-directory-security.cjs'])copyFileSync(join(dir,'cep-plugin',f),join(src,f));
-  // Keep the official 1.33.0 CEP command protocol and directory validation unchanged.
+  // Keep the upstream CEP command protocol and directory validation unchanged.
   // Exclude panel chrome, automatic startup, updater and device-specific defaults.
   const code=read(join(dir,'cep-plugin','main.js'),'utf8').replace(/\r\n/g,'\n');
   function part(a,b){const i=code.indexOf(a),j=code.indexOf(b,i+1);if(i<0||j<=i) throw Error('Connector source layout changed: '+a);return code.slice(i,j);}
-  const transport=`// Adapted from premiere-pro-mcp 1.33.0 cep-plugin/main.js (MIT, see LICENSE).\nmodule.exports = function createTransport(cs, window, log) {\nvar MCPPanelCommands = require('./panel-commands.cjs');\nvar MCPBridgeDirectorySecurity = require('./bridge-directory-security.cjs');\nvar document = { getElementById: function () { return null; } };\n`+part('var bridgeRunning','// ---- Logging')+part('function nodeRequire','function defaultBridgeDirectory')+part('function ensureDir','// ---- Bridge Control')
+  const transport=`// anyheroes Core transport. Adapted from MIT-licensed code; see LICENSE.\nmodule.exports = function createTransport(cs, window, log) {\nvar MCPPanelCommands = require('./panel-commands.cjs');\nvar MCPBridgeDirectorySecurity = require('./bridge-directory-security.cjs');\nvar document = { getElementById: function () { return null; } };\n`+part('var bridgeRunning','// ---- Logging')+part('function nodeRequire','function defaultBridgeDirectory')+part('function ensureDir','// ---- Bridge Control')
     .replace('protocolVersion: 1,','protocolVersion: 1, listener: ENGINE_ID,')
     .replace('if (!tempDir) return;', 'if (!tempDir || conflict || (published && !ownsHeartbeat())) return;')
     .replace('fs.renameSync(stagedPath, heartbeatPath);','fs.renameSync(stagedPath, heartbeatPath); published = true;')

@@ -8,27 +8,27 @@
         home:['الاتصال','Connect'], tools:['الأدوات','Tools'], events:['السجل','Log'],
         check:['فحص','Check'], retry:['إعادة الاتصال','Reconnect'], start:['تشغيل','Start'], stop:['إيقاف','Stop'],
         project:['المشروع','Project'], sequence:['السيكوانس','Sequence'], processed:['أوامر تمت معالجتها','Processed'], queued:['في الانتظار','Queued'],
-        folder:['مجلد الاتصال المحلي','Local bridge directory'],local:['استخدم نفس المجلد الخاص بعميل MCP الموثوق فقط. تشغيل الجسر يسمح بتنفيذ أوامره داخل Premiere.','Use only your trusted MCP client’s private folder. Starting allows its commands to run in Premiere.'],
+        folder:['مجلد الاتصال المحلي','Local bridge directory'],local:['استخدم نفس المجلد الخاص بمحرك anyheroes فقط. تشغيل الجسر يسمح بتنفيذ أوامره داخل Premiere.','Use only the anyheroes engine private folder. Starting allows its commands to run in Premiere.'],
         auto:['التشغيل عند فتح الإضافة','Start when the panel opens'],presets:['تجهيز إعدادات المونتاج','Prepare edit settings'],
         presetNote:['راجع الإعدادات ثم انسخها إلى Antigravity. لن يتم تعديل التايم لاين هنا.','Review and copy the settings to Antigravity. This does not edit the timeline.'],
         search:['البحث بالعربي أو الإنجليزي','Search in English or Arabic'],all:['كل الأقسام','All groups'],support:['كل الحالات','All statuses'],
-        companion:['خادم إضافي','Companion'],
-        supported:['مدعومة','Supported'],limited:['محدودة','Limited'],experimental:['تجريبية','Experimental'],unsupported:['غير مدعومة','Unsupported'],
+        companion:['anyheroes Studio','anyheroes Studio'],
+        verified:['مُختبرة لايف','Live verified'],ready:['مفعّلة','Enabled'],guarded:['محمية','Protected'],studio:['anyheroes Studio','anyheroes Studio'],
         prev:['السابق','Previous'],next:['التالي','Next'],activity:['نشاط الجلسة','Session activity'],clear:['مسح السجل','Clear log'],
         assistant:['راجع الطلب وانسخه إلى Antigravity','Review and copy to Antigravity'],copy:['نسخ الطلب','Copy request'],copied:['تم النسخ','Copied'],manual:['انسخ يدويًا','Copy manually'],dismiss:['إغلاق','Close'],
-        stopped:['الجسر متوقف','Bridge stopped'],running:['الجسر يعمل محليًا','Local listener running'],starting:['جارٍ الاتصال…','Connecting…'],error:['الاتصال يحتاج مراجعة','Connection needs attention'],external:['مجلد تحت إدارة موصّل آخر','Managed by another connector'],
+        stopped:['الجسر متوقف','Bridge stopped'],running:['anyheroes متصل','anyheroes connected'],starting:['جارٍ الاتصال…','Connecting…'],error:['الاتصال يحتاج مراجعة','Connection needs attention'],external:['anyheroes متصل','anyheroes connected'],
         host:['لم يرد Premiere. أغلق أي حوار مفتوح وأعد الفحص.','No response from Premiere. Close open dialogs and check again.'],
         directory:['تعذّر التحقق من المجلد. راجع المسار وصلاحيات المجلد الخاص.','Cannot validate the private folder. Check its path and permissions.'],
-        blocked:['بدء التشغيل معلّق. راجع حالة الإيقاف والأوامر السابقة في موصّل MCP.','Start blocked. Review the connector’s saved Stop and pending commands.'],
+        blocked:['بدء التشغيل معلّق. راجع حالة الإيقاف والأوامر السابقة.','Start blocked. Review the saved Stop and pending commands.'],
         idle:['شغّل الجسر لاستقبال أوامر Antigravity أثناء فتح الإضافة.','Start to accept Antigravity requests while this panel is loaded.'],
         live:['للتأكد من اتصال المساعد اطلب منه تشغيل verify_premiere_connection.','Ask your assistant to run verify_premiere_connection to confirm the full link.'],
-        other:['طابق المجلد مع خادم Premiere MCP ثم اطلب verify_premiere_connection من المساعد. لا تشغّل موصّلين في نفس المجلد.','Match the Premiere MCP folder and ask the assistant for verify_premiere_connection. Do not run two listeners in one folder.'],
+        other:['محركات anyheroes شغالة في الخلفية على المجلد ده. اطلب verify_premiere_connection للتأكد.','anyheroes engines are serving this folder in the background. Ask for verify_premiere_connection to confirm.'],
         unavailable:['الموصل غير متاح. افتح الإضافة في Premiere وتأكد من تثبيت ملفات Bridge.','Connector unavailable. Open in Premiere and verify Bridge files are installed.'],
         empty:['لا توجد نتائج مطابقة','No matches'],none:['لا يوجد نشاط بعد','No activity yet'],prepare:['تجهيز طلب للمساعد','Prepare assistant request'],
-        note:['453 أساسية + 11 من الخادم الإضافي. الكتالوج لا يؤكد الاتصال.','453 core + 11 companion. Catalog, not a live check.'],
+        note:['المختبرة لايف = نجحت في فحص حي داخل Premiere. المفعّلة = شغالة وتُنفَّذ بمعاينة وتأكيد.','Live verified = passed a live check in Premiere. Enabled = active, runs with preview and confirmation.'],
         checked:['تم فحص Premiere','Premiere checked'],failed:['تعذّر تنفيذ أمر','Command failed'],reply:['تم استلام نتيجة','Result received'],request:['استقبال أمر','Command received'],
         busy:['جارٍ تنفيذ أمر','Command in progress'],preset:['تم تجهيز إعدادات محلية','Local settings prepared'], missing:['افتح مشروعًا وسيكوانس ثم أعد الفحص.','Open a project and a sequence, then check again.'],
-        engines:['محركات MCP في الخلفية','Background MCP engines'],
+        engines:['محركات anyheroes','anyheroes engines'],
         engineNote:['يعملان بدون نوافذ منفصلة. هذه قراءة فقط ولا تلمس التايم لاين.','They run without separate windows. Read-only; the timeline is not touched.'],
         eLive:['متصل','Live'],eStopped:['متوقف','Stopped'],eStale:['لا يستجيب','Not responding'],eMissing:['غير موجود','Not found'],eInvalid:['يحتاج مراجعة','Needs attention']
     };
@@ -40,14 +40,15 @@
         var base = path.join(cs.getSystemPath('extension'),'bridge');
         var core = require(path.join(base,'catalog.json'));
         view = require(path.join(base,'view.cjs'));
-        catalog = {version:core.version, tools:core.tools.concat(view.extraTools())};
+        var verified = [];try{verified=require(path.join(base,'verified.json')).tools;}catch(_){}
+        catalog = {tools:view.decorate(core.tools.concat(view.extraTools()),verified)};
         bridge = require(path.join(base,'connector.cjs')).attach(window,cs);
     } catch (_) { bridge = null; }
     try {
         engines = require(path.join(base,'engines.cjs'));
         engineConfig = require(path.join(base,'connector.cjs')).localConfig();
     } catch (_) { engines = null; }
-    var engineNames = {v133:'Premiere Pro MCP 1.33.0', v130:'Adobe Premiere MCP 1.3.0'};
+    var engineNames = {v133:'anyheroes Core', v130:'anyheroes Studio'};
     var engineText = {live:'eLive',stopped:'eStopped',stale:'eStale',missing:'eMissing',invalid:'eInvalid'};
     function engineList(){try{return engines?engines.list(engineConfig):[];}catch(_){return [];}}
     function renderEngines(list){
@@ -72,20 +73,21 @@
         group.textContent='';status.textContent='';group.setAttribute('aria-label',text('all'));status.setAttribute('aria-label',text('support'));
         option(group,'',text('all'));option(status,'',text('support'));
         if (view) Object.keys(view.groups).forEach(function(k){option(group,k,view.groups[k][lang]);});
-        ['supported','limited','experimental','unsupported','companion'].forEach(function(k){option(status,k,text(k));});
+        ['verified','ready','studio','guarded'].forEach(function(k){option(status,k,text(k));});
         group.value=g;status.value=s;lastLog=null;lastEngines=null;
         if(active==='tools')results();
         render();
     }
     function render() {
         var s=bridge?bridge.refresh():{state:'error',fault:'unavailable',events:[]};
-        var list=engineList(),live=list.filter(function(e){return e.state==='live';}).length;
-        trigger.dataset.state=s.state;trigger.dataset.engines=live?'live':'';
-        trigger.title='Premiere Bridge · '+text(s.state)+(list.length?' · '+text('engines')+' '+live+'/'+list.length:'');
+        var engs=engineList(),live=engs.filter(function(e){return e.state==='live';}).length;
+        trigger.dataset.state=live&&s.state!=='error'?'running':s.state;trigger.dataset.engines=live?'live':'';
+        trigger.title='anyheroes · '+text(live?'running':s.state)+(engs.length?' · '+live+'/'+engs.length:'');
         if(!modal.open)return;
-        renderEngines(list);
-        by('brStatus').dataset.state=s.state;put('brStatus',text(s.state));put('brVersion',catalog?'CEP / '+catalog.version:'CEP');
-        put('brDetail',text(s.fault || (s.state==='external'?'other':s.owned?(!s.sequence?'missing':'live'):s.state==='starting'?'starting':'idle')));
+        renderEngines(engs);
+        var shown=live&&s.state!=='error'&&!s.owned?'running':s.state;
+        by('brStatus').dataset.state=shown;put('brStatus',text(shown));put('brVersion','anyheroes Pro Max');
+        put('brDetail',text(s.fault || (s.state==='external'||(shown==='running'&&!s.owned)?'other':s.owned?(!s.sequence?'missing':'live'):s.state==='starting'?'starting':'idle')));
         put('brProject',s.project||'—');put('brSequence',s.sequence||'—');put('brCount',s.count||0);put('brQueue',s.busy?text('busy'):s.queued||0);
         put('brToggle',text(s.owned||s.state==='starting'?'stop':'start'));
         by('brToggle').disabled=!bridge;by('brCheck').disabled=!bridge||probing||s.state==='starting';
@@ -112,7 +114,7 @@
             var box=add(holder,'details'),summary=add(box,'summary');
             add(summary,'bdi',t.name).dir='ltr';add(summary,'span',text(t.status)).dataset.level=t.status;
             var detail=add(box,'div');add(detail,'strong',(!lang && (t.ar||view.labels[t.name]))||view.groups[t.group][lang]);
-            add(detail,'p',t.description).dir='ltr';add(detail,'p',[t.backend,t.minimumPremiereVersion,t.authority].filter(Boolean).join(' · ')).dir='ltr';
+            add(detail,'p',t.description).dir='ltr';add(detail,'p',[t.engine==='studio'?'anyheroes Studio':'anyheroes Core',t.authority].filter(Boolean).join(' · ')).dir='ltr';
             var request=view.handoff(t);if(request)add(detail,'button',text('prepare')).onclick=function(){prepare(request);};
         });
         put('brIndex',(page+1)+' / '+pages);by('brPrev').disabled=page===0;by('brNext').disabled=page+1>=pages;
@@ -152,7 +154,7 @@
         open();show('home');if(!view)return;
         var value=view.preset(i,config);
         if(bridge)bridge.record('preset');
-        prepare('Premiere MCP: verify_premiere_connection first. Preview these Master settings on a duplicate sequence; ask before editing.\n'+JSON.stringify(value,null,2));
+        prepare('anyheroes Core: verify_premiere_connection first. Preview these Master settings on a duplicate sequence; ask before editing.\n'+JSON.stringify(value,null,2));
     }
     by('brM1').onclick=function(){master(1,window._getAnyheroesproMaster1Config());};
     by('brM2').onclick=function(){master(2,window._getAnyheroesproMaster2Config());};

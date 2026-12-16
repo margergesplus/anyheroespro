@@ -48,7 +48,9 @@
 #ahpBridge summary::-webkit-details-marker{display:none}
 #ahpBridge summary bdi{font:600 12px/1.5 Consolas,monospace;overflow-wrap:anywhere}
 #ahpBridge summary span{flex:none;font-size:11px;color:var(--ahp-bronze-soft)}
-#ahpBridge summary span[data-level=supported]{color:var(--ahp-success)}
+#ahpBridge summary span[data-level=supported],#ahpBridge summary span[data-level=verified]{color:var(--ahp-success)}
+#ahpBridge summary span[data-level=ready]{color:var(--ahp-blue-soft)}
+#ahpBridge summary span[data-level=guarded]{color:var(--ahp-bronze-soft)}
 #ahpBridge details[open]{border-color:var(--ahp-blue)}
 #ahpBridge details>div{padding:0 12px 12px;user-select:text}
 #ahpBridge details p[dir=ltr]{text-align:left}
