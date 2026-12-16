@@ -47,7 +47,7 @@ exports.create = function create(host, prefs) {
     catch (_) { return run === generation ? fail('host') : snapshot(); }
     if (run !== generation) return snapshot();
     try {
-      if (host.other(target)) {state='external';record(state);return snapshot();}
+      if (host.other(target)) {context=info;state='external';record(state);return snapshot();}
       const started = host.start(target, !!automatic);
       if (!started) return fail('blocked');
       owned = true; dir = target; context = info; state = 'running';
@@ -60,7 +60,11 @@ exports.create = function create(host, prefs) {
     let info;
     try {info=await host.probe();} catch (_) {return run===generation?fail('host'):snapshot();}
     if(run!==generation)return snapshot();
-    context=info;fault='';state=owned?'running':'stopped';if(!background)record('checked');return refresh();
+    let external=false;
+    if(!owned && state==='external'){
+      try { external=host.other(dir); } catch(_){return fail('directory');}
+    }
+    context=info;fault='';state=owned?'running':external?'external':'stopped';if(!background)record('checked');return refresh();
   }
   async function reconnect(folder) {
     if(host.read().busy) {record('busy');return snapshot();}

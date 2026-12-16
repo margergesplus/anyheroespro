@@ -12,32 +12,55 @@
         auto:['التشغيل عند فتح الإضافة','Start when the panel opens'],presets:['تجهيز إعدادات المونتاج','Prepare edit settings'],
         presetNote:['راجع الإعدادات ثم انسخها إلى Antigravity. لن يتم تعديل التايم لاين هنا.','Review and copy the settings to Antigravity. This does not edit the timeline.'],
         search:['البحث بالعربي أو الإنجليزي','Search in English or Arabic'],all:['كل الأقسام','All groups'],support:['كل الحالات','All statuses'],
+        companion:['خادم إضافي','Companion'],
         supported:['مدعومة','Supported'],limited:['محدودة','Limited'],experimental:['تجريبية','Experimental'],unsupported:['غير مدعومة','Unsupported'],
         prev:['السابق','Previous'],next:['التالي','Next'],activity:['نشاط الجلسة','Session activity'],clear:['مسح السجل','Clear log'],
         assistant:['راجع الطلب وانسخه إلى Antigravity','Review and copy to Antigravity'],copy:['نسخ الطلب','Copy request'],copied:['تم النسخ','Copied'],manual:['انسخ يدويًا','Copy manually'],dismiss:['إغلاق','Close'],
-        stopped:['الجسر متوقف','Bridge stopped'],running:['الجسر يعمل محليًا','Local listener running'],starting:['جارٍ الاتصال…','Connecting…'],error:['الاتصال يحتاج مراجعة','Connection needs attention'],external:['جسر آخر نشط','Another bridge is active'],
+        stopped:['الجسر متوقف','Bridge stopped'],running:['الجسر يعمل محليًا','Local listener running'],starting:['جارٍ الاتصال…','Connecting…'],error:['الاتصال يحتاج مراجعة','Connection needs attention'],external:['مجلد تحت إدارة موصّل آخر','Managed by another connector'],
         host:['لم يرد Premiere. أغلق أي حوار مفتوح وأعد الفحص.','No response from Premiere. Close open dialogs and check again.'],
         directory:['تعذّر التحقق من المجلد. راجع المسار وصلاحيات المجلد الخاص.','Cannot validate the private folder. Check its path and permissions.'],
         blocked:['بدء التشغيل معلّق. راجع حالة الإيقاف والأوامر السابقة في موصّل MCP.','Start blocked. Review the connector’s saved Stop and pending commands.'],
         idle:['شغّل الجسر لاستقبال أوامر Antigravity أثناء فتح الإضافة.','Start to accept Antigravity requests while this panel is loaded.'],
         live:['للتأكد من اتصال المساعد اطلب منه تشغيل verify_premiere_connection.','Ask your assistant to run verify_premiere_connection to confirm the full link.'],
-        other:['استخدم الجسر الحالي أو أوقفه قبل تشغيل نسخة أخرى.','Use the existing connector or stop it before starting another.'],
+        other:['طابق المجلد مع خادم Premiere MCP ثم اطلب verify_premiere_connection من المساعد. لا تشغّل موصّلين في نفس المجلد.','Match the Premiere MCP folder and ask the assistant for verify_premiere_connection. Do not run two listeners in one folder.'],
         unavailable:['الموصل غير متاح. افتح الإضافة في Premiere وتأكد من تثبيت ملفات Bridge.','Connector unavailable. Open in Premiere and verify Bridge files are installed.'],
         empty:['لا توجد نتائج مطابقة','No matches'],none:['لا يوجد نشاط بعد','No activity yet'],prepare:['تجهيز طلب للمساعد','Prepare assistant request'],
-        note:['حالة الدعم من الكتالوج، وليست تأكيدًا للتشغيل.','Catalog support, not a live availability check.'],
+        note:['453 أساسية + 11 من الخادم الإضافي. الكتالوج لا يؤكد الاتصال.','453 core + 11 companion. Catalog, not a live check.'],
         checked:['تم فحص Premiere','Premiere checked'],failed:['تعذّر تنفيذ أمر','Command failed'],reply:['تم استلام نتيجة','Result received'],request:['استقبال أمر','Command received'],
-        busy:['جارٍ تنفيذ أمر','Command in progress'],preset:['تم تجهيز إعدادات محلية','Local settings prepared'], missing:['افتح مشروعًا وسيكوانس ثم أعد الفحص.','Open a project and a sequence, then check again.']
+        busy:['جارٍ تنفيذ أمر','Command in progress'],preset:['تم تجهيز إعدادات محلية','Local settings prepared'], missing:['افتح مشروعًا وسيكوانس ثم أعد الفحص.','Open a project and a sequence, then check again.'],
+        engines:['محركات MCP في الخلفية','Background MCP engines'],
+        engineNote:['يعملان بدون نوافذ منفصلة. هذه قراءة فقط ولا تلمس التايم لاين.','They run without separate windows. Read-only; the timeline is not touched.'],
+        eLive:['متصل','Live'],eStopped:['متوقف','Stopped'],eStale:['لا يستجيب','Not responding'],eMissing:['غير موجود','Not found'],eInvalid:['يحتاج مراجعة','Needs attention']
     };
-    var lang = 0, bridge, catalog, view, page = 0, pageSize = 15, active = 'home', timer, lastLog, probing = false;
+    var lang = 0, bridge, catalog, view, engines, engineConfig = {}, page = 0, pageSize = 15, active = 'home', timer, lastLog, lastEngines, probing = false;
     var text = function (key) {return (labels[key] || [key,key])[lang];};
     try { lang = localStorage.getItem('ahp.bridge.lang') === 'en' ? 1 : 0; } catch (_) {}
     try {
         var cs = new CSInterface(), path = require('path');
         var base = path.join(cs.getSystemPath('extension'),'bridge');
-        catalog = require(path.join(base,'catalog.json'));
+        var core = require(path.join(base,'catalog.json'));
         view = require(path.join(base,'view.cjs'));
+        catalog = {version:core.version, tools:core.tools.concat(view.extraTools())};
         bridge = require(path.join(base,'connector.cjs')).attach(window,cs);
     } catch (_) { bridge = null; }
+    try {
+        engines = require(path.join(base,'engines.cjs'));
+        engineConfig = require(path.join(base,'connector.cjs')).localConfig();
+    } catch (_) { engines = null; }
+    var engineNames = {v133:'Premiere Pro MCP 1.33.0', v130:'Adobe Premiere MCP 1.3.0'};
+    var engineText = {live:'eLive',stopped:'eStopped',stale:'eStale',missing:'eMissing',invalid:'eInvalid'};
+    function engineList(){try{return engines?engines.list(engineConfig):[];}catch(_){return [];}}
+    function renderEngines(list){
+        var key=lang+JSON.stringify(list.map(function(e){return e.kind+e.state;}));
+        if(key===lastEngines)return;lastEngines=key;
+        var holder=by('brEngineList');holder.textContent='';
+        by('brEngines').hidden=!list.length;
+        list.forEach(function(e){
+            var row=add(holder,'li');row.dataset.state=e.state;
+            add(row,'bdi',engineNames[e.kind]).dir='ltr';
+            add(row,'span',text(engineText[e.state]||'eInvalid'));
+        });
+    }
     function put(id,value) {var el=by(id); if (el.textContent!==String(value)) el.textContent=value;}
     function add(parent,tag,value) {var node=document.createElement(tag); if(value!==undefined)node.textContent=value; parent.appendChild(node);return node;}
     function option(select,key,title){var item=add(select,'option',title);item.value=key;}
@@ -49,15 +72,18 @@
         group.textContent='';status.textContent='';group.setAttribute('aria-label',text('all'));status.setAttribute('aria-label',text('support'));
         option(group,'',text('all'));option(status,'',text('support'));
         if (view) Object.keys(view.groups).forEach(function(k){option(group,k,view.groups[k][lang]);});
-        ['supported','limited','experimental','unsupported'].forEach(function(k){option(status,k,text(k));});
-        group.value=g;status.value=s;lastLog=null;
+        ['supported','limited','experimental','unsupported','companion'].forEach(function(k){option(status,k,text(k));});
+        group.value=g;status.value=s;lastLog=null;lastEngines=null;
         if(active==='tools')results();
         render();
     }
     function render() {
         var s=bridge?bridge.refresh():{state:'error',fault:'unavailable',events:[]};
-        trigger.dataset.state=s.state;trigger.title='Premiere Bridge · '+text(s.state);
+        var list=engineList(),live=list.filter(function(e){return e.state==='live';}).length;
+        trigger.dataset.state=s.state;trigger.dataset.engines=live?'live':'';
+        trigger.title='Premiere Bridge · '+text(s.state)+(list.length?' · '+text('engines')+' '+live+'/'+list.length:'');
         if(!modal.open)return;
+        renderEngines(list);
         by('brStatus').dataset.state=s.state;put('brStatus',text(s.state));put('brVersion',catalog?'CEP / '+catalog.version:'CEP');
         put('brDetail',text(s.fault || (s.state==='external'?'other':s.owned?(!s.sequence?'missing':'live'):s.state==='starting'?'starting':'idle')));
         put('brProject',s.project||'—');put('brSequence',s.sequence||'—');put('brCount',s.count||0);put('brQueue',s.busy?text('busy'):s.queued||0);
@@ -85,7 +111,7 @@
         rows.slice(page*pageSize,(page+1)*pageSize).forEach(function(t){
             var box=add(holder,'details'),summary=add(box,'summary');
             add(summary,'bdi',t.name).dir='ltr';add(summary,'span',text(t.status)).dataset.level=t.status;
-            var detail=add(box,'div');add(detail,'strong',(!lang && view.labels[t.name])||view.groups[t.group][lang]);
+            var detail=add(box,'div');add(detail,'strong',(!lang && (t.ar||view.labels[t.name]))||view.groups[t.group][lang]);
             add(detail,'p',t.description).dir='ltr';add(detail,'p',[t.backend,t.minimumPremiereVersion,t.authority].filter(Boolean).join(' · ')).dir='ltr';
             var request=view.handoff(t);if(request)add(detail,'button',text('prepare')).onclick=function(){prepare(request);};
         });
@@ -131,6 +157,6 @@
     by('brM1').onclick=function(){master(1,window._getAnyheroesproMaster1Config());};
     by('brM2').onclick=function(){master(2,window._getAnyheroesproMaster2Config());};
     window.AnyheroesproBridge={master:master,open:open};
-    if(bridge){Promise.resolve(bridge.restore()).then(render,render);window.setInterval(function(){if(!modal.open && trigger.dataset.state!==bridge.snapshot().state)render();},2500);}
+    if(bridge){Promise.resolve(bridge.restore()).then(render,render);window.setInterval(function(){if(!modal.open)render();},2500);}
     else render();
 })();

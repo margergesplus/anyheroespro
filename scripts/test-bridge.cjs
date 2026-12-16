@@ -8,9 +8,9 @@ function load(name) {
   assert.ok(fs.existsSync(file), `Missing Bridge component: ${name}`);
   return require(file);
 }
-test('Complete 1.32 catalog is metadata only, not permission to execute', () => {
+test('Complete 1.33 catalog is metadata only, not permission to execute', () => {
   const {version,tools} = load('catalog.json');
-  assert.equal(version,'1.32.0');
+  assert.equal(version,'1.33.0');
   assert.equal(new Set(tools.map(t=>t.name)).size,453);
   const counts={};
   for(const t of tools){
@@ -107,4 +107,33 @@ test('Automatic startup can be revoked even after a failed restore',async()=>{
  const {host,bridge}=fixture();bridge.setAuto(true);host.probe=async()=>{throw Error('offline')};
  await bridge.restore();assert.equal(bridge.snapshot().state,'error');
  assert.equal(bridge.snapshot().canSetAuto,true);bridge.setAuto(false);assert.equal(bridge.snapshot().auto,false);
+});
+
+test('A dedicated configuration migrates the former shared directory without auto-starting a different endpoint',()=>{
+  const {resolveRoute}=load('connector.cjs');assert.equal(typeof resolveRoute,'function');
+  const root=path.resolve('demo-bridge');const old=path.join(root,'legacy'),current=path.join(root,'dedicated'),other=path.join(root,'custom');
+  const cfg={directory:current,legacyDirectory:old};
+  assert.deepEqual(resolveRoute(cfg,old,''),{dir:current,migrate:true});
+  assert.deepEqual(resolveRoute(cfg,other,''),{dir:other,migrate:false});
+  assert.deepEqual(resolveRoute(cfg,current,''),{dir:current,migrate:false});
+  assert.deepEqual(resolveRoute(cfg,'',old),{dir:current,migrate:true});
+});
+test('A legacy panel on a separate configured directory does not block the dedicated connector',()=>{
+  const {isCompeting}=load('connector.cjs');assert.equal(typeof isCompeting,'function');
+  const old=path.resolve('old'),current=path.resolve('current');const list=[{id:'com.mcp.premiere.cepbridge.panel',isActive:true}];
+  assert.equal(isCompeting(list,current,old),false);assert.equal(isCompeting(list,old,old),true);
+  assert.equal(isCompeting(list,current,''),true);
+  assert.equal(isCompeting([{id:'com.mcp.premiere.bridge.headless',isActive:true}],current,old),true);
+});
+test('A running external connector is reported, never started or stopped by the embedded UI',async()=>{
+ const {host,bridge,calls}=fixture();host.other=()=>true;const state=await bridge.start('demo');
+ assert.equal(state.state,'external');assert.equal(state.project,'Demo');assert.equal(state.sequence,'Cut');
+ assert.equal((await bridge.diagnose()).state,'external');assert.equal(calls.length,0);
+});
+test('Pinned 1.33 connector has asynchronous delivery with opt-in extension actions and unchanged support gates',()=>{
+ assert.equal(load('catalog.json').version,'1.33.0');assert.equal(typeof load('panel-commands.cjs').deliver,'function');
+ assert.equal(typeof load('extension-actions.cjs').listActions,'function');
+ const tools=load('catalog.json').tools;
+ assert.equal(tools.find(t=>t.name==='replace_clip_media').status,'unsupported');
+ assert.ok(!tools.find(t=>t.name==='call_extension_action'));
 });

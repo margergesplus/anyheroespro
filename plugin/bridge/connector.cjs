@@ -18,33 +18,52 @@ function probe(cs) {
     });} catch(e){clearTimeout(timer);reject(e);}
   });
 }
-function defaultDir(){
-  if(process.env.PREMIERE_TEMP_DIR) return process.env.PREMIERE_TEMP_DIR;
+function localConfig(){
   try {
-    const local=JSON.parse(fs.readFileSync(path.join(os.homedir(),'.anyheroespro','bridge.json'),'utf8'));
-    if(typeof local.directory==='string' && path.isAbsolute(local.directory))return local.directory;
+    const data=JSON.parse(fs.readFileSync(path.join(os.homedir(),'.anyheroespro','bridge.json'),'utf8'));
+    if(data && typeof data.directory==='string' && path.isAbsolute(data.directory))return data;
   }catch(_){}
-  return path.join(os.tmpdir(),'premiere-mcp-bridge');
+  return {};
 }
+function sameDir(a,b){
+  if(!a || !b || typeof a!=='string' || typeof b!=='string')return false;
+  return path.relative(path.resolve(a),path.resolve(b))==='';
+}
+// Only migrate a known legacy selection. Never start listening at a changed location on old consent.
+function resolveRoute(config,saved,env){
+  const prior=saved||env;
+  const migrate=!!config.directory && sameDir(prior,config.legacyDirectory) && !sameDir(prior,config.directory);
+  const dir=migrate?config.directory:(prior||config.directory||path.join(os.tmpdir(),'premiere-mcp-bridge'));
+  return {dir,migrate};
+}
+function isCompeting(list,dir,legacy){
+  return list.some(item=>item && item.isActive===true && known.includes(item.id) &&
+    (item.id!==known[2] || !legacy || sameDir(dir,legacy)));
+}
+exports.resolveRoute=resolveRoute;
+exports.localConfig=localConfig;
+exports.isCompeting=isCompeting;
 exports.attach=function attach(win,cs){
   const storage=win.localStorage;
   const prefix='ahp.bridge.v1.';
   const local={};
   const prefs={get(k){try{return storage.getItem(prefix+k)||local[k];}catch(_){return local[k];}},
     set(k,v){local[k]=v;try{storage.setItem(prefix+k,v);}catch(_){}}};
-  if(!prefs.get('dir'))prefs.set('dir',defaultDir());
+  const config=localConfig();
+  const route=resolveRoute(config,prefs.get('dir'),process.env.PREMIERE_TEMP_DIR);
+  if(route.migrate)prefs.set('auto','0');
+  if(route.migrate || !prefs.get('dir'))prefs.set('dir',route.dir);
   let controller,validated='';
   const transport=createTransport(cs,win,(message,level)=>{
     controller.record(level==='cmd'?'request':level==='ok'?'reply':'failed');
   });
-  function otherPanel(){
-    const list=cs.getExtensions(known);
-    return list.some(item=>known.indexOf(item.id)!==-1 && item.isActive===true);
+  function otherPanel(dir){
+    return isCompeting(cs.getExtensions(known),dir,config.legacyDirectory);
   }
   const adapter={
     probe:()=>probe(cs),
     other(dir){
-      if(otherPanel())return true;
+      if(sameDir(dir,config.legacyDirectory) || otherPanel(dir))return true;
       if(!path.isAbsolute(dir)||/^[/\\]{2}/.test(dir)||path.resolve(dir)===path.parse(dir).root)throw Error('Local directory required');
       validated=transport.validate(dir);
       return transport.occupied(validated);
@@ -63,7 +82,7 @@ exports.attach=function attach(win,cs){
   const interval=win.setInterval(()=>{
     const state=controller.refresh();
     if(!state.owned)return;
-    try { if(otherPanel()){controller.yieldListener();return;} }
+    try { if(otherPanel(state.dir)){controller.yieldListener();return;} }
     catch(_){controller.stop();controller.record('host');return;}
     if(Date.now()>=nextCheck){nextCheck=Date.now()+12000;controller.monitor();}
   },2500);

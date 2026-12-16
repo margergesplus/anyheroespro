@@ -39,3 +39,13 @@ test('Preserve Master 1 private preset file, wire both actual buttons and keep f
  const html=fs.readFileSync(path.join(dir,'../plugin/index.html'),'utf8');
  assert.ok(html.includes('تجهيز إعدادات Master 2 في Bridge'));
 });
+
+test('Secondary catalog contains only complementary tools with explicit routing, not invented support levels',()=>{
+ const view=model(), main=require('../plugin-src/bridge/catalog.json').tools;
+ assert.equal(typeof view.extraTools,'function');const extra=view.extraTools();
+ assert.equal(extra.length,11);assert.equal(new Set(main.concat(extra).map(t=>t.name)).size,464);
+ assert.ok(extra.every(t=>t.status==='companion' && t.backend==='adobe-premiere-pro-mcp'));
+ const sync=view.search(extra,'مزامنة الصوت','','')[0];assert.equal(sync.name,'sync_clips_by_audio');
+ assert.match(view.handoff(sync),/adobe-premiere-pro-mcp/);assert.match(view.handoff(sync),/omit apply/);
+ assert.equal(view.handoff(extra.find(t=>t.name==='invoke_tool')),null);
+});

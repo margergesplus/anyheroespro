@@ -3,6 +3,7 @@
 #ahpBridgeBtn i,#brStatus::before {content:'';display:inline-block;width:7px;height:7px;flex:none;border-radius:50%;background:var(--ahp-muted)}
 #ahpBridgeBtn[data-state=running] i,#brStatus[data-state=running]::before {background:var(--ahp-success)}
 #ahpBridgeBtn[data-state=error] i,#brStatus[data-state=error]::before {background:var(--ahp-bronze-soft)}
+#ahpBridgeBtn[data-engines=live]:not([data-state=error]) i{background:var(--ahp-success);box-shadow:0 0 0 2px rgba(34,197,139,.18)}
 .ahp-header__actions{flex-shrink:0}
 @media(max-width:465px){.ahp-header .ahp-version{display:none!important}.ahp-header .ahp-keys-pill{padding:0 6px}.ahp-header__actions{gap:4px}}
 @media(max-width:405px){.ahp-header .ahp-keys-pill{display:none}.ahp-header{gap:5px;padding:8px!important}}
@@ -54,4 +55,16 @@
 #ahpBridge ol{list-style:none;padding:0;margin:10px 0}
 #ahpBridge li{padding:9px 0;border-bottom:1px solid var(--ahp-border);display:flex;gap:12px}
 #ahpBridge #brHandoff{margin-top:12px;border-color:var(--ahp-bronze)}
+#ahpBridge .br-engines{border-color:rgba(68,114,217,.45);background:linear-gradient(160deg,rgba(176,141,106,.08),var(--ahp-surface) 55%)}
+#ahpBridge .br-engines small{font:600 10px Inter,sans-serif;letter-spacing:.08em;color:var(--ahp-bronze-soft)}
+#ahpBridge #brEngineList{list-style:none;padding:0;margin:8px 0 0}
+#ahpBridge #brEngineList li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;margin:0 0 6px;border:1px solid var(--ahp-border);border-radius:10px;background:var(--ahp-surface-2)}
+#ahpBridge #brEngineList bdi{font:600 12px/1.4 Inter,sans-serif;color:var(--ahp-text)}
+#ahpBridge #brEngineList span{display:inline-flex;align-items:center;gap:6px;flex:none;font-size:12px;font-weight:700;color:var(--ahp-bronze-soft)}
+#ahpBridge #brEngineList span::before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor}
+#ahpBridge #brEngineList li[data-state=live]{border-color:rgba(34,197,139,.35)}
+#ahpBridge #brEngineList li[data-state=live] span{color:var(--ahp-success)}
+#ahpBridge #brEngineList li[data-state=stopped] span,#ahpBridge #brEngineList li[data-state=missing] span{color:var(--ahp-muted)}
+#ahpBridge .br-engines p{margin:4px 0 0;font-size:11px}
+@media(prefers-reduced-motion:no-preference){#ahpBridge #brEngineList li{transition:border-color .2s cubic-bezier(.2,.8,.2,1)}}
 @media(max-height:500px){#ahpBridge header{padding:7px 12px}#ahpBridge header small{display:none}#ahpBridge nav{padding:3px 8px}#ahpBridge .br-body{padding:8px}}

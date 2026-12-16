@@ -24,13 +24,33 @@ function search(tools,query,group,status){
   const tokens=norm(query).split(/\s+/), rows=[];
   for(const tool of tools){
     if((group&&group!==tool.group)||(status&&status!==tool.status))continue;
-    const name=norm(tool.name+' '+(labels[tool.name]||'')+' '+tool.name.split('_').map(w=>words[w]||'').join(' '));
+    const name=norm(tool.name+' '+(tool.ar||labels[tool.name]||'')+' '+tool.name.split('_').map(w=>words[w]||'').join(' '));
     const total=name+' '+norm(tool.description+' '+groups[tool.group].join(' '));
     if(tokens.every(q=>total.includes(q)))rows.push({tool,score:tokens.filter(q=>name.includes(q)).length});
   }
   return rows.sort((a,b)=>b.score-a.score).map(row=>row.tool);
 }
+// Complementary operations only: never silently substitute another server's identically named tool.
+const companions=[
+  ['sync_clips_by_audio','audio','مزامنة الصوت ومطابقة الموجة','Find a short recording inside a longer one by waveform. Preview only; no move by default.'],
+  ['apply_audio_effect_to_all_clips','audio','تطبيق تأثير صوتي على كل الكليبات','Apply one audio effect across a sequence. Review all affected clips first.'],
+  ['import_sequences_from_project','project','استيراد سيكوانسات من مشروع آخر','Import sequences from another Premiere project.'],
+  ['link_audio_video','timeline','ربط أو فصل الصوت والفيديو','Link or unlink audio and video components.'],
+  ['razor_timeline_at_time','timeline','قص التراكات عند توقيت محدد','Razor selected tracks at a timeline time. Specify tracks explicitly.'],
+  ['build_motion_graphics_demo','motion','إنشاء نموذج موشن جرافيك','Assemble a motion graphics demonstration.'],
+  ['assemble_product_spot','planning','مونتاج إعلان منتج','Assemble a product spot from selected footage.'],
+  ['build_brand_spot_from_mogrt_and_assets','planning','إعلان علامة تجارية بقالب موشن','Build a brand spot with a MOGRT and footage.'],
+  ['search_tools','diagnostics','البحث عن الأدوات','Search the companion server catalog.'],
+  ['get_tool_schema','diagnostics','عرض مدخلات الأداة','Read the exact input schema of a companion tool.'],
+  ['invoke_tool','diagnostics','استدعاء أداة بالاسم','Generic dispatcher. Review the specific named operation instead.']
+];
+function extraTools(){return companions.map(([name,group,ar,description])=>({name,group,ar,description,status:'companion',backend:'adobe-premiere-pro-mcp',authority:'check via client',minimumPremiereVersion:'1.3.0 (server)'}));}
 function handoff(tool){
+  if(tool.status==='companion'){
+    if(tool.name==='invoke_tool')return null;
+    return 'Use adobe-premiere-pro-mcp (companion) for '+tool.name+'. Verify the connection and schema first. '+
+      (tool.name==='sync_clips_by_audio'?'Preview the offset only; omit apply. ':'')+'Ask before making any changes.';
+  }
   if(tool.status==='unsupported'||tool.authority==='unsafe-script')return null;
   return 'Premiere MCP: '+tool.name+' — verify_premiere_connection first. Check support and inputs, preview the operation, and ask before changing anything.';
 }
@@ -46,4 +66,4 @@ function preset(master,config){
   if(typeof config.fontFamily==='string' && /^[\p{L}\p{N} _-]{1,55}$/u.test(config.fontFamily))settings.fontFamily=config.fontFamily;
   return {master,settings};
 }
-module.exports={groups,labels,search,handoff,preset};
+module.exports={groups,labels,search,handoff,preset,extraTools};

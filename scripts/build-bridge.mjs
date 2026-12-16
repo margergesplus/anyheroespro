@@ -4,7 +4,7 @@ import {join,dirname,resolve} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 const root=dirname(dirname(fileURLToPath(import.meta.url)));
 const src=join(root,'plugin-src','bridge');
-const files=['view.cjs','controller.cjs','connector.cjs','transport.cjs','bridge-directory-security.cjs','panel-commands.cjs','catalog.json','LICENSE'];
+const files=['view.cjs','controller.cjs','connector.cjs','engines.cjs','transport.cjs','bridge-directory-security.cjs','extension-actions.cjs','panel-commands.cjs','catalog.json','LICENSE'];
 const groups=[
  ['captions',/caption|transcri|subtitle|scribe|filler_word|retake|dialogue|quote_paper|word_mute/],
  ['audio',/audio|music|ducking|volume|pan$|silence|loudness|beat|sound/],
@@ -17,7 +17,7 @@ const groups=[
 ];
 async function vendor(dir){
   const {name,version}=JSON.parse(read(join(dir,'package.json'),'utf8'));
-  if(name!=='premiere-pro-mcp'||version!=='1.32.0') throw Error('Expected premiere-pro-mcp 1.32.0');
+  if(name!=='premiere-pro-mcp'||version!=='1.33.0') throw Error('Expected premiere-pro-mcp 1.33.0');
   const load=f=>import(pathToFileURL(join(dir,'dist',f)).href);
   const {collectTools}=await load('server.js');
   const {resolveCapabilities}=await load('security/capabilities.js');
@@ -32,12 +32,12 @@ async function vendor(dir){
   if(/(?:\b[A-Z]:[\\/]|\/Users\/|\/home\/|PRIVATE KEY|\bAIza\w{20})/i.test(data)) throw Error('Nonportable metadata');
   mkdirSync(src,{recursive:true});write(join(src,'catalog.json'),data);
   copyFileSync(join(dir,'LICENSE'),join(src,'LICENSE'));
-  for(const f of ['panel-commands.cjs','bridge-directory-security.cjs'])copyFileSync(join(dir,'cep-plugin',f),join(src,f));
-  // Keep the official 1.32.0 CEP command protocol and directory validation unchanged.
+  for(const f of ['panel-commands.cjs','extension-actions.cjs','bridge-directory-security.cjs'])copyFileSync(join(dir,'cep-plugin',f),join(src,f));
+  // Keep the official 1.33.0 CEP command protocol and directory validation unchanged.
   // Exclude panel chrome, automatic startup, updater and device-specific defaults.
   const code=read(join(dir,'cep-plugin','main.js'),'utf8').replace(/\r\n/g,'\n');
   function part(a,b){const i=code.indexOf(a),j=code.indexOf(b,i+1);if(i<0||j<=i) throw Error('Connector source layout changed: '+a);return code.slice(i,j);}
-  const transport=`// Adapted from premiere-pro-mcp 1.32.0 cep-plugin/main.js (MIT, see LICENSE).\nmodule.exports = function createTransport(cs, window, log) {\nvar MCPPanelCommands = require('./panel-commands.cjs');\nvar MCPBridgeDirectorySecurity = require('./bridge-directory-security.cjs');\nvar document = { getElementById: function () { return null; } };\n`+part('var bridgeRunning','// ---- Logging')+part('function nodeRequire','function defaultBridgeDirectory')+part('function ensureDir','// ---- Bridge Control')
+  const transport=`// Adapted from premiere-pro-mcp 1.33.0 cep-plugin/main.js (MIT, see LICENSE).\nmodule.exports = function createTransport(cs, window, log) {\nvar MCPPanelCommands = require('./panel-commands.cjs');\nvar MCPBridgeDirectorySecurity = require('./bridge-directory-security.cjs');\nvar document = { getElementById: function () { return null; } };\n`+part('var bridgeRunning','// ---- Logging')+part('function nodeRequire','function defaultBridgeDirectory')+part('function ensureDir','// ---- Bridge Control')
     .replace('protocolVersion: 1,','protocolVersion: 1, listener: ENGINE_ID,')
     .replace('if (!tempDir) return;', 'if (!tempDir || conflict || (published && !ownsHeartbeat())) return;')
     .replace('fs.renameSync(stagedPath, heartbeatPath);','fs.renameSync(stagedPath, heartbeatPath); published = true;')
