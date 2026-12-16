@@ -31,6 +31,12 @@
 
 ---
 
+## Premiere Bridge · العربية / English
+
+Open **Bridge** beside Keys in the current `main` build. Search **453** Premiere MCP 1.32.0 entries, filter by support level, or prepare a Master 1/2 request for Antigravity. The five editing tabs stay in place. The local connector is **off by default**. Catalog support is not a live connection test; execution requires a compatible, authorized MCP client. The original v1.0.0 archive predates this feature.
+
+[Setup & safeguards](docs/USER_GUIDE.md#premiere-bridge) · [التشغيل بالعربي](docs/USER_GUIDE.ar.md#premiere-bridge) · [Upstream MIT license](plugin/bridge/LICENSE)
+
 ## ✦ Why anyheroespro
 
 > Raw talking-head footage in. A finished, captioned, social-ready edit out — **without** hours of scrubbing for ums, retakes and crew chatter.

@@ -112,6 +112,16 @@ Text keys are stored encrypted (AES-256-GCM) in `~/.anyheroespro/keys.enc`.
 
 The **status bar** at the bottom shows what is running. The **results card** appears under any tab after transcription with *Download SRT*, *Apply to timeline* and *Review in Live Caption Studio*.
 
+### Premiere Bridge
+
+1. Use the current `main` build, not the original v1.0.0 ZIP. For MCP use Premiere Pro 2020 or later and a trusted local [premiere-pro-mcp](https://www.npmjs.com/package/premiere-pro-mcp) 1.32.0 client (Node 20.19+). This panel includes the CEP connector, not the external assistant/server. Do not run a second connector against the same folder.
+2. Open a project and sequence. Select **Bridge → Check** beside Keys. Check reads the names locally, not proof that an assistant is connected. Confirm the private local directory matches the client's `get_capabilities` → `runtime.tempDirectory`. The initial default uses `PREMIERE_TEMP_DIR`, then the local `directory` setting in `~/.anyheroespro/bridge.json`, then the OS temporary directory's `premiere-mcp-bridge` subfolder. A saved selection takes precedence.
+3. Only use a private, dedicated folder. Never use shared downloads or a synced folder. **Start** allows local MCP commands, including edits, in Premiere. Stop other listeners first. A rejected folder, saved external Stop or pending command requires review in the original connector; do not remove its safety files. **Stop** disables this panel’s automatic startup, not another connector, and does not cancel an in-progress host operation.
+4. Ask your assistant to call `verify_premiere_connection` with `backend: cep`. Check the project and sequence before edits. **Start when the panel opens** is opt-in. Closing the dialog leaves the connector running; unloading the extension ends this instance. The activity log is session-only.
+5. **Tools** is a versioned index, not permission to execute. English IDs and descriptions are searchable alongside Arabic categories and keywords. Check status, backend, host version and authority. Unsupported and raw-script entries are reference only. Choose an entry or **Master 1/2** to review and copy a request to your assistant. No automatic chat sync, new command server or timeline change occurs when preparing a request. Always review a duplicate before committing an edit.
+
+Developers: `node scripts/build-bridge.mjs --sync` copies the reviewed panel assets without re-porting editing engines. To regenerate the pinned upstream connector and metadata, run `node scripts/build-bridge.mjs --vendor <trusted-installed-package-directory>` first. Preserve the [MIT notice](../plugin/bridge/LICENSE). The embedded edition omits the upstream updater, chat and headless engine.
+
 ## 5. Workflow A — Super Intelligence → captions
 
 1. Open your sequence in Premiere. Select the clip (or nothing, for the whole timeline).

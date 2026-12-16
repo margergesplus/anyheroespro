@@ -39,11 +39,16 @@ jobs:
         with: { node-version: 22 }
       - name: Syntax-check panel JavaScript
         run: |
-          find plugin/js plugin-src/js -name '*.js' -print0 | xargs -0 -n1 node --check
+          find plugin/js plugin-src/js plugin/bridge plugin-src/bridge \( -name '*.js' -o -name '*.cjs' \) -print0 | xargs -0 -n1 node --check
       - name: No leftover Bebo branding in user-facing chrome
         run: node scripts/check-branding.mjs
       - name: Engine failover (Vertex / Claude Code → fal.ai)
         run: node --test scripts/test-engine-failover.cjs
+      - name: Premiere Bridge lifecycle, catalog and interface
+        run: |
+          node --test scripts/test-bridge*.cjs
+          node scripts/build-bridge.mjs --sync
+          git diff --exit-code -- plugin
       - name: Sound library resolves
         run: node scripts/check-sound-library.cjs plugin
       - name: No undeclared element/value variables (regression guard for "is not defined")
