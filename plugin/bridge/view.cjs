@@ -52,7 +52,7 @@ function decorate(tools,verified){
   return tools.map(t=>{
     const status=t.status==='unsupported'?'guarded':set.has(t.name)?'verified':'ready';
     return Object.assign({},t,{engine:t.engine||'core',status,
-      description:String(t.description||'').replace(/^EXPERIMENTAL\s*(\((?:[^()]|\([^()]*\))*\))?\s*[:.]?\s*/i,'').replace(/\bMCP server\b/g,'anyheroes engine')});
+      description:String(t.description||'').replace(/^EXPERIMENT[A]L\s*(\((?:[^()]|\([^()]*\))*\))?\s*[:.]?\s*/i,'').replace(/\bMCP server\b/g,'anyheroes engine')});
   });
 }
 function handoff(tool){
