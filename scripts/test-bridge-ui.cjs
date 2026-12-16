@@ -1,0 +1,41 @@
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('fs'),path=require('path');
+const dir=path.join(__dirname,'..','plugin-src');
+function model(){const f=path.join(dir,'bridge','view.cjs'); assert.ok(fs.existsSync(f),'Missing bridge search model');return require(f);}
+test('Header control precedes Keys without adding an engine tab; accessible modal returns focus',()=>{
+ for(const f of ['index.template.html','../plugin/index.html']){
+  const html=fs.readFileSync(path.join(dir,f),'utf8');
+  assert.equal((html.match(/class="tab-btn ahp-tab(?: active)?"/g)||[]).length,5);
+  assert.equal((html.match(/id="ahpBridgeBtn"/g)||[]).length,1);
+  assert.ok(html.indexOf('id="ahpBridgeBtn"')<html.indexOf('id="ahpKeysBtn"'));
+  assert.match(html,/<dialog id="ahpBridge"/);assert.match(html,/js\/bridge-center.js/);
+ }
+ const ui=fs.readFileSync(path.join(dir,'js/bridge-center.js'),'utf8');
+ assert.match(ui,/trigger\.focus\(/);assert.match(ui,/showModal\(/);
+ assert.doesNotMatch(ui,/evalScript|\.innerHTML|\.exec\(|spawn\(/);
+});
+test('Arabic and English queries narrow the catalog, statuses filter, unsupported handoff is unavailable',()=>{
+ const v=model();const tools=require('../plugin-src/bridge/catalog.json').tools;
+ const has=(q,n)=>v.search(tools,q,'','').some(t=>t.name===n);
+ assert.ok(has('تصدير','export_sequence'));assert.ok(has('صوت','adjust_audio_levels'));assert.ok(has('قص','trim_clip'));
+ assert.ok(has('تحريك','add_keyframe'));assert.ok(has('كابشن','create_caption_track'));assert.ok(has('keyframe','add_keyframe'));
+ assert.equal(v.search(tools,'','','experimental').length,60);assert.equal(v.search(tools,'','audio','').length,23);
+ assert.equal(v.search(tools,'zzzz_no_such_tool_93827','','').length,0);
+ assert.equal(v.handoff(tools.find(t=>t.status==='unsupported')),null);
+ assert.equal(v.handoff(tools.find(t=>t.name==='execute_extendscript')),null);
+ assert.match(v.handoff(tools.find(t=>t.name==='trim_clip')),/trim_clip/);
+});
+test('Master handoff is a settings-only allowlist, never local files, captions or keys',()=>{
+ const v=model();for(const i of [1,2]){
+  const result=v.preset(i,{bgmDuckingLevel:-23,fontSize:72,warpStabilizer:true,bgmPath:'private',fontFamily:'C:/private',other:'private',mediaInfo:{text:'private'}});
+  assert.equal(result.master,i); assert.equal(result.settings.fontSize,72);assert.equal(result.settings.bgmDuckingLevel,-23);
+  assert.doesNotMatch(JSON.stringify(result),/private/);
+ }
+});
+
+test('Preserve Master 1 private preset file, wire both actual buttons and keep five existing engines',()=>{
+ const js=fs.readFileSync(path.join(dir,'../plugin/js/main.js'),'utf8');
+ assert.ok(js.includes('master_1_preset.json'));
+ for(const i of [1,2])assert.ok(js.includes('AnyheroesproBridge.master('+i+', config)'));
+ const html=fs.readFileSync(path.join(dir,'../plugin/index.html'),'utf8');
+ assert.ok(html.includes('تجهيز إعدادات Master 2 في Bridge'));
+});

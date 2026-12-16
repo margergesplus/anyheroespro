@@ -1,0 +1,136 @@
+/* anyheroespro Bridge. Host transport lives outside the page's global scope. */
+(function () {
+    'use strict';
+    var by = function (id) { return document.getElementById(id); };
+    var modal = by('ahpBridge'), trigger = by('ahpBridgeBtn');
+    if (!modal || !trigger) return;
+    var labels = {
+        home:['الاتصال','Connect'], tools:['الأدوات','Tools'], events:['السجل','Log'],
+        check:['فحص','Check'], retry:['إعادة الاتصال','Reconnect'], start:['تشغيل','Start'], stop:['إيقاف','Stop'],
+        project:['المشروع','Project'], sequence:['السيكوانس','Sequence'], processed:['أوامر تمت معالجتها','Processed'], queued:['في الانتظار','Queued'],
+        folder:['مجلد الاتصال المحلي','Local bridge directory'],local:['استخدم نفس المجلد الخاص بعميل MCP الموثوق فقط. تشغيل الجسر يسمح بتنفيذ أوامره داخل Premiere.','Use only your trusted MCP client’s private folder. Starting allows its commands to run in Premiere.'],
+        auto:['التشغيل عند فتح الإضافة','Start when the panel opens'],presets:['تجهيز إعدادات المونتاج','Prepare edit settings'],
+        presetNote:['راجع الإعدادات ثم انسخها إلى Antigravity. لن يتم تعديل التايم لاين هنا.','Review and copy the settings to Antigravity. This does not edit the timeline.'],
+        search:['البحث بالعربي أو الإنجليزي','Search in English or Arabic'],all:['كل الأقسام','All groups'],support:['كل الحالات','All statuses'],
+        supported:['مدعومة','Supported'],limited:['محدودة','Limited'],experimental:['تجريبية','Experimental'],unsupported:['غير مدعومة','Unsupported'],
+        prev:['السابق','Previous'],next:['التالي','Next'],activity:['نشاط الجلسة','Session activity'],clear:['مسح السجل','Clear log'],
+        assistant:['راجع الطلب وانسخه إلى Antigravity','Review and copy to Antigravity'],copy:['نسخ الطلب','Copy request'],copied:['تم النسخ','Copied'],manual:['انسخ يدويًا','Copy manually'],dismiss:['إغلاق','Close'],
+        stopped:['الجسر متوقف','Bridge stopped'],running:['الجسر يعمل محليًا','Local listener running'],starting:['جارٍ الاتصال…','Connecting…'],error:['الاتصال يحتاج مراجعة','Connection needs attention'],external:['جسر آخر نشط','Another bridge is active'],
+        host:['لم يرد Premiere. أغلق أي حوار مفتوح وأعد الفحص.','No response from Premiere. Close open dialogs and check again.'],
+        directory:['تعذّر التحقق من المجلد. راجع المسار وصلاحيات المجلد الخاص.','Cannot validate the private folder. Check its path and permissions.'],
+        blocked:['بدء التشغيل معلّق. راجع حالة الإيقاف والأوامر السابقة في موصّل MCP.','Start blocked. Review the connector’s saved Stop and pending commands.'],
+        idle:['شغّل الجسر لاستقبال أوامر Antigravity أثناء فتح الإضافة.','Start to accept Antigravity requests while this panel is loaded.'],
+        live:['للتأكد من اتصال المساعد اطلب منه تشغيل verify_premiere_connection.','Ask your assistant to run verify_premiere_connection to confirm the full link.'],
+        other:['استخدم الجسر الحالي أو أوقفه قبل تشغيل نسخة أخرى.','Use the existing connector or stop it before starting another.'],
+        unavailable:['الموصل غير متاح. افتح الإضافة في Premiere وتأكد من تثبيت ملفات Bridge.','Connector unavailable. Open in Premiere and verify Bridge files are installed.'],
+        empty:['لا توجد نتائج مطابقة','No matches'],none:['لا يوجد نشاط بعد','No activity yet'],prepare:['تجهيز طلب للمساعد','Prepare assistant request'],
+        note:['حالة الدعم من الكتالوج، وليست تأكيدًا للتشغيل.','Catalog support, not a live availability check.'],
+        checked:['تم فحص Premiere','Premiere checked'],failed:['تعذّر تنفيذ أمر','Command failed'],reply:['تم استلام نتيجة','Result received'],request:['استقبال أمر','Command received'],
+        busy:['جارٍ تنفيذ أمر','Command in progress'],preset:['تم تجهيز إعدادات محلية','Local settings prepared'], missing:['افتح مشروعًا وسيكوانس ثم أعد الفحص.','Open a project and a sequence, then check again.']
+    };
+    var lang = 0, bridge, catalog, view, page = 0, pageSize = 15, active = 'home', timer, lastLog, lastProbe = 0, probing = false;
+    var text = function (key) {return (labels[key] || [key,key])[lang];};
+    try { lang = localStorage.getItem('ahp.bridge.lang') === 'en' ? 1 : 0; } catch (_) {}
+    try {
+        var cs = new CSInterface(), path = require('path');
+        var base = path.join(cs.getSystemPath('extension'),'bridge');
+        catalog = require(path.join(base,'catalog.json'));
+        view = require(path.join(base,'view.cjs'));
+        bridge = require(path.join(base,'connector.cjs')).attach(window,cs);
+    } catch (_) { bridge = null; }
+    function put(id,value) {var el=by(id); if (el.textContent!==String(value)) el.textContent=value;}
+    function add(parent,tag,value) {var node=document.createElement(tag); if(value!==undefined)node.textContent=value; parent.appendChild(node);return node;}
+    function option(select,key,title){var item=add(select,'option',title);item.value=key;}
+    function translate() {
+        modal.lang=lang?'en':'ar';modal.dir=lang?'ltr':'rtl';put('brLang',lang?'عربي':'EN');
+        by('brClose').setAttribute('aria-label',text('dismiss'));
+        modal.querySelectorAll('[data-br]').forEach(function(n){n.textContent=text(n.dataset.br);});
+        var group=by('brGroup'),status=by('brSupport'),g=group.value,s=status.value;
+        group.textContent='';status.textContent='';group.setAttribute('aria-label',text('all'));status.setAttribute('aria-label',text('support'));
+        option(group,'',text('all'));option(status,'',text('support'));
+        if (view) Object.keys(view.groups).forEach(function(k){option(group,k,view.groups[k][lang]);});
+        ['supported','limited','experimental','unsupported'].forEach(function(k){option(status,k,text(k));});
+        group.value=g;status.value=s;lastLog=null;
+        if(active==='tools')results();
+        render();
+    }
+    function render() {
+        var s=bridge?bridge.refresh():{state:'error',fault:'unavailable',events:[]};
+        trigger.dataset.state=s.state;trigger.title='Premiere Bridge · '+text(s.state);
+        if(!modal.open)return;
+        by('brStatus').dataset.state=s.state;put('brStatus',text(s.state));put('brVersion',catalog?'CEP / '+catalog.version:'CEP');
+        put('brDetail',text(s.fault || (s.state==='external'?'other':s.owned?(!s.sequence?'missing':'live'):s.state==='starting'?'starting':'idle')));
+        put('brProject',s.project||'—');put('brSequence',s.sequence||'—');put('brCount',s.count||0);put('brQueue',s.busy?text('busy'):s.queued||0);
+        put('brToggle',text(s.owned||s.state==='starting'?'stop':'start'));
+        by('brToggle').disabled=!bridge;by('brCheck').disabled=!bridge||probing||s.state==='starting';
+        by('brRetry').disabled=!bridge||s.state==='starting'||!!s.busy;
+        by('brDir').disabled=!bridge||!!s.owned||s.state==='starting';by('brAuto').disabled=!s.owned;by('brAuto').checked=!!s.auto;
+        by('brM1').disabled=by('brM2').disabled=!view;
+        if(active==='events' && lastLog!==s.events[0]){
+            lastLog=s.events[0];var list=by('brLog');list.textContent='';
+            if(!s.events.length)add(list,'li',text('none'));
+            s.events.forEach(function(e){var item=add(list,'li');add(item,'time',new Date(e.time).toLocaleTimeString()).dir='ltr';add(item,'span',text(e.code));});
+        }
+    }
+    function prepare(value) {
+        by('brHandoff').hidden=false; by('brText').value=value;put('brCopy',text('copy'));
+        by('brText').focus();by('brText').select();by('brHandoff').scrollIntoView({block:'nearest'});
+    }
+    function results(){
+        var holder=by('brResults');holder.textContent='';by('brHandoff').hidden=true;
+        var rows=view?view.search(catalog.tools,by('brQuery').value,by('brGroup').value,by('brSupport').value):[];
+        var pages=Math.max(1,Math.ceil(rows.length/pageSize));page=Math.min(page,pages-1);
+        put('brInfo',catalog?rows.length+' / '+catalog.tools.length+' · '+text('note'):text('unavailable'));
+        if(!rows.length)add(holder,'p',text('empty'));
+        rows.slice(page*pageSize,(page+1)*pageSize).forEach(function(t){
+            var box=add(holder,'details'),summary=add(box,'summary');
+            add(summary,'bdi',t.name).dir='ltr';add(summary,'span',text(t.status)).dataset.level=t.status;
+            var detail=add(box,'div');add(detail,'strong',(!lang && view.labels[t.name])||view.groups[t.group][lang]);
+            add(detail,'p',t.description).dir='ltr';add(detail,'p',[t.backend,t.minimumPremiereVersion,t.authority].filter(Boolean).join(' · ')).dir='ltr';
+            var request=view.handoff(t);if(request)add(detail,'button',text('prepare')).onclick=function(){prepare(request);};
+        });
+        put('brIndex',(page+1)+' / '+pages);by('brPrev').disabled=page===0;by('brNext').disabled=page+1>=pages;
+    }
+    function show(tab) {
+        active=tab;by('brHandoff').hidden=true;
+        modal.querySelectorAll('[data-page]').forEach(function(b){var selected=b.dataset.page===tab;b.setAttribute('aria-pressed',String(selected));by('br-'+b.dataset.page).hidden=!selected;});
+        modal.querySelector('.br-body').scrollTop=0;if(tab==='tools')results();render();
+    }
+    async function check(){
+        if(!bridge||probing)return;probing=true;render();
+        try{await bridge.diagnose();}finally{probing=false;lastProbe=Date.now();render();}
+    }
+    function open(){
+        if(modal.open)return;
+        by('brDir').value=bridge?bridge.snapshot().dir:'';
+        modal.showModal();translate();show('home');by('brClose').focus();
+        timer=setInterval(function(){render();if(bridge&&bridge.snapshot().owned&&Date.now()-lastProbe>12000)check();},1000);
+        if(bridge && bridge.snapshot().owned)check();
+    }
+    modal.addEventListener('close',function(){clearInterval(timer);by('brText').value='';trigger.focus();});
+    by('brClose').onclick=function(){modal.close();};trigger.onclick=open;
+    by('brLang').onclick=function(){lang=1-lang;try{localStorage.setItem('ahp.bridge.lang',lang?'en':'ar');}catch(_){} translate();};
+    modal.querySelectorAll('[data-page]').forEach(function(b){b.onclick=function(){show(b.dataset.page);};});
+    by('brCheck').onclick=check;
+    function run(action){var p=bridge[action](by('brDir').value);render();Promise.resolve(p).then(render,render);}
+    by('brToggle').onclick=function(){var s=bridge.snapshot();run(s.owned||s.state==='starting'?'stop':'start');};
+    by('brRetry').onclick=function(){run('reconnect');};
+    by('brAuto').onchange=function(){bridge.setAuto(this.checked);render();};
+    by('brClear').onclick=function(){if(bridge)bridge.clear();lastLog=null;render();};
+    by('brQuery').oninput=by('brGroup').onchange=by('brSupport').onchange=function(){page=0;results();};
+    function move(n){page+=n;results();modal.querySelector('.br-body').scrollTop=0;by('brQuery').focus();}
+    by('brPrev').onclick=function(){move(-1);};by('brNext').onclick=function(){move(1);};
+    by('brDismiss').onclick=function(){by('brHandoff').hidden=true;by('brText').value='';};
+    by('brCopy').onclick=function(){by('brText').focus();by('brText').select();var ok=false;try{ok=document.execCommand('copy');}catch(_){}put('brCopy',text(ok?'copied':'manual'));};
+    function master(i,config){
+        open();show('home');if(!view)return;
+        var value=view.preset(i,config);
+        if(bridge)bridge.record('preset');
+        prepare('Premiere MCP: verify_premiere_connection first. Preview these Master settings on a duplicate sequence; ask before editing.\n'+JSON.stringify(value,null,2));
+    }
+    by('brM1').onclick=function(){master(1,window._getAnyheroesproMaster1Config());};
+    by('brM2').onclick=function(){master(2,window._getAnyheroesproMaster2Config());};
+    window.AnyheroesproBridge={master:master,open:open};
+    if(bridge){Promise.resolve(bridge.restore()).then(render,render);window.setInterval(function(){if(!modal.open && trigger.dataset.state==='running')render();},3500);}
+    else render();
+})();

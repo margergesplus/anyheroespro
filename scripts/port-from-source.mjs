@@ -13,7 +13,7 @@
 import { readFileSync, writeFileSync, mkdirSync, copyFileSync, readdirSync, statSync, existsSync, rmSync } from 'node:fs';
 import { join, dirname, extname, basename, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { copyBridge } from './build-bridge.mjs';
+import { copyBridge, integrateMaster, bridgeLabels } from './build-bridge.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = process.argv[2] || 'C:/Users/abanoub.lotfy/AppData/Roaming/Adobe/CEP/extensions/Bebo Cut Pro Lab';
@@ -167,7 +167,7 @@ for (const f of JS_KEEP) {
   const outName = renameFile(f);
   let t = sanitize(renameText(read('js/' + f)), outName);
   if (JS_PATCHES[outName]) t = patch(t, outName, JS_PATCHES[outName]);
-  if (outName === 'main.js') t += '\n\n' + readFileSync(join(SHELL, 'main-overrides.js'), 'utf8');
+  if (outName === 'main.js') t = integrateMaster(t) + '\n\n' + readFileSync(join(SHELL, 'main-overrides.js'), 'utf8');
   if (problems.length && !t) problems.push('empty ' + outName);
   writeOut('js/' + outName, t);
 }
@@ -309,7 +309,7 @@ writeOut('.debug', readFileSync(join(SHELL, 'debug.xml'), 'utf8'));
   const parts = html.split(/(<!--@@BEGIN-PORTED-->[\s\S]*?<!--@@END-PORTED-->)/);
   html = parts.map(p => (p.startsWith('<!--@@BEGIN-PORTED-->') ? sanitize(renameText(p), 'index') : p)).join('');
   html = html.replace(/(<option value="vertex"[^>]*>)[^<]*(<\/option>)/, '$1🌟 Google Vertex AI (Service Account JSON)$2');
-  writeOut('index.html', html);
+  writeOut('index.html', bridgeLabels(html));
 }
 
 /* ───────────────────────── 7. verification ───────────────────────── */

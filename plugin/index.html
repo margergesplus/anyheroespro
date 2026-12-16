@@ -9,6 +9,7 @@
     <link rel="stylesheet" href="css/addCaptions.css">
     <link rel="stylesheet" href="css/anyheroespro-live-caption-studio.css">
     <link rel="stylesheet" href="css/anyheroespro-theme.css">
+    <link rel="stylesheet" href="css/bridge.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Cairo:wght@400;600;700;800;900&family=Montserrat:wght@400;600;700;800;900&family=Tajawal:wght@400;700;800;900&family=Almarai:wght@400;700;800&family=Alexandria:wght@400;700;800;900&family=Poppins:wght@400;600;700;800;900&display=swap" rel="stylesheet">
@@ -69,6 +70,9 @@
                 <span class="ahp-keys-pill" id="ahpKeysPill" title="حالة المفاتيح">
                     <span class="ahp-dot" id="ahpKeysDot"></span><span id="ahpKeysPillText">المفاتيح</span>
                 </span>
+                <button type="button" class="ahp-icon-btn" id="ahpBridgeBtn" dir="ltr" aria-label="Bridge · ربط Premiere" aria-haspopup="dialog" aria-controls="ahpBridge" title="Premiere MCP Bridge">
+                    <svg class="ahp-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18V6m18 12V6M1 15h22M3 7q9 12 18 0M8 12v3m8-3v3"/></svg>Bridge<i></i>
+                </button>
                 <button type="button" class="ahp-icon-btn" id="ahpKeysBtn" title="مفاتيح الربط (API Keys)" aria-label="مفاتيح الربط">
                     <svg class="ahp-icon"><use href="#ahp-i-key"/></svg>
                 </button>
@@ -1227,7 +1231,7 @@
 
                         <div class="btn-row mt-6">
                             <button id="syncAnyheroesproMasterWithChatBtn" class="btn outline-btn flex-1" style="border-color: #38bdf8; color: #38bdf8; font-size: 11px;">
-                                🤖 مزامنة الإعدادات مع Antigravity Chat (MCP Bridge)
+                                تجهيز إعدادات Master 1 في Bridge
                             </button>
                         </div>
                     </div>
@@ -1424,7 +1428,7 @@
 
                         <div class="btn-row mt-6">
                             <button id="syncAnyheroesproMaster2WithChatBtn" class="btn outline-btn flex-1" style="border-color: #06b6d4; color: #22d3ee; font-size: 11px;">
-                                🤖 مزامنة إعدادات Master 2 مع Antigravity Chat (MCP Bridge)
+                                تجهيز إعدادات Master 2 في Bridge
                             </button>
                         </div>
                     </div>
@@ -5725,6 +5729,31 @@
         </div>
     </div>
 
+    <dialog id="ahpBridge" dir="rtl" lang="ar" aria-labelledby="brTitle">
+        <header><div><small dir="ltr">ANYHEROESPRO / MCP</small><h2 id="brTitle" dir="ltr">Premiere Bridge</h2></div>
+            <button type="button" id="brLang">EN</button><button type="button" id="brClose" aria-label="إغلاق"><svg class="ahp-icon" aria-hidden="true"><use href="#ahp-i-x"/></svg></button>
+        </header>
+        <nav aria-label="Bridge"><button data-page="home" data-br="home" aria-pressed="true"></button><button data-page="tools" data-br="tools"></button><button data-page="events" data-br="events"></button></nav>
+        <div class="br-body">
+            <section id="br-home">
+                <div class="br-card br-hero"><div class="br-line"><strong id="brStatus" role="status" aria-atomic="true"></strong><small id="brVersion" dir="ltr"></small></div>
+                    <p id="brDetail"></p><div class="br-line"><button class="br-primary" id="brToggle"></button><button id="brCheck" data-br="check"></button><button id="brRetry" data-br="retry"></button></div>
+                </div>
+                <dl class="br-card"><dt data-br="project"></dt><dd><bdi id="brProject"></bdi></dd><dt data-br="sequence"></dt><dd><bdi id="brSequence"></bdi></dd><dt data-br="processed"></dt><dd id="brCount"></dd><dt data-br="queued"></dt><dd id="brQueue"></dd></dl>
+                <div class="br-card"><label for="brDir" data-br="folder"></label><input type="text" id="brDir" dir="ltr" spellcheck="false" autocomplete="off"><p data-br="local"></p>
+                    <label class="br-switch"><input type="checkbox" id="brAuto"><span data-br="auto"></span></label></div>
+                <div class="br-card"><strong data-br="presets"></strong><p data-br="presetNote"></p><div class="br-line"><button id="brM1" dir="ltr">Master 1</button><button id="brM2" dir="ltr">Master 2</button></div></div>
+            </section>
+            <section id="br-tools" hidden>
+                <label for="brQuery" data-br="search"></label><input type="search" id="brQuery" dir="auto" autocomplete="off" placeholder="قص · captions · keyframe">
+                <div class="br-line br-filters"><select id="brGroup"></select><select id="brSupport"></select></div>
+                <p id="brInfo"></p><div id="brResults"></div>
+                <div class="br-line"><button id="brPrev" data-br="prev"></button><bdi id="brIndex"></bdi><button id="brNext" data-br="next"></button></div>
+            </section>
+            <section id="br-events" hidden><div class="br-line"><strong data-br="activity"></strong><button id="brClear" data-br="clear"></button></div><ol id="brLog"></ol></section>
+            <div class="br-card" id="brHandoff" hidden><label for="brText" data-br="assistant"></label><textarea id="brText" rows="5" readonly dir="ltr"></textarea><div class="br-line"><button id="brCopy" class="br-primary" data-br="copy"></button><button id="brDismiss" data-br="dismiss"></button></div></div>
+        </div>
+    </dialog>
     <div id="anyheroesproLiveCaptionStudioMount" style="display: none;"></div>
 
     <script src="js/keystore.js"></script>
@@ -5753,5 +5782,6 @@
     <script src="js/main.js"></script>
     <script src="js/anyheroespro-live-caption-studio.js"></script>
     <script src="js/keys-center.js"></script>
+    <script src="js/bridge-center.js"></script>
 </body>
 </html>

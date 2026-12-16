@@ -3067,18 +3067,15 @@ function _syncAnyheroesproMasterWithMCP() {
     try {
         localStorage.setItem('anyheroespro_master_1_config', JSON.stringify(config));
         if (typeof require === 'function') {
-            var fs = require('fs');
-            var path = require('path');
-            var presetPath = require('path').join(require('os').homedir(), '.anyheroespro', 'presets', 'master_1_preset.json'); try { require('fs').mkdirSync(require('path').dirname(presetPath), { recursive: true }); } catch (_) {}
-            if (fs.existsSync(path.dirname(presetPath))) {
-                fs.writeFileSync(presetPath, JSON.stringify(config, null, 2), 'utf8');
-            }
+            var path = require('path'), fs = require('fs');
+            var folder = path.join(require('os').homedir(), '.anyheroespro', 'presets');
+            fs.mkdirSync(folder, {recursive:true});
+            fs.writeFileSync(path.join(folder, 'master_1_preset.json'), JSON.stringify(config, null, 2), 'utf8');
         }
-        _setStatus('🤖 تم مزامنة إعدادات anyheroespro Master 1 بنجاح مع محادثة Antigravity و MCP Bridge!', 'success');
-        alert('✅ تم حفظ ومزامنة كافة إعدادات anyheroespro Master 1 بنجاح!\n\nيمكنك الآن إعطاء الأمر في الشات "طبق" أو الضغط على زر التطبيق المباشر.');
+        if (!window.AnyheroesproBridge) throw new Error('Bridge');
+        window.AnyheroesproBridge.master(1, config);
     } catch (e) {
-        console.error('[AnyheroesproMaster1] Sync error:', e);
-        _setStatus('⚠️ خطأ في المزامنة: ' + e.message, 'error');
+        _setStatus('تعذّر تجهيز إعدادات Master 1 في Bridge.', 'error');
     }
 }
 
@@ -4363,11 +4360,10 @@ function _syncAnyheroesproMaster2WithMCP() {
     var config = _getAnyheroesproMaster2Config();
     try {
         localStorage.setItem('anyheroespro_master_2_config', JSON.stringify(config));
-        _setStatus('🤖 تم مزامنة إعدادات anyheroespro Master 2 بنجاح مع محادثة Antigravity و MCP Bridge!', 'success');
-        alert('✅ تم حفظ ومزامنة كافة إعدادات anyheroespro Master 2 بنجاح!\n\nيمكنك الآن إعطاء الأمر في الشات "طبق" أو الضغط على زر التطبيق المباشر.');
+        if (!window.AnyheroesproBridge) throw new Error('Bridge');
+        window.AnyheroesproBridge.master(2, config);
     } catch (e) {
-        console.error('[AnyheroesproMaster2] Sync error:', e);
-        _setStatus('⚠️ خطأ في المزامنة: ' + e.message, 'error');
+        _setStatus('تعذّر تجهيز إعدادات Master 2 في Bridge.', 'error');
     }
 }
 

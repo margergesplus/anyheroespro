@@ -4,7 +4,7 @@ import {join,dirname,resolve} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 const root=dirname(dirname(fileURLToPath(import.meta.url)));
 const src=join(root,'plugin-src','bridge');
-const files=['controller.cjs','connector.cjs','transport.cjs','bridge-directory-security.cjs','panel-commands.cjs','catalog.json','LICENSE'];
+const files=['view.cjs','controller.cjs','connector.cjs','transport.cjs','bridge-directory-security.cjs','panel-commands.cjs','catalog.json','LICENSE'];
 const groups=[
  ['captions',/caption|transcri|subtitle|scribe|filler_word|retake|dialogue|quote_paper|word_mute/],
  ['audio',/audio|music|ducking|volume|pan$|silence|loudness|beat|sound/],
@@ -63,11 +63,50 @@ return {
   write(join(src,'transport.cjs'),transport);
   console.log(version,report.byStatus);
 }
+export function integrateMaster(source){
+  for(const i of [1,2]){
+    const fn='_syncAnyheroesproMaster'+(i===2?'2':'')+'WithMCP';
+    const pattern=new RegExp('function '+fn+'\\(\\) \\{[\\s\\S]*?\\n\\}');
+    if(!pattern.test(source))throw Error('Missing preset hook: '+fn);
+    source=source.replace(pattern,()=>`function ${fn}() {
+    var config = _getAnyheroesproMaster${i}Config();
+    try {
+        localStorage.setItem('anyheroespro_master_${i}_config', JSON.stringify(config));
+        ${i===1?`if (typeof require === 'function') {
+            var path = require('path'), fs = require('fs');
+            var folder = path.join(require('os').homedir(), '.anyheroespro', 'presets');
+            fs.mkdirSync(folder, {recursive:true});
+            fs.writeFileSync(path.join(folder, 'master_1_preset.json'), JSON.stringify(config, null, 2), 'utf8');
+        }
+        `:''}if (!window.AnyheroesproBridge) throw new Error('Bridge');
+        window.AnyheroesproBridge.master(${i}, config);
+    } catch (e) {
+        _setStatus('تعذّر تجهيز إعدادات Master ${i} في Bridge.', 'error');
+    }
+}`);
+  }
+  return source;
+}
+export function bridgeLabels(html){
+  return html.replace('🤖 مزامنة الإعدادات مع Antigravity Chat (MCP Bridge)','تجهيز إعدادات Master 1 في Bridge')
+    .replace('🤖 مزامنة إعدادات Master 2 مع Antigravity Chat (MCP Bridge)','تجهيز إعدادات Master 2 في Bridge');
+}
+// Update shell sections only, preserving generated engine panes from the last approved port.
+function syncShell(){
+  const template=read(join(root,'plugin-src/index.template.html'),'utf8');
+  const target=join(root,'plugin/index.html'); const old=read(target,'utf8');
+  const start='<!--@@BEGIN-PORTED-->',end='<!--@@END-PORTED-->';
+  for(const s of [template,old])if(s.split(start).length!==2||s.split(end).length!==2||s.indexOf(end)<s.indexOf(start))throw Error('Panel boundaries changed');
+  const html=template.slice(0,template.indexOf(start))+old.slice(old.indexOf(start),old.indexOf(end))+template.slice(template.indexOf(end));
+  const main=join(root,'plugin/js/main.js');const js=integrateMaster(read(main,'utf8'));
+  for(const name of ['css/bridge.css','js/bridge-center.js'])copyFileSync(join(root,'plugin-src',name),join(root,'plugin',name));
+  write(target,bridgeLabels(html));write(main,js);
+}
 export function copyBridge(){
   const out=join(root,'plugin','bridge');mkdirSync(out,{recursive:true});
   for(const file of files)copyFileSync(join(src,file),join(out,file));
 }
 if(process.argv[1] && resolve(process.argv[1])===fileURLToPath(import.meta.url)){
   if(process.argv[2]==='--vendor') await vendor(resolve(process.argv[3]));
-  else copyBridge();
+  else { copyBridge(); if (process.argv[2]==='--sync')syncShell(); }
 }

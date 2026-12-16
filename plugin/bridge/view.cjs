@@ -1,0 +1,49 @@
+'use strict';
+const groups={
+  timeline:['التايم لاين','Timeline','قص قطع تقطيع كليب سرعة تراك ترتيب حذف مسار نسخ تحريك'],
+  audio:['الصوت','Audio','صوت مكساج موسيقى صمت ضوضاء مستوى تخفيض مزيكا'],
+  motion:['الحركة والجرافيك','Motion & graphics','تحريك موشن زوم كي فريم تكبير تأثير مؤثر خط عناوين نص'],
+  captions:['الكابشن','Captions','ترجمة تفريغ نص كلام كتابة حوار كابشن تتر'],
+  transitions:['الانتقالات','Transitions','انتقال مزج تلاشي'],color:['الألوان','Color','لون الوان تصحيح إضاءة تلوين'],
+  planning:['تخطيط المونتاج','AI editing','تخطيط مونتاج ذكي تحليل ملخص'],delivery:['التصدير والجودة','Export & QC','تصدير رندر تسليم جودة مراجعة فحص'],
+  project:['المشروع','Project','ملفات استيراد حفظ فتح تنظيم فولدر ميديا'],diagnostics:['الاتصال والفحص','Diagnostics','جسر ربط اختبار اتصال حالة تشخيص']
+};
+const labels={trim_clip:'قص حدود الكليب',add_keyframe:'إضافة حركة كي فريم',adjust_audio_levels:'ضبط مستوى الصوت',
+  create_caption_track:'إنشاء تراك كابشن',export_sequence:'تصدير السيكوانس',verify_premiere_connection:'اختبار اتصال بريمير',
+  split_clip:'تقسيم الكليب',get_timeline_summary:'ملخص التايم لاين',add_transition:'إضافة انتقال',apply_lut:'تطبيق ألوان LUT',
+  get_active_sequence:'السيكوانس النشطة',get_project_info:'بيانات المشروع',save_project:'حفظ المشروع',add_marker:'إضافة علامة',
+  speed_change:'تغيير سرعة الكليب',transcribe_audio:'تفريغ الصوت',remove_from_timeline:'حذف من التايم لاين'};
+const words={get:'عرض',list:'قائمة',create:'إنشاء',add:'إضافة',remove:'إزالة',delete:'حذف',set:'ضبط',clip:'كليب',clips:'كليبات',
+  sequence:'سيكوانس',project:'مشروع',track:'تراك',timeline:'تايم لاين',audio:'صوت',video:'فيديو',marker:'علامة',text:'نص',
+  speed:'سرعة',position:'موضع',scale:'حجم زوم',effect:'تأثير',effects:'تأثيرات',transition:'انتقال',import:'استيراد',export:'تصدير',
+  keyframe:'تحريك كي فريم',captions:'كابشن',caption:'كابشن',mute:'كتم',preview:'معاينة',render:'رندر',color:'ألوان',adjust:'تعديل',
+  analyze:'تحليل',detect:'اكتشاف',duplicate:'نسخ',apply:'تطبيق',move:'تحريك',rotation:'دوران',silence:'صمت',zoom:'زوم',plan:'خطة',
+  volume:'مستوى الصوت',music:'موسيقى',subtitle:'ترجمة',reframe:'تأطير',reverse:'عكس',cut:'قص',trim:'قص',razor:'قص',split:'تقسيم'};
+function norm(text){return String(text||'').toLowerCase().replace(/[أإآ]/g,'ا').replace(/[\u064B-\u065Fـ]/g,'').replace(/[_-]/g,' ').trim();}
+function search(tools,query,group,status){
+  const tokens=norm(query).split(/\s+/), rows=[];
+  for(const tool of tools){
+    if((group&&group!==tool.group)||(status&&status!==tool.status))continue;
+    const name=norm(tool.name+' '+(labels[tool.name]||'')+' '+tool.name.split('_').map(w=>words[w]||'').join(' '));
+    const total=name+' '+norm(tool.description+' '+groups[tool.group].join(' '));
+    if(tokens.every(q=>total.includes(q)))rows.push({tool,score:tokens.filter(q=>name.includes(q)).length});
+  }
+  return rows.sort((a,b)=>b.score-a.score).map(row=>row.tool);
+}
+function handoff(tool){
+  if(tool.status==='unsupported'||tool.authority==='unsafe-script')return null;
+  return 'Premiere MCP: '+tool.name+' — verify_premiere_connection first. Check support and inputs, preview the operation, and ask before changing anything.';
+}
+function preset(master,config){
+  const settings={};
+  for(const key of ['fontSize','posY','pillOpacity','pillRadius','bgmDuckingLevel','zoomInPercent','nativeZoomInPercent','fourKZoomInPercent','sfxGainDb']){
+    if(Number.isFinite(config[key]))settings[key]=config[key];
+  }
+  for(const key of ['bgmAutoDuck','warpStabilizer','zeroBlackBarsZoom','smartFraming','autoFullHdFor4K','autoMatchOrientation','lumetriColor','smoothTransitions','autoOutroAlignment','smartSfxEngine']){
+    if(typeof config[key]==='boolean')settings[key]=config[key];
+  }
+  if(/^#[0-9a-f]{6}$/i.test(config.pillColor))settings.pillColor=config.pillColor;
+  if(typeof config.fontFamily==='string' && /^[\p{L}\p{N} _-]{1,55}$/u.test(config.fontFamily))settings.fontFamily=config.fontFamily;
+  return {master,settings};
+}
+module.exports={groups,labels,search,handoff,preset};
