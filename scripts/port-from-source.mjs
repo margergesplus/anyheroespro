@@ -13,6 +13,7 @@
 import { readFileSync, writeFileSync, mkdirSync, copyFileSync, readdirSync, statSync, existsSync, rmSync } from 'node:fs';
 import { join, dirname, extname, basename, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { copyBridge } from './build-bridge.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = process.argv[2] || 'C:/Users/abanoub.lotfy/AppData/Roaming/Adobe/CEP/extensions/Bebo Cut Pro Lab';
@@ -173,6 +174,8 @@ for (const f of JS_KEEP) {
 // keystore + shell scripts (hand-written)
 for (const f of readdirSync(join(SHELL, 'js'))) copyFileSync(join(SHELL, 'js', f), (mkdirSync(join(OUT, 'js'), { recursive: true }), join(OUT, 'js', f)));
 
+// Bundled Premiere connector is independent of the source panel's local configuration.
+copyBridge();
 // jsx: hostscript only, minus the After Effects runtime block
 {
   let lines = renameText(read('jsx/hostscript.jsx')).split('\n');
