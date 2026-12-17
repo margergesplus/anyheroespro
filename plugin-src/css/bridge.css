@@ -42,7 +42,11 @@
 #ahpBridge #brQuery{font:inherit;padding:9px 12px}
 #ahpBridge .br-switch{justify-content:flex-start;min-height:32px}
 #ahpBridge .br-switch input{width:16px;height:16px;accent-color:var(--ahp-blue);appearance:auto;position:static;opacity:1}
-#ahpBridge select{flex:1;width:46%;font-size:12px}
+#ahpBridge select{flex:1 1 140px;width:auto;font-size:12px}
+#ahpBridge #brStage{flex:1 1 100%}
+#ahpBridge .br-role-meta,#ahpBridge .br-track-pill{color:var(--ahp-bronze-soft);font-weight:700;font-size:11px}
+#ahpBridge .br-stage-card{border-color:rgba(68,114,217,.38)}
+#ahpBridge .br-stage-card small{color:var(--ahp-success);font:700 11px Inter,sans-serif}
 #ahpBridge details{padding:0;margin-bottom:6px}
 #ahpBridge summary{padding:10px 12px;list-style:none;display:flex;align-items:center;gap:8px;justify-content:space-between}
 #ahpBridge summary::-webkit-details-marker{display:none}

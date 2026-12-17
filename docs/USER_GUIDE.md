@@ -40,7 +40,7 @@
 
 ### Option 1 — Release zip (easiest)
 
-1. Download **`anyheroespro-v1.2.0.zip`** from [Releases](https://github.com/margergesplus/anyheroespro/releases/latest).
+1. Download **`anyheroespro-v1.3.0.zip`** from [Releases](https://github.com/margergesplus/anyheroespro/releases/latest).
 2. Unzip anywhere.
 3. **Windows:** right-click `install.ps1` → *Run with PowerShell*.
    **macOS:** open Terminal in the folder → `bash install.sh`.
@@ -120,7 +120,9 @@ The **status bar** at the bottom shows what is running. The **results card** app
 4. Ask your assistant to call `verify_premiere_connection` with `backend: cep`. Check the project and sequence before edits. **Start when the panel opens** is opt-in. Closing the dialog leaves the connector running; unloading the extension ends this instance. The activity log is session-only.
 5. **Tools** is a versioned index, not permission to execute. English IDs and descriptions are searchable alongside Arabic categories and keywords. Check status and authority. Protected and raw-script entries are reference only. Choose an entry or **Master 1/2** to review and copy a request to your assistant. No automatic chat sync, new command server or timeline change occurs when preparing a request. Always review a duplicate before committing an edit.
 
-**Statuses:** *Live verified* passed a live, read-only check inside Premiere. *Enabled* is active and runs with preview and confirmation. *Protected* is disabled to keep the project safe. **anyheroes Studio** adds 11 tools on its own private folder. To migrate a previously shared folder set `legacyDirectory` alongside `directory` in local preferences. Automatic start is reset on migration. Request `sync_clips_by_audio` without `apply` first. This update does not enable UXP or third-party extension actions.
+**Statuses:** *Live verified* passed a live execution check inside Premiere in an isolated QA project without touching active user work. *Enabled* is active and runs with preview and confirmation. *Protected* is disabled to keep the project safe. **anyheroes Studio** adds 11 tools on its own private folder. To migrate a previously shared folder set `legacyDirectory` alongside `directory` in local preferences. Automatic start is reset on migration. Request `sync_clips_by_audio` without `apply` first. This update does not enable UXP or third-party extension actions.
+
+**Operational Montage Map:** the **Montage Map** tab inside Bridge (and [MONTAGE_TOOL_MAP.ar.md](MONTAGE_TOOL_MAP.ar.md)) organizes all 464 tools across **8 ordered montage stages**, linking each tool to its target timeline track (`V1..V3` / `A1..A3`), governing editing & caption rules, and pre/post safety gates, and feeds directly into `AnyheroesproMontageMemory`.
 
 **anyheroes engines:** a read-only card in Bridge shows anyheroes Core and anyheroes Studio as Live, Stopped or Not responding. Both run in the background with no separate window.
 

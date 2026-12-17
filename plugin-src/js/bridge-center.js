@@ -5,13 +5,13 @@
     var modal = by('ahpBridge'), trigger = by('ahpBridgeBtn');
     if (!modal || !trigger) return;
     var labels = {
-        home:['الاتصال','Connect'], tools:['الأدوات','Tools'], events:['السجل','Log'],
+        home:['الاتصال','Connect'], tools:['الأدوات','Tools'], map:['خريطة المونتاج','Montage Map'], events:['السجل','Log'],
         check:['فحص','Check'], retry:['إعادة الاتصال','Reconnect'], start:['تشغيل','Start'], stop:['إيقاف','Stop'],
         project:['المشروع','Project'], sequence:['السيكوانس','Sequence'], processed:['أوامر تمت معالجتها','Processed'], queued:['في الانتظار','Queued'],
         folder:['مجلد الاتصال المحلي','Local bridge directory'],local:['استخدم نفس المجلد الخاص بمحرك anyheroes فقط. تشغيل الجسر يسمح بتنفيذ أوامره داخل Premiere.','Use only the anyheroes engine private folder. Starting allows its commands to run in Premiere.'],
         auto:['التشغيل عند فتح الإضافة','Start when the panel opens'],presets:['تجهيز إعدادات المونتاج','Prepare edit settings'],
         presetNote:['راجع الإعدادات ثم انسخها إلى Antigravity. لن يتم تعديل التايم لاين هنا.','Review and copy the settings to Antigravity. This does not edit the timeline.'],
-        search:['البحث بالعربي أو الإنجليزي','Search in English or Arabic'],all:['كل الأقسام','All groups'],support:['كل الحالات','All statuses'],
+        search:['البحث بالعربي أو الإنجليزي أو القاعدة','Search by tool, track, or montage rule'],all:['كل الأقسام','All groups'],allStages:['كل مراحل المونتاج (8)','All montage stages (8)'],support:['كل الحالات','All statuses'],
         companion:['anyheroes Studio','anyheroes Studio'],
         verified:['مُختبرة لايف','Live verified'],ready:['مفعّلة','Enabled'],guarded:['محمية','Protected'],studio:['anyheroes Studio','anyheroes Studio'],
         prev:['السابق','Previous'],next:['التالي','Next'],activity:['نشاط الجلسة','Session activity'],clear:['مسح السجل','Clear log'],
@@ -30,9 +30,16 @@
         busy:['جارٍ تنفيذ أمر','Command in progress'],preset:['تم تجهيز إعدادات محلية','Local settings prepared'], missing:['افتح مشروعًا وسيكوانس ثم أعد الفحص.','Open a project and a sequence, then check again.'],
         engines:['محركات anyheroes','anyheroes engines'],
         engineNote:['يعملان بدون نوافذ منفصلة. هذه قراءة فقط ولا تلمس التايم لاين.','They run without separate windows. Read-only; the timeline is not touched.'],
-        eLive:['متصل','Live'],eStopped:['متوقف','Stopped'],eStale:['لا يستجيب','Not responding'],eMissing:['غير موجود','Not found'],eInvalid:['يحتاج مراجعة','Needs attention']
+        eLive:['متصل','Live'],eStopped:['متوقف','Stopped'],eStale:['لا يستجيب','Not responding'],eMissing:['غير موجود','Not found'],eInvalid:['يحتاج مراجعة','Needs attention'],
+        mapTitle:['خريطة المونتاج التنفيذية (8 مراحل · 464 أداة)','Operational Montage Map (8 stages · 464 tools)'],
+        mapIntro:['تربط كل أداة بطبقتها على التايم لاين وبالقواعد الذهبية للمونتاج والكابشن الذكي وبوابات الأمان قبل وبعد التنفيذ.','Links every tool to its timeline track, governing editing & caption rules, and pre/post verification gates.'],
+        tracksTitle:['معمارية التراكات المعتمدة على التايم لاين','Standard Timeline Track Architecture'],
+        viewStage:['عرض أدوات المرحلة','View stage tools'],
+        ruleLabel:['القاعدة الحاكمة: ','Governing rule: '],
+        preLabel:['قبل التنفيذ: ','Pre-check: '],
+        postLabel:['بعد التنفيذ: ','Post-check: ']
     };
-    var lang = 0, bridge, catalog, view, engines, engineConfig = {}, page = 0, pageSize = 15, active = 'home', timer, lastLog, lastEngines, probing = false;
+    var lang = 0, bridge, catalog, view, montageMap, engines, engineConfig = {}, page = 0, pageSize = 15, active = 'home', timer, lastLog, lastEngines, probing = false;
     var text = function (key) {return (labels[key] || [key,key])[lang];};
     try { lang = localStorage.getItem('ahp.bridge.lang') === 'en' ? 1 : 0; } catch (_) {}
     try {
@@ -41,7 +48,8 @@
         var core = require(path.join(base,'catalog.json'));
         view = require(path.join(base,'view.cjs'));
         var verified = [];try{verified=require(path.join(base,'verified.json')).tools;}catch(_){}
-        catalog = {tools:view.decorate(core.tools.concat(view.extraTools()),verified)};
+        try{montageMap=require(path.join(base,'montage-map.json'));}catch(_){montageMap=null;}
+        catalog = {tools:view.decorate(core.tools.concat(view.extraTools()),verified,montageMap)};
         bridge = require(path.join(base,'connector.cjs')).attach(window,cs);
     } catch (_) { bridge = null; }
     try {
@@ -69,13 +77,16 @@
         modal.lang=lang?'en':'ar';modal.dir=lang?'ltr':'rtl';put('brLang',lang?'عربي':'EN');
         by('brClose').setAttribute('aria-label',text('dismiss'));
         modal.querySelectorAll('[data-br]').forEach(function(n){n.textContent=text(n.dataset.br);});
-        var group=by('brGroup'),status=by('brSupport'),g=group.value,s=status.value;
+        var group=by('brGroup'),status=by('brSupport');
+        var stageEl=by('brStage'),g=group.value,s=status.value,st=stageEl?stageEl.value:'';
         group.textContent='';status.textContent='';group.setAttribute('aria-label',text('all'));status.setAttribute('aria-label',text('support'));
         option(group,'',text('all'));option(status,'',text('support'));
+        if(stageEl){stageEl.textContent='';stageEl.setAttribute('aria-label',text('allStages'));option(stageEl,'',text('allStages'));if(montageMap&&montageMap.stages)montageMap.stages.forEach(function(m){option(stageEl,m.id,lang?m.en:m.ar);});stageEl.value=st;}
         if (view) Object.keys(view.groups).forEach(function(k){option(group,k,view.groups[k][lang]);});
         ['verified','ready','studio','guarded'].forEach(function(k){option(status,k,text(k));});
         group.value=g;status.value=s;lastLog=null;lastEngines=null;
         if(active==='tools')results();
+        if(active==='map')renderMap();
         render();
     }
     function render() {
@@ -104,9 +115,38 @@
         by('brHandoff').hidden=false; by('brText').value=value;put('brCopy',text('copy'));
         by('brText').focus();by('brText').select();by('brHandoff').scrollIntoView({block:'nearest'});
     }
+    function renderMap(){
+        var tracksEl=by('brTrackList');
+        var cardsEl=by('brStageCards');
+        if(!tracksEl||!cardsEl)return;
+        tracksEl.textContent='';cardsEl.textContent='';
+        if(!montageMap)return;
+        var tr=montageMap.timelineTracks||{};
+        Object.keys(tr).forEach(function(k){
+            var dt=add(tracksEl,'dt',k);dt.dir='ltr';
+            add(tracksEl,'dd',tr[k]);
+        });
+        var allTools=catalog?catalog.tools:[];
+        (montageMap.stages||[]).forEach(function(s){
+            var card=add(cardsEl,'div');card.className='br-card br-stage-card';
+            var head=add(card,'div');head.className='br-line';
+            add(head,'strong',lang?s.en:s.ar);
+            var list=allTools.filter(function(t){return t.stage===s.id;});
+            var verCount=list.filter(function(t){return t.status==='verified';}).length;
+            var badge=add(head,'small',verCount+' / '+list.length);badge.dir='ltr';
+            var trLine=add(card,'p',s.defaultTrack);trLine.className='br-track-pill';trLine.dir='ltr';
+            add(card,'p',lang?s.goalEn:s.goalAr);
+            var rDict=montageMap.rules||{};
+            var rNames=(s.coreRules||[]).map(function(rid){return rDict[rid]?(lang?rDict[rid].en:rDict[rid].ar):rid;}).join(' · ');
+            if(rNames)add(card,'p',text('ruleLabel')+rNames);
+            var btn=add(card,'button',text('viewStage')+' ('+list.length+')');
+            btn.onclick=function(){if(by('brStage'))by('brStage').value=s.id;by('brGroup').value='';by('brSupport').value='';by('brQuery').value='';page=0;show('tools');};
+        });
+    }
     function results(){
         var holder=by('brResults');holder.textContent='';by('brHandoff').hidden=true;
-        var rows=view?view.search(catalog.tools,by('brQuery').value,by('brGroup').value,by('brSupport').value):[];
+        var stVal=by('brStage')?by('brStage').value:'';
+        var rows=view?view.search(catalog.tools,by('brQuery').value,by('brGroup').value,by('brSupport').value,stVal):[];
         var pages=Math.max(1,Math.ceil(rows.length/pageSize));page=Math.min(page,pages-1);
         put('brInfo',catalog?rows.length+' / '+catalog.tools.length+' · '+text('note'):text('unavailable'));
         if(!rows.length)add(holder,'p',text('empty'));
@@ -114,15 +154,25 @@
             var box=add(holder,'details'),summary=add(box,'summary');
             add(summary,'bdi',t.name).dir='ltr';add(summary,'span',text(t.status)).dataset.level=t.status;
             var detail=add(box,'div');add(detail,'strong',(!lang && (t.ar||view.labels[t.name]))||view.groups[t.group][lang]);
-            add(detail,'p',t.description).dir='ltr';add(detail,'p',[t.engine==='studio'?'anyheroes Studio':'anyheroes Core',t.authority].filter(Boolean).join(' · ')).dir='ltr';
-            var request=view.handoff(t);if(request)add(detail,'button',text('prepare')).onclick=function(){prepare(request);};
+            if(t.stageLabelAr||t.track){
+                var meta=add(detail,'p',[(lang?t.stageLabelEn:t.stageLabelAr),t.track].filter(Boolean).join(' · '));
+                meta.className='br-role-meta';
+            }
+            if(!lang&&t.roleAr)add(detail,'p',t.roleAr);
+            add(detail,'p',t.description).dir='ltr';
+            var rulesArr=lang?(t.ruleTitlesEn||[]):(t.ruleTitlesAr||[]);
+            if(rulesArr.length)add(detail,'p',text('ruleLabel')+rulesArr.join(' · '));
+            if(!lang&&t.preGate)add(detail,'p',text('preLabel')+t.preGate);
+            if(!lang&&t.postGate)add(detail,'p',text('postLabel')+t.postGate);
+            add(detail,'p',[t.engine==='studio'?'anyheroes Studio':'anyheroes Core',t.authority].filter(Boolean).join(' · ')).dir='ltr';
+            var request=view.handoff(t,montageMap);if(request)add(detail,'button',text('prepare')).onclick=function(){prepare(request);};
         });
         put('brIndex',(page+1)+' / '+pages);by('brPrev').disabled=page===0;by('brNext').disabled=page+1>=pages;
     }
     function show(tab) {
         active=tab;by('brHandoff').hidden=true;
         modal.querySelectorAll('[data-page]').forEach(function(b){var selected=b.dataset.page===tab;b.setAttribute('aria-pressed',String(selected));by('br-'+b.dataset.page).hidden=!selected;});
-        modal.querySelector('.br-body').scrollTop=0;if(tab==='tools')results();render();
+        modal.querySelector('.br-body').scrollTop=0;if(tab==='tools')results();if(tab==='map')renderMap();render();
     }
     async function check(){
         if(!bridge||probing)return;probing=true;render();
@@ -146,6 +196,7 @@
     by('brAuto').onchange=function(){bridge.setAuto(this.checked);render();};
     by('brClear').onclick=function(){if(bridge)bridge.clear();lastLog=null;render();};
     by('brQuery').oninput=by('brGroup').onchange=by('brSupport').onchange=function(){page=0;results();};
+    if(by('brStage'))by('brStage').onchange=function(){page=0;results();};
     function move(n){page+=n;results();modal.querySelector('.br-body').scrollTop=0;by('brQuery').focus();}
     by('brPrev').onclick=function(){move(-1);};by('brNext').onclick=function(){move(1);};
     by('brDismiss').onclick=function(){by('brHandoff').hidden=true;by('brText').value='';};

@@ -370,7 +370,7 @@
     // ─────────────────────────────────────────────────────────────────────────
     // 5) PROMPT ADDENDUM — injected into SUPER anyheroespro storyline prompt + anyheroespro Chat montage prompt
     // ─────────────────────────────────────────────────────────────────────────
-    function buildPromptAddendum(family) {
+    function buildPromptAddendum(family, opts) {
         var fam = family || 'doctor_tips';
         var p = getStyleProfile(fam);
         var lessons = listLessons(fam).slice(0, MAX_PROMPT_LESSONS);
@@ -397,6 +397,7 @@
             var medDur = durs.length ? durs[Math.floor(durs.length / 2)] : 0;
             lines.push('• خبرة سابقة: اتعمل ' + hist.length + ' مونتاج من نفس النوع' + (medDur ? ('، متوسط المدة المعتمدة ' + Math.round(medDur) + ' ثانية') : '') + '.');
         }
+        if (opts && opts.includeToolMap) lines.push(buildToolPlaybookPrompt(fam));
         return lines.join('\n');
     }
 
@@ -419,6 +420,103 @@
         } catch (_) {}
     }
 
+    // ─────────────────────────────────────────────────────────────────────────
+    // 6) OPERATIONAL MONTAGE TOOL MAP (links all 464 anyheroes tools to tracks & rules)
+    // ─────────────────────────────────────────────────────────────────────────
+    var _cachedToolMap = null;
+    function getMontageToolMap() {
+        if (_cachedToolMap) return _cachedToolMap;
+        if (!fs || !path) return null;
+        var candidates = [];
+        try {
+            if (typeof __dirname === 'string') {
+                candidates.push(path.join(__dirname, '..', 'bridge', 'montage-map.json'));
+                candidates.push(path.join(__dirname, '..', '..', 'plugin-src', 'bridge', 'montage-map.json'));
+            }
+        } catch (_) {}
+        try {
+            if (typeof CSInterface === 'function') {
+                var cs = new CSInterface();
+                if (cs && typeof cs.getSystemPath === 'function') {
+                    candidates.push(path.join(cs.getSystemPath('extension'), 'bridge', 'montage-map.json'));
+                }
+            }
+        } catch (_) {}
+        for (var i = 0; i < candidates.length; i++) {
+            try {
+                if (candidates[i] && fs.existsSync(candidates[i])) {
+                    _cachedToolMap = JSON.parse(fs.readFileSync(candidates[i], 'utf8'));
+                    return _cachedToolMap;
+                }
+            } catch (_) {}
+        }
+        return null;
+    }
+
+    function getToolGuidance(toolName) {
+        var map = getMontageToolMap();
+        if (!map || !map.tools || !map.tools[toolName]) return null;
+        var entry = map.tools[toolName];
+        var stageObj = null;
+        for (var i = 0; i < (map.stages || []).length; i++) {
+            if (map.stages[i].id === entry.stage) { stageObj = map.stages[i]; break; }
+        }
+        var ruleDict = map.rules || {};
+        return {
+            name: toolName,
+            stage: entry.stage,
+            stageOrder: stageObj ? stageObj.order : 9,
+            stageAr: stageObj ? stageObj.ar : '',
+            stageEn: stageObj ? stageObj.en : '',
+            track: entry.track,
+            rules: (entry.rules || []).slice(),
+            ruleTitlesAr: (entry.rules || []).map(function (r) { return ruleDict[r] ? ruleDict[r].ar : r; }),
+            roleAr: entry.roleAr || '',
+            whenAr: entry.whenAr || '',
+            preGate: entry.preGate || '',
+            postGate: entry.postGate || ''
+        };
+    }
+
+    function recommendToolsForStage(stageId) {
+        var map = getMontageToolMap();
+        if (!map || !map.tools) return [];
+        var out = [];
+        Object.keys(map.tools).forEach(function (name) {
+            if (!stageId || map.tools[name].stage === stageId) {
+                var g = getToolGuidance(name);
+                if (g) out.push(g);
+            }
+        });
+        return out;
+    }
+
+    function buildToolPlaybookPrompt(family) {
+        var fam = family || 'doctor_tips';
+        var p = getStyleProfile(fam);
+        var map = getMontageToolMap();
+        var lines = [];
+        lines.push('🗺️ خريطة التنفيذ التشغيلي لأدوات anyheroes على التايم لاين (' + (p.label || fam) + '):');
+        lines.push('• معمارية التراكات: V1 = المتحدث الرئيسي (baseFitScale + زوم متناوب) | V2 = B-Roll وتغطية | V3 = كابشن Option 5 الذكي والجرافيك | A1 = حوار رئيسي عند -14 LUFS مع Constant Power (2-4 فريمات) | A2 = مؤثرات Earshot (-22..-26 dB) | A3 = موسيقى مع Auto-Ducking.');
+        var keyToolsByStage = {
+            s1_safety: ['verify_premiere_connection', 'duplicate_sequence', 'create_sequence_checkpoint'],
+            s2_intake: ['detect_silence', 'transcribe_audio', 'sync_clips_by_audio', 'inspect_media_streams'],
+            s3_cutting: ['detect_repeated_takes', 'plan_filler_word_removal', 'plan_pause_tightening', 'split_clip', 'trim_clip', 'ripple_remove_timeline_ranges', 'add_marker'],
+            s4_framing: ['set_clip_scale', 'set_clip_position', 'set_clip_rotation', 'add_keyframe', 'plan_emphasis_zoom_keyframes', 'auto_reframe_sequence'],
+            s5_captions: ['build_caption_artifact', 'add_caption_graphics', 'create_caption_track', 'check_caption_safe_zone', 'import_mogrt'],
+            s6_audio: ['analyze_loudness', 'adjust_audio_levels', 'add_audio_transition', 'setup_ducking', 'apply_audio_effect'],
+            s7_color: ['read_video_scopes', 'plan_shot_match', 'color_correct', 'add_transition'],
+            s8_delivery: ['audit_timeline_health', 'verify_timeline_postconditions', 'export_sequence_review_frames', 'export_sequence', 'verify_delivery_conformance']
+        };
+        if (map && Array.isArray(map.stages)) {
+            map.stages.forEach(function (st) {
+                var picks = (keyToolsByStage[st.id] || []).join(', ');
+                lines.push(st.order + ') ' + st.ar + ' [' + st.defaultTrack + '] ← ' + picks);
+            });
+        }
+        return lines.join('\n');
+    }
+
     var api = {
         VERSION: VERSION,
         memDir: memDir,
@@ -438,6 +536,10 @@
         learnFromSequenceDiff: learnFromSequenceDiff,
         buildPromptAddendum: buildPromptAddendum,
         markLessonsApplied: markLessonsApplied,
+        getMontageToolMap: getMontageToolMap,
+        getToolGuidance: getToolGuidance,
+        recommendToolsForStage: recommendToolsForStage,
+        buildToolPlaybookPrompt: buildToolPlaybookPrompt,
         applyStyleOverrides: function (family, params) {
             _seedIfEmpty();
             var prof = _readJson('style_profiles.json', { version: VERSION, profiles: SEED_PROFILES });

@@ -4,7 +4,7 @@ import {join,dirname,resolve} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 const root=dirname(dirname(fileURLToPath(import.meta.url)));
 const src=join(root,'plugin-src','bridge');
-const files=['view.cjs','controller.cjs','connector.cjs','engines.cjs','verified.json','transport.cjs','bridge-directory-security.cjs','extension-actions.cjs','panel-commands.cjs','catalog.json','LICENSE'];
+const files=['view.cjs','controller.cjs','connector.cjs','engines.cjs','verified.json','montage-map.json','transport.cjs','bridge-directory-security.cjs','extension-actions.cjs','panel-commands.cjs','catalog.json','LICENSE'];
 const groups=[
  ['captions',/caption|transcri|subtitle|scribe|filler_word|retake|dialogue|quote_paper|word_mute/],
  ['audio',/audio|music|ducking|volume|pan$|silence|loudness|beat|sound/],
