@@ -27,6 +27,7 @@ function panel({node = false, evalScript, actions, timers} = {}) {
         if (file === 'path') return path;
         const name = path.basename(file);
         if (name === 'chat-transport.cjs') return {createTransport:() => ({call:async n => {external.push(n); return {healthy:true};},close(){}})};
+        if (name === 'chat-store.cjs') return {createStore:()=>null}; // legacy local-mode fixture, never persist to the real profile
         if (name === 'chat-media.cjs') return {createMedia:() => ({})};
         if (name === 'chat-actions.cjs' && actions) return {createActions:() => actions};
         return require('../plugin-src/bridge/' + name);

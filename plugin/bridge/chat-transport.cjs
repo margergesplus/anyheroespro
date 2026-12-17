@@ -182,7 +182,7 @@ function normalize(name,args,result) {
 }
 
 function session(engine) {
-  const child = launch(engine), pending = new Map(), schemas = new Map();
+  const child = launch(engine), pending = new Map(), schemas = new Map(), metadata = new Map();
   let sequence = 0, buffer = '', failure;
   function stop(code,exited=false) {
     if (failure) return;
@@ -249,8 +249,9 @@ function session(engine) {
       const page = await request('tools/list',cursor ? {cursor} : {});
       if (!page || !Array.isArray(page.tools)) throw fault('CHAT_PROTOCOL');
       for (const tool of page.tools) {
-        if (!tool || !allowed[engine].has(tool.name)) continue;
+        if (!tool || typeof tool.name!=='string' || !/^[a-z][a-z0-9_]{0,127}$/.test(tool.name)) continue;
         if (schemas.has(tool.name) || !tool.inputSchema || tool.inputSchema.type !== 'object') throw fault('CHAT_PROTOCOL');
+        metadata.set(tool.name,{name:tool.name,inputSchema:tool.inputSchema,annotations:tool.annotations||{}});
         schemas.set(tool.name,tool.inputSchema);
       }
       cursor = page.nextCursor;
@@ -297,6 +298,45 @@ function session(engine) {
   return {
     get stopped(){ return !!failure; },
     close:() => stop('CHAT_CLOSED'),
+    async describe(name){await ready;if(!metadata.has(name))throw fault('CHAT_UNAVAILABLE');return snapshot(metadata.get(name));},
+    async resource(uri){
+      await ready;
+      if(typeof uri!=='string'||!/^(?:premiere|config):\/\/[a-z0-9_-]+(?:\/[a-z0-9_-]+)*$/.test(uri))throw fault('CHAT_DENIED');
+      const data=await request('resources/read',{uri});
+      if(!data||!Array.isArray(data.contents)||!data.contents.every(c=>c.uri===uri&&typeof c.text==='string'))throw fault('CHAT_PROTOCOL');
+      return data.contents.map(c=>c.text).join('\n').slice(0,16000);
+    },
+    async invoke(name,args,writing,options){
+      await ready;
+      if (!schemas.has(name)||!matches(args,schemas.get(name),0))throw fault('CHAT_ARGUMENTS');
+      if (options.signal&&options.signal.aborted)throw fault('TASK_CANCELLED');
+      if (writing&&engine==='core'){
+        const t=args.expected_cep_target;
+        if(!local(args.expected_project_path)||!t||t.backend!=='cep'||!t.sequence_id||!t.project_document_id||!args.idempotency_key)throw fault('CHAT_ARGUMENTS');
+        const {expected_cep_target,expected_project_path,idempotency_key,...business}=args;
+        const check={tool_name:name,arguments:business,expected_cep_target,expected_project_path,expected_sequence_id:t.sequence_id};
+        if(!schemas.has('can_execute')||!matches(check,schemas.get('can_execute'),0))throw fault('CHAT_UNAVAILABLE');
+        const probe=normalize('can_execute',check,await request('tools/call',{name:'can_execute',arguments:check}));
+        if(probe.enabled!==true||!Array.isArray(probe.reasons)||probe.reasons.length||!probe.state||probe.state.sequenceId!==t.sequence_id||
+           !Number.isFinite(probe.evidenceAgeMs)||probe.evidenceAgeMs<0||probe.evidenceAgeMs>=30000)throw fault('PREFLIGHT_FAILED');
+      }
+      if(options.beforeDispatch)await options.beforeDispatch();
+      if(options.signal&&options.signal.aborted)throw fault('TASK_CANCELLED');
+      const reply=await request('tools/call',{name,arguments:args});
+      if(engine==='studio'){
+        const data=reply&&reply.structuredContent;
+        if(!data||reply.isError||data.success!==true)throw fault('CHAT_REFUSED');
+        evidence(data,writing);return data;
+      }
+      if(!writing)return normalize(name,args,reply);
+      const body=reply&&reply.structuredContent;
+      if(!body||body.ok!==true||reply.isError||body.tool!==name||!record(body.data))return normalize(name,args,reply);
+      const receipt=body.receipt;
+      if(!record(receipt)||receipt.version!==1||receipt.dispatch!=='dispatched'||receipt.outcome!=='verified'){
+        evidence(body,true);throw fault('CHAT_UNVERIFIED');
+      }
+      evidence(body,true);return body.data;
+    },
     async call(name,args) {
       await ready;
       if (failure) throw failure;
@@ -308,7 +348,27 @@ function session(engine) {
 function createTransport() {
   const sessions = new Map();
   let closed = false;
+  function client(engine,writing=false){
+    if(closed)throw fault('CHAT_CLOSED');
+    if(typeof engine!=='string'||!own(allowed,engine))throw fault('CHAT_DENIED');
+    if(!sessions.has(engine)||sessions.get(engine).stopped){
+      if(writing)throw fault('CHAT_UNAVAILABLE');
+      sessions.set(engine,session(engine));
+    }
+    return sessions.get(engine);
+  }
   return {
+    async describe(name,engine='core'){return client(engine).describe(name);},
+    async readResource(uri){return client('core').resource(uri);},
+    // Agent calls must pass through the private classified registry. The original
+    // panel .call() API below retains its independent, smaller allowlist.
+    async invoke(name,args,engine='core',writing=false,options={}){
+      const spec=agentCatalog().get(name);
+      if(!spec||spec.engine!==engine||!writing&&spec.authority!=='inspect'||spec.status==='blocked'||
+        ['invoke_tool','acknowledge_operation_recovery','execute_extendscript','evaluate_expression','call_extension_action'].includes(name))throw fault('CHAT_DENIED');
+      if(['filesystem','export','unsafe-script'].includes(spec.authority)&&options.advanced!==true)throw fault('CHAT_DENIED');
+      return client(engine,writing).invoke(name,snapshot(args),writing,options);
+    },
     async call(name,args={},engine='core') {
       if (closed) throw fault('CHAT_CLOSED');
       if (typeof engine !== 'string' || !own(allowed,engine) || !allowed[engine].has(name)) throw fault('CHAT_DENIED');
@@ -326,5 +386,13 @@ function createTransport() {
       sessions.clear();
     }
   };
+}
+let classified;
+function agentCatalog(){
+  if(!classified){
+    const rows=require('./catalog.json').tools.concat(require('./view.cjs').extraTools());
+    classified=new Map(rows.map(t=>[t.name,{...t,engine:t.engine||'core'}]));
+  }
+  return classified;
 }
 module.exports = {createTransport};

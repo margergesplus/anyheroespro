@@ -502,5 +502,8 @@ exports.createActions=function createActions({call,now=Date.now}){
       }catch(error){working=null;fail(recovery(error)?'CHAT_RECOVERY':'HOST_UNVERIFIED');}
     });
   }
-  return {inspect,prepare,confirm,cancel};
+  // Privileged agent-only evidence. Never serialize this to a provider or a chat transcript.
+  async function target(){const current=await state(true);return {...current,working:working===current.binding};}
+  function forgetWorking(){cancel();working=null;}
+  return {inspect,prepare,confirm,cancel,target,forgetWorking};
 };

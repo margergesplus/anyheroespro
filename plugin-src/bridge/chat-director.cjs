@@ -86,4 +86,9 @@ function decode(answer,query,reads,operations){
  if(clean.some(s=>!s)||clean.length>1&&clean.some(s=>reads.has(s.tool))||clean.some((s,i)=>i>0&&s.tool==='duplicate_sequence')||new Set(clean.map(s=>JSON.stringify(s))).size!==clean.length)return {invalid:true};
  return {reply:typeof object.reply==='string'?object.reply.trim():'',steps:clean,mode:object.mode,suggestions:Array.isArray(object.suggestions)?object.suggestions:[]};
 }
-module.exports={models,plannerPrompt,workflow,isPrivate,decode,clearIntent};
+function matchesEdit(tool,args,text){
+ const q=String(text).toLowerCase().normalize('NFC').replace(/[أإآ]/g,'ا').replace(/[\u064B-\u065Fـ]/g,'')
+  .replace(/[٠-٩]/g,n=>String(n.charCodeAt(0)-1632)).replace(/٫/g,'.').replace(/٪/g,'%').replace(/\s+/g,' ').trim().replace(/^لو سمحت /,'');
+ return !!cleanStep({tool,args},q,new Set(),new Set([tool]));
+}
+module.exports={models,plannerPrompt,workflow,isPrivate,decode,clearIntent,matchesEdit,modeIds:modes.map(m=>m[0])};

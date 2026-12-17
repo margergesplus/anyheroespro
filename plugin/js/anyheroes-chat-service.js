@@ -30,6 +30,195 @@
         }
         throw Object.assign(new Error('AI_OFF'), {code:'AI_OFF'});
     }
+    // Native function calling needs the full provider response. The panel's legacy
+    // text helpers discard tool calls and may route to a different engine.
+    class ProviderError extends Error {
+        constructor(code = 'AI_ERROR', message = code) { super(message); this.code = code; }
+    }
+    const unsupportedSchema = new Set(['$schema','additionalProperties','default','examples','minLength','maxLength','pattern']);
+    function sanitizeVertexSchema(schema) {
+        if (Array.isArray(schema)) return schema.map(sanitizeVertexSchema);
+        if (!schema || typeof schema !== 'object') return schema;
+        const out = Object.create(null);
+        for (const key of Object.keys(schema)) {
+            let value = schema[key];
+            if (unsupportedSchema.has(key) || (key === 'format' && !['enum','date-time'].includes(value))) continue;
+            if (key === 'type' && Array.isArray(value)) value = value.find(type => type !== 'null') || 'string';
+            if (key === 'properties') {
+                // Schema keywords are legal parameter names, e.g. search(pattern).
+                out.properties = Object.create(null);
+                for (const name of Object.keys(value)) out.properties[name] = sanitizeVertexSchema(value[name]);
+            } else out[key] = sanitizeVertexSchema(value);
+        }
+        return out;
+    }
+    // Bound the replay cache; signatures stay attached to their original call IDs.
+    const signatures = new Map();
+    let callNumber = 0;
+    function vertexBody(request) {
+        const body = {contents:[]}, system = [], calls = new Map();
+        let results;
+        for (const msg of request.messages) {
+            if (msg.role === 'system' || msg.role === 'developer') {
+                system.push({text:msg.content});
+                continue;
+            }
+            if (msg.role === 'tool') {
+                const name = calls.get(msg.tool_call_id);
+                if (!name) throw new ProviderError();
+                let response;
+                try { response = JSON.parse(msg.content); } catch (_) { response = msg.content; }
+                if (!response || typeof response !== 'object' || Array.isArray(response)) response = {result:response};
+                if (!results) {
+                    results = [];
+                    body.contents.push({role:'user',parts:results});
+                }
+                results.push({functionResponse:{name,response}});
+                calls.delete(msg.tool_call_id);
+                continue;
+            }
+            if (!['assistant','user'].includes(msg.role)) throw new ProviderError();
+            results = null;
+            const parts = [];
+            if (msg.content) parts.push({text:msg.content});
+            if (msg.role === 'assistant') for (const call of msg.tool_calls || []) {
+                const name = call.function.name;
+                const args = JSON.parse(call.function.arguments || '{}');
+                const part = {functionCall:{name,args}};
+                const signature = call.thoughtSignature || signatures.get(call.id);
+                if (signature) part.thoughtSignature = signature;
+                parts.push(part);
+                calls.set(call.id,name);
+            }
+            if (parts.length) body.contents.push({role:msg.role === 'assistant' ? 'model' : 'user',parts});
+        }
+        if (system.length) body.systemInstruction = {parts:system};
+        if (request.tools && request.tools.length) {
+            body.tools = [{functionDeclarations:request.tools.map(({function:fn}) => ({
+                name:fn.name, description:fn.description, parameters:sanitizeVertexSchema(fn.parameters)
+            }))}];
+            const choice = request.tool_choice;
+            const mode = choice === 'none' ? 'NONE' : !choice || choice === 'auto' ? 'AUTO' : 'ANY';
+            const config = {mode};
+            if (choice && choice.function) config.allowedFunctionNames = [choice.function.name];
+            body.toolConfig = {functionCallingConfig:config};
+        }
+        const config = {};
+        const limit = request.max_completion_tokens || request.max_tokens;
+        if (limit) config.maxOutputTokens = limit;
+        if (Number.isFinite(request.temperature)) config.temperature = request.temperature;
+        if (Number.isFinite(request.top_p)) config.topP = request.top_p;
+        if (Object.keys(config).length) body.generationConfig = config;
+        return body;
+    }
+    function vertexCompletion(data, model) {
+        const candidate = data.candidates && data.candidates[0];
+        if (!candidate || !candidate.content || !Array.isArray(candidate.content.parts)) throw new ProviderError();
+        const calls = [], text = [];
+        for (const part of candidate.content.parts) {
+            if (part.thought) continue;
+            if (typeof part.text === 'string') text.push(part.text);
+            const fn = part.functionCall;
+            if (!fn) continue;
+            if (!fn.name) throw new ProviderError();
+            const id = 'call_vertex_' + (++callNumber);
+            const call = {id,type:'function',function:{name:fn.name,arguments:JSON.stringify(fn.args || {})}};
+            if (part.thoughtSignature) {
+                call.thoughtSignature = part.thoughtSignature;
+                signatures.set(id, part.thoughtSignature);
+                if (signatures.size > 128) signatures.delete(signatures.keys().next().value);
+            }
+            calls.push(call);
+        }
+        const message = {role:'assistant',content:text.join('') || null};
+        if (calls.length) message.tool_calls = calls;
+        const meta = data.usageMetadata || {};
+        const prompt = Number(meta.promptTokenCount) || 0;
+        const completion = (Number(meta.candidatesTokenCount) || 0) + (Number(meta.thoughtsTokenCount) || 0);
+        const usage = {prompt_tokens:prompt,completion_tokens:completion,total_tokens:meta.totalTokenCount || prompt + completion};
+        const guard = w.AnyheroesproCostGuard;
+        if (guard && guard.estimateVertexCallCostUsd && guard.recordUsage) {
+            guard.recordUsage({provider:'vertex',model,promptTokens:prompt,completionTokens:completion,
+                costUsd:guard.estimateVertexCallCostUsd(model,prompt,completion)});
+        }
+        return {model,choices:[{message,finish_reason:calls.length ? 'tool_calls' : candidate.finishReason === 'MAX_TOKENS' ? 'length' : 'stop'}],usage};
+    }
+    function vertexModel() {
+        const id = String(w._getSelectedAnyheroesproVertexModel && w._getSelectedAnyheroesproVertexModel() || '').replace(/^models\//,'');
+        if (!/^gemini-[\w.-]+$/.test(id)) throw new ProviderError('AI_OFF');
+        // Match _callGeminiRaw's public aliases without invoking its text-only parser.
+        if (/^gemini-(?:4-(?:argon|neon|hydrogen)$|3(?:\.1)?-)/.test(id)) return 'gemini-2.5-pro';
+        if (['gemini-4-carbon','gemini-omni-1.2-flash'].includes(id)) return 'gemini-2.5-flash';
+        return id;
+    }
+    function validateCompletion(result) {
+        const message = result.choices && result.choices[0] && result.choices[0].message;
+        if (!message || message.role !== 'assistant') throw new ProviderError();
+        const calls = message.tool_calls || [];
+        if (!Array.isArray(calls) || (!calls.length && !(typeof message.content === 'string' && message.content.trim()))) throw new ProviderError();
+        // Reject the entire round before a valid-looking prefix can be executed.
+        const ids = new Set();
+        for (const call of calls) {
+            const fn = call && call.function;
+            if (!fn || typeof fn.name !== 'string' || !fn.name || typeof call.id !== 'string' ||
+                !call.id || call.id.length > 256 || ids.has(call.id)) throw new ProviderError();
+            ids.add(call.id);
+            const args = typeof fn.arguments === 'string' ? JSON.parse(fn.arguments) : fn.arguments;
+            if (!args || typeof args !== 'object' || Array.isArray(args)) throw new ProviderError();
+        }
+        return result;
+    }
+    function createCompletion(snapshot, director) {
+        return async function complete(request, {model = 'panel', lang, signal} = {}) {
+            function allowed() {
+                if (signal && signal.aborted) throw new ProviderError();
+                const state = snapshot();
+                if (!state || !state.permissions || state.permissions.allowPaidExternalCredits !== true) throw new ProviderError('CREDITS_OFF');
+                const guard = w.AnyheroesproCostGuard;
+                try { if (guard && guard.checkSpendCapOrThrow) guard.checkSpendCapOrThrow(); }
+                catch (_) { throw new ProviderError('CREDITS_OFF'); }
+            }
+            try {
+                allowed();
+                if (!director || !director.models().some(item => item.id === model) || typeof w.fetch !== 'function') throw new ProviderError('AI_OFF');
+                const engine = model === 'panel' ? w._getActiveAnyheroesproProcessingEngine && w._getActiveAnyheroesproProcessingEngine() : 'fal';
+                const keys = w.AnyheroesproKeystore;
+                let url, auth, body, id;
+                if (engine === 'fal') {
+                    id = model === 'panel' ? w._getSelectedAnyheroesproFalModel && w._getSelectedAnyheroesproFalModel() : model;
+                    const key = keys && keys.getFalKey && keys.getFalKey();
+                    if (!id || typeof key !== 'string' || !key.trim()) throw new ProviderError('AI_OFF');
+                    url = 'https://fal.run/openrouter/router/openai/v1/chat/completions';
+                    auth = 'Key ' + key.trim();
+                    body = Object.assign({},request,{model:id});
+                    if (/^(?:openai\/)?(?:gpt-6|o\d)/i.test(id)) delete body.temperature;
+                } else if (engine === 'vertex') {
+                    id = vertexModel();
+                    const keyPath = w.__AHP_VERTEX_JSON && w.__AHP_VERTEX_JSON();
+                    if (!keyPath || typeof w._getVertexAccessToken !== 'function') throw new ProviderError('AI_OFF');
+                    body = vertexBody(request);
+                    const info = await w._getVertexAccessToken(keyPath);
+                    allowed(); // Credentials may have been refreshed while consent was revoked.
+                    if (!info || !info.projectId || !info.token || w._getActiveAnyheroesproProcessingEngine() !== engine ||
+                        vertexModel() !== id || w.__AHP_VERTEX_JSON() !== keyPath) throw new ProviderError('AI_OFF');
+                    url = 'https://us-central1-aiplatform.googleapis.com/v1/projects/' + encodeURIComponent(info.projectId) +
+                        '/locations/us-central1/publishers/google/models/' + id + ':generateContent';
+                    auth = 'Bearer ' + info.token;
+                } else {
+                    throw new ProviderError('AI_OFF', lang === 'ar' ? 'اختر نموذج fal.ai أو Vertex AI لوكيل Chat Pro.' : 'Choose a fal.ai model or Vertex AI for the Chat Pro agent.');
+                }
+                const response = await w.fetch(url, {method:'POST',signal,redirect:'error',credentials:'omit',
+                    headers:{'Content-Type':'application/json',Authorization:auth},body:JSON.stringify(body)});
+                if (!response.ok || (signal && signal.aborted)) throw new ProviderError();
+                const data = await response.json();
+                if (signal && signal.aborted) throw new ProviderError();
+                return validateCompletion(engine === 'vertex' ? vertexCompletion(data,id) : data);
+            } catch (error) {
+                // Never surface provider bodies, local paths or request headers.
+                throw error instanceof ProviderError ? error : new ProviderError();
+            }
+        };
+    }
     function pick(action, lang) {
         if (!w.cep || !w.cep.fs) return null;
         const video = ['mp4','mov','m4v','mkv','webm','avi'];
@@ -129,14 +318,27 @@
         const actions = moduleFor('actions').createActions({call: (name,args) => {
             if (writeTools.has(name)) {
                 const current = snapshot();
-                if (!current.permissions || current.permissions.fullEditingAccess !== true || current.currentLockOwner) {
+                if (!current.permissions || current.permissions.fullEditingAccess !== true ||
+                    (current.currentLockOwner && current.currentLockOwner !== 'anyheroes.chat.agent')) {
                     throw Object.assign(new Error('EDIT_OFF'), {code:'EDIT_OFF'});
                 }
             }
             return transport.call(name,args);
         }, now: Date.now});
+        const storeModule = moduleFor('store');
         const service = moduleFor('service').createService({
             actions, media, policy: moduleFor('policy'), studio: transport.call, snapshot, provider, ai: advice, pick,
+            complete:createCompletion(snapshot, moduleFor('director')), transport,
+            get shared() { return w.AnyheroesproSharedState; },
+            activity:w.AnyheroesChatActivity,
+            store:storeModule && storeModule.createStore(),
+            openMode(id) {
+                const studio = w.AnyheroesStudio;
+                if (!studio || typeof studio.openMode !== 'function') {
+                    throw Object.assign(new Error('CHAT_UNAVAILABLE'), {code:'CHAT_UNAVAILABLE'});
+                }
+                return studio.openMode(id);
+            },
             readContext, nativeReads, timelineQuestion,
             health: () => transport.call('get_bridge_telemetry', {}),
             onRecovery(reason) {

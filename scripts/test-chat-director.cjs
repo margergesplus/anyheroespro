@@ -56,7 +56,7 @@ test('late model or changing target cannot become a new proposal',async()=>{
 
 test('current native adapter sends the selected model to fal without provider fallback',async()=>{
  const fs=require('fs'),vm=require('vm'),path=require('path');const seen=[];
- const ctx={setTimeout,clearTimeout,CSInterface:function(){this.evalScript=(_,cb)=>cb('ACTIVE|unit|Name|60|3|3|40|42');this.getSystemPath=()=>path.resolve(__dirname,'../plugin-src')},require,addEventListener(){},
+ const ctx={setTimeout,clearTimeout,CSInterface:function(){this.evalScript=(_,cb)=>cb('ACTIVE|unit|Name|60|3|3|40|42');this.getSystemPath=()=>path.resolve(__dirname,'../plugin-src')},require:file=>path.basename(file)==='chat-store.cjs'?{createStore:()=>null}:require(file),addEventListener(){},
  AnyheroesproSharedState:{getSnapshot:()=>({permissions:{allowPaidExternalCredits:true,fullEditingAccess:false}})},AnyheroesproKeystore:{hasKeys:()=>({fal:true})},_getActiveAnyheroesproProcessingEngine:()=> 'vertex',_callGeminiRaw:()=>{throw Error('wrong provider')},_callFalOpenRouterRaw:async(id,req)=>{seen.push([id,req]);return JSON.stringify({reply:'Use a match cut.',steps:[]})}};
  ctx.window=ctx;vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../plugin-src/js/anyheroes-chat-service.js'),'utf8'),ctx);
  const s=ctx.AnyheroesChatService;const r=await s.ask('كيف أربط مشهدين؟',{ai:true,model:'openai/gpt-6.3-astra'});assert.match(r.text,/match cut/);assert.equal(seen[0][0],'openai/gpt-6.3-astra');assert.match(JSON.stringify(seen),/videoClips/);assert.doesNotMatch(JSON.stringify(seen),/PRIVATE SEQUENCE|\bName\b/);

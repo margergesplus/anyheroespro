@@ -402,3 +402,8 @@ test('recovery signals remain visible across write and verification boundaries',
   const d=fixture();d.intercept=n=>{if(n===duplicate)throw Object.assign(Error('private'),{code:'CHAT_RECOVERY'});};
   await assert.rejects(d.run(duplicate),{code:'CHAT_RECOVERY'});
 });
+
+test('agent target exposes working proof only for the active, verified session binding',async()=>{
+ const h=fixture();assert.equal((await h.actions.target()).working,false);await h.run(duplicate);
+ assert.equal((await h.actions.target()).working,true);h.document='other';assert.equal((await h.actions.target()).working,false);
+});

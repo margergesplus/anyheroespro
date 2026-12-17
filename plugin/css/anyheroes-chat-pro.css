@@ -110,11 +110,17 @@
 #ahpChatMediaNote { color: var(--ahp-text-muted); margin-bottom: 6px; font-size: 14px; }
 #ahpChatSearch { display: flex; flex-direction: column; flex: 1; min-height: 154px; }
 /* The catalog uses the full panel. Keep Stop reachable during an initial sequence read. */
+#ahpChat[data-drawer="Sessions"] .ahc-composer,
+#ahpChat[data-drawer="Sessions"] #ahpChatModelRow,
+#ahpChat[data-drawer="Sessions"] #ahpChatAIHint,
+#ahpChat[data-drawer="Sessions"] #ahpChatAgentSettings,
+#ahpChat[data-drawer="Sessions"] #ahpChatPrivacy,
+#ahpChat[data-drawer="Tools"] #ahpChatAgentSettings,
 #ahpChat[data-drawer="Tools"] .ahc-composer,
 #ahpChat[data-drawer="Tools"] #ahpChatModelRow,
 #ahpChat[data-drawer="Tools"] #ahpChatAIHint,
 #ahpChat[data-drawer="Tools"] #ahpChatPrivacy { display: none; }
-#ahpChat[data-drawer="Tools"] .ahc-bottom { padding-block: 0; }
+#ahpChat[data-drawer="Sessions"] .ahc-bottom, #ahpChat[data-drawer="Tools"] .ahc-bottom { padding-block: 0; }
 #ahpChat .ahc-directory { display: flex; align-items: center; flex: none; justify-content: space-between; gap: 6px; margin-bottom: 10px; }
 #ahpChatResultCount { color: var(--ice); font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
 #ahpChatPager { display: flex; align-items: center; gap: 8px; }
@@ -148,7 +154,8 @@
 #ahpChatResults .ahc-mode { border-radius: 6px; padding: 2px 7px; background: #1b2c4a; color: #bed6ff; }
 #ahpChatResults [data-mode="review"], #ahpChatResults [data-mode="requires"] { color: var(--bronze); }
 #ahpChatResults [data-mode="blocked"] { color: var(--error); }
-#ahpChat .ahc-bottom { flex: none; padding: 8px var(--gap) var(--gap); }
+#ahpChat[data-review="true"] .ahc-bottom { display: none; }
+#ahpChat .ahc-bottom { flex: none; padding: 8px var(--gap) var(--gap); max-height: 54vh; overflow-y: auto; }
 #ahpChatProgress, #ahpChatPrivacy { font-size: 12px; color: var(--ahp-text-muted); overflow-wrap: anywhere; }
 #ahpChatProgress { color: var(--ice); padding-bottom: 8px; max-height: 15vh; overflow: auto; }
 #ahpChatProgress::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-inline-end: 8px; background: var(--ice); animation: ahcPulse 1s ease infinite alternate; }
@@ -173,10 +180,45 @@
 #ahpChat .ahc-bar button { border-color: transparent; border-radius: 10px; color: #bdcae1; background: #171f30; }
 #ahpChat .ahc-bar button:not(:disabled):hover { background: #24334e; color: white; }
 #ahpChat .ahc-bar button[aria-expanded="true"], #ahpChat #ahpChatAI[aria-pressed="true"] { border-color: #7399f0; background: #224493; color: white; }
-#ahpChatAI i { display: inline-flex; background: #44516a; border-radius: 12px; width: 22px; height: 13px; padding: 2px; flex: none; }
-#ahpChatAI i::before { content: ''; background: white; width: 9px; height: 9px; border-radius: 50%; }
-#ahpChatAI[aria-pressed="true"] i { background: #4975eb; justify-content: flex-end; }
-#ahpChat .ahc-activity { display: flex; align-items: center; gap: 8px; }
+#ahpChatAI i, #ahpChatAdvanced i { display: inline-flex; background: #44516a; border-radius: 12px; width: 22px; height: 13px; padding: 2px; flex: none; }
+#ahpChatAI i::before, #ahpChatAdvanced i::before { content: ''; background: white; width: 9px; height: 9px; border-radius: 50%; }
+#ahpChatAI[aria-pressed="true"] i, #ahpChatAdvanced[aria-pressed="true"] i { background: #4975eb; justify-content: flex-end; }
+#ahpChat .ahc-activity { display: flex; align-items: center; gap: 8px; position: sticky; top: 0; background: var(--ahp-bg); z-index: 1; }
+#ahpChat #ahpChatAgentSettings { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 6px; }
+#ahpChat #ahpChatAdvanced { min-height: 34px; padding: 4px 8px; font-size: 12px; }
+#ahpChat #ahpChatAdvanced[aria-pressed="true"] { border-color: var(--bronze); color: var(--bronze); }
+#ahpChatAdvancedHint { flex: 1 1 120px; color: var(--ahp-text-muted); font-size: 12px; line-height: 1.5; }
+#ahpChatSessionTitle { flex: none; padding: 4px var(--gap); font: 600 13px/1.6 var(--body); color: var(--ice); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#ahpChatHistory { flex: none; }
+#ahpChatHistoryStatus { color: var(--ahp-text-muted); font-size: 14px; margin-block: 12px; }
+#ahpChatHistory[aria-busy="true"] #ahpChatSessionList { opacity: .65; pointer-events: none; }
+#ahpChat #ahpChatNewChat { width: 100%; color: var(--ice); }
+#ahpChat .ahc-session { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-block: 8px; border-bottom: 1px solid var(--line); }
+#ahpChat .ahc-session .ahc-resume { flex: 1 1 150px; justify-content: flex-start; overflow-wrap: anywhere; white-space: normal; height: auto; }
+#ahpChat .ahc-session .ahc-resume[aria-current="true"] { border-color: var(--ice); background: #1b2c4a; }
+#ahpChat .ahc-session .ahc-session-action { font-size: 13px; border-color: transparent; color: var(--ahp-text-muted); background: transparent; }
+#ahpChat .ahc-session .ahc-session-action:hover { color: white; background: #24334e; }
+#ahpChatSessionEditor { padding: 16px; border: 1px solid #44516a; border-radius: 16px; background: var(--surface); overflow-wrap: anywhere; }
+#ahpChat #ahpChatSessionName { margin-top: 12px; min-height: 44px; width: 100%; border-radius: 11px; border: 1px solid #44516a; padding: 8px; font: inherit; background: var(--ahp-bg); color: var(--ink); user-select: text; }
+#ahpChat #ahpChatSessionName:focus-visible { outline: 2px solid var(--ice); }
+#ahpChat #ahpChatSessionApply[data-danger="true"], #ahpChat #ahpChatPlan[data-danger="true"] { border-color: var(--error); }
+#ahpChat #ahpChatSessionApply[data-danger="true"], #ahpChatPlan[data-danger="true"] #ahpChatPlanLabel { color: var(--error); }
+#ahpChat .ahc-list { padding-inline-start: 1.5em; margin-block: 6px; }
+#ahpChat .ahc-list li + li { margin-top: 5px; }
+#ahpChat .ahc-line code, #ahpChat .ahc-list code, #ahpChat .ahc-code { color: var(--ice); background: var(--ahp-bg); font: 500 13px/1.6 var(--mono); padding: 2px 5px; border-radius: 6px; }
+#ahpChat .ahc-code { padding: 12px; margin-block: 8px; white-space: pre-wrap; direction: ltr; overflow-wrap: anywhere; text-align: left; }
+#ahpChatActivity { flex: none; display: grid; gap: 8px; margin-top: 12px; padding: 12px; background: var(--surface); border-inline-start: 2px solid var(--ice); border-radius: 8px; }
+#ahpChat .ahc-receipt, #ahpChat .ahc-step { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; overflow-wrap: anywhere; font: 500 13px/1.6 var(--body); color: var(--ahp-text-muted); }
+#ahpChat .ahc-receipt { margin-top: 10px; padding: 12px; border-radius: 11px; background: var(--ahp-bg); border-inline-start: 2px solid var(--state, var(--ice)); }
+#ahpChat .ahc-receipt-name { color: var(--ink); font: 500 12px/1.6 var(--mono); }
+#ahpChat .ahc-warning { color: var(--bronze); font-size: 13px; margin-top: 10px; }
+#ahpChat .ahc-receipt-detail { width: 100%; white-space: pre-wrap; }
+#ahpChat .ahc-tag { color: var(--state, var(--ice)); border: 1px solid currentColor; font-size: 12px; padding: 1px 7px; border-radius: 8px; }
+#ahpChat [data-state="proposed"] { --state: var(--ice); }
+#ahpChat [data-state="applied"] { --state: #bbd0f1; }
+#ahpChat [data-state="verified"] { --state: #90e9c4; }
+#ahpChat [data-state="review"] { --state: var(--bronze); }
+#ahpChat [data-state="unsupported"], #ahpChat [data-state="error"] { --state: var(--error); color: var(--error); }
 #ahpChat #ahpChatStop { margin-inline-start: auto; margin-bottom: 8px; color: var(--error); }
 #ahpChat #ahpChatSend { margin-inline-start: auto; }
 #ahpChat #ahpChatSend, #ahpChat #ahpChatConfirm {
@@ -191,12 +233,17 @@
 @media (min-width: 600px) {
     #ahpChat .ahc-bottom, #ahpChatThread, #ahpChatDrawer { padding-inline: 8%; }
 }
+@media (max-width: 420px) {
+    #ahpChat .ahc-session .ahc-resume { flex-basis: 100%; }
+    #ahpChat .ahc-session .ahc-session-action { flex: 1; }
+}
 @media (max-width: 380px) {
     #ahpChat { --gap: 12px; }
     #ahpChat .ahc-top, #ahpChat .ahc-bar { gap: 2px; }
     #ahpChat #ahpChatTitle { font-size: 14px; }
     #ahpChat .ahc-bar button { padding: 0 5px; gap: 5px; font-size: 13px; }
-    #ahpChat .ahc-top button { min-width: 36px; padding-inline: 6px; }
+    #ahpChat .ahc-top button { min-width: 32px; padding-inline: 4px; }
+    #ahpChat #ahpChatTitle { flex-wrap: wrap; }
     #ahpChat .ahc-prompts button { padding-inline: 9px; }
 }
 @media (max-height: 660px) {

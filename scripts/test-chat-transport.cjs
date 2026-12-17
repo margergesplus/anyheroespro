@@ -10,8 +10,9 @@ const config = {node:at('Node JS','node.exe'), core:at('Core','dist','index.js')
 const pins = {core:{name:'premiere-pro-mcp',version:'1.33.0'}, studio:{name:'adobe-premiere-pro-mcp',version:'1.3.0'}};
 const directories = {directory:at('Core Bridge'),legacyDirectory:at('Studio Bridge')};
 const tool = (name,properties={},required=[]) => ({name,inputSchema:{type:'object',properties,required}});
-const guards={expected_project_path:{type:'string'},expected_cep_target:{type:'object',anyOf:[{required:['sequence_id']}],properties:{backend:{const:'cep'},sequence_id:{type:'string'}},additionalProperties:false}};
-const schema = [tool('get_project_info'),
+const guards={expected_project_path:{type:'string'},expected_cep_target:{type:'object',anyOf:[{required:['sequence_id']}],properties:{backend:{const:'cep'},sequence_id:{type:'string'},project_document_id:{type:'string'}},additionalProperties:false}};
+const schema = [tool('get_project_info'),tool('get_active_sequence'),
+  tool('mute_track',{track_index:{type:'integer'},track_type:{type:'string'},muted:{type:'boolean'},expected_project_path:{type:'string'},expected_cep_target:{type:'object'},idempotency_key:{type:'string'}},['track_index']),
   tool('remove_from_timeline',{node_id:{type:'string'},ripple:{type:'boolean'},include_linked:{type:'boolean'},expected_project_path:{type:'string'},expected_cep_target:{type:'object'},idempotency_key:{type:'string'}},['node_id']),
   tool('split_clip',{time_seconds:{type:'number',minimum:0},track_type:{enum:['video','audio']},track_index:{type:'number',minimum:0},
     expected_project_path:{type:'string'},expected_cep_target:{type:'object'},idempotency_key:{type:'string'}},['time_seconds']),
@@ -40,10 +41,12 @@ function setup(t,options={}) {
       const reply={jsonrpc:'2.0',id:req.id};
       if(req.method==='initialize')reply.result={protocolVersion:req.params.protocolVersion,serverInfo:options.info||pins[engine],capabilities:{tools:{}}};
       if(req.method==='tools/list')reply.result=req.params && req.params.cursor?{tools:schema}:{tools:[],nextCursor:'second'};
+      if(req.method==='resources/read')reply.result={contents:[{uri:req.params.uri,text:'public docs'}]};
       if(req.method==='tools/call'){
         calls.push(req.params);
         if(options.hang)return;
         if(options.rpcError)reply.error={code:-32602,message:'sensitive project name'};
+        else if(req.params.name==='can_execute'&&options.preflight)reply.result=core('can_execute',options.preflight);
         else reply.result=options.reply||core(req.params.name,{name:'المشروع'});
       }
       setImmediate(()=>{
@@ -59,7 +62,7 @@ function setup(t,options={}) {
   const io={readFileSync(f){assert.ok(disk.has(f),f);return JSON.stringify(disk.get(f));},
     realpathSync:f=>f,statSync:f=>({isFile:()=>Object.values(config).includes(f)||disk.has(f),isDirectory:()=>Object.values(directories).includes(f)})};
   io.lstatSync=io.statSync;
-  const imports={fs:io,os:{homedir:()=>at()},path,child_process:{spawn},'./connector.cjs':{localConfig:()=>options.dirs||directories}};
+  const imports={'./catalog.json':require('../plugin-src/bridge/catalog.json'),'./view.cjs':require('../plugin-src/bridge/view.cjs'),fs:io,os:{homedir:()=>at()},path,child_process:{spawn},'./connector.cjs':{localConfig:()=>options.dirs||directories}};
   const mod={exports:{}};
   const load=vm.compileFunction(fs.readFileSync(file,'utf8'),['module','exports','require','process','setTimeout','clearTimeout']);
   load(mod,mod.exports,key=>{assert.ok(imports[key],key);return imports[key];},
@@ -69,6 +72,21 @@ function setup(t,options={}) {
   t.after(()=>transport.close());
   return {...transport,children,calls,timers};
 }
+test('agent transport exposes live schemas separately, keeps legacy call closed and verifies generic mutations',async t=>{
+  const cfg={},s=setup(t,cfg);
+  assert.equal((await s.describe('mute_track')).inputSchema.properties.track_index.type,'integer');
+  await assert.rejects(s.call('mute_track',{}),{code:'CHAT_DENIED'});
+  assert.deepEqual(await s.invoke('get_active_sequence',{},'core',false),{name:'المشروع'});
+  await assert.rejects(s.invoke('mute_track',{track_index:1},'core',true));
+  const args={track_index:1,expected_project_path:at('p.prproj'),expected_cep_target:{backend:'cep',sequence_id:'s',project_document_id:'d'},idempotency_key:'generated'};
+  cfg.preflight={enabled:true,evidenceAgeMs:1,reasons:[],state:{sequenceId:'s'}};
+  cfg.reply=core('mute_track',{verified:true},{version:1,dispatch:'dispatched',outcome:'verified'});
+  assert.deepEqual(await s.invoke('mute_track',args,'core',true),{verified:true});
+  cfg.reply=core('mute_track',{verified:true},{version:1,dispatch:'dispatched',outcome:'unknown'});
+  await assert.rejects(s.invoke('mute_track',args,'core',true));
+  await assert.rejects(s.readResource('file:///sensitive'));
+  assert.ok(JSON.stringify(await s.readResource('config://premiere-workflows')).includes('public docs'));
+});
 test('unlisted routes cannot start a process, even if a server advertises them',async t=>{
   const {call,children}=setup(t);
   for(const [name,engine] of [['execute_extendscript'],['toString'],['get_project_info','studio'],['invoke_tool','studio'],['get_tool_schema'],['search_tools','__proto__']])

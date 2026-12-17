@@ -22,7 +22,14 @@
             ReferenceText: 'اختر فيديو مرجعيًا لتحليله', PipelineText: 'استعرض مراحل الإنتاج',
             MotionText: 'حوّل نص الرسالة إلى قالب عنوان وافحصه', needTitle: 'اكتب العنوان في خانة الرسالة ثم اختر أداة العنوان.',
             ModelLabel: 'النموذج', panelModel: 'نموذج اللوحة', AIHint: 'لاختيار نموذج عبر fal.ai، فعّل «ذكاء نصّي» ثم اختر النموذج.',
-            privacy: 'قد يتلقّى المزوّد رسالتك ومقتطفات من آخر محادثات الذكاء الاصطناعي وإحصاءات السيكونس دون معرّفات. قد تُطبّق رسوم. لا تعديل دون تأكيدك.',
+            privacy: 'تُحفظ المحادثات محليًا. قد يتلقّى المزوّد رسالتك وملخص المحادثة وأحدث الرسائل وبيانات السيكونس ومقتطفات الكابشن ونتائج الأدوات. قد تُطبّق رسوم. يمكن تعديل نسخة العمل تلقائيًا. العمليات الخطرة تتطلّب تأكيدك.',
+            Sessions: 'المحادثات', NewChat: 'محادثة جديدة', SessionDismiss: 'إلغاء', rename: 'تغيير الاسم', remove: 'حذف', save: 'حفظ',
+            deletePrompt: 'حذف هذه المحادثة نهائيًا؟', unnamed: 'بدون عنوان', noHistory: 'لا توجد محادثات محفوظة.', historyLoading: 'جارٍ تحميل المحادثات…', historyFailed: 'تعذّر الوصول إلى المحادثات. حاول مرة أخرى.',
+            AdvancedText: 'أدوات متقدمة', AdvancedHint: 'طلب أدوات متقدمة حسب صلاحيات المحرك.', Activity: 'نشاط الأدوات', cues: 'مقاطع كابشن', steps: 'خطوات',
+            unsaved: 'تعذّر حفظ الرد في سجل المحادثة.',
+            risk: 'عملية خطرة قد لا يمكن التراجع عنها. راجع الهدف قبل التأكيد.',
+            timeline: 'قراءة التايم لاين', model: 'جارٍ استشارة النموذج', tool: 'تشغيل أداة', step_done: 'انتهت الخطوة', done: 'انتهت المعالجة',
+            proposed:'خطة مقترحة', applied:'تعديل مطبّق', verified:'تعديل تم التحقق منه', review:'تحتاج إلى مراجعة', unsupported:'فشلت أو غير مدعومة',
             Prev: 'الصفحة السابقة', Next: 'الصفحة التالية', Pager: 'صفحات الأدوات', count: 'عدد الأدوات', page: 'الصفحة',
             user: 'أنت', info: 'معلومة', result: 'نتيجة', plan: 'اقتراح', reviewPlan: 'للمراجعة',
             modes: { read:'قراءة فقط', review:'يتطلّب تأكيدًا', guide:'إرشادات', local:'محلي', requires:'متطلبات إضافية', blocked:'غير متاح' },
@@ -48,7 +55,14 @@
             ReferenceText: 'Choose a reference video to analyze', PipelineText: 'View production pipeline',
             MotionText: 'Build and check a title template from your draft', needTitle: 'Type a title in the composer, then choose the title tool.',
             ModelLabel: 'Model', panelModel: 'Panel default', AIHint: 'To use a fal.ai model, enable Text AI and choose a model.',
-            privacy: 'Your provider may receive this message, limited recent AI text and anonymized sequence counts. They may charge. No edits without confirmation.',
+            privacy: 'Chats are saved locally. Your provider may charge and receive your message, summary, recent chat, sequence data, caption excerpts and tool results. Context may not be anonymous. Working copies can be edited automatically. Destructive actions require confirmation.',
+            Sessions: 'Conversations', NewChat: 'New chat', SessionDismiss: 'Cancel', rename: 'Rename', remove: 'Delete', save: 'Save',
+            deletePrompt: 'Permanently delete this conversation?', unnamed: 'Untitled', noHistory: 'No saved conversations yet.', historyLoading: 'Loading conversations…', historyFailed: 'Could not access conversations. Please try again.',
+            AdvancedText: 'Advanced tools', AdvancedHint: 'Requests advanced tools; engine permissions still apply.', Activity: 'Tool activity', cues: 'cues', steps: 'steps',
+            unsaved: 'This reply was not saved to your conversation history.',
+            risk: 'This action may be irreversible. Check the target before confirming.',
+            timeline: 'Reading timeline', model: 'Contacting model', tool: 'Running tool', step_done: 'Step finished', done: 'Turn complete',
+            proposed:'Proposed Plan', applied:'Applied Edit', verified:'Verified Edit', review:'Needs Review', unsupported:'Failed / Unsupported',
             Prev: 'Previous page', Next: 'Next page', Pager: 'Tool pages', count: 'Tools', page: 'Page',
             user: 'You', info: 'Info', result: 'Result', plan: 'Suggestion', reviewPlan: 'For review',
             modes: { read:'Read only', review:'Confirmation required', guide:'Guide', local:'Local', requires:'Requirements', blocked:'Unavailable' },
@@ -65,7 +79,12 @@
     let progressKey = '';
     let session = 0, refreshID = 0, refreshing = false, reading = null;
     let toolPage = 0, model = '';
-    const modelKey = 'anyheroes.chat.model';
+    const modelKey = 'anyheroes.chat.model', advancedKey = 'anyheroes.chat.advanced';
+    let chatId;
+    let advanced = false, historyVersion = 0, historyEdit = null, historyBusy = false;
+    let liveEvents = [];
+    try { advanced = window.localStorage.getItem(advancedKey) === 'true'; } catch (_) { /* Off by default. */ }
+    const statuses = new Map([['Proposed Plan','proposed'],['Applied Edit','applied'],['Verified Edit','verified'],['Needs Review','review'],['Failed / Unsupported','unsupported']]);
     const replyActions = [];
     const translatedLabels = new Map();
     let actionsLocked = false;
@@ -97,7 +116,38 @@
         const row = log.children[log.children.length - 1];
         thread.scrollTop = plan || !row ? thread.scrollHeight : Math.max(0, row.offsetTop - 12);
     }
-    function message(value, kind, needsReview) {
+    function inlineText(parent, line) {
+        // Deliberately small markdown subset; no HTML, links, images or executable attributes.
+        const tokens = /`([^`\n]+)`|\*\*([^*\n]+)\*\*/g;
+        let cursor = 0, match;
+        while ((match = tokens.exec(line))) {
+            if (match.index > cursor) make(parent, 'span', '', line.slice(cursor, match.index));
+            make(parent, match[1] ? 'code' : 'strong', '', match[1] || match[2]);
+            cursor = tokens.lastIndex;
+        }
+        if (!cursor) parent.textContent = line;
+        else if (cursor < line.length) make(parent, 'span', '', line.slice(cursor));
+    }
+    function renderText(row, value, user) {
+        let list, code;
+        for (const line of String(value).split(/\r?\n/)) {
+            if (user) { make(row, 'p', 'ahc-line', line).dir = 'auto'; continue; }
+            if (/^\s*```/.test(line)) {
+                list = null;
+                code = code ? null : make(make(row,'pre','ahc-code'), 'code', '');
+                continue;
+            }
+            if (code) { code.textContent += (code.textContent ? '\n' : '') + line; continue; }
+            const bullet = /^\s*([-*+] |\d+[.)] )(.+)$/.exec(line);
+            const tag = bullet && (/^\d/.test(bullet[1]) ? 'ol' : 'ul');
+            if (!tag) list = null;
+            else if (!list || list.tagName !== tag.toUpperCase()) list = make(row, tag, 'ahc-list');
+            const block = list ? make(list,'li','') : make(row,'p','ahc-line');
+            block.dir = 'auto';
+            inlineText(block, bullet ? bullet[2] : line);
+        }
+    }
+    function message(value, kind, needsReview, badge, restoring = false) {
         $('Studio').hidden = true;
         const user = kind === 'user';
         const outcome = ['plan','result','error'].includes(kind) ? kind : 'info';
@@ -108,14 +158,11 @@
         if (user) translatedLabels.set(author, 'user');
         if (!user) {
             row.setAttribute('data-outcome', outcome);
-            const key = needsReview ? 'reviewPlan' : outcome === 'error' ? 'failed' : outcome;
+            const key = badge || (needsReview ? 'reviewPlan' : outcome === 'error' ? 'failed' : outcome);
             translatedLabels.set(make(header, 'span', 'ahc-outcome', text(key)), key);
         }
-        // Isolate each paragraph's direction. Messages and tool output are text, not markup.
-        if (value) String(value).split(/\r?\n/).forEach(line => {
-            make(row, 'p', 'ahc-line', line).dir = 'auto';
-        });
-        revealLatest();
+        if (value) renderText(row, value, user);
+        if (!restoring) revealLatest();
         return row;
     }
     function problem() { message(text('error'), 'error'); }
@@ -179,7 +226,8 @@
     function setAI(enabled) {
         ai = enabled;
         $('AI').setAttribute('aria-pressed', String(ai));
-        $('Privacy').hidden = $('ModelRow').hidden = !ai;
+        $('Privacy').hidden = $('ModelRow').hidden = $('AgentSettings').hidden = !ai;
+        $('Advanced').setAttribute('aria-pressed', String(advanced));
         if (ai) loadModels();
         $('Privacy').textContent = text('privacy');
         const hint = $('AIHint'), hintText = text('AIHint');
@@ -198,6 +246,7 @@
     function sync() {
         const locked = busy || !!plan;
         $('Plan').hidden = !plan;
+        dialog.setAttribute('data-review',String(!!plan));
         const loading = refreshing && !background;
         $('Progress').hidden = !busy && !loading;
         if (loading && !busy) $('Progress').textContent = text('loading');
@@ -205,9 +254,9 @@
         $('Confirm').disabled = !plan || busy || refreshing;
         $('Stop').hidden = !busy && !loading;
         $('Send').disabled = locked || !input.value.trim();
-        $('Reset').disabled = busy;
+        $('Reset').disabled = busy || historyBusy;
         $('Refresh').disabled = refreshing || locked;
-        ['Tools', 'Add', 'AI', 'Model'].concat(prompts).forEach(k => { $(k).disabled = locked; });
+        ['Tools', 'Add', 'AI', 'Model', 'Advanced', 'Sessions'].concat(prompts).forEach(k => { $(k).disabled = locked; });
         if (locked !== actionsLocked) {
             actionsLocked = locked;
             replyActions.forEach(button => { button.disabled = locked; });
@@ -330,25 +379,136 @@
         if ($('Results').children.length) $('Results').children[0].focus();
         else $('Query').focus();
     }
-    function showDrawer(next) {
+    function clearThread() {
+        replyActions.length = 0;
+        translatedLabels.clear();
+        log.textContent = '';
+        $('Studio').hidden = true;
+        $('Activity').textContent = '';
+        $('Activity').hidden = true;
+        $('SessionTitle').hidden = true;
+        chatId = undefined;
+    }
+    function setChat(chat) {
+        chatId = chat.id;
+        $('SessionTitle').textContent = chat.title || '';
+        $('SessionTitle').hidden = !chat.title;
+        // Saved messages are a transcript only. Never restore a live ticket or executable actions.
+        for (const item of chat.messages || []) {
+            if (item.role === 'user') message(item.content, 'user', false, null, true);
+            else if (item.role === 'assistant') {
+                const row = message(item.content, 'info', false, null, true);
+                eventCards(row, item.toolEvents);
+            }
+        }
+        $('Studio').hidden = log.children.length > 0;
+        revealLatest();
+    }
+    function historyButton(parent, title, fn, className) {
+        const button = make(parent, 'button', className, title);
+        button.type = 'button';
+        button.addEventListener('click', () => { if (!historyBusy && drawer === 'Sessions') fn(); });
+        return button;
+    }
+    function historyEditor(item, remove) {
+        historyEdit = item ? {item, remove} : null;
+        $('SessionEditor').hidden = !item;
+        $('HistoryStatus').textContent = '';
+        $('SessionList').hidden = !!item;
+        $('NewChat').hidden = !!item;
+        if (!item) return;
+        $('SessionPrompt').textContent = remove ? text('deletePrompt') + ' ' + (item.title || text('unnamed')) : text('rename');
+        $('SessionName').hidden = !!remove;
+        $('SessionName').value = item.title || '';
+        $('SessionApply').textContent = text(remove ? 'remove' : 'save');
+        $('SessionApply').setAttribute('data-danger', String(remove));
+        $(remove ? 'SessionDismiss' : 'SessionName').focus();
+    }
+    function historyLock(value) {
+        historyBusy = value;
+        $('History').setAttribute('aria-busy', String(value));
+        $('SessionName').readOnly = value;
+        ['SessionApply','SessionDismiss','NewChat','Reset'].forEach(id => { $(id).disabled = value; });
+    }
+    async function historyJob(kind, item) {
+        if (historyBusy || busy || plan) return;
+        const version = ++historyVersion, store = service().chats;
+        historyLock(true);
+        $('HistoryStatus').textContent = text('historyLoading');
+        try {
+            if (kind === 'new' || kind === 'load') {
+                const chat = await (kind === 'new' ? store.create() : store.load(item.id));
+                if (version !== historyVersion) return;
+                if (!chat || !chat.id || (item && chat.id !== item.id)) throw Error('Invalid conversation');
+                reset(true); setChat(chat); refresh(true); input.focus(); return;
+            }
+            if (kind === 'rename' || kind === 'remove') {
+                const title = $('SessionName').value.trim().slice(0,60);
+                if (kind === 'rename' && !title) { $('HistoryStatus').textContent = text('rename'); $('SessionName').focus(); return; }
+                const saved = await (kind === 'remove' ? store.remove(item.id) : store.rename(item.id,title));
+                if (saved === false || saved === null) throw Error('Not saved');
+                if (chatId === item.id) {
+                    if (kind === 'remove') { clearThread(); $('Studio').hidden = false; forgetConversation(); }
+                    else { $('SessionTitle').textContent = title; $('SessionTitle').hidden = false; }
+                }
+                if (version !== historyVersion) return;
+                historyEditor(null);
+            }
+            const list = $('SessionList');
+            list.textContent = '';
+            const rows = await store.list();
+            if (version !== historyVersion) return;
+            const updated = row => Number(row.updatedAt) || Date.parse(row.updatedAt) || 0;
+            rows.slice().sort((a,b) => updated(b)-updated(a)).forEach(row => {
+                const group = make(list, 'div', 'ahc-session');
+                const title = row.title || text('unnamed');
+                const open = historyButton(group,title,()=>historyJob('load',row),'ahc-resume');
+                open.dir = 'auto';
+                open.setAttribute('aria-current',String(chatId === row.id));
+                for (const key of ['rename','remove']) {
+                    const button = historyButton(group,text(key),()=>historyEditor(row,key === 'remove'),'ahc-session-action');
+                    button.setAttribute('aria-label',text(key) + ': ' + title);
+                }
+            });
+            $('HistoryStatus').textContent = rows.length ? '' : text('noHistory');
+        } catch (_) {
+            if (version === historyVersion) $('HistoryStatus').textContent = text('historyFailed');
+        } finally {
+            if (version === historyVersion) historyLock(false);
+        }
+    }
+    function showDrawer(next, historyAction = 'list') {
+        if (drawer === 'Sessions' && next !== drawer) {
+            ++historyVersion; historyLock(false); historyEditor(null);
+        }
         drawer = next;
         dialog.setAttribute('data-drawer', drawer);
         $('Drawer').hidden = !drawer;
         thread.hidden = !!drawer;
         $('Search').hidden = drawer !== 'Tools';
         $('Media').hidden = drawer !== 'Add';
-        ['Tools','Add'].forEach(k => $(k).setAttribute('aria-expanded', String(k === drawer)));
+        $('History').hidden = drawer !== 'Sessions';
+        ['Tools','Add','Sessions'].forEach(k => $(k).setAttribute('aria-expanded', String(k === drawer)));
         if (!drawer) return;
-        $('DrawerTitle').textContent = text(drawer === 'Tools' ? 'ToolsText' : 'Add');
+        $('DrawerTitle').textContent = text(drawer === 'Tools' ? 'ToolsText' : drawer);
         if (drawer === 'Tools') { search(toolPage); $('Query').focus(); }
-        else $('Probe').focus();
+        else if (drawer === 'Sessions') {
+            $('Back').focus();
+            if (historyEdit) {
+                const draft = $('SessionName').value;
+                historyEditor(historyEdit.item,historyEdit.remove);
+                $('SessionName').value = draft;
+            } else historyJob(historyAction);
+        } else $('Probe').focus();
     }
     function language() {
         dialog.lang = lang;
         dialog.dir = lang === 'ar' ? 'rtl' : 'ltr';
-        ['Lang','Kicker','Heading','Intro','ToolsText','AIText','PlanLabel','Confirm','Cancel','MediaNote','ModelLabel']
+        $('Sessions').hidden = !(service() && service().chats);
+        ['Lang','Kicker','Heading','Intro','ToolsText','AIText','PlanLabel','Confirm','Cancel','MediaNote','ModelLabel','AdvancedText','AdvancedHint','NewChat','SessionDismiss']
             .concat(prompts.concat(media).map(k => k + 'Text'), prompts.map(k => k + 'Hint')).forEach(k => { $(k).textContent = text(k); });
-        ['Close','Reset','Refresh','Thread','Back','Add','Stop','Send','Input','Query','Pager','Prev','Next'].forEach(k => label(k, text(k)));
+        ['Close','Reset','Refresh','Thread','Back','Add','Stop','Send','Input','Query','Pager','Prev','Next','Sessions','Activity'].forEach(k => label(k, text(k)));
+        if (plan && plan.ticket) $('PlanLabel').textContent = text('risk');
         label('Lang', text('language'));
         $('Log').setAttribute('aria-label', text('Thread'));
         $('Input').placeholder = text('Input');
@@ -368,13 +528,76 @@
             document.dispatchEvent(new window.CustomEvent('anyheroes:language', {detail:{lang}}));
         }
     }
-    function response(result) {
+    function statusKey(event) {
+        return event.ok === false && event.status !== 'Proposed Plan' && event.status !== 'Needs Review'
+            ? 'unsupported' : statuses.get(event.status) || 'review';
+    }
+    function receiptSummary(event) {
+        if (event.errorCode) return event.errorCode;
+        const result = event.result;
+        if (result == null || typeof result !== 'object') return result == null ? event.verification : result;
+        // Never dump a raw host response, paths, arguments, or identifiers into the thread.
+        for (const key of ['summary','text','message']) if (typeof result[key] === 'string' && result[key]) return result[key];
+        for (const key of ['clips','cues']) if (Number.isFinite(result[key])) return result[key] + ' ' + text(key);
+        if (Array.isArray(result.steps)) return result.steps.length + ' ' + text('steps');
+        return event.verification;
+    }
+    function eventCards(row, events) {
+        if (!Array.isArray(events)) return;
+        for (const event of events) {
+            if (!event || !event.toolId) continue;
+            const card = make(row, 'div', 'ahc-receipt');
+            const key = statusKey(event);
+            card.setAttribute('data-state', key);
+            make(card, 'bdi', 'ahc-receipt-name', event.toolId).dir = 'ltr';
+            translatedLabels.set(make(card, 'span', 'ahc-tag', text(key)), key);
+            const excerpt = receiptSummary(event);
+            if (excerpt != null && typeof excerpt !== 'object') {
+                const summary = String(excerpt);
+                make(card,'span','ahc-receipt-detail',summary.length > 240 ? summary.slice(0,237) + '…' : summary).dir = 'auto';
+            }
+        }
+    }
+    function liveLine(event, receipt) {
+        if (!event) return;
+        const lane = $('Activity');
+        const phase = ['thinking','timeline','model','tool','step_done','done','error'].includes(event.phase) ? event.phase : 'working';
+        const state = receipt ? statusKey(event) : phase;
+        // The service emits a status phase immediately after the full receipt.
+        if (phase === 'step_done' && liveEvents.length && liveEvents[liveEvents.length - 1].toolId === event.toolId) return;
+        const label = receipt ? text(state) : event.text || text(phase);
+        lane.hidden = false;
+        const line = make(lane,'div','ahc-step');
+        line.setAttribute('data-state',state);
+        if (event.toolId && event.toolId !== label) make(line,'bdi','ahc-receipt-name',event.toolId).dir = 'ltr';
+        make(line,'span',receipt ? 'ahc-tag' : '',label).dir = 'auto';
+        if (!receipt) {
+            progressKey = event.text ? '' : phase;
+            $('Progress').textContent = label;
+        }
+        thread.scrollTop = thread.scrollHeight;
+    }
+    function response(result, receipts) {
         if (!result) throw new Error(text('error'));
         if (result.context || ['NO_PROJECT','NO_SEQUENCE','CEP_TIMEOUT','CEP_ERROR'].includes(result.code)) {
             ++refreshID; refreshing = false; applyContext(result); sequence();
         }
-        if (result.kind === 'error') return message(result.text || text('error'), 'error');
-        const row = message(result.text, result.spec ? 'plan' : result.kind, !!result.spec);
+        if (result.chatId) chatId = result.chatId;
+        const failed = result.kind === 'error' || result.status === 'Failed / Unsupported' ||
+            (result.errorCode && result.errorCode !== 'CONFIRMATION_REQUIRED');
+        const ticket = !failed && result.ticket && result.ticket.id && result.ticket;
+        // The local adapter still returns kind/text/spec; agent proposals must have a service ticket.
+        const legacyPreview = result.kind && result.text && result.spec;
+        const pending = !failed && (ticket || legacyPreview);
+        const events = Array.isArray(result.toolEvents) && result.toolEvents.length ? result.toolEvents : receipts;
+        const badge = failed ? (result.status === 'Needs Review' ? 'review' : result.status ? 'unsupported' : 'failed')
+            : ticket ? 'proposed' : statuses.get(result.status);
+        const kind = pending ? 'plan' : failed ? 'error'
+            : badge === 'verified' ? 'result' : badge === 'proposed' ? 'plan' : badge ? 'info' : result.kind;
+        const row = message(result.reply || result.text || (kind === 'error' ? text('error') : ''), kind, !!pending, badge);
+        eventCards(row, events);
+        if (result.storageError) translatedLabels.set(make(row,'p','ahc-warning',text('unsaved')), 'unsaved');
+        if (kind === 'error') return;
         if (Array.isArray(result.tools)) result.tools.forEach(name => {
             action(row, name, () => selectTool(name)).dir = 'ltr';
         });
@@ -390,9 +613,11 @@
             destination.dir = 'auto';
             if (!result.tabLabel) translatedLabels.set(destination, 'tab');
         }
-        if (result.spec && result.spec.id) {
-            plan = result.spec;
-            $('Action').textContent = plan.title || plan.tool || '';
+        if (pending && pending.id) {
+            plan = ticket ? {id:ticket.id, title:ticket.title, detail:ticket.detail, tool:ticket.toolId, ticket:true} : result.spec;
+            $('Plan').setAttribute('data-danger',String(!!ticket));
+            $('PlanLabel').textContent = text(ticket ? 'risk' : 'PlanLabel');
+            $('Action').textContent = plan.title || plan.tool || text('reviewPlan');
             $('Detail').textContent = plan.detail || '';
             $('ToolName').textContent = plan.tool || '';
         }
@@ -400,7 +625,17 @@
     // A result from a dialog that has since closed must never revive an approval.
     async function request(title, execute, progress = 'working') {
         if (busy || plan) return;
-        const token = session, requestLang = lang;
+        const token = ++session, requestLang = lang;
+        liveEvents = [];
+        const current = () => session === token && busy;
+        const callbacks = {
+            onProgress(note) { if (current()) { progressKey = ''; $('Progress').textContent = note; } },
+            onActivity(event) { if (current()) liveLine(event, false); },
+            onEvent(event) {
+                if (current() && event && event.toolId) { liveEvents.push(event); liveLine(event,true); }
+            }
+        };
+        $('Activity').textContent = ''; $('Activity').hidden = true;
         showDrawer('');
         if (title) message(title, 'user');
         busy = true;
@@ -411,29 +646,38 @@
             // Reads and commands use one serial host service; don't race a slow open/refresh.
             if (refreshing) await reading;
             if (session !== token) return;
-            const result = await execute(requestLang, note => {
-                if (session === token && busy) {
-                    progressKey = '';
-                    $('Progress').textContent = note;
-                }
-            });
-            if (session === token) response(result);
+            const result = await execute(requestLang, callbacks, current);
+            if (current()) response(result,liveEvents);
         } catch (error) {
-            if (session === token) problem();
+            if (current()) eventCards(message(text('error'),'error'),liveEvents);
         } finally {
             if (session === token) {
-                busy = false; sync(); revealLatest();
+                liveEvents = [];
+                busy = false; $('Activity').hidden = true; sync(); revealLatest();
                 if (plan) $('Cancel').focus();
                 else input.focus();
             }
         }
     }
+    function sendText(value, useAI) {
+        const selected = useAI ? model : undefined;
+        const allowAdvanced = useAI && advanced;
+        return request(value, async (lang, callbacks, current) => {
+            const chat = service();
+            if (chat.chats && !chatId) {
+                const created = await chat.chats.create();
+                if (!current()) return;
+                if (!created || !created.id) throw Error('No conversation ID');
+                chatId = created.id;
+            }
+            return chat.ask(value, Object.assign({lang,chatId,ai:useAI,advanced:allowAdvanced,model:selected},callbacks));
+        }, useAI ? 'thinking' : 'working');
+    }
     function ask() {
         const value = input.value.trim();
         if (!value || busy || plan) return;
         input.value = ''; resize();
-        const selected = ai ? model : undefined;
-        return request(value, (lang, onProgress) => service().ask(value, {lang, ai, model:selected, onProgress}), ai ? 'thinking' : 'working');
+        return sendText(value, ai);
     }
     function selectTool(name) { return request(name, lang => service().tool(name, lang)); }
     function runMedia(key) {
@@ -445,6 +689,7 @@
     }
     function cancel() {
         plan = null;
+        $('Activity').hidden = true;
         try { service().cancel(); } catch (_) { problem(); }
         sync();
     }
@@ -455,11 +700,10 @@
         cancel(); showDrawer(''); setAI(false); forgetConversation();
         if (clear) {
             toolPage = 0;
-            replyActions.length = 0;
-            translatedLabels.clear();
-            log.textContent = ''; $('Studio').hidden = false;
+            clearThread(); $('Studio').hidden = false;
             input.value = $('Query').value = ''; resize();
-        } else if (pending || dispatched) message(text(pending ? 'cancelled' : 'stopped'), 'reply');
+        } else if (pending || dispatched) eventCards(message(text(pending ? 'cancelled' : 'stopped'), 'reply'),liveEvents);
+        liveEvents = [];
     }
     function close() {
         stopWatching(); reset(false); dialog.close(); $('Btn').focus();
@@ -482,7 +726,30 @@
         event.preventDefault();
         if (drawer) back(); else close();
     });
-    $('Reset').addEventListener('click', () => { reset(true); refresh(true); input.focus(); });
+    function newChat() {
+        if (service() && service().chats && !plan) {
+            if (drawer !== 'Sessions') return showDrawer('Sessions','new');
+            return historyJob('new');
+        }
+        reset(true); refresh(true); input.focus();
+    }
+    $('Reset').addEventListener('click', newChat);
+    $('NewChat').addEventListener('click', newChat);
+    $('SessionDismiss').addEventListener('click', () => { historyEditor(null); $('NewChat').focus(); });
+    $('SessionApply').addEventListener('click', () => {
+        if (historyEdit) historyJob(historyEdit.remove ? 'remove' : 'rename',historyEdit.item);
+    });
+    $('SessionName').addEventListener('keydown', event => {
+        if (event.key === 'Enter' && !event.isComposing && historyEdit && !historyEdit.remove) {
+            event.preventDefault(); historyJob('rename',historyEdit.item);
+        }
+    });
+    $('Advanced').addEventListener('click', () => {
+        if (!ai || busy || plan) return;
+        advanced = !advanced;
+        $('Advanced').setAttribute('aria-pressed',String(advanced));
+        try { window.localStorage.setItem(advancedKey,String(advanced)); } catch (_) { /* Session only. */ }
+    });
     $('Refresh').addEventListener('click', () => refresh(false));
     $('Lang').addEventListener('click', () => changeLanguage(lang === 'ar' ? 'en' : 'ar', true));
     if (document.addEventListener) document.addEventListener('anyheroes:language', event => {
@@ -506,7 +773,8 @@
         ++session; ++refreshID;
         refreshing = background = busy = false;
         cancel(); sequence();
-        if (dispatched) message(text('stopped'), 'reply');
+        if (dispatched) eventCards(message(text('stopped'), 'reply'),liveEvents);
+        liveEvents = [];
         input.focus();
     });
     $('Back').addEventListener('click', back);
@@ -533,11 +801,11 @@
     $('Cancel').addEventListener('click', () => {
         cancel(); message(text('cancelled'), 'reply'); input.focus();
     });
-    ['Add','Tools'].forEach(k => $(k).addEventListener('click', () => showDrawer(drawer === k ? '' : k)));
+    ['Add','Tools','Sessions'].forEach(k => $(k).addEventListener('click', () => showDrawer(drawer === k ? '' : k)));
     media.forEach(k => $(k).addEventListener('click', () => runMedia(k)));
     prompts.forEach(k => $(k).addEventListener('click', () => {
         const prompt = text(k + 'Command');
-        request(prompt, (lang, onProgress) => service().ask(prompt, {lang, ai:false, onProgress}));
+        sendText(prompt,false);
     }));
     window.AnyheroesChatPro = {open};
 })();
