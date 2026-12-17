@@ -83,7 +83,7 @@
         option(group,'',text('all'));option(status,'',text('support'));
         if(stageEl){stageEl.textContent='';stageEl.setAttribute('aria-label',text('allStages'));option(stageEl,'',text('allStages'));if(montageMap&&montageMap.stages)montageMap.stages.forEach(function(m){option(stageEl,m.id,lang?m.en:m.ar);});stageEl.value=st;}
         if (view) Object.keys(view.groups).forEach(function(k){option(group,k,view.groups[k][lang]);});
-        ['verified','ready','studio','guarded'].forEach(function(k){option(status,k,text(k));});
+        ['verified','ready','studio'].forEach(function(k){option(status,k,text(k));});
         group.value=g;status.value=s;lastLog=null;lastEngines=null;
         if(active==='tools')results();
         if(active==='map')renderMap();

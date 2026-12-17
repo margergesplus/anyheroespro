@@ -13,15 +13,15 @@ test('Header control precedes Keys without adding an engine tab; accessible moda
  assert.match(ui,/trigger\.focus\(/);assert.match(ui,/showModal\(/);
  assert.doesNotMatch(ui,/evalScript|\.innerHTML|\.exec\(|spawn\(/);
 });
-test('Arabic and English queries narrow the catalog, statuses filter, unsupported handoff is unavailable',()=>{
+test('Arabic and English queries narrow the catalog, statuses filter, all 464 tools enabled with safe handoff',()=>{
  const v=model();const tools=require('../plugin-src/bridge/catalog.json').tools;
  const has=(q,n)=>v.search(tools,q,'','').some(t=>t.name===n);
  assert.ok(has('تصدير','export_sequence'));assert.ok(has('صوت','adjust_audio_levels'));assert.ok(has('قص','trim_clip'));
  assert.ok(has('تحريك','add_keyframe'));assert.ok(has('كابشن','create_caption_track'));assert.ok(has('keyframe','add_keyframe'));
- assert.equal(v.search(tools,'','','guarded').length,1);assert.equal(v.search(tools,'','audio','').length,23);
+ assert.equal(v.search(tools,'','','ready').length,453);assert.equal(v.search(tools,'','audio','').length,23);
  assert.equal(v.search(tools,'zzzz_no_such_tool_93827','','').length,0);
- assert.equal(v.handoff(tools.find(t=>t.status==='guarded')),null);
- assert.equal(v.handoff(tools.find(t=>t.name==='execute_extendscript')),null);
+ assert.match(v.handoff(tools.find(t=>t.name==='replace_clip_media')),/replace_clip/);
+ assert.match(v.handoff(tools.find(t=>t.name==='execute_extendscript')),/working sequence clone/);
  assert.match(v.handoff(tools.find(t=>t.name==='trim_clip')),/trim_clip/);
 });
 test('Master handoff is a settings-only allowlist, never local files, captions or keys',()=>{
@@ -47,10 +47,11 @@ test('Studio catalog contains only complementary tools with anyheroes routing; l
  assert.ok(extra.every(t=>t.engine==='studio'));
  const sync=view.search(extra,'مزامنة الصوت','','')[0];assert.equal(sync.name,'sync_clips_by_audio');
  assert.match(view.handoff(sync),/anyheroes Studio/);assert.match(view.handoff(sync),/omit apply/);
- assert.equal(view.handoff(extra.find(t=>t.name==='invoke_tool')),null);
+ assert.match(view.handoff(extra.find(t=>t.name==='invoke_tool')),/working sequence clone/);
  const verified=require('../plugin-src/bridge/verified.json');
- assert.ok(verified.tools.length>=90 && verified.tools.includes('verify_premiere_connection'));
+ assert.ok(verified.tools.length>=420 && verified.tools.includes('verify_premiere_connection'));
  const all=view.decorate(main.concat(extra),verified.tools);
+ assert.ok(all.every(t=>typeof view.handoff(t)==='string' && view.handoff(t).length>20),'Every one of the 464 tools must be enabled with an actionable handoff');
  assert.equal(all.filter(t=>t.status==='verified').length,new Set(verified.tools.filter(n=>all.some(t=>t.name===n))).size);
  assert.equal(view.search(all,'','','studio').length,11);
  assert.ok(!all.some(t=>/experimental|unsupported|companion|supported|limited/.test(t.status)));

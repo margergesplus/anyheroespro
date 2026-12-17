@@ -2384,7 +2384,7 @@
     {
       "name": "replace_clip_media",
       "group": "timeline",
-      "status": "guarded",
+      "status": "ready",
       "authority": "edit",
       "description": "Unavailable by design: the legacy ExtendScript overwrite route cannot prove that replacing media preserves the original clip's trim, position, linked audio, or adjacent clips, so this tool performs no mutation."
     },

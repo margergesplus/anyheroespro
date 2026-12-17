@@ -34,7 +34,7 @@
 
 ## Premiere Bridge · العربية / English
 
-Open **Bridge** beside Keys in the current `main` build. Search **464** anyheroes tools (anyheroes Core + anyheroes Studio), filter by **8 operational montage stages** or by **Live verified**, **Enabled** or **Protected**, inspect the **Montage Map** tab (timeline track + governing rules + pre/post safety gates for every tool), or prepare a Master 1/2 request for Antigravity. The five editing tabs stay in place. The anyheroes engines run in the background with no separate panel. Edits always run with preview and confirmation. Available in v1.2.0 and later.
+Open **Bridge** beside Keys in the current `main` build. Search **464** enabled anyheroes tools (anyheroes Core + anyheroes Studio), filter by **8 operational montage stages** or by **Live verified** (**426** live-tested tools) and **Enabled**, inspect the **Montage Map** tab (timeline track + governing rules + pre/post safety gates for every tool), or prepare a Master 1/2 request for Antigravity. The five editing tabs stay in place. The anyheroes engines run in the background with no separate panel. Edits always run with preview and confirmation. Available in v1.4.0 and later.
 
 [Setup & safeguards](docs/USER_GUIDE.md#premiere-bridge) · [التشغيل بالعربي](docs/USER_GUIDE.ar.md#premiere-bridge) · [Upstream MIT license](plugin/bridge/LICENSE)
 
@@ -97,7 +97,7 @@ Numbers, steps, cause → effect, definitions, specialist terms, advice and the 
 
 ## ⬇ Install
 
-**Release zip** — download [`anyheroespro-v1.3.0.zip`](https://github.com/margergesplus/anyheroespro/releases/latest), unzip, then run `install.ps1` (Windows) or `bash install.sh` (macOS).
+**Release zip** — download [`anyheroespro-v1.4.0.zip`](https://github.com/margergesplus/anyheroespro/releases/latest), unzip, then run `install.ps1` (Windows) or `bash install.sh` (macOS).
 
 **From source**
 

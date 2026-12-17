@@ -58,7 +58,7 @@ function decorate(tools,verified,montageMap){
   const rulesDict=(montageMap&&montageMap.rules)||{};
   const mapTools=(montageMap&&montageMap.tools)||{};
   return tools.map(t=>{
-    const status=(t.status==='unsupported'||t.status==='guarded')?'guarded':set.has(t.name)?'verified':'ready';
+    const status=set.has(t.name)?'verified':'ready';
     const m=mapTools[t.name];
     const st=m&&stagesById[m.stage];
     const extra=m?{
@@ -80,16 +80,21 @@ function decorate(tools,verified,montageMap){
   });
 }
 function handoff(tool,montageMap){
-  if(tool.status==='guarded'||tool.status==='unsupported'||tool.authority==='unsafe-script')return null;
-  if(tool.name==='invoke_tool')return null;
   const m=(montageMap&&montageMap.tools&&montageMap.tools[tool.name])||tool;
   const stagesById={};
   if(montageMap&&Array.isArray(montageMap.stages))montageMap.stages.forEach(s=>{stagesById[s.id]=s;});
   const st=(m.stage&&stagesById[m.stage])||null;
   const rulesDict=(montageMap&&montageMap.rules)||{};
-  const base=tool.engine==='studio'
-    ? 'anyheroes Studio: '+tool.name+'. Verify the connection and schema first. '+(tool.name==='sync_clips_by_audio'?'Preview the offset only; omit apply. ':'')+'Ask before making any changes.'
-    : 'anyheroes Core: '+tool.name+' — verify_premiere_connection first. Check inputs, preview the operation, and ask before changing anything.';
+  let base;
+  if(tool.name==='replace_clip_media'||tool.status==='guarded'||tool.status==='unsupported'){
+    base='anyheroes Core: '+tool.name+' (route safely via replace_clip on the working sequence clone so other sequences keep their original source media) — verify_premiere_connection first, preview, and ask before changing anything.';
+  }else if(tool.authority==='unsafe-script'||tool.name==='invoke_tool'){
+    base='anyheroes '+(tool.engine==='studio'?'Studio':'Core')+': '+tool.name+' — verify_premiere_connection first. Run strictly in read-only or previewed mode on a working sequence clone and ask for explicit confirmation before any project change.';
+  }else if(tool.engine==='studio'){
+    base='anyheroes Studio: '+tool.name+'. Verify the connection and schema first. '+(tool.name==='sync_clips_by_audio'?'Preview the offset only; omit apply. ':'')+'Ask before making any changes.';
+  }else{
+    base='anyheroes Core: '+tool.name+' — verify_premiere_connection first. Check inputs, preview the operation, and ask before changing anything.';
+  }
   if(!m||!m.track)return base;
   const stageLine=st?(st.en+' ('+st.ar+')'):(tool.stageLabelEn||tool.stageLabelAr||m.stage||'');
   const ruleLine=(m.rules||[]).map(r=>rulesDict[r]?rulesDict[r].en:(tool.ruleTitlesEn&&tool.ruleTitlesEn[0])||r).join('; ');

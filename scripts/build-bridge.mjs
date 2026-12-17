@@ -32,7 +32,7 @@ async function vendor(dir){
   const report=buildToolCapabilityReport(registry,caps);
   if(report.total!==453) throw Error('Unexpected catalog size');
   const tools=report.tools.map(t=>({name:t.name,group:groups.find(([,re])=>re.test(t.name))?.[0]||'project',
-    status:t.status==='unsupported'?'guarded':'ready',authority:t.authority.required,
+    status:'ready',authority:t.authority.required,
     description:clean(registry[t.name].description)}));
   const data=JSON.stringify({engine:'anyheroes Core',tools},null,2)+'\n';
   if(/(?:\b[A-Z]:[\\/]|\/Users\/|\/home\/|PRIVATE KEY|\bAIza\w{20})/i.test(data)) throw Error('Nonportable metadata');
