@@ -47,6 +47,7 @@ const errors={
  TIMELINE_EMPTY:['التايم لاين مفيهوش كليبات صوت أو فيديو.','There are no video or audio clips to clear.'],
  CLEAR_LIMIT:['الحد الأقصى ١٠٠٠ كليب عشان نقدر نتحقق من كل كليب.','A complete review is limited to 1,000 clips.'],
  CHAT_RECOVERY:['فيه استرداد معلّق في Premiere مانع التعديلات. افتح Bridge → Connect وراجع الاسترداد وحالة التايم لاين قبل أي تعديل.','Pending recovery in Premiere blocks edits. Open Bridge → Connect to review recovery and inspect the timeline.'],
+ CHAT_SECURITY_BLOCKED:['تعذّر فحص اتصال Premiere. قد يكون برنامج الحماية قد منع الفحص. إذا ظهر إشعار Kaspersky، اختر «Request access» واطلب من مسؤول تقنية المعلومات مراجعة صلاحية anyheroespro. تظل التعديلات معطلة حتى ينجح الفحص.','The Premiere connection check failed. Security software may have blocked it. If Kaspersky shows a notice, use “Request access” and ask your IT administrator to review access for anyheroespro. Edits stay disabled until the check succeeds.'],
  CHAT_REFUSED:['المحرك رفض الطلب. افحص اتصال Bridge والهدف الحالي.','Request refused. Check Bridge and the current target.'],
  CHAT_TIMEOUT:['انتهت مهلة المحرك. افحص الحالة قبل إعادة الطلب.','Timed out. Inspect the current state before retrying.'],
  AI_OFF:['اختار Vertex AI أو fal.ai واضبط مفتاحه من الإعدادات. الأوامر المحلية متاحة.','Select and configure Vertex AI or fal.ai. Local commands remain available.'],
@@ -114,6 +115,10 @@ function createService(deps){
  const {actions,policy}=deps;
  function failed(code,l){
   if(isRecovery(code)&&deps.onRecovery)deps.onRecovery('HOST_RECOVERY_REQUIRED');
+  if(code==='CHAT_SECURITY_BLOCKED'){
+   deps.onSecurity?.(code);
+   return {...problem(code,l),errorCode:code};
+  }
   return problem(code,l);
  }
  let pending=null,active=null,history=[],historyKey='';

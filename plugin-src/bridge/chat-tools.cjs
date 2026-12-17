@@ -85,7 +85,7 @@ function createRegistry(deps){
   const tools=[];
   for(const {t} of ranking){
    check(opts);let live;
-   try{live=await transport.describe(t.name,t.engine);}catch(e){if(e.code==='CHAT_RECOVERY')throw e;}
+   try{live=await transport.describe(t.name,t.engine);}catch(e){if(e.code==='CHAT_RECOVERY'||e.code==='CHAT_SECURITY_BLOCKED')throw e;}
    const fallback=map.tools[t.name]?.run;
    const raw=live?.inputSchema||{required:fallback?.required,properties:fallback?.inputs};
    const properties=Object.fromEntries(Object.entries(raw.properties||{}).filter(([k])=>!['expected_project_path','expected_cep_target','idempotency_key'].includes(k)));
@@ -250,8 +250,9 @@ function createRegistry(deps){
    let code=error?.code;
    if(!/^[A-Z][A-Z_]{1,60}$/.test(code||''))code='CHAT_UNAVAILABLE';
    if(['CHAT_RECOVERY','HOST_RECOVERY_REQUIRED'].includes(code)){code='CHAT_RECOVERY';deps.onRecovery?.('HOST_RECOVERY_REQUIRED');}
+   if(code==='CHAT_SECURITY_BLOCKED')deps.onSecurity?.(code);
    const unsure=['CHAT_UNVERIFIED','HOST_UNVERIFIED','CHAT_TIMEOUT','CHAT_RECOVERY','SEQUENCE_CHANGED_ABORT'].includes(code);
-   if(unsure){ownerChat=ownerBinding=null;actions?.forgetWorking?.();}
+   if(unsure||code==='CHAT_SECURITY_BLOCKED'){ownerChat=ownerBinding=null;actions?.forgetWorking?.();}
    return {...negative(name,code,unsure?review:code==='EDIT_OFF'?plan:failed),mutation:true};
  }
  async function execute(toolId,args={},opts={}){

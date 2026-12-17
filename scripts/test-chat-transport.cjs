@@ -45,7 +45,7 @@ function setup(t,options={}) {
       if(req.method==='tools/call'){
         calls.push(req.params);
         if(options.hang)return;
-        if(options.rpcError)reply.error={code:-32602,message:'sensitive project name'};
+        if(options.rpcError)reply.error=options.rpcError===true?{code:-32602,message:'sensitive project name'}:options.rpcError;
         else if(req.params.name==='can_execute'&&options.preflight)reply.result=core('can_execute',options.preflight);
         else reply.result=options.reply||core(req.params.name,{name:'المشروع'});
       }
@@ -228,4 +228,27 @@ test('timeout and explicit cancellation stop only the owned child and never retr
     await assert.rejects(pending,{code:stop==='close'?'CHAT_CLOSED':'CHAT_TIMEOUT'});
     assert.equal(s.timers.size,0);assert.equal(s.children.length,1);assert.equal(s.children[0].kills,1);assert.equal(s.calls.length,1);
   }
+});
+
+test('blocked bridge checks stop preflight and expose only the security code, not raw diagnostics',async t=>{
+  for(const reply of [
+    {isError:true,structuredContent:{ok:false,error:'Could not verify the Windows ACL for bridge directory private: EPERM'}},
+    {isError:true,content:[{type:'text',text:'Windows ACL check timed out (ETIMEDOUT) private'}]},
+    {structuredContent:{ok:false,error:{code:'CHAT_SECURITY_BLOCKED',message:'private'}}},
+    {isError:true,structuredContent:{error:{message:'Bridge directory security check blocked by policy: private'}}}
+  ]){
+    const s=setup(t,{reply});
+    await assert.rejects(s.call('get_project_info'),e=>e.code==='CHAT_SECURITY_BLOCKED'&&e.message===e.code&&!e.data);
+    assert.equal(s.calls.length,1);
+  }
+  const rpc=setup(t,{rpcError:{code:-32000,message:'private',data:{code:'EPERM',message:'Windows ACL check failed: private'}}});
+  await assert.rejects(rpc.call('get_project_info'),e=>e.code==='CHAT_SECURITY_BLOCKED'&&e.message===e.code);
+  const probe=setup(t,{preflight:{enabled:false,reasons:['Could not verify the Windows ACL for bridge directory private: blocked']}});
+  await probe.describe('mute_track');
+  await assert.rejects(probe.invoke('mute_track',{track_index:1,expected_project_path:at('p.prproj'),expected_cep_target:{backend:'cep',sequence_id:'s',project_document_id:'d'},idempotency_key:'generated'},'core',true),{code:'CHAT_SECURITY_BLOCKED'});
+  assert.deepEqual(probe.calls.map(c=>c.name),['can_execute']);
+  const unrelated=setup(t,{reply:{isError:true,structuredContent:{error:'ETIMEDOUT while exporting private'}}});
+  await assert.rejects(unrelated.call('get_project_info'),{code:'CHAT_REFUSED'});
+  const normal=setup(t,{reply:core('get_project_info',{name:'Windows ACL check timed out'})});
+  assert.equal((await normal.call('get_project_info')).name,'Windows ACL check timed out');
 });

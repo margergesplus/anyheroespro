@@ -23,10 +23,10 @@ test('all static engine label sources have reversible pairs and no HTML renderin
  }assert.ok(total>700);const js=read('plugin/js/panel-identity.js');assert.doesNotMatch(js,/\.innerHTML\s*=|\.value\s*=|evalScript/);assert.match(js,/anyheroes:language/);assert.match(js,/contenteditable/);assert.match(js,/WeakMap/);
 });
 test('About tab names ANYHEROES and MarGerges Plus with every official channel and brand icons',()=>{
- assert.match(html,/data-tab="tabAbout"/);assert.match(html,/id="tabAbout"/);
+ assert.match(html,/id="ahpAboutBtn"[^>]*aria-controls="tabAbout"/);assert.doesNotMatch(html,/data-tab="tabAbout"/);assert.match(html,/id="tabAbout"/);
  for(const b of ['ANYHEROES','MarGerges Plus'])assert.ok(html.includes('data-about-brand="'+b+'"'),b);
  assert.match(html,/assets\/anyheroespro-maker\.png/);
  assert.ok(html.indexOf('js/brand-icons.js')<html.indexOf('js/panel-identity.js'));
- const js=read('plugin/js/panel-identity.js');assert.match(js,/data-about-brand/);assert.match(js,/AnyheroesBrandIcons/);assert.match(js,/openURLInDefaultBrowser/);
+ const js=read('plugin/js/panel-identity.js');assert.match(js,/data-about-brand/);assert.match(js,/AnyheroesBrandIcons/);assert.match(js,/openURLInDefaultBrowser/);assert.match(js,/ahpAboutBtn/);
  assert.equal(read('plugin/js/brand-icons.js'),read('website/assets/js/brand-icons.js'));
 });

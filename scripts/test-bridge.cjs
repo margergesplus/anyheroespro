@@ -142,3 +142,16 @@ test('Core connector has asynchronous delivery with opt-in extension actions and
  assert.equal(tools.find(t=>t.name==='replace_clip_media').status,'blocked');
  assert.ok(!tools.find(t=>t.name==='call_extension_action'));
 });
+
+test('connection check failures stay closed and never expose private diagnostics',async()=>{
+ for (const code of ['ETIMEDOUT','EPERM','EACCES']) {
+  const {bridge,host}=fixture();
+  host.start=()=>{throw Object.assign(Error('private directory'),{code});};
+  const result=await bridge.start('demo');
+  assert.equal(result.owned,false);assert.equal(result.state,'error');
+  assert.equal(result.fault,'CHAT_SECURITY_BLOCKED');assert.doesNotMatch(JSON.stringify(result),/private directory/);
+ }
+ const {bridge,host}=fixture();
+ host.start=()=>{throw Error('Could not verify the Windows ACL for bridge directory private: blocked');};
+ assert.equal((await bridge.start('demo')).fault,'CHAT_SECURITY_BLOCKED');
+});

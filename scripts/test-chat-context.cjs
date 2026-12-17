@@ -11,7 +11,7 @@ const cut = () => ({sequenceID:'B', id:'wrong', name:'قصّة | B', end:'155584
     videoTracks:tracks(0,2,1), audioTracks:tracks(1,0,4)});
 
 // Execute the adapter's actual fixed query against Premiere-shaped objects without a host or ExtendScript JSON.
-function panel({node = false, evalScript, actions, timers} = {}) {
+function panel({node = false, evalScript, actions, timers, connectionFailure} = {}) {
     const project = {path:'', activeSequence:cut(), sequences:[{sequenceID:'A'}]};
     const scripts = [], external = [];
     const cs = {getSystemPath:() => '/panel', evalScript(script, cb) {
@@ -26,7 +26,7 @@ function panel({node = false, evalScript, actions, timers} = {}) {
     if (node) ctx.require = file => {
         if (file === 'path') return path;
         const name = path.basename(file);
-        if (name === 'chat-transport.cjs') return {createTransport:() => ({call:async n => {external.push(n); return {healthy:true};},close(){}})};
+        if (name === 'chat-transport.cjs') return {createTransport:() => ({call:async n => {external.push(n); if(connectionFailure)throw connectionFailure; return {healthy:true};},close(){}})};
         if (name === 'chat-store.cjs') return {createStore:()=>null}; // legacy local-mode fixture, never persist to the real profile
         if (name === 'chat-media.cjs') return {createMedia:() => ({})};
         if (name === 'chat-actions.cjs' && actions) return {createActions:() => actions};
@@ -36,6 +36,17 @@ function panel({node = false, evalScript, actions, timers} = {}) {
     vm.runInNewContext(source('js/anyheroes-chat-service.js'),ctx);
     return {ctx, service:ctx.AnyheroesChatService, project, external, scripts};
 }
+test('transport refusal reaches Connect as a single safe security event',async()=>{
+  const {ctx,service,external}=panel({node:true,connectionFailure:Object.assign(Error('private path'),{code:'CHAT_SECURITY_BLOCKED'})});
+  ctx.CustomEvent=CustomEvent;
+  ctx.document=new EventTarget();
+  const notices=[];
+  ctx.document.addEventListener('anyheroes:security',e=>notices.push(e.detail.reason));
+  const result=await service.ask('create working copy',{lang:'en'});
+  assert.match(result.text,/Request access/);
+  assert.deepEqual(notices,['CHAT_SECURITY_BLOCKED']);
+  assert.deepEqual(external,['get_bridge_telemetry']);
+});
 for (const node of [false,true]) {
     test('native timeline reads count every track without a saved path; Node=' + node, async () => {
         const {service,project,external,scripts} = panel({node});

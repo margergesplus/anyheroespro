@@ -57,9 +57,10 @@
       group.replaceChildren(...channels.map(({brand,label,url}) => {
         const anchor = document.createElement('a');
         anchor.href = url;
-        anchor.textContent = label;
-        anchor.setAttribute('aria-label', `${label} — ${brand}`);
-        const key = window.AnyheroesBrandIcons?.forLabel(label) || label.split(' ')[0].toLowerCase();
+        const display = window.AnyheroesBrandIcons?.displayLabel?.(label) || (label === 'X' ? 'X (Twitter)' : label);
+        anchor.textContent = display;
+        anchor.setAttribute('aria-label', `${display} — ${brand}`);
+        const key = window.AnyheroesBrandIcons?.forLabel?.(label) || label.split(' ')[0].toLowerCase();
         if (/^[a-z0-9]+$/.test(key)) {
           const icon = document.createElement('img');
           icon.className = 'brand-icon';

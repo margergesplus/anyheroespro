@@ -28,6 +28,7 @@
         note:['تشمل الاختبارات السابقة المسح والمحاكاة والمعاينة. القراءة لا تثبت التعديل.','Prior tests include sweeps, simulations and previews. Reads do not verify edits.'],
         tested:['تم اختبارها في جلسة سابقة. أعد التحقق بعد تحديث Premiere.','Tested in a previous session. Re-verify after Premiere updates.'],
         noRecord:['لا توجد محاولة في السجلين السابقين.','No attempt logged in the two prior records.'],
+        CHAT_SECURITY_BLOCKED:['تعذّر فحص اتصال Premiere. قد يكون برنامج الحماية قد منع الفحص. إذا ظهر إشعار Kaspersky، اختر «Request access» واطلب من مسؤول تقنية المعلومات مراجعة صلاحية anyheroespro. تظل التعديلات معطلة حتى ينجح الفحص.','The Premiere connection check failed. Security software may have blocked it. If Kaspersky shows a notice, use “Request access” and ask your IT administrator to review access for anyheroespro. Edits stay disabled until the check succeeds.'],
         recovery:['في Premiere عملية غير مكتملة تحتاج إلى مراجعة قبل متابعة التعديل. راجع السيكوانس النشطة وقارنها بآخر حالة معروفة قبل إعادة أي أمر.','Premiere has an unfinished operation to review before edits can continue. Check the active sequence against its last known state before retrying any command.'],
         checked:['تم فحص Premiere','Premiere checked'],failed:['تعذّر تنفيذ أمر','Command failed'],reply:['تم استلام نتيجة','Result received'],request:['استقبال أمر','Command received'],
         busy:['جارٍ تنفيذ أمر','Command in progress'],preset:['تم تجهيز إعدادات محلية','Local settings prepared'], missing:['افتح مشروعًا وسيكوانس ثم أعد الفحص.','Open a project and a sequence, then check again.'],
@@ -121,6 +122,20 @@
         if(active==='map')renderMap();
         render();
     }
+    var chatSecurityBlocked=false;
+    function renderSecurity(localFault){
+        var banner=by('brSecurity');
+        if(!banner)return;
+        banner.hidden=!chatSecurityBlocked&&localFault!=='CHAT_SECURITY_BLOCKED';
+        put('brSecurity',banner.hidden?'':text('CHAT_SECURITY_BLOCKED'));
+    }
+    function onSecurity(e){
+        if(chatSecurityBlocked||e.detail?.reason!=='CHAT_SECURITY_BLOCKED')return;
+        chatSecurityBlocked=true;
+        renderSecurity();
+    }
+    document.addEventListener('anyheroes:security',onSecurity);
+    window.addEventListener('anyheroes:security',onSecurity);
     var pendingRecovery=false;
     function renderRecovery(){
         var banner=by('brRecovery');
@@ -144,10 +159,12 @@
         trigger.dataset.state=live&&s.state!=='error'?'running':s.state;trigger.dataset.engines=live?'live':'';
         trigger.title='anyheroes · '+text(live?'running':s.state)+(engs.length?' · '+live+'/'+engs.length:'');
         if(!modal.open)return;
+        renderSecurity(s.fault);
         renderRecovery();
         renderEngines(engs);
         var shown=live&&s.state!=='error'&&!s.owned?'running':s.state;
         by('brStatus').dataset.state=shown;put('brStatus',text(shown));put('brVersion','anyheroes Pro Max');
+        by('brDetail').hidden=s.fault==='CHAT_SECURITY_BLOCKED';
         put('brDetail',text(s.fault || (s.state==='external'||(shown==='running'&&!s.owned)?'other':s.owned?(!s.sequence?'missing':'live'):s.state==='starting'?'starting':'idle')));
         put('brProject',s.project||'—');put('brSequence',s.sequence||'—');put('brCount',s.count||0);put('brQueue',s.busy?text('busy'):s.queued||0);
         put('brToggle',text(s.owned||s.state==='starting'?'stop':'start'));

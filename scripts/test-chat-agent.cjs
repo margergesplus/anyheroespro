@@ -28,7 +28,7 @@ test('require a tool only once for an ignored direct imperative; questions and n
  }
 });
 test('break immediately on ticket, recovery, changed target or cancellation; no dispatch for malformed arguments',async()=>{
- for(const result of [{ok:false,ticket:{id:'t'},status:'Proposed Plan'},{ok:false,errorCode:'CHAT_RECOVERY'},{ok:false,errorCode:'SEQUENCE_CHANGED_ABORT'},{ok:false,errorCode:'TASK_CANCELLED'}]){
+ for(const result of [{ok:false,ticket:{id:'t'},status:'Proposed Plan'},{ok:false,errorCode:'CHAT_RECOVERY'},{ok:false,errorCode:'CHAT_SECURITY_BLOCKED'},{ok:false,errorCode:'SEQUENCE_CHANGED_ABORT'},{ok:false,errorCode:'TASK_CANCELLED'}]){
   const h=fixture([completion(null,[call('first'),call('second','two')])],()=>result);const r=await h.run();
   assert.equal(h.calls.length,1);assert.equal(h.requests.length,1);assert.equal(r.pendingTicket?.id,result.ticket?.id);
  }

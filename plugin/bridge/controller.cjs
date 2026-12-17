@@ -52,7 +52,11 @@ exports.create = function create(host, prefs) {
       if (!started) return fail('blocked');
       owned = true; dir = target; context = info; state = 'running';
       prefs.set('dir',dir); record(state); return refresh();
-    } catch (_) { return fail('directory'); }
+    } catch (error) {
+      const denied = ['EPERM','EACCES','ETIMEDOUT','CHAT_SECURITY_BLOCKED'].includes(error?.code) ||
+        /Could not verify the Windows ACL for bridge directory|Windows ACL check timed out|bridge directory security check (?:failed|blocked|denied)/i.test(error?.message || '');
+      return fail(denied ? 'CHAT_SECURITY_BLOCKED' : 'directory');
+    }
   }
   async function diagnose(background) {
     if (state === 'starting') return snapshot();

@@ -112,3 +112,16 @@ test('pending host recovery and abandoned lease are explicit in both languages w
   }
  }
 });
+
+test('Create working copy reports blocked connection checks in both languages and never starts an edit',async()=>{
+ for(const lang of ['ar','en']){
+  const notices=[];
+  const {service,calls}=setup({health:async()=>{throw Object.assign(Error('private'),{code:'CHAT_SECURITY_BLOCKED'});},onSecurity:c=>notices.push(c)});
+  const result=await service.ask('Create working copy',{lang});
+  assert.equal(result.kind,'error');assert.equal(result.errorCode,'CHAT_SECURITY_BLOCKED');
+  assert.match(result.text,/Kaspersky/);assert.match(result.text,/Request access/);
+  assert.match(result.text,lang==='ar'?/التعديلات/:/edits/i);
+  assert.doesNotMatch(result.text,/private/);assert.equal(calls.length,0);
+  assert.deepEqual(notices,['CHAT_SECURITY_BLOCKED']);
+ }
+});

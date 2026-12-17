@@ -150,3 +150,16 @@ test('Tested is explicit, historical, and distinct from read receipts and gated 
   assert.match(query('sync_clips_by_audio').children[0].textContent,/Local check/);
   assert.match(query('add_text_overlay').children[0].textContent,/Unavailable.*Past failure/);
 });
+
+test('Connect displays a localized security advisory separately from a pending recovery',()=>{
+  const {document,ids,tab}=mount('en');
+  document.dispatchEvent(new CustomEvent('anyheroes:security',{detail:{reason:'CHAT_SECURITY_BLOCKED',message:'private path'}}));
+  tab('home');
+  assert.ok(ids.brSecurity&&!ids.brSecurity.hidden);
+  assert.match(ids.brSecurity.textContent,/Request access/);
+  assert.match(ids.brSecurity.textContent,/Kaspersky/);
+  assert.doesNotMatch(ids.brSecurity.textContent,/private path/);
+  assert.equal(ids.brRecovery.hidden,true);
+  ids.brLang.onclick();assert.match(ids.brSecurity.textContent,/التعديلات/);
+  assert.equal(ids.brSecurity.children.length,0);
+});

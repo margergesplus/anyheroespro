@@ -145,6 +145,20 @@ function acknowledged(name,data,args) {
     default: return false;
   }
 }
+// Recognize only failed connection checks, never an ordinary timeout or user/project text.
+function securityBlocked(error) {
+  const fields = record(error) ? [error.code,error.message,error.reason,error.error] : [error];
+  return fields.some(s => typeof s==='string' &&
+    /\b(?:CHAT_SECURITY_BLOCKED|HOST_SECURITY_BLOCKED|BRIDGE_SECURITY_BLOCKED|Could not verify the Windows ACL for bridge directory|Windows ACL check (?:timed out|failed|blocked|denied)|bridge directory security check (?:failed|blocked|denied))\b/i.test(s));
+}
+function blockedEnvelope(result) {
+  if (!record(result)) return false;
+  const body=result.structuredContent;
+  const failed=v=>record(v)&&(v.isError||v.error||v.success===false||v.ok===false);
+  if (!failed(result)&&!failed(body)&&!failed(body?.data)) return false;
+  return [result,result.error,body,body?.error,body?.data,body?.data?.error].some(securityBlocked)||
+    (Array.isArray(result.content)&&result.content.some(c=>c?.type==='text'&&securityBlocked(c.text)));
+}
 function recoverySignal(v) {
   if (!record(v)) return false;
   return v.recoveryRequired===true || v.recovery_required===true || [v.code,v.error,v.reason,v.message].some(s=>
@@ -153,6 +167,7 @@ function recoverySignal(v) {
 function normalize(name,args,result) {
   const body=result&&result.structuredContent;
   if ([result,result&&result.error,body,body&&body.error,body&&body.data,body&&body.data&&body.data.shared].some(recoverySignal)) throw fault('CHAT_RECOVERY');
+  if (!writes.has(name)&&blockedEnvelope(result)) throw fault('CHAT_SECURITY_BLOCKED');
   if (!record(result) || result.isError || result.error || result.success === false || result.ok === false) throw fault('CHAT_REFUSED');
   if (!record(body)) throw fault('CHAT_PROTOCOL');
   const writing = writes.has(name);
@@ -164,6 +179,7 @@ function normalize(name,args,result) {
   }
   if (body.ok !== true || body.tool !== name || body.data == null) throw fault('CHAT_PROTOCOL');
   const data = body.data;
+  if (name==='can_execute'&&Array.isArray(data.reasons)&&data.reasons.some(securityBlocked)) throw fault('CHAT_SECURITY_BLOCKED');
   if (!writing) { evidence(receipt,false); return data; }
   if (!record(data) || !Object.keys(data).length || !record(receipt) || receipt.version !== 1) throw fault('CHAT_UNVERIFIED');
   const {outcome,...rest} = receipt;
@@ -220,7 +236,10 @@ function session(engine) {
       const job = pending.get(msg.id);
       if (!job || msg.method || own(msg,'result') === own(msg,'error')) return stop('CHAT_PROTOCOL');
       pending.delete(msg.id); clearTimeout(job.timer);
-      if (own(msg,'error')) job.reject(fault(recoverySignal(msg.error)||recoverySignal(msg.error&&msg.error.data)?'CHAT_RECOVERY':'CHAT_REFUSED'));
+      if (own(msg,'error')) {
+        const controls=[msg.error,msg.error?.data,msg.error?.data?.error];
+        job.reject(fault(controls.some(recoverySignal)?'CHAT_RECOVERY':controls.some(securityBlocked)?(job.writing?'CHAT_UNVERIFIED':'CHAT_SECURITY_BLOCKED'):'CHAT_REFUSED'));
+      }
       else job.resolve(msg.result);
     }
   });
@@ -229,12 +248,12 @@ function session(engine) {
     try { child.stdin.write(JSON.stringify({jsonrpc:'2.0',...frame})+'\n'); }
     catch (_) { offline(); throw failure; }
   }
-  function request(method,params) {
+  function request(method,params,writing=false) {
     if (failure) return Promise.reject(failure);
     return new Promise((resolve,reject) => {
       const id = ++sequence;
       const timer = setTimeout(() => stop('CHAT_TIMEOUT'),method === 'tools/call' ? 60000 : 20000);
-      pending.set(id,{resolve,reject,timer});
+      pending.set(id,{resolve,reject,timer,writing});
       send({id,method,params});
     });
   }
@@ -322,15 +341,19 @@ function session(engine) {
       }
       if(options.beforeDispatch)await options.beforeDispatch();
       if(options.signal&&options.signal.aborted)throw fault('TASK_CANCELLED');
-      const reply=await request('tools/call',{name,arguments:args});
+      const reply=await request('tools/call',{name,arguments:args},writing);
       if(engine==='studio'){
         const data=reply&&reply.structuredContent;
+        if(!writing&&blockedEnvelope(reply))throw fault('CHAT_SECURITY_BLOCKED');
         if(!data||reply.isError||data.success!==true)throw fault('CHAT_REFUSED');
         evidence(data,writing);return data;
       }
       if(!writing)return normalize(name,args,reply);
       const body=reply&&reply.structuredContent;
-      if(!body||body.ok!==true||reply.isError||body.tool!==name||!record(body.data))return normalize(name,args,reply);
+      if(!body||body.ok!==true||reply.isError||body.tool!==name||!record(body.data)){
+        if(blockedEnvelope(reply))throw fault('CHAT_UNVERIFIED');
+        return normalize(name,args,reply);
+      }
       const receipt=body.receipt;
       if(!record(receipt)||receipt.version!==1||receipt.dispatch!=='dispatched'||receipt.outcome!=='verified'){
         evidence(body,true);throw fault('CHAT_UNVERIFIED');
@@ -341,7 +364,7 @@ function session(engine) {
       await ready;
       if (failure) throw failure;
       validate(name,args);
-      return normalize(name,args,await request('tools/call',{name,arguments:args}));
+      return normalize(name,args,await request('tools/call',{name,arguments:args},writes.has(name)));
     }
   };
 }

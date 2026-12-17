@@ -59,7 +59,7 @@
             a.setAttribute('aria-label',item.label+' — '+brand);
             const key=icons&&icons.forLabel(item.label);const mark=key&&icons.svg(key,{size:16});
             if(mark){mark.classList.add('ahp-brand-icon');a.appendChild(mark);}
-            a.appendChild(d.createTextNode(item.label));
+            a.appendChild(d.createTextNode(icons&&icons.displayLabel?icons.displayLabel(item.label):item.label));
             a.addEventListener('click',event=>{
                 if(w.cep&&w.cep.util&&typeof w.cep.util.openURLInDefaultBrowser==='function'){
                     event.preventDefault();w.cep.util.openURLInDefaultBrowser(item.url);
@@ -80,6 +80,19 @@
             }
         }
         trigger.setAttribute('aria-expanded','false');
+        const aboutBtn=byId('ahpAboutBtn');
+        if(aboutBtn){
+            let previous='';
+            const aboutOpen=()=>{const pane=byId('tabAbout');return !!pane&&!pane.classList.contains('hidden');};
+            const syncAbout=()=>aboutBtn.setAttribute('aria-pressed',String(aboutOpen()));
+            aboutBtn.addEventListener('click',()=>{
+                if(aboutOpen()){if(previous&&typeof w.switchTab==='function')w.switchTab(previous);}
+                else{const active=d.querySelector('.ahp-tab.active');previous=active?active.dataset.tab:'tabSuperAnyheroespro';
+                    if(typeof w.switchTab==='function')w.switchTab('tabAbout');}
+                syncAbout();
+            });
+            d.querySelectorAll('.ahp-tab').forEach(tab=>tab.addEventListener('click',()=>setTimeout(syncAbout,0)));
+        }
         trigger.addEventListener('click',()=>{if(!links.open){links.showModal();trigger.setAttribute('aria-expanded','true');}});
         byId('ahpLinksClose').addEventListener('click',()=>links.close());
         links.addEventListener('close',()=>{trigger.setAttribute('aria-expanded','false');trigger.focus();});

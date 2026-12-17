@@ -82,6 +82,7 @@ test('both public channel lists remain visible and complete without JavaScript',
     assert.deepEqual([...group[1].matchAll(/href="([^"]+)"/g)].map(m => m[1]).sort(), official(brand));
     const links = [...group[1].matchAll(/<a\b([^>]*)>(<img [^>]+>)([^<]+)<\/a>/g)];
     assert.equal(links.length,official(brand).length);
+    assert.equal(links.find(([,attributes]) => attributes.includes('href="https://x.com/'))?.[3], 'X (Twitter)');
     for (const [,attributes,icon,platform] of links) {
       assert.ok(attributes.includes(`aria-label="${platform} — ${brand}"`), `${platform} — ${brand}`);
       assert.doesNotMatch(attributes + icon, /aria-labelledby=|role=/);
@@ -105,8 +106,22 @@ test('shared channel records cover all 19 project profiles, official emails, sit
   for (const brand of brands) {
     const records = links.filter(link => link.brand === brand);
     assert.deepEqual(records.map(link => link.url).sort(), official(brand));
+    assert.equal(records.find(link => link.url.startsWith('https://x.com/')).label, 'X');
     assert.equal(new Set(records.map(link => link.label.trim())).size, records.length);
     assert.ok(records.every(link => link.label.trim()));
+  }
+});
+
+test('dark website uses white monochrome artwork for every brand, including LinkedIn', () => {
+  const paths = new Set(attrs('src').filter(src => src.startsWith('assets/img/brand/')));
+  assert.ok(paths.has(channelIcon('LinkedIn')));
+  for (const src of paths) {
+    assert.match(src, /-mono\.svg$/);
+    const svg = read(src);
+    assert.match(svg, /<path\b/);
+    const fills = [...svg.matchAll(/\bfill="([^"]+)"/g)].map(m => m[1]);
+    assert.ok(fills.some(color => /^#fff(?:fff)?$/i.test(color)), `${src}: ${fills}`);
+    assert.ok(fills.every(color => /^(#fff(?:fff)?|none)$/i.test(color)), `${src}: ${fills}`);
   }
 });
 
@@ -208,6 +223,7 @@ test('both footer groups restore missing slots with descriptive working links ev
   for (const group of channels) {
     const brand = group.dataset.brandLinks;
     assert.deepEqual(group.children.map(a => a.href).sort(), official(brand));
+    assert.equal(group.children.find(a => a.href.startsWith('https://x.com/')).textContent, 'X (Twitter)');
     for (const link of group.children) {
       assert.ok(link.textContent);
       assert.equal(link.getAttribute('aria-label'),`${link.textContent} — ${brand}`);

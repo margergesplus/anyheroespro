@@ -341,6 +341,12 @@
             },
             readContext, nativeReads, timelineQuestion,
             health: () => transport.call('get_bridge_telemetry', {}),
+            onSecurity(reason) {
+                try {
+                    const target = w.document || w;
+                    target.dispatchEvent(new w.CustomEvent('anyheroes:security', {bubbles:true, detail:{reason}}));
+                } catch (_) { /* Chat still returns the localized security notice. */ }
+            },
             onRecovery(reason) {
                 // A single bubbling notification reaches document and window; no host diagnostics.
                 try {

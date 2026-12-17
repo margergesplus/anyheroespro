@@ -7,12 +7,12 @@ function fixture(){
  const actions={async target(){return state();},async inspect(name){h.calls.push(name);return {text:'3 clips',context:state().context};},
   async prepare(tool,args){h.calls.push(['prepare',tool,args]);return {spec:{id:tool,title:tool,detail:'details',tool},context:state().context};},
   async confirm(tool){h.calls.push(['approve',tool]);if(tool==='duplicate_sequence'){h.sequence='copy';h.working=true;}return {text:'verified',context:state().context};},cancel(){}};
- const transport={async describe(name){return {name,inputSchema:{type:'object',properties:{track_index:{type:'integer'},track_type:{type:'string'},muted:{type:'boolean'}}}};},
+ const transport={async describe(name){if(h.denyCheck)throw Object.assign(Error('private'),{code:'CHAT_SECURITY_BLOCKED'});return {name,inputSchema:{type:'object',properties:{track_index:{type:'integer'},track_type:{type:'string'},muted:{type:'boolean'}}}};},
   async readResource(uri){h.calls.push(uri);return {text:'workflow'};},
   async invoke(name,args,engine,write){h.calls.push([name,args,engine,write]);if(h.fault)throw Object.assign(Error('private'),{code:h.fault});
    if(!write)return {frames:5,path:'D:/private/file'};h.rev='b';return {verified:true};}};
  const shared={getSnapshot:()=>({permissions:h.permissions}),async withTimelineLock(owner,id,fn){h.locks.push(id);return fn({lockedSequenceId:id,assertSequenceUnchanged:async()=>{if(h.sequence!==id)throw Object.assign(Error(),{code:'SEQUENCE_CHANGED_ABORT'});}});}};
- h.tools=createRegistry({actions,transport,shared,snapshot:shared.getSnapshot,health:async()=>({healthy:true,recoveryRequired:h.blocked}),onRecovery:()=>h.recovery=true});
+ h.tools=createRegistry({actions,transport,shared,snapshot:shared.getSnapshot,health:async()=>({healthy:true,recoveryRequired:h.blocked}),onRecovery:()=>h.recovery=true,onSecurity:code=>h.security=code});
  h.exec=(id,args={},o={})=>h.tools.execute(id,args,{chatId:'one',opId:'op'+h.calls.length,targetSequenceId:h.sequence,lang:'en',userText:'mute track 1',...o});
  h.native=(toolName,args={},o)=>h.exec('premiere.call_tool',{toolName,arguments:args,reason:'requested'},o);
  return h;
@@ -31,6 +31,12 @@ test('verified duplicate precedes first mutation under locks; reuse only that ch
  const edit=await h.native('mute_track',{track_type:'audio',track_index:0,muted:true});assert.equal(edit.ok,true);
  assert.equal(h.calls.filter(x=>x[1]==='duplicate_sequence'&&x[0]==='approve').length,1);
  const sent=h.calls.find(x=>x[0]==='mute_track');assert.equal(sent[1].expected_cep_target.sequence_id,'copy');assert.equal(sent[1].expected_project_path,'D:/private/project.prproj');
+});
+test('a blocked connection check stops discovery instead of silently falling back to static descriptions',async()=>{
+ const h=fixture();h.denyCheck=true;
+ const result=await h.exec('premiere.search_tools',{query:'mute_track'});
+ assert.equal(result.ok,false);assert.equal(result.errorCode,'CHAT_SECURITY_BLOCKED');
+ assert.equal(h.security,'CHAT_SECURITY_BLOCKED');assert.equal(h.calls.length,0);
 });
 test('untrusted arguments, script routes, recovery, cancellation and read-only permissions cannot dispatch writes',async()=>{
  for(const [name,args] of [['execute_extendscript',{script:'x'}],['evaluate_expression',{}],['invoke_tool',{}],['call_extension_action',{}],['mute_track',{expected_project_path:'D:/x'}],['export_sequence',{}],['acknowledge_operation_recovery',{}],['made_up',{}]]){

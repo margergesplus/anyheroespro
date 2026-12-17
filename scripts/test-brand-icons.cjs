@@ -38,11 +38,25 @@ test('CEP and website provide one DOM-free brand API', () => {
       const name = `${key}${suffix}.svg`, svg = read('media/brand/'+name);
       assert.deepEqual(bytes('website/assets/img/brand/'+name),bytes('media/brand/'+name),name);
       assert.ok(svg.includes(`d="${icon.path}"`),name);
-      assert.ok(svg.includes(`fill="${suffix ? '#a9c7ff' : icon.color}"`),name);
+      assert.ok(svg.includes(`fill="${suffix ? '#ffffff' : icon.color}"`),name);
       assert.match(svg,/viewBox="0 0 24 24"/); assert.doesNotMatch(svg,/script|foreignObject|href=/i);
     }
-    assert.equal(icons.markup(key,24),read(`media/brand/${key}.svg`).trim());
+    assert.equal(icons.markup(key,24),read(`media/brand/${key}-mono.svg`).trim());
   }
+});
+test('X keeps its data identity but displays a distinct Twitter label', () => {
+  const {icons}=load();
+  assert.equal(icons.get('x').label,'X');
+  assert.equal(icons.forLabel('X'),'x');
+  assert.equal(icons.displayLabel('X'),'X (Twitter)');
+  assert.equal(icons.forLabel(icons.displayLabel('X')),'x');
+  for (const label of ['LinkedIn Company','X (Twitter)','GitHub']) assert.equal(icons.displayLabel(label),label);
+});
+test('LinkedIn uses an inset lowercase in rather than the old capital initials', () => {
+  const icon=load().icons.get('linkedin');
+  assert.equal(icon.color,'#0a66c2');
+  assert.notEqual(icon.path,'M3 4H6V17H13V20H3ZM16 4H19V20H16Z');
+  assert.equal(icon.path.match(/Z/gi).length,4,'rounded square, i dot, i stem, n');
 });
 test('all social links, chat models and aliases resolve by identity, not gateway', () => {
   const {icons,context} = load();
@@ -65,6 +79,11 @@ test('SVG titles remain plain text, decorative defaults are hidden, markup is si
     assert.equal(ns,'http://www.w3.org/2000/svg');
     return {name, attrs:{}, children:[], setAttribute(k,v){this.attrs[k]=String(v);},appendChild(c){this.children.push(c);}};
   }};
+  for (const key of keys) {
+    assert.equal(icons.svg(key).children[0].attrs.fill,'#ffffff',key);
+    assert.equal(icons.svg(key,{color:'brand'}).children[0].attrs.fill,icons.get(key).color,key);
+    assert.match(icons.markup(key),/fill="#ffffff"/);
+  }
   const a=icons.svg('youtube');
   assert.equal(a.name,'svg'); assert.equal(a.attrs.width,'16'); assert.equal(a.attrs['aria-hidden'],'true');
   const title='<test>&', b=icons.svg('youtube',{title,size:27});

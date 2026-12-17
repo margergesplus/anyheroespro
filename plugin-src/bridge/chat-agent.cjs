@@ -4,7 +4,7 @@
 const director=require('./chat-director.cjs');
 const stages=require('./montage-map.json').stages.map(s=>[s.order,s.en,s.defaultTrack]);
 const failed='Failed / Unsupported',review='Needs Review';
-const terminal=new Set(['CHAT_RECOVERY','HOST_RECOVERY_REQUIRED','TASK_CANCELLED','SEQUENCE_CHANGED_ABORT','HOST_UNVERIFIED','CHAT_UNVERIFIED','EDIT_OFF','CHAT_TIMEOUT','PREFLIGHT_FAILED','STALE_PROPOSAL']);
+const terminal=new Set(['CHAT_SECURITY_BLOCKED','CHAT_RECOVERY','HOST_RECOVERY_REQUIRED','TASK_CANCELLED','SEQUENCE_CHANGED_ABORT','HOST_UNVERIFIED','CHAT_UNVERIFIED','EDIT_OFF','CHAT_TIMEOUT','PREFLIGHT_FAILED','STALE_PROPOSAL']);
 function imperative(text){
   const q=text.trim().toLowerCase().replace(/[أإآ]/g,'ا').replace(/[\u064B-\u065Fـ]/g,'').replace(/^(?:يا اني هيروز|لو سمحت|من فضلك|عايزك|عايز|اريد|please|can you please)\s+/,'');
   if(/[?؟]|\b(?:don't|do not|not|never|without|explain|suggest|how|what|can i|why)\b|(?:^|\s)(?:مش|لا|بلاش|بدون|من غير|ازاي|هل|اشرح|متعملش)(?:\s|$)/i.test(q))return false;

@@ -103,7 +103,7 @@ html body button:focus-visible,html body a:focus-visible,html body .ahp-tab:focu
 @media(prefers-reduced-motion:reduce){.app-container .ahp-tab,.ahp-header button,.app-container button.btn {transition:none!important;animation:none!important}}
 
 /* About tab and brand marks */
-.ahp-brand-icon {width:16px;height:16px;flex:none;display:inline-block;vertical-align:-3px}
+.ahp-brand-icon {width:16px;height:16px;flex:none;display:inline-block;vertical-align:-3px;color:#ffffff;fill:#ffffff}
 #ahpNetworks a {justify-content:flex-start;gap:8px}
 #ahpNetworks a::after {margin-inline-start:auto}
 #tabAbout .ahp-about {display:grid;gap:12px;min-width:0}
@@ -124,8 +124,11 @@ html[dir=rtl] #tabAbout .ahp-about__kicker {font:700 13px/1.6 var(--body);letter
 #tabAbout .ahp-about__facts {display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;font:500 13px/1.6 var(--body)}
 #tabAbout .ahp-about__facts dt {color:var(--bronze);font-weight:700}
 #tabAbout .ahp-about__facts dd {margin:0;color:var(--ink)}
-html body .app-tabs.ahp-tabs .tabs-row {grid-template-columns:repeat(6,minmax(0,1fr))!important}
+html body .app-tabs.ahp-tabs .tabs-row {grid-template-columns:repeat(5,minmax(0,1fr))!important}
+.ahp-header #ahpAboutBtn {color:var(--ice)!important}
+.ahp-header #ahpAboutBtn[aria-pressed="true"] {background:#224493!important;border-color:#7399f0!important;color:white!important}
+.ahp-header #ahpAboutBtn svg {width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
 @media(max-width:390px){
- html body .app-tabs.ahp-tabs .tabs-row {grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ html body .app-tabs.ahp-tabs .tabs-row {grid-template-columns:repeat(5,minmax(0,1fr))!important}
  #tabAbout .ahp-about__hero {flex-direction:column;align-items:flex-start}
 }
