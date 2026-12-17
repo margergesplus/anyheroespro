@@ -62,7 +62,7 @@ test('only the selected reaction is requested; all ten clips and the still ship 
 // Resolve official channels from the two columns in the project's support table, not from the UI.
 const brands = ['ANYHEROES', 'MarGerges Plus'];
 const support = fs.readFileSync(path.join(root,'README.md'), 'utf8').split(/\r?\n/)
-  .filter(line => /^\| (Email|Web|Facebook|Instagram|X|LinkedIn|Pinterest|YouTube|Behance|Vimeo)\b/.test(line));
+  .filter(line => /^\| (?:<picture>.*?<\/picture> )?(Email|Web|Facebook|Instagram|X|LinkedIn|Pinterest|YouTube|Behance|Vimeo)\b/.test(line));
 function official(brand) {
   const urls = support.flatMap(row => [...row.split('|')[brands.indexOf(brand)+2].matchAll(/\]\(([^)]+)\)/g)].map(m => m[1]));
   urls.push('https://github.com/margergesplus' + (brand === 'ANYHEROES' ? '/anyheroespro' : ''));
