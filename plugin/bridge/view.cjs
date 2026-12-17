@@ -23,18 +23,18 @@ function norm(text){return String(text||'').toLowerCase().replace(/[أإآ]/g,'�
 // Prior list membership overlaps both the historical outcome and the current gate.
 // These labels are for display and search only; only evidence() can validate a receipt.
 const historyLabels={
-  listed:['في القائمة السابقة','On prior list'],unlisted:['خارج القائمة السابقة','Outside prior list'],
-  historic:['إشارة نجاح سابقة','Prior success signal'],sweep:['مسح سابق','Prior sweep'],
+  listed:['تم اختبارها (القائمة السابقة)','Tested (prior list)'],unlisted:['خارج القائمة السابقة','Outside prior list'],
+  historic:['تم اختبارها','Tested'],sweep:['تم اختبارها · مسح سابق','Tested · Prior sweep'],
   failed:['فشل سابق','Past failure'],'partial-failed':['تغيير جزئي وفشل التحقق','Partial change, check failed'],
-  'local-only':['فحص محلي سابق','Past local check'],simulation:['محاكاة','Simulation'],
-  'dry-run':['معاينة فقط','Preview only'],'other-engine':['محرك آخر','Other engine'],
+  'local-only':['فحص محلي سابق','Past local check'],simulation:['تم اختبارها بمحاكاة','Tested · Simulation'],
+  'dry-run':['تم اختبارها · معاينة فقط','Tested · Preview only'],'other-engine':['اختبار بمحرك آخر','Tested · Other engine'],
   conflict:['تعارض سابق','Past conflict'],inconclusive:['نتيجة غير حاسمة','Inconclusive'],
-  'no-record':['بلا محاولة مسجلة','No attempt logged'],error:['رُفض الطلب','Request rejected'],
+  'no-record':['لم تُختبر بعد','Not tested yet'],error:['رُفض الطلب','Request rejected'],
   'needs-input':['مدخلات ناقصة','Missing inputs']
 };
 const statusLabels={
   verified:['قراءة مؤكدة','Verified read'],local:['فحص محلي','Local check'],ready:['السجل السابق فقط','Prior history only'],
-  blocked:['غير متاحة','Unavailable'],retest:['يلزم اختبار معزول','Isolated retest'],requires:['تحتاج تجهيز','Prerequisite'],
+  blocked:['غير متاح','Unavailable'],retest:['تحتاج إعادة اختبار','Retest needed'],requires:['تحتاج إعداد','Needs setup'],
   guarded:['محمية','Protected'],studio:['anyheroes Studio','anyheroes Studio']
 };
 function membership(run){

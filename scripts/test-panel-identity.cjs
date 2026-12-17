@@ -19,6 +19,6 @@ test('all static engine label sources have reversible pairs and no HTML renderin
  for(const t of data){assert.equal(t.length,3);assert.ok(t.every(x=>typeof x==='string'&&x.trim()),JSON.stringify(t));}
  const part=html.split('<main class="main-content">')[1].split('</main>')[0].split(/(?=<div class="tab-pane)/).find(s=>s.includes('id="'+key+'"')).replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>|<!--[\s\S]*?-->/gi,'');
  const sources=[...part.matchAll(/>([^<>]+)</g),...part.matchAll(/(?:title|placeholder|aria-label)="([^"]+)"/gi)].map(m=>m[1].trim().replace(/\s+/g,' ')).filter(t=>/[\u0600-\u06ffA-Za-z]/.test(t));
- const missing=[...new Set(sources.filter(t=>!bySource.has(t)))];assert.deepEqual(missing,[],key+' missing: '+missing.slice(0,3));total+=new Set(sources).size;
+ const missing=[...new Set(sources.filter(t=>!bySource.has(t)&&!packs.shell.some(r=>r[0]===t)))];assert.deepEqual(missing,[],key+' missing: '+missing.slice(0,3));total+=new Set(sources).size;
  }assert.ok(total>700);const js=read('plugin/js/panel-identity.js');assert.doesNotMatch(js,/\.innerHTML\s*=|\.value\s*=|evalScript/);assert.match(js,/anyheroes:language/);assert.match(js,/contenteditable/);assert.match(js,/WeakMap/);
 });

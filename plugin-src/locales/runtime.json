@@ -142,5 +142,7 @@
  ["🔄 إعادة مزامنة الكابشن مع التايم لاين الجديد...","جارٍ إعادة مزامنة الترجمة مع الخط الزمني الجديد…","Resyncing captions with the new timeline…"],
  ["📝 مسح الكابشن القديم وتجهيز كابشن Add Captions المتحرك...","جارٍ حذف الترجمة السابقة وتجهيز الترجمة المتحركة في Add Captions…","Removing old captions and preparing animated captions in Add Captions…"],
  ["✨ تطبيق ستايل الكتابة والألوان المتوافقة...","جارٍ تطبيق نمط النص والألوان المتناسقة…","Applying the text style and matching colors…"],
- ["🎧 [Earshot v0.4.1] سماع التايم لاين وتحليل الكابشن للمؤثرات الصوتية...","[Earshot v0.4.1] جارٍ تحليل صوت الخط الزمني والترجمة لاختيار المؤثرات الصوتية…","[Earshot v0.4.1] Analyzing timeline audio and captions to select sound effects…"]
+ ["🎧 [Earshot v0.4.1] سماع التايم لاين وتحليل الكابشن للمؤثرات الصوتية...","[Earshot v0.4.1] جارٍ تحليل صوت الخط الزمني والترجمة لاختيار المؤثرات الصوتية…","[Earshot v0.4.1] Analyzing timeline audio and captions to select sound effects…"],
+ ["⚠️ لم يتم تفريغ الفيديو بعد","لم يتم تفريغ الفيديو بعد","No transcript yet"],
+ ["قم بتوليد الكابشن من SUPER anyheroespro أو Super Intelligence أو anyheroespro Chat، أو استورد ملف SRT مباشرة.","أنشئ الكابشن من Super anyheroespro أو Super Intelligence أو Chat Pro، أو استورد ملف SRT.","Generate captions in Super anyheroespro, Super Intelligence or Chat Pro, or import an SRT file."]
 ]

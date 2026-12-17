@@ -1,0 +1,59 @@
+name: Bug report
+description: Tell us what went wrong in the panel, installer, website or guides.
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        English or Arabic is welcome. This report is public. Leave out keys, project paths, client media and raw logs. For security issues, follow the [private reporting guide](https://github.com/margergesplus/anyheroespro/blob/main/SECURITY.md).
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where did this happen?
+      options:
+        - Installation or update
+        - Super or Masters
+        - Super Intelligence or transcription
+        - Add Captions Pro
+        - Chat Pro
+        - Bridge
+        - Language, layout or motion
+        - Website or documentation
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Versions and environment
+      description: Include the panel version, Premiere build, OS and interface language, or the browser for a website issue.
+      placeholder: "1.5.0 · Premiere 26.3 · Windows 11 · Arabic"
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: Use a disposable project. State whether you were on an original or working copy, and whether you confirmed a change.
+      placeholder: |
+        1. Open…
+        2. Select…
+        3. Choose…
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Expected and actual result
+      description: What did you expect, and what appeared in the panel or changed in Premiere?
+      value: |
+        Expected:
+
+        Actual:
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Optional evidence
+      description: Only include sanitized error messages or screenshots. Do not retry an uncertain timeline change to collect evidence.

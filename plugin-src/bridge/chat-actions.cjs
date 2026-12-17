@@ -5,7 +5,9 @@ const {randomBytes,createHash} = require('crypto');
 const duplicate='duplicate_sequence', checkpoint='create_sequence_checkpoint', activate='set_active_sequence';
 const move='set_playhead_position', marker='add_marker', scale='set_clip_scale', volume='set_clip_volume';
 const summary='get_timeline_summary', ttl=90000, split='split_clip', ticksPerSecond=254016000000;
-const fields=new Map([[duplicate,[]],[checkpoint,[]],[move,['time_seconds']],[marker,['time_seconds','name']],
+const clear='clear_timeline',remove='remove_from_timeline',maxClear=1000; // Core inline snapshot ceiling
+const recovery=e=>e&&['CHAT_RECOVERY','HOST_RECOVERY_REQUIRED'].includes(e.code);
+const fields=new Map([[clear,[]],[duplicate,[]],[checkpoint,[]],[move,['time_seconds']],[marker,['time_seconds','name']],
   [scale,['scale']],[volume,['volume_db']],[split,['time_seconds']]]);
 const fail=code=>{throw Object.assign(new Error(code),{code});};
 function requireThat(ok,code='HOST_UNVERIFIED'){if(!ok)fail(code);}
@@ -115,6 +117,7 @@ function splitBoundaries({snap,context},id,seconds){
 function proposal(tool,context,args,selection,en){
   let title,detail;
   if(en)switch(tool){
+    case clear: title='Clear all clips from the working copy';detail=`${selection.video} video + ${selection.audio} audio. Removes timeline clips only, not source files. Stops on error; removal may be partial.`;break;
     case duplicate: title='Create and open a working copy';detail='The original stays intact. Audio routing is not checked.';break;
     case checkpoint: title='Create a checkpoint';detail='Add a backup sequence and keep the current one active.';break;
     case move: title='Move playhead';detail=`To ${seconds(args.time_seconds,true)}, rounded to the nearest frame.`;break;
@@ -123,6 +126,7 @@ function proposal(tool,context,args,selection,en){
     case scale: title='Change video scale';detail=`${selection.label} · ${selection.value}% → ${args.scale}%`;break;
     case volume: title='Change audio level';detail=`${selection.label} · ${selection.value} dB → ${args.volume_db} dB`;break;
   }else switch(tool){
+    case clear: title='تفريغ نسخة العمل من كل الكليبات';detail=`${selection.video} فيديو + ${selection.audio} صوت. من التايم لاين فقط، مش من ملفات المصدر. لو حصل خطأ ممكن الحذف يكون جزئي.`;break;
     case duplicate: title='إنشاء نسخة عمل وفتحها';detail='يبقى الأصل دون تعديل. توجيه الصوت غير مفحوص.';break;
     case checkpoint: title='إنشاء نقطة استعادة';detail='نسخة احتياطية داخل المشروع مع إبقاء التسلسل الحالي نشطًا.';break;
     case move: title='تحريك المؤشر';detail=`إلى ${seconds(args.time_seconds)}، لأقرب إطار.`;break;
@@ -147,7 +151,7 @@ exports.createActions=function createActions({call,now=Date.now}){
   }
   // get_project_info does not expose documentID. Reads bind the saved path and active ID;
   // every write additionally requires a complete canonical snapshot and stable server session.
-  async function state(full){
+  async function state(full,clearing=false){
     const project=await call('get_project_info',{});
     const active=project&&project.activeSequence;
     requireThat(active&&identity(active.id)&&active.id.length<=128,'NO_SEQUENCE');
@@ -158,6 +162,7 @@ exports.createActions=function createActions({call,now=Date.now}){
     let snap,binding;
     if(full){
       snap=snapshotData(await call('inspect_timeline_snapshot',{...guard,sequence_id:active.id}));
+      if(clearing&&snap.pagination&&snap.pagination.total>maxClear)fail('CLEAR_LIMIT');
       const rate=snap.frame_rate;
       requireThat(rate&&Number.isSafeInteger(rate.numerator)&&Number.isSafeInteger(rate.denominator)
         &&rate.denominator>0&&rate.numerator>=rate.denominator);
@@ -245,9 +250,37 @@ exports.createActions=function createActions({call,now=Date.now}){
     ok(Number.isFinite(value));
     return {guard,node_id,value,label};
   }
+  // Only the private clear controller can build removal requests. Never accept a node ID from chat.
+  function clearTargets(s){
+    const {clips,tracks,pagination,completeness}=s.snap;
+    requireThat(clips.length,'TIMELINE_EMPTY');
+    requireThat(clips.length<=maxClear,'CLEAR_LIMIT');
+    requireThat(completeness.locks===true&&completeness.links===true&&pagination&&pagination.offset===0
+      &&pagination.next_offset===null&&pagination.total===clips.length&&list(tracks).length===s.context.videoTracks+s.context.audioTracks
+      &&new Set(tracks.map(t=>t.id)).size===tracks.length&&new Set(clips.map(c=>c.id)).size===clips.length,'PREFLIGHT_FAILED');
+    let video=0;
+    const jobs=clips.map(c=>{
+      const t=tracks.find(t=>t.id===c.track_id);
+      requireThat(t&&['video','audio'].includes(t.type)&&Number.isInteger(t.index)&&t.index>=0&&t.index<=255
+        &&t.id===`${t.type}:${t.index}`&&c.identity==='host'&&identity(c.id)&&identity(c.source_id)&&Array.isArray(c.linked_ids),'PREFLIGHT_FAILED');
+      requireThat(t.locked===false,'TRACK_LOCKED');
+      if(t.type==='video')video++;
+      const clip={node_id:c.id,project_item_id:c.source_id,track_type:t.type,track_index:t.index};
+      for(const key of ['start_ticks','end_ticks','in_ticks','out_ticks']){
+        requireThat(typeof c[key]==='string'&&/^\d{1,30}$/.test(c[key]),'PREFLIGHT_FAILED');clip[key]=c[key];
+      }
+      return {tool:remove,args:{node_id:c.id,ripple:false,include_linked:false},
+        guard:{...s.guard,expected_cep_target:{...s.guard.expected_cep_target,clip}}};
+    });
+    s.selection={video,audio:jobs.length-video};s.jobs=jobs.reverse();
+  }
   async function review(tool,input,en){
-    const s=await state(true),args={...input};
-    if([marker,scale,volume,split].includes(tool))requireThat(working===s.binding,'WORKING_COPY_REQUIRED');
+    const s=await state(true,tool===clear),args={...input};
+    if(tool===clear){
+      requireThat(s.context.clips>0,'TIMELINE_EMPTY');
+      if(working===s.binding)clearTargets(s);
+    }
+    if([marker,scale,volume,split,clear].includes(tool))requireThat(working===s.binding,'WORKING_COPY_REQUIRED');
     if(args.time_seconds==='here')args.time_seconds=s.context.playhead;
     if('time_seconds' in args)requireThat(args.time_seconds<=s.context.duration,'INVALID_ARGUMENT');
     if(tool===duplicate||tool===checkpoint){
@@ -271,11 +304,14 @@ exports.createActions=function createActions({call,now=Date.now}){
     if(tool===scale||tool===volume){
       s.selection=await selected(s,tool,en);args.node_id=s.selection.node_id;
     }
-    const guard=s.selection?s.selection.guard:s.guard;
-    const hash=fingerprint([s.structure,s.context,s.entries,s.markers,s.selection,args,s.cut&&s.snap]);
+    const guard=s.selection&&s.selection.guard||s.guard;
+    const hash=fingerprint([s.structure,s.context,s.entries,s.markers,s.selection,args,(s.cut||s.jobs)&&s.snap]);
     return {s,hash,tool,args,guard};
   }
   async function preflight({tool,args,guard,s}){
+    // A complete snapshot proves every affected track unlocked. Preflight the first
+    // exact command here, then revalidate each subsequent target just before use.
+    if(tool===clear)return preflight(s.jobs[0]);
     // Native can_execute validates the unwrapped business arguments. The server consumes
     // the two guard fields on the outer invocation, not inside its arguments object.
     const target=guard.expected_cep_target;
@@ -323,6 +359,7 @@ exports.createActions=function createActions({call,now=Date.now}){
     let receipt;
     try{receipt=await call(tool,{...args,...guard,idempotency_key:plan.id+'.'+tool});}
     catch(error){
+      if(recovery(error))throw error;
       // Core can lack a generic mutation receipt even though the handler verified its
       // result. These handlers also have a separate, targeted readback below.
       requireThat(error&&error.code==='CHAT_UNVERIFIED'&&!error.recoveryRequired&&[duplicate,checkpoint,activate,scale,split].includes(tool));
@@ -360,12 +397,45 @@ exports.createActions=function createActions({call,now=Date.now}){
     working=after.binding;
     return {context:after.context,text:en?`Opened working copy: ${after.context.name}. Audio routing was not checked.`:`تم إنشاء نسخة العمل وفتحها: ${after.context.name}. لم يتم فحص توجيه الصوت.`};
   }
+  async function structuralWrite(job,plan){
+    try{return await write(job,plan);}
+    catch(error){
+      // Read only, even after a lost receipt. Never infer success or retry the mutation.
+      try{await state(true);}catch(readError){if(recovery(readError))throw readError;}
+      throw error;
+    }
+  }
+  async function applyClear({s},plan,en){
+    let prior=s.snap,verifiedAt=plan.time;
+    for(let i=0;i<s.jobs.length;i++){
+      const job=s.jobs[i],id=job.args.node_id;
+      requireThat(generation===plan.generation&&working===s.binding);
+      if(i)await preflight(job);
+      const latest=snapshotData(await call('inspect_timeline_snapshot',{...s.guard,sequence_id:s.context.id,expected_revision:prior.revision}));
+      requireThat(fingerprint(latest)===fingerprint(prior));
+      // Preserve the consent deadline for dispatch. A long-running batch must
+      // make verified progress within the same timeout, never resume after a stall.
+      const step={...plan,id:plan.id+'.clear.'+i,time:verifiedAt};
+      const r=await structuralWrite(job,step);
+      const snap=snapshotData(await call('inspect_timeline_snapshot',{...s.guard,sequence_id:s.context.id}));
+      requireThat(r.removed===true&&r.linkedPartnersRemoved===0&&list(r.removedClipIds).length===1&&r.removedClipIds[0]===id
+        &&snap.revision!==prior.revision&&/^sha256:[0-9a-f]{64}$/.test(snap.revision));
+      const clips=prior.clips.filter(c=>c.id!==id).map(c=>({...c,linked_ids:c.linked_ids.filter(link=>link!==id)}));
+      const expected={...prior,revision:snap.revision,clips,pagination:{...prior.pagination,total:clips.length}};
+      requireThat(clips.length===prior.clips.length-1&&fingerprint(snap)===fingerprint(expected));
+      if(i+1<s.jobs.length){fresh(step);verifiedAt=now();}
+      prior=snap;
+    }
+    const after=await state(true);
+    requireThat(after.binding===s.binding&&after.context.clips===0&&fingerprint(after.snap)===fingerprint(prior));
+    return {context:after.context,text:en?`Cleared ${s.jobs.length} clips from ${after.context.name}. Verified 0 timeline clips. Source files unchanged.`:
+      `حذفت ${s.jobs.length} كليب من نسخة العمل «${after.context.name}» فقط. تحققت إن المتبقي 0 كليب. ملفات المصدر زي ما هي.`};
+  }
   async function applySplit(reviewed,plan,en){
     const {s,args}=reviewed;
     // A lost/partial reply still warrants a fresh read, never a retry. Only an
     // affirmative handler result can be reconciled with independent structural proof.
-    let r;
-    try{r=await write(reviewed,plan);}catch(_){/* require positive evidence below */}
+    const r=await structuralWrite(reviewed,plan);
     const after=await state(true),a=after.snap,b=s.snap;
     requireThat(r&&r.split===true&&r.timelineVerified===true&&r.splitClipCount===1&&r.keyframeSemantics==='unverified'
       &&r.atSeconds===args.time_seconds&&r.requestedSeconds===args.time_seconds&&r.trackIndex===args.track_index&&r.trackType===args.track_type);
@@ -424,11 +494,12 @@ exports.createActions=function createActions({call,now=Date.now}){
       requireThat(plan.hash===reviewed.hash,'STALE_PROPOSAL');
       await preflight(reviewed);fresh(plan);
       try{
+        if(plan.tool===clear)return await applyClear(reviewed,plan,en);
         if(plan.tool===split)return await applySplit(reviewed,plan,en);
         const receipt=await write(reviewed,plan);
         if(plan.tool===duplicate||plan.tool===checkpoint)return await verifyCopy(reviewed,receipt,plan,en);
         return await verifyChange(reviewed,receipt,en);
-      }catch(_){working=null;fail('HOST_UNVERIFIED');}
+      }catch(error){working=null;fail(recovery(error)?'CHAT_RECOVERY':'HOST_UNVERIFIED');}
     });
   }
   return {inspect,prepare,confirm,cancel};

@@ -25,7 +25,10 @@
         other:['محركات anyheroes شغالة في الخلفية على المجلد ده. اطلب verify_premiere_connection للتأكد.','anyheroes engines are serving this folder in the background. Ask for verify_premiere_connection to confirm.'],
         unavailable:['الموصل غير متاح. افتح الإضافة في Premiere وتأكد من تثبيت ملفات Bridge.','Connector unavailable. Open in Premiere and verify Bridge files are installed.'],
         empty:['لا توجد نتائج مطابقة','No matches'],none:['لا يوجد نشاط بعد','No activity yet'],prepare:['تجهيز طلب للمساعد','Prepare assistant request'],
-        note:['السجل السابق لا يثبت نجاحًا حاليًا. القراءة والفحص المحلي لا يثبتان التعديل.','Prior results do not prove current success. Reads and local checks do not verify edits.'],
+        note:['تشمل الاختبارات السابقة المسح والمحاكاة والمعاينة. القراءة لا تثبت التعديل.','Prior tests include sweeps, simulations and previews. Reads do not verify edits.'],
+        tested:['تم اختبارها في جلسة سابقة. أعد التحقق بعد تحديث Premiere.','Tested in a previous session. Re-verify after Premiere updates.'],
+        noRecord:['لا توجد محاولة في السجلين السابقين.','No attempt logged in the two prior records.'],
+        recovery:['في Premiere عملية غير مكتملة تحتاج إلى مراجعة قبل متابعة التعديل. راجع السيكوانس النشطة وقارنها بآخر حالة معروفة قبل إعادة أي أمر.','Premiere has an unfinished operation to review before edits can continue. Check the active sequence against its last known state before retrying any command.'],
         checked:['تم فحص Premiere','Premiere checked'],failed:['تعذّر تنفيذ أمر','Command failed'],reply:['تم استلام نتيجة','Result received'],request:['استقبال أمر','Command received'],
         busy:['جارٍ تنفيذ أمر','Command in progress'],preset:['تم تجهيز إعدادات محلية','Local settings prepared'], missing:['افتح مشروعًا وسيكوانس ثم أعد الفحص.','Open a project and a sequence, then check again.'],
         engines:['محركات anyheroes','anyheroes engines'],
@@ -118,12 +121,30 @@
         if(active==='map')renderMap();
         render();
     }
+    var pendingRecovery=false;
+    function renderRecovery(){
+        var banner=by('brRecovery');
+        if(!banner)return;
+        banner.hidden=!pendingRecovery;
+        put('brRecovery',pendingRecovery?text('recovery'):'');
+    }
+    // This advisory reflects the latest transport refusal, never a recovery acknowledgement.
+    function onRecovery(e){
+        var detail=e.detail||{};
+        var pending=detail.recoveryRequired===true||['HOST_RECOVERY_REQUIRED','CHAT_RECOVERY','recoveryRequired'].includes(detail.reason);
+        if(pending===pendingRecovery||(!pending&&detail.recoveryRequired!==false))return;
+        pendingRecovery=pending;
+        renderRecovery();
+    }
+    document.addEventListener('anyheroes:recovery',onRecovery);
+    window.addEventListener('anyheroes:recovery',onRecovery);
     function render() {
         var s=bridge?bridge.refresh():{state:'error',fault:'unavailable',events:[]};
         var engs=engineList(),live=engs.filter(function(e){return e.state==='live';}).length;
         trigger.dataset.state=live&&s.state!=='error'?'running':s.state;trigger.dataset.engines=live?'live':'';
         trigger.title='anyheroes · '+text(live?'running':s.state)+(engs.length?' · '+live+'/'+engs.length:'');
         if(!modal.open)return;
+        renderRecovery();
         renderEngines(engs);
         var shown=live&&s.state!=='error'&&!s.owned?'running':s.state;
         by('brStatus').dataset.state=shown;put('brStatus',text(shown));put('brVersion','anyheroes Pro Max');
@@ -181,14 +202,21 @@
         rows.slice(page*pageSize,(page+1)*pageSize).forEach(function(t){
             var box=add(holder,'details'),summary=add(box,'summary');
             add(summary,'bdi',t.name).dir='ltr';
-            var badges=add(summary,'span'),prior=historyText(t.run&&t.run.history);
+            var badges=add(summary,'span'),outcome=t.run&&t.run.history,prior=historyText(outcome);
             badges.className='br-badges';
-            if(t.status!=='ready')add(badges,'span',statusText(t.status)).dataset.level=t.status;
-            add(badges,'span',prior).dataset.level=t.status==='ready'||t.proof?'history':'prior';
+            if(t.status!=='ready'){
+                var date=t.proof&&t.status==='verified'?' · '+t.proof.checkedOn:'';
+                add(badges,'span',statusText(t.status)+date).dataset.level=t.status;
+            }
+            var historic=outcome==='historic'||outcome==='sweep',missing=outcome==='no-record';
+            var badge=add(badges,'span',prior);
+            badge.dataset.level=historic?'tested':missing?'missing':t.status==='ready'||t.proof?'history':'prior';
+            if(historic||missing)badge.title=text(historic?'tested':'noRecord');
             var detail=add(box,'div'),evidence=add(detail,'div');evidence.className='br-evidence';
             var member=view.membership(t.run);
             add(evidence,'p',text('history')+': '+prior+(member?' · '+historyText(member):''));
-            add(evidence,'p',text('current')+': '+statusText(t.status));
+            if(badge.title)add(evidence,'p',badge.title);
+            if(t.status!=='ready')add(evidence,'p',text('current')+': '+statusText(t.status));
             if(t.proof){
                 var receipt=add(evidence,'p',text('receipt')+': ');
                 add(receipt,'bdi',t.proof.checkedOn+' · '+t.proof.host+' · '+t.proof.receiptHash.slice(0,12)).dir='ltr';

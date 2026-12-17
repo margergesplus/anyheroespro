@@ -69,3 +69,54 @@ test('an unknown envelope cannot smuggle a valid action; AI failure keeps the lo
  const {s,calls}=fixture({reply:'plan',steps:[marker],confirmed:true});assert.ok(!(await s.ask('عايز علامة عند 12',{ai:true})).spec);assert.equal(calls.length,0);
  const offline=fixture(null,{ai:async()=>{throw Error('offline')}});const r=await offline.s.ask('شيل السكتات',{ai:true});assert.equal(r.modeId,'clean_chronological');assert.equal(r.tab,'tabSuperAnyheroespro');assert.equal(offline.calls.length,0);
 });
+
+const clearStep={tool:'clear_timeline',args:{}};
+test('explicit whole-timeline requests stay local even with AI on; questions, negations and narrower removals do not expand',async()=>{
+ const {s,calls,outbound}=fixture({reply:'Clear',steps:[clearStep]});
+ for(const q of ['امسح التايم لاين','فضّي التايم لاين','احذف كل الكليبات','شيل كل حاجة من التايم لاين','احذفها من التايم لاين فقط','clear timeline','remove all clips','clear the timeline!']){
+  const r=await s.ask(q,{ai:true});assert.equal(r.spec?.tool,'clear_timeline',q);assert.deepEqual(calls.at(-1),['clear_timeline',{}]);s.cancel();
+ }
+ assert.equal(outbound.length,0);calls.length=0;
+ for(const q of ['لا تمسح التايم لاين','امسح التايم لاين؟','ازاي امسح التايم لاين','clear timeline?','remove selected clip','remove all clips except music','clear timeline then export','do not remove all clips','امسحها','احذف الكليب','امسح التايم لاين والملفات','delete all files']){
+  assert.ok(!(await s.ask(q,{ai:true})).spec,q);
+ }
+ assert.deepEqual(calls,[]);
+});
+test('clear on original offers a copy then a separate fresh approval; no implicit removal',async()=>{
+ const calls=[];let copy=false;
+ const actions={cancel(){},async prepare(tool,args){calls.push(['preview',tool]);
+   if(tool==='clear_timeline'&&!copy)throw Object.assign(Error(),{code:'WORKING_COPY_REQUIRED'});
+   return {context:{id:copy?'copy':'source'},spec:{tool,id:copy?'second':'first'}};},
+   async confirm(id){calls.push(['approve',id]);copy=true;return {context:{id:'copy'},text:'verified'};}};
+ const s=createService({actions,policy});const a=await s.ask('امسح التايم لاين');assert.equal(a.spec?.tool,'duplicate_sequence');assert.match(a.text,/تأكيد/);
+ assert.equal(calls.filter(c=>c[0]==='approve').length,0);
+ const b=await s.confirm(a.spec.id);assert.equal(b.spec?.tool,'clear_timeline');assert.equal(b.context.id,'copy');
+ assert.deepEqual(calls.filter(c=>c[0]==='approve'),[['approve','first']]);
+ assert.equal((await s.confirm(b.spec.id)).kind,'result');assert.equal((await s.confirm(b.spec.id)).kind,'error');
+ assert.deepEqual(calls.filter(c=>c[0]==='approve'),[['approve','first'],['approve','second']]);
+});
+test('director enforces the clear grammar independently and refuses injected args and mixed plans',()=>{
+ const director=require('../plugin-src/bridge/chat-director.cjs');const ops=new Set(['clear_timeline','duplicate_sequence']);
+ const decode=(q,steps)=>director.decode(JSON.stringify({reply:'',steps}),q,new Set(),ops);
+ assert.deepEqual(decode('clear timeline',[clearStep]).steps,[clearStep]);
+ for(const q of ['remove only clip 1','do not clear timeline','clear timeline?','clear timeline now and undo','احذفها من المشروع','remove marker'])assert.ok(decode(q,[clearStep]).invalid,q);
+ assert.ok(decode('remove all clips',[{...clearStep,args:{node_id:'x'}}]).invalid);
+ assert.match(director.plannerPrompt('',null,[],[...ops]),/clear_timeline.*\{\}.*all/i);
+});
+test('plain answers have no advice prefix; unsupported changes get bounded, useful alternatives',async()=>{
+ const {s}=fixture({reply:'A J cut starts the audio first.',steps:[]});
+ const reply=await s.ask('What is a J cut?',{ai:true,lang:'en'});assert.equal(reply.text,'A J cut starts the audio first.');
+ for(const q of ['remove the selected clip','احذف الكليب المحدد','export a movie file','حطلي افكت جديد']){
+  const r=await s.ask(q);assert.ok(!r.spec);assert.ok(r.tools?.length||r.tab,q);assert.ok((r.tools?.length||0)+Number(!!r.tab)<=3,q);
+  for(const t of r.tools||[])assert.ok(['read','review'].includes(s.list(t).items[0]?.mode),t);
+ }
+ const fallback=fixture({reply:'That operation is not available.',steps:[]});
+ const r=await fallback.s.ask('remove the selected clip',{ai:true,lang:'en'});assert.ok(r.tools.includes('get_selected_clips'));assert.doesNotMatch(r.text,/Advice only/);
+});
+
+test('unsupported actions keep useful options in both languages even with model fallback',async()=>{
+ const fail=fixture(null,{ai:async()=>{throw Error('private');}});
+ const r=await fail.s.ask('شيل السكتات',{ai:true});assert.equal(r.modeId,'clean_chronological');assert.ok(r.tools.length<=2);
+ const advice=fixture({reply:'اقتراح فقط، بدون تنفيذ:\nاقطع بعد الجملة.',steps:[]});
+ assert.equal((await advice.s.ask('فين أنسب مكان للقص؟',{ai:true})).text,'اقطع بعد الجملة.');
+});

@@ -1,84 +1,109 @@
-<picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="media/release-150/social.png">
-  <img src="media/release-150/hero.gif" width="100%" alt="anyheroespro for Adobe Premiere Pro — the blue anyheroes character above a moving edit timeline">
-</picture>
+<div align="center">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="media/release-151/social.png">
+    <img src="media/release-151/hero.gif" width="100%" alt="anyheroespro — dialogue editing and bilingual captions in Adobe Premiere Pro">
+  </picture>
 
-# anyheroespro
+  <h1>anyheroespro</h1>
+  <p><strong>Cut an interview from its transcript. Caption the words you keep.</strong><br>Arabic and English editing tools in one Adobe Premiere Pro panel.</p>
 
-**Edit interviews and caption Arabic and English speech inside Adobe Premiere Pro.** Review a transcript, choose the takes to keep, then build captions from the words that remain in your cut.
+  <a href="https://github.com/margergesplus/anyheroespro/releases/latest"><img alt="Download v1.5.0" src="https://img.shields.io/badge/release-v1.5.0-4472d9?style=flat-square"></a>
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-b08d6a?style=flat-square"></a>
+  <a href="#install"><img alt="Premiere Pro 2019+ · CEP 9+" src="https://img.shields.io/badge/Premiere_Pro-2019%2B_%C2%B7_CEP_9%2B-514e94?style=flat-square"></a>
+  <a href="https://github.com/margergesplus/anyheroespro/actions/workflows/ci.yml"><img alt="Continuous integration status" src="https://img.shields.io/github/actions/workflow/status/margergesplus/anyheroespro/ci.yml?branch=main&amp;label=CI&amp;style=flat-square"></a>
+  <a href="https://margergesplus.com"><img alt="Visit MarGerges Plus" src="https://img.shields.io/badge/website-margergesplus.com-31559f?style=flat-square"></a>
 
-[**Download the latest release**](https://github.com/margergesplus/anyheroespro/releases/latest) · [Install](#install) · [User guide](docs/USER_GUIDE.md) · [دليل الاستخدام](docs/USER_GUIDE.ar.md) · [Website](https://margergesplus.com) · [Report a bug](https://github.com/margergesplus/anyheroespro/issues)
+  <p><a href="docs/USER_GUIDE.md"><strong>EN</strong></a> | <a href="docs/USER_GUIDE.ar.md"><strong>العربية</strong></a></p>
+  <p><a href="https://github.com/margergesplus/anyheroespro/releases/latest"><strong>Download v1.5.0</strong></a> · <a href="#install">Install</a> · <a href="docs/README.md">Documentation</a> · <a href="CHANGELOG.md">What's new</a> · <a href="https://github.com/margergesplus/anyheroespro/issues/new/choose">Get help</a></p>
+</div>
 
-## Try it on an interview
+## Feature tour
 
-1. **Check the sequence.** Open **Chat Pro** and type `Summarize sequence` or `لخّص السيكونس`. Check the active sequence before asking for a change. `Find gaps` checks the timeline for empty ranges, not pauses in speech.
-2. **Make a working copy.** Type `Create working copy`. Review the target on the confirmation card before approving it. Keep the original for comparison.
-3. **Review the dialogue.** Use **Super Intelligence** to transcribe the recording. Check names, numbers and speaker changes. In **Super** or **Master**, review retakes and pauses against the audio before committing to a cut.
-4. **Caption the cut.** In **Add Captions Pro**, check the retained words, change the template, style and motion, then review the export. Pay particular attention to mixed Arabic and English lines.
+Start with a sequence in Premiere. Review the transcript, compare takes and check the captions against your final cut. [Skip the animations](#install).
 
-[Editing rules](docs/EDITING_DOCTRINE.md) · [Caption rules](docs/MASTER_CAPTION_RULESET.md) · [أوامر الشات وحدودها](docs/CHAT_PRO.ar.md)
-
-## What's new in 1.5.0
-
-| Workspace | What changed |
-| --- | --- |
-| **Super** | Ten illustrated edit modes, from First Cut to Signature Cut. Hover to explore, select to see what each mode does. |
-| **Chat Pro** | The panel can read the active sequence directly from Premiere. Review a proposed change on its confirmation card, not by typing “yes”. |
-| **Add Captions Pro** | Five inspector tabs separate text review, templates, styling, motion and export. |
-| **[Motion](docs/MOTION_IDENTITY.ar.md)** | Ten local, silent 3D character clips illustrate loading, thinking, audio, linking, editing, captions, focus, arranging, export and completion. They don't appear in your edit. Pause them in the panel or use your system's reduced-motion setting. |
-
-### What can Chat Pro change?
-
-Seven actions have a review step: **create a working copy, create a checkpoint, move the playhead, add a marker, set clip scale, set clip volume and split a clip**. Experimental split uses absolute sequence time on a zero-start copy with one eligible static, unlinked clip. Marker and clip edits need a verified working copy. Scale and volume require one eligible selected clip and set an absolute value. If the target changes, request a new preview.
-
-**Bridge** indexes **464 tools across eight editing stages**. Search with `/tools zoom` or open an entry in Chat Pro to see its requirements. Preparing a request doesn't run it. The [audit](docs/TOOL_AUDIT.ar.md) records 27 verified reads and seven local checks in that review, not 464 successful edits. Check each tool's status and [historical evidence](docs/MONTAGE_TOOL_MAP.ar.md) before relying on it.
-
-[Bridge setup](docs/USER_GUIDE.md#anyheroes-bridge) · [تشغيل الجسر](docs/USER_GUIDE.ar.md#anyheroes-bridge) · [خريطة أدوات المونتاج](docs/MONTAGE_TOOL_MAP.ar.md)
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="media/release-151/explain-super.gif" width="100%" alt="Super editing mode selection and story analysis">
+      <br><strong>Super · Plan the cut</strong><br>Choose from ten editing modes in a compact 2D panel. Review the story analysis before cutting.
+    </td>
+    <td width="50%" valign="top">
+      <img src="media/release-151/explain-chat.gif" width="100%" alt="Chat Pro reading the active sequence and presenting a review card">
+      <br><strong>Chat Pro · Check the sequence</strong><br>Ask about the active Premiere sequence in English or Arabic. Review the target before confirming a change.
+    </td>
+  </tr>
+  <tr>
+    <td valign="top">
+      <img src="media/release-151/explain-bridge.gif" width="100%" alt="Bridge catalog with tool history, requirements and verification status">
+      <br><strong>Bridge · Find the right tool</strong><br>Browse by editing stage. Check inputs, earlier attempts and current evidence before preparing a request.
+    </td>
+    <td valign="top">
+      <img src="media/release-151/explain-captions.gif" width="100%" alt="Add Captions Pro inspector for reviewing and styling subtitles">
+      <br><strong>Add Captions Pro · Style the dialogue</strong><br>Move between five tabs for text review, templates, styling, motion and export.
+    </td>
+  </tr>
+  <tr>
+    <td valign="top">
+      <img src="media/release-151/explain-masters.gif" width="100%" alt="Master 1 dialogue timing and Master 2 story review">
+      <br><strong>Masters · Compare takes</strong><br>Use Master 1 for pauses and dialogue timing. Use Master 2 to compare takes and check which topics survive the cut.
+    </td>
+    <td valign="top">
+      <img src="media/release-151/explain-language.gif" width="100%" alt="Switching the panel between English and right-to-left Arabic">
+      <br><strong>English / العربية · Switch languages</strong><br>Use <strong>EN / ع</strong> to change the panel, Chat Pro and Bridge without translating your transcript.
+    </td>
+  </tr>
+</table>
 
 ## Install
 
-1. Close Premiere Pro. Download the **panel ZIP** from [Releases](https://github.com/margergesplus/anyheroespro/releases/latest), not GitHub's source archive. Extract the ZIP.
-2. Review the installer first. It enables unsigned CEP extensions and replaces the installed panel, so back up any local changes. On **Windows**, run `install.ps1` with PowerShell. On **macOS**, run `bash install.sh` from the extracted folder.
-3. Restart Premiere Pro and choose **Window → Extensions → anyheroespro**. Follow the [setup guide](docs/USER_GUIDE.md) for dependencies and provider settings.
+Use **Premiere Pro 2019 (v13) or later** with **CEP 9+** on Windows or macOS. Back up local panel changes first: the installers replace the installed panel and enable unsigned CEP extensions.
 
-**Local and cloud features.** Local Chat Pro commands don't require a text AI provider. Bridge and media workflows require the relevant local engines and configured paths; see [Chat Pro setup](docs/CHAT_PRO.ar.md). For cloud transcription or optional AI planning, supply your own credentials in **Keys**. Text AI offers GPT-6.3 Astra and four other fal choices or your panel provider. It can send your text, up to three short prior exchanges and numeric timeline statistics. Each of up to three proposed changes needs a separate confirmation. Browse all 24 pages in Tools; a workflow shortcut opens settings rather than editing by itself. Provider charges may apply. Never commit keys or paste them into chat, issues or screenshots.
+1. **Download** [`anyheroespro-v1.5.0.zip`](https://github.com/margergesplus/anyheroespro/releases/latest) under **Assets**. Choose the panel ZIP, not the website or source archive.
+2. **Close Premiere and extract the ZIP.** Review the installer, then run `install.ps1` with PowerShell on Windows or `bash install.sh` from the extracted folder on macOS.
+3. **Restart Premiere** and open **Window → Extensions → anyheroespro**. Follow the [English guide](docs/USER_GUIDE.md) or [دليل التثبيت](docs/USER_GUIDE.ar.md) to configure FFmpeg, companion engines and any providers you use.
 
-<details>
-<summary>Install from source and explore the repository</summary>
+The ZIP does not include provider credentials or companion engines. For a first check, open a test sequence and ask **Chat Pro** to `Summarize sequence` or `لخّص السيكونس`.
 
-```sh
-git clone https://github.com/margergesplus/anyheroespro
-cd anyheroespro
-```
+## What can Chat Pro do?
 
-Run `./scripts/install.ps1` in PowerShell or `bash scripts/install.sh` on macOS, then restart Premiere.
+**Read the timeline.** Chat Pro can read the active sequence directly from Premiere. `Find gaps` checks empty timeline ranges, not pauses in the dialogue. Use **Super Intelligence** to transcribe speech and review the words before editing.
 
-- [Panel](plugin/) · [Source](plugin-src/) · [Installers and build scripts](scripts/)
-- [Website](website/) · [Squarespace integration](docs/SQUARESPACE.md) · [Design system](design-system/MASTER.md)
-- [Static release artwork](media/release-150/social.png) · [Animated release artwork](media/release-150/hero.gif)
+**Preview seven actions.** Create a working copy, create a checkpoint, move the playhead, add a marker, set clip scale, set clip volume or **split a selected clip**. Approve changes on the review card, not by typing “yes”. Marker and clip edits require a verified working copy.
 
-</details>
+> [!IMPORTANT]
+> Split is experimental. It needs a zero-start working sequence and one eligible, unlinked clip on an unlocked track. The time is relative to the sequence, not the clip. A split removes no footage. [Review the conditions](docs/CHAT_PRO.ar.md) before trying it on a copy.
+
+**Explore 464 tools across 24 pages.** Try `/tools zoom` or browse by editing stage in Bridge. The previous list contained 426 entries; 38 were outside it. The [audit](docs/TOOL_AUDIT.ar.md) records **27 verified reads and 7 local checks** within the same catalog. These counts are not successful edits. Preparing a request doesn't run it.
+
+[Editing rules](docs/EDITING_DOCTRINE.md) · [Caption rules](docs/MASTER_CAPTION_RULESET.md) · [خريطة أدوات المونتاج](docs/MONTAGE_TOOL_MAP.ar.md) · [أوامر الشات](docs/CHAT_PRO.ar.md)
+
+## Privacy and safety
+
+- **Local by default in Chat Pro.** Recognized local commands don't need a cloud model. Keep the original sequence and check the result before retrying any uncertain change.
+- **Text AI is opt-in.** Choose a panel provider or a fal.ai model such as GPT-6.3 Astra. Open questions can send your message, editing instructions, up to three recent exchanges and numeric sequence statistics. This text route does not attach media or project filenames. Availability and charges depend on your provider.
+- **Transcription is separate.** A cloud transcription service can receive audio. Confirm permissions before sending client material. Keep credentials in **Keys**, never in chat, screenshots or issue reports.
+- **Motion is optional.** Pause character animation in the panel or use your system's reduced-motion setting. Pausing the character does not stop processing.
 
 ## Support and licensing
 
-[Report a bug](https://github.com/margergesplus/anyheroespro/issues) · [Contributing](CONTRIBUTING.md) · [MIT license](LICENSE) · [Upstream Bridge MIT license](plugin/bridge/LICENSE)
+[Report a bug or request a feature](https://github.com/margergesplus/anyheroespro/issues/new/choose) · [Contribute](CONTRIBUTING.md) · [Report a security concern privately](SECURITY.md)
 
-| | anyheroespro | MarGerges Plus |
-|---|---|---|
-| Email | [anyheroespro@margergesplus.com](mailto:anyheroespro@margergesplus.com) | [margergesplus@gmail.com](mailto:margergesplus@gmail.com) |
+The panel logo opens these **25 official links** for ANYHEROES and MarGerges Plus.
+
+| Channel | ANYHEROES | MarGerges Plus |
+| --- | --- | --- |
 | Web | [margergesplus.com](https://margergesplus.com) | [margergesplus.com](https://margergesplus.com) |
+| Email | [anyheroespro@margergesplus.com](mailto:anyheroespro@margergesplus.com) | [margergesplus@gmail.com](mailto:margergesplus@gmail.com) |
+| GitHub | [anyheroespro](https://github.com/margergesplus/anyheroespro) | [margergesplus](https://github.com/margergesplus) |
 | Facebook | [ANYHEROES](https://www.facebook.com/ANYHEROES) | [margergesplus](https://www.facebook.com/margergesplus) |
 | Instagram | [ANYHEROES](https://www.instagram.com/ANYHEROES) | [margergesplus](https://www.instagram.com/margergesplus) |
 | X | [ANYHEROES](https://x.com/ANYHEROES) | [margergesplus](https://x.com/margergesplus) |
-| LinkedIn | [ANYHEROES](https://www.linkedin.com/in/ANYHEROES) | [personal](https://www.linkedin.com/in/margergesplus) · [company](https://www.linkedin.com/company/margergesplus) |
+| LinkedIn | [ANYHEROES](https://www.linkedin.com/in/ANYHEROES) | [Profile](https://www.linkedin.com/in/margergesplus) · [Company](https://www.linkedin.com/company/margergesplus) |
 | Pinterest | [ANYHEROES](https://www.pinterest.com/ANYHEROES) | [margergesplus](https://www.pinterest.com/margergesplus) |
 | YouTube · TikTok · Threads | — | [YouTube](https://www.youtube.com/@MarGergesPlus) · [TikTok](https://www.tiktok.com/@margergesplus) · [Threads](https://www.threads.net/@margergesplus) |
 | Behance · Dribbble | [Behance](https://www.behance.net/ANYHEROES) · [Dribbble](https://dribbble.com/ANYHEROES) | — |
 | Vimeo · SoundCloud · Tumblr | [Vimeo](https://vimeo.com/ANYHEROES) · [SoundCloud](https://soundcloud.com/ANYHEROES) · [Tumblr](https://anyheroes.tumblr.com) | — |
 
-<div align="center">
-<br>
-<img src="website/assets/img/margergesplus-64.png" width="44" alt="MarGerges Plus">
-<br>
-<sub>MIT © 2026 <b>MarGerges Plus</b> · Adobe and Premiere Pro are trademarks of Adobe Inc.</sub>
-</div>
+[MIT license](LICENSE) © 2026 MarGerges Plus · [Upstream Bridge MIT license](plugin/bridge/LICENSE)
+
+Adobe and Premiere Pro are trademarks of Adobe Inc.

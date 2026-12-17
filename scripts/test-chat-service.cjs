@@ -101,3 +101,14 @@ test('local help remains available while a cancelled read drains; stale work doe
 test('Arabic marker search uses the real bilingual catalog, not the English visual fixture',()=>{
  const {service:s}=setup();for(const term of ['علامة','ماركر','علامات'])assert.ok(s.search(term).some(t=>t.name==='add_marker'&&t.ar.includes('علامة')),term);
 });
+
+test('pending host recovery and abandoned lease are explicit in both languages without leaking details',async()=>{
+ for(const health of [async()=>({healthy:false,recoveryRequired:true}),async()=>({healthy:true,shared:{reason:'abandoned_process_lease',recoveryRequired:true}}),
+  async()=>{throw Object.assign(Error('private'),{code:'HOST_RECOVERY_REQUIRED'});},async()=>{throw Object.assign(Error('private'),{code:'CHAT_RECOVERY'});}]){
+  for(const lang of ['ar','en']){
+   const {service,calls}=setup({health});const result=await service.ask('clear timeline',{lang});
+   assert.equal(result.kind,'error');assert.match(result.text,/Bridge.*Connect/);assert.match(result.text,lang==='ar'?/استرداد/:/recovery/i);
+   assert.doesNotMatch(result.text,/private/);assert.equal(calls.length,0);
+  }
+ }
+});

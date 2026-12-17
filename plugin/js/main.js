@@ -5645,7 +5645,7 @@ function _initSuperAnyheroespro() {
             }
             if (keepAllCheck) keepAllCheck.checked = false;
             if (reviewDeletionsCheck) reviewDeletionsCheck.checked = false;
-            var autoCutSil8 = document.getElementById('superAnyheroesproAutoCutSilences');
+            var autoCutSil8 = document.getElementById('superAnyheroesproAutoCutSilencesCheck');
             if (autoCutSil8) autoCutSil8.checked = true;
             var dgWpl8 = document.getElementById('deepgramWordsPerLine');
             if (dgWpl8 && dgWpl8.querySelector('option[value="5"]')) dgWpl8.value = '5';

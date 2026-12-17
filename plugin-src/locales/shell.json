@@ -7,11 +7,11 @@
 ["إغلاق","إغلاق","Close"],
 ["Bridge · ربط Premiere","Bridge · ربط Premiere","Bridge · Connect Premiere"],
 ["anyheroespro engines","أدوات المونتاج","Editing tools"],
-["Super anyheroespro","سوبر","Super"],
-["Master 1","ماستر 1","Master 1"],
-["Master 2","ماستر 2","Master 2"],
-["Super Intelligence","الذكاء","Intelligence"],
-["Add Captions","الكابشن","Captions"],
+["Super anyheroespro","Super anyheroespro","Super anyheroespro"],
+["Master 1","Master 1","Master 1"],
+["Master 2","Master 2","Master 2"],
+["Super Intelligence","Super Intelligence","Super Intelligence"],
+["Add Captions","Add Captions","Add Captions"],
 ["🟢 جاهز","جاهز","Ready"],
 ["جاهز","جاهز","Ready"],
 ["anyheroespro لا يأتي بأي مفاتيح. أضف مفاتيحك بطريقة من اثنين — وتتفعّل فورًا بدون إعادة تشغيل.","أضف مفاتيحك من ملف أو كنص. تتفعّل فورًا من غير إعادة تشغيل.","Supply your own keys as a file or text. They take effect immediately."],
@@ -36,5 +36,6 @@
 ["تم مسح المفاتيح المحفوظة كتكست (ملفات الفولدر لم تُمس).","تم مسح المفاتيح النصية فقط، دون ملفات المجلد.","Saved text keys cleared. Folder files are unchanged."],
 ["الروابط الرسمية","الروابط الرسمية","Official links"],
 ["الموقع والحسابات","الموقع والحسابات","Website and social accounts"],
-["رجوع","رجوع","Back"]
+["رجوع","رجوع","Back"],
+["غير متاح في هذا الإصدار · Not available in this version","غير متاح في هذا الإصدار","Not available in this version"]
 ]

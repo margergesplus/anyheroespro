@@ -7,7 +7,8 @@ const map=require('./montage-map.json');
 const rows=view.decorate(require('./catalog.json').tools.concat(view.extraTools()),require('./verified.json'),map);
 const catalog=new Map(rows.map(t=>[t.name,t]));
 const reads=new Set(('get_timeline_summary get_timeline_gaps list_markers get_offline_media get_selected_clips get_sequence_settings list_sequence_tracks get_playhead_position get_clip_at_playhead inspect_edit_readiness get_version_info get_sequence_count get_total_clip_count get_work_area').split(' '));
-const operations=new Set(['duplicate_sequence','create_sequence_checkpoint','add_marker','set_playhead_position','set_clip_scale','set_clip_volume','split_clip']);
+const clear='clear_timeline';
+const operations=new Set([clear,'duplicate_sequence','create_sequence_checkpoint','add_marker','set_playhead_position','set_clip_scale','set_clip_volume','split_clip']);
 const readIntents=[
  [/^(?:(?:لخص|افحص|اعرض|هات|اقرا|ملخص|summari[sz]e|inspect|show) )?(?:ال)?(?:تايم ?لاين|سيك[و]?انس|سيك[و]?نس|تسلسل|(?:active )?sequence|timeline)(?: الحالي[هة]?| summary)?$/, 'get_timeline_summary'],
  [/^(?:(?:اعرض|هات|افحص|حدد|اكتشف|find|show|list|check) )?(?:ال)?(?:فجوات|فراغات|(?:timeline )?gaps)(?: في التايم لاين)?$/, 'get_timeline_gaps'],
@@ -36,7 +37,10 @@ const errors={
  CHAT_CONFIG:['مسارات المحركات المحلية تحتاج إعداد. راجع إعدادات Chat Pro.','Check local engine configuration for Chat Pro.'],
  CHAT_DENIED:['الأداة غير متاحة للتنفيذ من الشات.','This action is not enabled in chat.'],
  HOST_UNVERIFIED:['النتيجة مش مؤكدة؛ افحص التايم لاين قبل أي محاولة جديدة.','Outcome uncertain. Inspect the timeline before any retry.'],
- CHAT_RECOVERY:['نتيجة عملية سابقة غير مؤكدة. راجع الاسترداد في Bridge والتايملاين في Premiere قبل أي تعديل.','A prior operation has an uncertain outcome. Check recovery in Bridge and inspect the Premiere timeline before editing.'],
+ TRACK_LOCKED:['فيه تراك مقفول أو حالة القفل مش واضحة. مش هافرّغ النسخة جزئيًا. راجع التراكات الأول.','A track is locked or its lock state is unknown. Review the tracks before clearing the copy.'],
+ TIMELINE_EMPTY:['التايم لاين مفيهوش كليبات صوت أو فيديو.','There are no video or audio clips to clear.'],
+ CLEAR_LIMIT:['الحد الأقصى ١٠٠٠ كليب عشان نقدر نتحقق من كل كليب.','A complete review is limited to 1,000 clips.'],
+ CHAT_RECOVERY:['فيه استرداد معلّق في Premiere مانع التعديلات. افتح Bridge → Connect وراجع الاسترداد وحالة التايم لاين قبل أي تعديل.','Pending recovery in Premiere blocks edits. Open Bridge → Connect to review recovery and inspect the timeline.'],
  CHAT_REFUSED:['المحرك رفض الطلب. افحص اتصال Bridge والهدف الحالي.','Request refused. Check Bridge and the current target.'],
  CHAT_TIMEOUT:['انتهت مهلة المحرك. افحص الحالة قبل إعادة الطلب.','Timed out. Inspect the current state before retrying.'],
  AI_OFF:['اختار Vertex AI أو fal.ai واضبط مفتاحه من الإعدادات. الأوامر المحلية متاحة.','Select and configure Vertex AI or fal.ai. Local commands remain available.'],
@@ -50,6 +54,7 @@ function time(v){
  return v.split(':').reduce((sum,x)=>sum*60+Number(x),0);
 }
 function edit(q){
+ if(director.clearIntent.test(q))return [clear,{}];
  const split=q.match(/^(?:اقسم|قسم|افصل|اقطع|split|cut)(?: (?:الكليب|المقطع|the clip|clip|the selected clip))?(?: المحدد)? (?:عند|at) (?:الثاني[هة] )?([0-9:.]+)(?: ?(?:s|ث|ثاني[هة]))?$/);
  if(split&&Number.isFinite(time(split[1])))return ['split_clip',{time_seconds:time(split[1])}];
  if(/^(?:(?:اعمل|انشئ|جهز|خد) نسخ[هة](?: عمل| من السيكوانس)?|انسخ السيكوانس|create working copy|duplicate sequence|duplicate_sequence)$/.test(q))return ['duplicate_sequence',{}];
@@ -64,7 +69,8 @@ function edit(q){
  return null;
 }
 const pickLang=(lang,ar,en)=>lang==='en'?en:ar;
-function problem(code,lang){const msg=errors[code]||(code==='CHAT_UNVERIFIED'?errors.HOST_UNVERIFIED:['تعذر إكمال الطلب. افحص اتصال Premiere من Bridge.','Request unavailable. Check Premiere in Bridge.']);return {kind:'error',text:msg[lang==='en'?1:0]};}
+const isRecovery=code=>['CHAT_RECOVERY','HOST_RECOVERY_REQUIRED','abandoned_process_lease'].includes(code);
+function problem(code,lang){const msg=errors[isRecovery(code)?'CHAT_RECOVERY':code]||(code==='CHAT_UNVERIFIED'?errors.HOST_UNVERIFIED:['تعذر إكمال الطلب. افحص اتصال Premiere من Bridge.','Request unavailable. Check Premiere in Bridge.']);return {kind:'error',text:msg[lang==='en'?1:0]};}
 function info(text,extra){return Object.assign({kind:'info',text},extra);}
 function list(query,page=0){
  const q=String(query||'').trim().slice(0,128).toLowerCase();
@@ -88,8 +94,22 @@ function explain(t,l){
  const parts=[t.name+' · '+(state||['—','—'])[ar?0:1],r.reason,ar?t.roleAr:t.description,t.track,view.contractText(r),r.gate==='blocked'?'':r.before,r.check];
  return info(parts.filter(Boolean).join('\n'));
 }
+function related(q,base={},suggestions=[]){
+ const refs=/احذف|امسح|شيل|كليب|مقطع|افكت|زوم|صوت|\b(?:delete|remove|cut|clip|effect|audio|volume|zoom)\b/i.test(q)?
+  ['get_selected_clips','get_timeline_summary','inspect_edit_readiness']:
+  /تصدير|صدر|رندر|export|render/.test(q)?['inspect_edit_readiness','get_offline_media','get_timeline_gaps']:
+  ['get_timeline_summary','inspect_edit_readiness','get_selected_clips'];
+ const usable=n=>reads.has(n)&&catalog.get(n)?.run.gate==='review';
+ const tools=[...new Set([...(base.tools||[]),...suggestions,...refs].filter(usable))].slice(0,base.tab?2:3);
+ return {...base,tools};
+}
+const requestedChange=q=>/^(?:please |عايز |لو سمحت )?(?:احذف|امسح|فضي|شيل|حط|ضيف|اضف|طبق|اعمل|قص|صدر|قسم|غير|ظبط|clear\b|remove\b|delete\b|apply\b|edit\b|make\b|export\b|render\b|add\b|set\b|cut\b|trim\b|split\b)/i.test(q)&&!/[?؟]/.test(q);
 function createService(deps){
  const {actions,policy}=deps;
+ function failed(code,l){
+  if(isRecovery(code)&&deps.onRecovery)deps.onRecovery('HOST_RECOVERY_REQUIRED');
+  return problem(code,l);
+ }
  let pending=null,active=null,history=[],historyKey='';
  function resetConversation(){history=[];historyKey='';}
  function remember(user,reply){
@@ -107,7 +127,7 @@ function createService(deps){
    if(!result||!result.text)return problem('HOST_UNVERIFIED',l);
    if(result.spec)pending={id:result.spec.id,lang:l,sequenceId:result.context&&result.context.id,remaining:ticket.remaining||[]};
    return result;
-  }catch(err){return problem(ticket.cancelled?'CANCELLED':media?'MEDIA_ERROR':err.code,l);}
+  }catch(err){return failed(ticket.cancelled?'CANCELLED':media?'MEDIA_ERROR':err.code,l);}
   finally{active=null;}
  }
  function permission(key){
@@ -120,6 +140,8 @@ function createService(deps){
   const current=active;
   if(deps.health){
    const h=await deps.health();
+   if([h,h&&h.shared,h&&h.recovery].some(v=>v&&(v.recoveryRequired===true||v.reason==='abandoned_process_lease'||v.code==='HOST_RECOVERY_REQUIRED')))
+    throw Object.assign(new Error('CHAT_RECOVERY'),{code:'CHAT_RECOVERY'});
    if(!h||h.healthy!==true||h.busyOperations>0||h.pendingCommands>0)throw Object.assign(new Error('HOST_BLOCKED'),{code:'HOST_BLOCKED'});
   }
   if(current&&current.cancelled)throw Object.assign(new Error('CANCELLED'),{code:'CANCELLED'});
@@ -143,7 +165,8 @@ function createService(deps){
   return null;
  }
  async function propose(n,args,l){
-  const t=catalog.get(n);if(!operations.has(n)||!t||t.run.gate!=='review'||t.engine!=='core')return problem('CHAT_DENIED',l);
+  // clear_timeline is a local composition, not a catalog or free-form host route.
+  const t=catalog.get(n===clear?'remove_from_timeline':n);if(!operations.has(n)||!t||t.authority!=='edit'||t.run.gate!=='review'||t.engine!=='core')return problem('CHAT_DENIED',l);
   if(!permission('fullEditingAccess'))return problem('EDIT_OFF',l);
   await checkHost();
   if(!permission('fullEditingAccess'))return problem('EDIT_OFF',l);
@@ -151,6 +174,19 @@ function createService(deps){
   if(!spec||!spec.id||spec.tool!==n)return problem('HOST_UNVERIFIED',l);
   const mismatch=await checkTarget(context&&context.id,l);if(mismatch)return mismatch;
   return {kind:'plan',context,spec,text:pickLang(l,'راجع الهدف والتغيير قبل التأكيد. لسه مفيش أي تعديل.','Review the target and change. Nothing has been applied yet.')};
+ }
+ async function startPlan(tool,args,l,ticket){
+  try{return await propose(tool,args,l);}
+  catch(err){
+   if(tool!==clear||err.code!=='WORKING_COPY_REQUIRED'||ticket.cancelled)throw err;
+   const copy=await propose('duplicate_sequence',{},l);
+   if(copy.spec){
+    ticket.remaining=[{tool:clear,args:{}}];
+    copy.text=pickLang(l,'١. أنشئ نسخة عمل وافتحها. ٢. احذف كل كليبات الفيديو والصوت من النسخة فقط. كل خطوة بتأكيد منفصل؛ الأصل وملفات المصدر مش هيتغيّروا.',
+     '1. Create and open a working copy. 2. Clear all video and audio clips from the copy only. Each step needs separate confirmation. The original and source files stay intact.');
+   }
+   return copy;
+  }
  }
  async function named(name,l){
   const t=catalog.get(name);if(!t)return problem('CHAT_DENIED',l);
@@ -190,9 +226,11 @@ function createService(deps){
    if(catalog.has(q))return named(q,l);
    const hit=readIntents.find(([pattern])=>pattern.test(q.replace(/[?؟]$/,'')));
    if(hit){progress('باقرأ السيكوانس…','Reading sequence…');return read(hit[1],l);}
-   const action=edit(q);if(action){progress('باثبّت الهدف وأراجع المدخلات…','Checking targets…');return propose(action[0],action[1],l);}
+   const action=edit(q);if(action){progress('باثبّت الهدف وأراجع المدخلات…','Checking targets…');return startPlan(action[0],action[1],l,ticket);}
    if(deps.timelineQuestion&&deps.timelineQuestion(q))return read('get_timeline_summary',l);
-   const mode=director.workflow(q,l);
+   const mode=director.workflow(q,l),change=requestedChange(q);
+   const fallback=()=>related(q,info(change?say('مش متاح تنفيذ الطلب ده مباشرة. مفيش تعديل اتعمل. اختار فحص مناسب:','This edit is not available directly. No changes made. Try one of these checks:'):
+    say('محتاج تفاصيل أكتر. اختار فحص أو اكتب /help.','Please add a detail, choose a check or type /help.')));
    const suggestion=policy.recipe(text,l)||(mode?{kind:'plan',text:say('اختر إعدادات المونتاج وراجع الخطة قبل القص.','Choose the editing settings and review the cut first.'),tools:[]}:null);
    if(mode&&suggestion)Object.assign(suggestion,mode);
    if(opts.ai===true){
@@ -213,36 +251,38 @@ function createService(deps){
     if(!permission('allowPaidExternalCredits'))return problem('CREDITS_OFF',l);
     let answer;try{answer=await deps.ai(rules,text,{model,history:history.map(x=>({...x}))});}catch(err){
      const failed=problem(err.code==='AI_OFF'?'AI_OFF':'AI_ERROR',l);
-     if(mode&&suggestion&&!ticket.cancelled&&historyKey===key)return {...suggestion,text:failed.text+'\n'+say('المسار المحلي متاح: ','Local option: ')+suggestion.text};
+     if(mode&&suggestion&&!ticket.cancelled&&historyKey===key)return related(q,{...suggestion,text:failed.text+'\n'+say('المسار المحلي متاح: ','Local option: ')+suggestion.text});
      return failed;
     }
     if(ticket.cancelled||historyKey!==key||typeof answer!=='string'||!answer.trim())return problem('AI_ERROR',l);
     const proposal=director.decode(answer,q,reads,operations);
-    if(proposal.invalid)return info(say('الخطة مش مطابقة للأوامر المسموحة. حدّد عملية واحدة والوقت أو القيمة المطلوبة. لم يتغيّر شيء.','The plan could not be verified. Specify one operation and its time or value. No changes made.'));
+    if(proposal.invalid)return fallback();
     const steps=proposal.steps;
     if(steps.length){
      const next=steps[0];
      if(deps.readContext){const mismatch=await checkTarget(context&&context.id,l);if(mismatch)return mismatch;}
      if(reads.has(next.tool))return read(next.tool,l);
      progress('براجع هوية السيكوانس ونطاق التعديل…','Checking sequence and targets…');
-     const result=await propose(next.tool,next.args,l);
+     const result=await startPlan(next.tool,next.args,l,ticket);
      if(result.spec){
       if(context&&result.context.id!==context.id){actions.cancel();return problem('STALE_PROPOSAL',l);}
-      ticket.remaining=steps.slice(1);
+      if(!ticket.remaining)ticket.remaining=steps.slice(1);
       if(ticket.remaining.length)result.text+='\n'+say('الخطوات بالترتيب، كل خطوة بتأكيد منفصل: ','Each step requires review: ')+steps.map(x=>x.tool).join(' → ');
      }
      return result;
     }
-    const meaningful=proposal.reply&&norm(proposal.reply)!==q&&!director.isPrivate(proposal.reply);
-    if(!meaningful)return suggestion||{kind:'plan',text:say('محتاج تفاصيل أكتر. مثال: اقسم الكليب المحدد عند 00:12.','Please specify the action, e.g. split the selected clip at 00:12.')};
-    const tools=Array.from(new Set((suggestion?suggestion.tools:[]).concat((proposal.suggestions||[]).filter(n=>catalog.has(n)&&catalog.get(n).run.gate==='review'&&!operations.has(n))))).slice(0,5);
-    remember(text,proposal.reply);
+    const reply=String(proposal.reply||'').replace(/^(?:اقتراح فقط[،,]? بدون تنفيذ|advice only\.? no action taken)\s*:\s*/i,'').trim().slice(0,6000);
+    const meaningful=reply&&norm(reply)!==q&&!director.isPrivate(proposal.reply);
+    if(!meaningful)return suggestion?related(q,suggestion):{...fallback(),kind:'plan'};
     const target=director.workflow(q,l,proposal.mode);
-    return Object.assign({kind:'plan',text:say('اقتراح فقط، بدون تنفيذ:\n','Advice only. No action taken:\n')+proposal.reply.slice(0,6000),tools,tab:suggestion&&suggestion.tab},target||{});
+    remember(text,reply);
+    if(!change&&!target&&!suggestion)return info(reply);
+    const out={kind:'plan',text:reply+(change?say('\nمفيش تعديل اتعمل.','\nNo changes made.') : ''),
+      tools:suggestion&&suggestion.tools,tab:suggestion&&suggestion.tab,...target};
+    return related(q,out,proposal.suggestions);
    }
-   if(suggestion)return suggestion;
-   const hits=search(text).slice(0,5).map(t=>t.name);
-   return info(say('مفيش أمر محلي مطابق. جرّب /help أو اختار أداة، وللسؤال المفتوح فعّل المساعد النصي.','No matching command. Try /help, select a tool, or enable AI for open questions.'),{tools:hits});
+   if(suggestion)return related(q,suggestion);
+   return fallback();
   });
  }
  async function confirm(id){
@@ -266,7 +306,7 @@ function createService(deps){
     if(result.context.id!==completed.context.id)return stop(problem('STALE_PROPOSAL',l).text);
     ticket.remaining=entry.remaining.slice(1);
     return {...result,text:completed.text+'\n'+result.text};
-   }catch(err){return stop(problem(err.code,l).text);}
+   }catch(err){return stop(failed(err.code,l).text);}
   },true);
  }
  function media(action,input,l){return job(l,async ticket=>{

@@ -76,6 +76,9 @@ test('both public channel lists remain visible and complete without JavaScript',
     const group = footer.match(new RegExp(`<nav[^>]*data-brand-links="${brand}"[^>]*>([\\s\\S]*?)</nav>`));
     assert.ok(group, brand);
     assert.deepEqual([...group[1].matchAll(/href="([^"]+)"/g)].map(m => m[1]).sort(), official(brand));
+    for (const [,attributes,platform] of group[1].matchAll(/<a\b([^>]*)>([^<]+)<\/a>/g)) {
+      assert.ok(attributes.includes(`aria-label="${platform} — ${brand}"`), `${platform} — ${brand}`);
+    }
   }
 });
 
@@ -95,6 +98,22 @@ test('shared channel records cover all 19 project profiles, official emails, sit
   }
 });
 
+const chapters = ['super','chat','bridge','captions','masters','language'];
+const chapterPath = (key,ext) => `assets/img/explain-${key}.${ext}`;
+
+test('six explainer chapters expose CDN-rewritable images, with only the first still in HTML', () => {
+  assert.deepEqual(attrs('data-explain'), chapters);
+  assert.deepEqual(attrs('data-motion-src'), chapters.map(key => chapterPath(key,'webp')));
+  assert.deepEqual(attrs('data-poster-src'), chapters.map(key => chapterPath(key,'png')));
+  assert.deepEqual(attrs('src').filter(src => src.includes('explain-')), [chapterPath('super','png')]);
+  const image = html.match(/<img [^>]*id="explainImage"[^>]*>/)[0];
+  assert.match(image,/loading="lazy"/);
+  for (const button of html.matchAll(/<button [^>]*data-explain="([^"]+)"[^>]*>/g)) {
+    assert.ok(button[0].includes(`aria-pressed="${button[1] === 'super'}"`));
+    assert.match(button[0], /aria-controls="explainStage"/);
+  }
+});
+
 // Exercise the actual runtime with an offline media/DOM boundary. No browser or host calls.
 async function loadSite({ reduce = false, release = null, saveData = false, oldEmbed = false } = {}) {
   class Element extends EventTarget {
@@ -105,18 +124,23 @@ async function loadSite({ reduce = false, release = null, saveData = false, oldE
     querySelector(selector) { return nodes[selector] || null; }
     querySelectorAll(selector) {
       if (selector === '[data-scene]') return scenes;
+      if (selector === '[data-explain]') return explain;
       if (selector === '[data-brand-links]') return channels;
-      if (selector === '[data-i18n]') return [nodes['#sceneCopy'],nodes['#downloadLabel'],nodes['#releaseStatus']];
+      if (selector === '[data-i18n]') return [nodes['#sceneCopy'],nodes['#downloadLabel'],nodes['#releaseStatus'],nodes['#explainCaption'],nodes['#explainToggle'],nodes['#explainError']].filter(el => el.dataset.i18n);
       if (selector === '[data-label]') return nodes['#toggleMotion'].dataset.label ? [nodes['#toggleMotion']] : [];
       return [];
     }
+    focus() { document.activeElement = this; }
     replaceChildren(...children) { this.children = children; }
     click() { this.dispatchEvent(new Event('click')); }
   }
   const nodes = Object.fromEntries(['#showcase','video','#toggleMotion','use','.track span','#time','#motionError','#sceneIndex','#sceneCopy','#langBtn','#langBtn span','#statVersion','#downloadBtn','#downloadLabel','#releaseStatus'].map(key => [key, new Element()]));
+  for (const id of ['explainer','explainCaption','explainImage','explainToggle','explainIndex','explainError']) nodes['#'+id] = new Element();
+  const explain = attrs('data-explain').map((key,i) => Object.assign(new Element(), { dataset:{ explain:key, motionSrc:attrs('data-motion-src')[i], posterSrc:attrs('data-poster-src')[i] } }));
+  const media = Object.assign(new EventTarget(), {matches:reduce});
   nodes['#statVersion'].textContent = 'v1.5.0';
   nodes['#downloadBtn'].href = html.match(/id="downloadBtn" href="([^"]+)"/)[1];
-  for (const id of ['sceneCopy','downloadLabel','releaseStatus']) {
+  for (const id of ['sceneCopy','downloadLabel','releaseStatus','explainCaption','explainToggle']) {
     const match = html.match(new RegExp(`id="${id}"[^>]*data-i18n="([^"]+)">([^<]+)`));
     if (match) { nodes['#'+id].dataset.i18n = match[1]; nodes['#'+id].textContent = match[2]; }
   }
@@ -133,21 +157,22 @@ async function loadSite({ reduce = false, release = null, saveData = false, oldE
     const next = Object.assign(new Element(), { localName:'div', attributes:[] });
     const asset = Object.assign(new Element(), { localName:'button', attributes:[{ name:'data-src', value:attrs('data-src').at(-1) }] });
     next.querySelector = selector => ['#showcase','#contactForm'].includes(selector) ? new Element() : null;
-    next.querySelectorAll = selector => selector === '*' ? [asset] : scenes;
+    const chapter = Object.assign(new Element(), {localName:'button', attributes:[{name:'data-motion-src',value:chapterPath('chat','webp')},{name:'data-poster-src',value:chapterPath('chat','png')}]});
+    next.querySelectorAll = selector => selector === '*' ? [asset,chapter] : selector === '[data-explain]' ? explain : scenes;
     nodes['.ahp-site'] = new Element();
     root.querySelectorAll = selector => selector === '[data-scene]' ? scenes.slice(0,6) : Element.prototype.querySelectorAll.call(root,selector);
-    root.replaceChildren = site => { if (site === next) root.lastAsset = asset.getAttribute('data-src'); };
+    root.replaceChildren = site => { if (site === next) { root.lastAsset = asset.getAttribute('data-src'); root.chapter = chapter.attrs; } };
     document.currentScript = { src:base + 'assets/js/site.js' };
     document.getElementById = id => id === 'ahp-root' ? root : null;
     document.createElement = tag => tag === 'template' ? { content:{ querySelector:() => next } } : new Element();
   }
-  const context = vm.createContext({ AbortController, setTimeout, clearTimeout, window:{ matchMedia:() => ({ matches:reduce }) }, navigator:{ language:'en', connection:{ saveData } }, document,
+  const context = vm.createContext({ AbortController, setTimeout, clearTimeout, window:{ matchMedia:() => media }, navigator:{ language:'en', connection:{ saveData } }, document,
     fetch:async url => ({ ok:!url.endsWith('/latest') || !!release, text:async () => html, json:() => url.endsWith('/latest') ? release : {} }) });
   if (attrs('src').includes('assets/js/brand-links.js')) vm.runInContext(read('assets/js/brand-links.js'), context);
   vm.runInContext(read('assets/js/i18n.js'), context);
   await vm.runInContext(read('assets/js/site.js'), context);
   await new Promise(resolve => setImmediate(resolve));
-  return { nodes, root, scenes, document, video, channels };
+  return { nodes, root, scenes, document, video, channels, explain, media };
 }
 
 test('both footer groups restore missing slots with descriptive working links even after a locale switch', async () => {
@@ -156,7 +181,64 @@ test('both footer groups restore missing slots with descriptive working links ev
   for (const group of channels) {
     const brand = group.dataset.brandLinks;
     assert.deepEqual(group.children.map(a => a.href).sort(), official(brand));
-    assert.ok(group.children.every(a => a.textContent && a.getAttribute('aria-label')?.includes(brand)));
+    assert.ok(group.children.every(a => a.textContent && a.getAttribute('aria-label') === `${a.textContent} — ${brand}`));
+  }
+});
+
+test('chapter selection keeps imagery, index, translated caption and pressed state together', async () => {
+  const {nodes,explain} = await loadSite();
+  assert.equal(explain.length,6);
+  const captions = new Set();
+  for (const [i,button] of explain.entries()) {
+    button.click();
+    assert.equal(nodes['#explainImage'].src,chapterPath(chapters[i],'webp'));
+    assert.equal(nodes['#explainIndex'].textContent,`0${i+1} / 06`);
+    assert.deepEqual(explain.filter(el => el.getAttribute('aria-pressed') === 'true'), [button]);
+    captions.add(nodes['#explainCaption'].textContent);
+    nodes['#langBtn'].click();
+    assert.match(nodes['#explainCaption'].textContent,/\p{Script=Arabic}/u);
+    nodes['#langBtn'].click();
+    assert.match(nodes['#explainCaption'].textContent,/[a-z] /);
+  }
+  assert.equal(captions.size,6);
+});
+
+test('keyboard moves focus with mirrored arrows and supports Home and End', async () => {
+  const {nodes,explain,document} = await loadSite();
+  assert.equal(explain.length,6);
+  const press = (from,key,to) => {
+    explain[from].dispatchEvent(Object.assign(new Event('keydown',{cancelable:true}),{key}));
+    assert.equal(document.activeElement,explain[to]);
+    assert.equal(explain[to].getAttribute('aria-pressed'),'true');
+  };
+  press(0,'ArrowRight',1);
+  press(1,'End',5);
+  press(5,'Home',0);
+  nodes['#langBtn'].click();
+  press(0,'ArrowRight',5);
+  press(5,'ArrowLeft',0);
+});
+
+test('explainer respects reduced motion and data saver; toggling and media failure restore the right poster', async () => {
+  for (const options of [{reduce:true},{saveData:true}]) {
+    const {nodes,explain,media} = await loadSite(options);
+    const img = nodes['#explainImage'], toggle = nodes['#explainToggle'];
+    assert.equal(img.src,chapterPath('super','png'));
+    explain[1].click();
+    assert.equal(img.src,chapterPath('chat','png'));
+    toggle.click();
+    assert.equal(img.src,chapterPath('chat','webp'));
+    media.dispatchEvent(Object.assign(new Event('change'),{matches:true}));
+    assert.equal(img.src,chapterPath('chat','png'));
+    toggle.click();
+    img.dispatchEvent(new Event('error'));
+    assert.equal(img.src,chapterPath('chat','png'));
+    img.dispatchEvent(new Event('error'));
+    assert.equal(img.hidden,true);
+    assert.equal(nodes['#explainError'].hidden,false);
+    explain[2].click();
+    assert.equal(img.hidden,false);
+    assert.equal(nodes['#explainError'].hidden,true);
   }
 });
 
@@ -187,7 +269,10 @@ test('reduced motion avoids autoplay; playback, captions and localized controls 
 
 test('an older six-scene Squarespace shell upgrades its relative media using the trusted CDN', async () => {
   const { root } = await loadSite({oldEmbed:true});
-  assert.equal(root.lastAsset, 'https://cdn.jsdelivr.net/gh/margergesplus/anyheroespro@main/website/assets/img/anyheroespro-motion.done.webm');
+  const base = 'https://cdn.jsdelivr.net/gh/margergesplus/anyheroespro@main/website/assets/img/';
+  assert.equal(root.lastAsset, base+'anyheroespro-motion.done.webm');
+  assert.equal(root.chapter['data-motion-src'], base+'explain-chat.webp');
+  assert.equal(root.chapter['data-poster-src'], base+'explain-chat.png');
 });
 
 test('all reactions select one scene, update the index and keep bilingual descriptions', async () => {

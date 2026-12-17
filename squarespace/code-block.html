@@ -80,6 +80,31 @@
       </figure>
     </div>
   </section>
+  <section class="band" id="explainer" aria-labelledby="explainHeading">
+    <div class="container section tour">
+      <div class="kicker" data-i18n="tour">Panel tour</div>
+      <h2 id="explainHeading" data-i18n="tourTitle">See it in motion</h2>
+      <div class="tour-steps js-only" role="group" aria-label="Choose a walkthrough" data-label="tourSelect">
+        <button data-explain="super" data-motion-src="https://cdn.jsdelivr.net/gh/margergesplus/anyheroespro@main/website/assets/img/explain-super.webp" data-poster-src="https://cdn.jsdelivr.net/gh/margergesplus/anyheroespro@main/website/assets/img/explain-super.png" aria-controls="explainStage" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#i-cut"/></svg>Super</button>
+        <button data-explain="chat" data-motion-src="https://cdn.jsdelivr.net/gh/margergesplus/anyheroespro@main/website/assets/img/explain-chat.webp" data-poster-src="https://cdn.jsdelivr.net/gh/margergesplus/anyheroespro@main/website/assets/img/explain-chat.png" aria-controls="explainStage" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-chat"/></svg>Chat Pro</button>
+        <button data-explain="bridge" data-motion-src="https://cdn.jsdelivr.net/gh/margergesplus/anyheroespro@main/website/assets/img/explain-bridge.webp" data-poster-src="https://cdn.jsdelivr.net/gh/margergesplus/anyheroespro@main/website/assets/img/explain-bridge.png" aria-controls="explainStage" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-link"/></svg>Bridge</button>
+        <button data-explain="captions" data-motion-src="https://cdn.jsdelivr.net/gh/margergesplus/anyheroespro@main/website/assets/img/explain-captions.webp" data-poster-src="https://cdn.jsdelivr.net/gh/margergesplus/anyheroespro@main/website/assets/img/explain-captions.png" aria-controls="explainStage" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-caption"/></svg><span data-i18n="captions">Captions</span></button>
+        <button data-explain="masters" data-motion-src="https://cdn.jsdelivr.net/gh/margergesplus/anyheroespro@main/website/assets/img/explain-masters.webp" data-poster-src="https://cdn.jsdelivr.net/gh/margergesplus/anyheroespro@main/website/assets/img/explain-masters.png" aria-controls="explainStage" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-arrange"/></svg><span data-i18n="tourMasters">Masters</span></button>
+        <button data-explain="language" data-motion-src="https://cdn.jsdelivr.net/gh/margergesplus/anyheroespro@main/website/assets/img/explain-language.webp" data-poster-src="https://cdn.jsdelivr.net/gh/margergesplus/anyheroespro@main/website/assets/img/explain-language.png" aria-controls="explainStage" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-globe"/></svg><span data-i18n="tourLanguage">Language</span></button>
+      </div>
+      <figure id="explainStage">
+        <div class="monitor tour-screen">
+          <img id="explainImage" loading="lazy" width="960" height="540" src="https://cdn.jsdelivr.net/gh/margergesplus/anyheroespro@main/website/assets/img/explain-super.png" alt="" aria-describedby="explainCaption">
+          <span id="explainError" role="status" hidden></span>
+        </div>
+        <figcaption>
+          <span dir="ltr" id="explainIndex" aria-hidden="true">01 / 06</span>
+          <span id="explainCaption" aria-live="polite" aria-atomic="true" data-i18n="tour.super">Choose a Super mode for your footage, then follow the edit through one progress view.</span>
+          <button class="js-only" id="explainToggle" aria-controls="explainImage" data-i18n="tour.animate">Play animation</button>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
   <section id="engines" class="container section">
     <div class="kicker" data-i18n="workflow">01 / Workflow</div>
     <h2 data-i18n="core">Five tabs, one timeline.</h2>
@@ -223,7 +248,7 @@ bash scripts/install.sh</pre><button class="js-only" data-copy="os-mac-code" dat
     <div><a class="brand" href="#top" dir="ltr"><img src="https://cdn.jsdelivr.net/gh/margergesplus/anyheroespro@main/website/assets/img/anyheroes-64.webp" width="38" height="38" alt=""><span>anyheroes<b>pro</b></span></a>
       <a class="maker" href="https://margergesplus.com" dir="ltr"><img src="https://cdn.jsdelivr.net/gh/margergesplus/anyheroespro@main/website/assets/img/margergesplus-64.webp" width="32" height="32" alt="" loading="lazy">MarGerges Plus</a><a href="mailto:margergesplus@gmail.com">margergesplus@gmail.com</a>
     </div>
-    <div><h3 data-i18n="product">Product</h3><a href="#engines" data-i18n="tools">Tools</a><a href="#rules" data-i18n="readRules">Read the editing rules</a><a href="#captions" data-i18n="captions">Captions</a><a href="#install" data-i18n="install">Install</a><a href="#faq" data-i18n="faqLink">FAQ</a></div>
+    <div><h3 data-i18n="product">Product</h3><a href="#explainer" data-i18n="tour">Panel tour</a><a href="#engines" data-i18n="tools">Tools</a><a href="#rules" data-i18n="readRules">Read the editing rules</a><a href="#captions" data-i18n="captions">Captions</a><a href="#install" data-i18n="install">Install</a><a href="#faq" data-i18n="faqLink">FAQ</a></div>
     <div><h3>GitHub</h3><a href="https://github.com/margergesplus/anyheroespro" data-i18n="repo">Repository</a><a href="https://github.com/margergesplus/anyheroespro/releases" data-i18n="releases">Releases</a><a href="https://github.com/margergesplus/anyheroespro/blob/main/CONTRIBUTING.md" data-i18n="contribute">Contributing</a><a href="https://github.com/margergesplus/anyheroespro/blob/main/LICENSE">MIT</a></div>
   </div>
   <div class="social">
@@ -231,15 +256,36 @@ bash scripts/install.sh</pre><button class="js-only" data-copy="os-mac-code" dat
     <div class="channel-row">
       <h3 id="anyheroesChannels" dir="ltr"><img src="https://cdn.jsdelivr.net/gh/margergesplus/anyheroespro@main/website/assets/img/anyheroes-64.webp" width="32" height="32" alt="" loading="lazy">ANYHEROES</h3>
       <nav data-brand-links="ANYHEROES" aria-labelledby="anyheroesChannels" dir="ltr">
-        <a href="https://www.facebook.com/ANYHEROES">Facebook</a><a href="https://www.instagram.com/ANYHEROES">Instagram</a><a href="https://x.com/ANYHEROES">X</a><a href="https://www.linkedin.com/in/ANYHEROES">LinkedIn</a><a href="https://www.pinterest.com/ANYHEROES">Pinterest</a><a href="https://www.behance.net/ANYHEROES">Behance</a><a href="https://dribbble.com/ANYHEROES">Dribbble</a><a href="https://vimeo.com/ANYHEROES">Vimeo</a><a href="https://soundcloud.com/ANYHEROES">SoundCloud</a><a href="https://anyheroes.tumblr.com">Tumblr</a>
-        <a href="https://margergesplus.com">Website</a><a href="mailto:anyheroespro@margergesplus.com">Email</a><a href="https://github.com/margergesplus/anyheroespro">GitHub</a>
+        <a aria-label="Facebook — ANYHEROES" href="https://www.facebook.com/ANYHEROES">Facebook</a>
+        <a aria-label="Instagram — ANYHEROES" href="https://www.instagram.com/ANYHEROES">Instagram</a>
+        <a aria-label="X — ANYHEROES" href="https://x.com/ANYHEROES">X</a>
+        <a aria-label="LinkedIn — ANYHEROES" href="https://www.linkedin.com/in/ANYHEROES">LinkedIn</a>
+        <a aria-label="Pinterest — ANYHEROES" href="https://www.pinterest.com/ANYHEROES">Pinterest</a>
+        <a aria-label="Behance — ANYHEROES" href="https://www.behance.net/ANYHEROES">Behance</a>
+        <a aria-label="Dribbble — ANYHEROES" href="https://dribbble.com/ANYHEROES">Dribbble</a>
+        <a aria-label="Vimeo — ANYHEROES" href="https://vimeo.com/ANYHEROES">Vimeo</a>
+        <a aria-label="SoundCloud — ANYHEROES" href="https://soundcloud.com/ANYHEROES">SoundCloud</a>
+        <a aria-label="Tumblr — ANYHEROES" href="https://anyheroes.tumblr.com">Tumblr</a>
+        <a aria-label="Website — ANYHEROES" href="https://margergesplus.com">Website</a>
+        <a aria-label="Email — ANYHEROES" href="mailto:anyheroespro@margergesplus.com">Email</a>
+        <a aria-label="GitHub — ANYHEROES" href="https://github.com/margergesplus/anyheroespro">GitHub</a>
       </nav>
     </div>
     <div class="channel-row">
       <h3 id="margergesChannels" dir="ltr"><img src="https://cdn.jsdelivr.net/gh/margergesplus/anyheroespro@main/website/assets/img/margergesplus-64.webp" width="32" height="32" alt="" loading="lazy">MarGerges Plus</h3>
       <nav data-brand-links="MarGerges Plus" aria-labelledby="margergesChannels" dir="ltr">
-        <a href="https://www.facebook.com/margergesplus">Facebook</a><a href="https://x.com/margergesplus">X</a><a href="https://www.instagram.com/margergesplus">Instagram</a><a href="https://www.threads.net/@margergesplus">Threads</a><a href="https://www.tiktok.com/@margergesplus">TikTok</a><a href="https://www.youtube.com/@MarGergesPlus">YouTube</a><a href="https://www.pinterest.com/margergesplus">Pinterest</a><a href="https://www.linkedin.com/in/margergesplus">LinkedIn</a><a href="https://www.linkedin.com/company/margergesplus">LinkedIn Company</a>
-        <a href="https://margergesplus.com">Website</a><a href="mailto:margergesplus@gmail.com">Email</a><a href="https://github.com/margergesplus">GitHub</a>
+        <a aria-label="Facebook — MarGerges Plus" href="https://www.facebook.com/margergesplus">Facebook</a>
+        <a aria-label="Instagram — MarGerges Plus" href="https://www.instagram.com/margergesplus">Instagram</a>
+        <a aria-label="X — MarGerges Plus" href="https://x.com/margergesplus">X</a>
+        <a aria-label="LinkedIn — MarGerges Plus" href="https://www.linkedin.com/in/margergesplus">LinkedIn</a>
+        <a aria-label="LinkedIn Company — MarGerges Plus" href="https://www.linkedin.com/company/margergesplus">LinkedIn Company</a>
+        <a aria-label="Pinterest — MarGerges Plus" href="https://www.pinterest.com/margergesplus">Pinterest</a>
+        <a aria-label="YouTube — MarGerges Plus" href="https://www.youtube.com/@MarGergesPlus">YouTube</a>
+        <a aria-label="TikTok — MarGerges Plus" href="https://www.tiktok.com/@margergesplus">TikTok</a>
+        <a aria-label="Threads — MarGerges Plus" href="https://www.threads.net/@margergesplus">Threads</a>
+        <a aria-label="Website — MarGerges Plus" href="https://margergesplus.com">Website</a>
+        <a aria-label="Email — MarGerges Plus" href="mailto:margergesplus@gmail.com">Email</a>
+        <a aria-label="GitHub — MarGerges Plus" href="https://github.com/margergesplus">GitHub</a>
       </nav>
     </div>
   </div>

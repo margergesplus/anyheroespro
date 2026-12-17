@@ -40,8 +40,9 @@ html body .ahp-header #ahpChatBtn.ahp-icon-btn:hover, #ahpKeysModal #ahpSaveKeys
 html body .app-tabs.ahp-tabs {padding:7px 10px!important;flex:none;background:var(--ahp-bg)!important;border-bottom:1px solid var(--line)!important}
 .app-tabs.ahp-tabs .tabs-row {gap:5px!important}
 html body .app-tabs.ahp-tabs .ahp-tab {position:relative; display:flex;flex-flow:column;align-items:center;justify-content:center; min-height:52px; padding:5px 1px!important; gap:3px; border-radius:7px!important; border:1px solid #333e54!important; color:var(--ahp-text-muted)!important; background:#152138!important; transform:none!important; box-shadow:none!important; transition:background .18s,border-color .18s; --tab-accent:var(--ice); text-shadow:none!important}
-.app-tabs.ahp-tabs .ahp-tab .ahp-icon {display:none}
-html body .app-tabs.ahp-tabs .ahp-tab::before {content:attr(data-ordinal)!important;display:block;position:static; color:var(--bronze);font:500 10px/1.25 var(--mono);letter-spacing:.09em;background:none;opacity:1;width:auto;height:auto;transform:none}
+.app-tabs.ahp-tabs .ahp-tab .ahp-icon {display:block;width:18px;height:18px;color:var(--ice);stroke:currentColor;fill:none;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round;flex:none}
+html body .app-tabs.ahp-tabs .ahp-tab.active .ahp-icon {color:white}
+html body .app-tabs.ahp-tabs .ahp-tab::before {display:none!important;content:none!important}
 .app-tabs.ahp-tabs .ahp-tab::after {display:none!important}
 html body .app-tabs.ahp-tabs .ahp-tab span {font:700 11px/1.4 var(--body);white-space:normal;overflow-wrap:anywhere;letter-spacing:0}
 html body .app-tabs.ahp-tabs .ahp-tab:hover {background:#1c283e!important;border-color:var(--ice)!important;color:white!important}

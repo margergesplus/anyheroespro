@@ -92,6 +92,87 @@
         label('btn-style-generator-open','توليد عشوائي','Randomize style');
         label('clear-captions-style','إعادة الضبط','Reset style');
 
+        // These editor rows have no matching action in the bundled caption engine.
+        // Leave native word detection, clearing and panel visibility untouched.
+        [
+            'button-captions-graphics-translate-open', 'button-captions-graphics-translate-reset',
+            'button-captions-graphics-translate-last-used', 'edit-transcript-emphasize-words-settings',
+            'emphasis-paint-mode-done', 'emphasis-styles-add',
+            'captions-graphics-editor-emojis-detect-button', 'captions-graphics-emojis-detect-button',
+            'captions-graphics-profanity-bleep-play', 'text-captions-graphics-remove-punctuation-characters-reset'
+        ].forEach(function (id) {
+            var button = get(id);
+            if (!button || !controls.contains(button)) return;
+            button.disabled = true;
+            button.title = 'Not available in this version / غير متاح في هذا الإصدار';
+        });
+
+        // Preview-only controls. Never draw platform guides into exported frames.
+        var zoneButton = get('button-captions-graphics-safe-zone');
+        var zoneMenu = get('captions-safe-zone-modal-overlay');
+        var zones = get('showSafeZones');
+        var options = get('captions-safe-zone-platform-options');
+        var overlays = get('captions-safe-zone-overlays');
+        var expand = get('button-captions-graphics-preview-fill');
+        var monitor = get('captions-graphics-preview');
+        function showMenu(open) {
+            zoneMenu.classList.toggle('hidden', !open);
+            zoneButton.setAttribute('aria-expanded', String(open));
+        }
+        if (zoneButton && zoneMenu && zones && options && overlays) {
+            var platforms = [
+                ['showTiktokSafeZone','tiktok'], ['showIgReelsSafeZone','ig-reels'],
+                ['showIgFeedsSafeZone','ig-feeds'], ['showFbReelsSafeZone','fb-reels'],
+                ['showFbFeedsSafeZone','fb-feeds'], ['showYtShortsSafeZone','yt-shorts']
+            ];
+            function updateZones() {
+                options.classList.toggle('hidden', !zones.checked);
+                overlays.classList.toggle('hidden', !zones.checked);
+                platforms.forEach(function (platform) {
+                    var choice = get(platform[0]), image = get('captions-safe-zone-' + platform[1] + '-zone');
+                    if (choice && image) image.classList.toggle('hidden', !choice.checked);
+                });
+            }
+            zoneButton.setAttribute('aria-controls',zoneMenu.id);
+            zoneButton.setAttribute('aria-expanded','false');
+            zoneButton.addEventListener('click',function () {
+                updateZones();
+                showMenu(zoneMenu.classList.contains('hidden'));
+            });
+            zones.addEventListener('change', updateZones);
+            platforms.forEach(function (platform) {
+                var choice = get(platform[0]);
+                if (choice) choice.addEventListener('change', updateZones);
+            });
+            document.addEventListener('click',function (event) {
+                if (!zoneMenu.classList.contains('hidden') && !zoneMenu.contains(event.target) && !zoneButton.contains(event.target)) showMenu(false);
+            });
+        }
+        if (expand && monitor) {
+            expand.setAttribute('aria-pressed','false');
+            expand.addEventListener('click',function () {
+                var full = expand.getAttribute('aria-pressed') !== 'true';
+                monitor.setAttribute('data-cs-expanded',String(full));
+                expand.setAttribute('aria-pressed',String(full));
+            });
+        }
+        document.addEventListener('keydown',function (event) {
+            if (event.key !== 'Escape' || pane.classList.contains('hidden')) return;
+            if (zoneMenu && zoneButton && !zoneMenu.classList.contains('hidden')) {
+                showMenu(false); zoneButton.focus();
+            } else if (expand && expand.getAttribute('aria-pressed') === 'true') {
+                expand.click(); expand.focus();
+            }
+        });
+        // The engine replaces the preset list after saving. Resolve it on every click.
+        var randomize = get('btn-style-generator-open'), resetStyle = get('clear-captions-style');
+        function choosePreset(random) {
+            var buttons = presets.querySelectorAll('.caption-preset-btn[data-preset]');
+            if (buttons.length) buttons[random ? Math.floor(Math.random() * buttons.length) : 0].click();
+        }
+        if (randomize) randomize.addEventListener('click',function () { choosePreset(true); });
+        if (resetStyle) resetStyle.addEventListener('click',function () { choosePreset(false); });
+
         // This placeholder never draws onto the export canvas or intercepts loaded media.
         if (window.MutationObserver) {
             var empty = make('div','cs-empty');

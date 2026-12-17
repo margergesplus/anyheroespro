@@ -141,9 +141,20 @@ export function integrateMaster(source){
         }$1`);
   }
   if(!body.includes('var analysisClock = _sbTimerInterval;')||!body.includes('clearInterval(analysisClock);'))throw Error('Unexpected Super analysis lifecycle');
-  return source.slice(0,start)+body+source.slice(end);
+  source=source.slice(0,start)+body+source.slice(end);
+  // Mode 8 preset referenced a checkbox id that does not exist.
+  return source.replace("document.getElementById('superAnyheroesproAutoCutSilences')","document.getElementById('superAnyheroesproAutoCutSilencesCheck')");
 }
 export function bridgeLabels(html){
+  // Stale inline handlers from the ported caption pane referenced a test helper that no longer ships.
+  html=html.replaceAll(`test_84_load_captions_data('', true)`,`if(window.initAddCaptionsFromAnyheroespro) window.initAddCaptionsFromAnyheroespro(true)`);
+  const dup='id="captions-result-preview"', first=html.indexOf(dup), second=first<0?-1:html.indexOf(dup,first+dup.length);
+  if(second>0)html=html.slice(0,second)+'id="captions-result-preview-legacy"'+html.slice(second+dup.length);
+  // Undo/Redo are bound once in addCaptions.js; inline duplicates fired twice per click.
+  html=html.replace(/\s*onclick="g_captions_styled\.load(?:Previous|Next)EditedCaptions\(\)"/g,'');
+  // ASS/XML export buttons have no exporter; show them as unavailable instead of silent no-ops.
+  for(const id of ['exportAssBtn','exportXmlBtn','directExportXmlBtn','directExportAssBtn'])
+    html=html.replace(`<button id="${id}" `,`<button id="${id}" disabled aria-disabled="true" title="غير متاح في هذا الإصدار · Not available in this version" `);
   const heroMarker='<!--@ANYHEROES_HERO-->';
   if(html.includes(heroMarker)){
     const hero=read(join(root,'plugin-src/hero.html'),'utf8').trim();

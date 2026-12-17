@@ -10,7 +10,7 @@
   // A previously pasted Squarespace code block still references @main scripts.
   // Upgrade only that shell. Never import a remote script, a head tag or an event handler.
   async function upgradeEmbed() {
-    if (!embedded || ($('.ahp-site') && $$('[data-scene]').length >= 10 && $$('[data-brand-links]').length === 2)) return;
+    if (!embedded || ($('.ahp-site') && $$('[data-scene]').length >= 10 && $$('[data-brand-links]').length === 2 && $$('[data-explain]').length === 6)) return;
     const base = `https://cdn.jsdelivr.net/gh/${REPO}@main/website/`;
     if (document.currentScript?.src !== base + 'assets/js/site.js') return;
     const abort = new AbortController();
@@ -28,7 +28,7 @@
         if (!tags.has(element.localName)) return;
         for (const { name, value } of [...element.attributes]) {
           if (!allowed.test(name)) return;
-          if (name === 'src' || name === 'data-src') {
+          if (['src','data-src','data-motion-src','data-poster-src'].includes(name)) {
             if (!/^assets\/img\/[\w.-]+\.(png|webp|webm)$/.test(value)) return;
             element.setAttribute(name, base + value);
           }
@@ -187,6 +187,56 @@
     select(scenes[0], 0);
   }
   if ($('#showcase')) initPlayer($('#showcase'));
+
+  // A single lazy image keeps all five inactive walkthroughs off the network.
+  function initTour(section) {
+    const buttons = $$('[data-explain]', section);
+    const image = $('#explainImage', section);
+    const toggle = $('#explainToggle', section);
+    const error = $('#explainError', section);
+    if (!buttons.length || !image || !toggle || !error) return;
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+    let animate = !reduced?.matches && !navigator.connection?.saveData;
+    let current = 0;
+    function showMedia() {
+      const { motionSrc, posterSrc } = buttons[current].dataset;
+      error.hidden = true;
+      image.hidden = false;
+      image.src = animate ? motionSrc : posterSrc;
+      localize(toggle, animate ? 'tour.still' : 'tour.animate');
+    }
+    function select(index) {
+      current = index;
+      buttons.forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
+      $('#explainIndex', section).textContent = `${String(index + 1).padStart(2, '0')} / ${String(buttons.length).padStart(2, '0')}`;
+      localize($('#explainCaption', section), 'tour.' + buttons[index].dataset.explain);
+      showMedia();
+    }
+    buttons.forEach((button,index) => {
+      button.addEventListener('click', () => select(index));
+      button.addEventListener('keydown', event => {
+        const step = root.dir === 'rtl' ? -1 : 1;
+        const targets = { ArrowRight:index + step, ArrowLeft:index - step, Home:0, End:buttons.length - 1 };
+        if (!Number.isInteger(targets[event.key]) || event.altKey || event.ctrlKey || event.metaKey) return;
+        event.preventDefault();
+        const target = (targets[event.key] + buttons.length) % buttons.length;
+        buttons[target].focus();
+        select(target);
+      });
+    });
+    toggle.addEventListener('click', () => { animate = !animate; showMedia(); });
+    reduced?.addEventListener?.('change', event => {
+      if (event.matches) { animate = false; showMedia(); }
+    });
+    image.addEventListener('error', () => {
+      if (animate) { animate = false; showMedia(); return; }
+      image.hidden = true;
+      localize(error, 'tour.unavailable');
+      error.hidden = false;
+    });
+    select(0);
+  }
+  if ($('#explainer')) initTour($('#explainer'));
 
   function choices(selector, onSelect) {
     const buttons = $$(selector);

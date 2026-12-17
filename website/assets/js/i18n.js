@@ -1,6 +1,13 @@
 /* Static English is in the HTML; dynamic messages are provided in both languages. */
 window.AHP_I18N = {
   en: {
+    'tour.still': 'Show still', 'tour.animate': 'Play animation', 'tour.unavailable': 'Preview unavailable. Follow the instructions below.',
+    'tour.super': 'Choose a Super mode for your footage, then follow the edit through one progress view.',
+    'tour.chat': 'Describe the edit in Chat Pro. Check the proposed target and confirm each supported change separately.',
+    'tour.bridge': 'Browse the Bridge catalog by stage. Check the inputs and review steps before using a tool.',
+    'tour.captions': 'Review the words and timing, then preview caption styling and check the safe area.',
+    'tour.masters': 'Tighten individual sentences in Master 1. Compare takes and organize the story in Master 2.',
+    'tour.language': 'Use EN / ع to switch the panel interface. Arabic moves the controls into a right-to-left layout.',
     pause: 'Pause preview', play: 'Play preview', 'motion.error': 'Animation unavailable. Showing still image.',
     'scene.cut': 'Super builds a first cut from your transcript.',
     'scene.chat': 'Chat Pro reads the active sequence directly in Premiere.',
@@ -25,6 +32,14 @@ window.AHP_I18N = {
     'st.mailto': 'Finish sending in your mail app. If it didn’t open, email anyheroespro@margergesplus.com.'
   },
   ar: {
+    tour: 'جولة في اللوحة', tourTitle: 'شاهد طريقة العمل', tourSelect: 'اختر شرحًا', tourMasters: 'الماستر', tourLanguage: 'اللغة',
+    'tour.still': 'عرض صورة ثابتة', 'tour.animate': 'تشغيل الحركة', 'tour.unavailable': 'تعذّرت المعاينة. اتبع الخطوات الموضّحة أدناه.',
+    'tour.super': 'اختر وضع Super المناسب للقطاتك، ثم تابع مراحل المونتاج على شاشة تقدّم واحدة.',
+    'tour.chat': 'صِف التعديل في Chat Pro. راجع الهدف المقترح وأكّد كل تعديل مدعوم على حدة.',
+    'tour.bridge': 'تصفّح فهرس Bridge حسب المرحلة. تحقّق من المدخلات وخطوات المراجعة قبل استخدام الأداة.',
+    'tour.captions': 'راجع الكلمات وتوقيتها، ثم عاين تنسيق الكابشن وتحقّق من المنطقة الآمنة.',
+    'tour.masters': 'اضبط الجمل في Master 1، ثم قارن المحاولات ورتّب القصة في Master 2.',
+    'tour.language': 'استخدم زر اللغة للتبديل بين العربية والإنجليزية. عند اختيار العربية تنتقل عناصر اللوحة إلى ترتيب من اليمين إلى اليسار.',
     skip: 'انتقل إلى المحتوى', mainNav: 'التنقل الرئيسي', menu: 'القائمة', tools: 'الأدوات', install: 'التثبيت', contact: 'تواصل معنا',
     premiere: 'إضافة لبرنامج Adobe Premiere Pro', headline: 'احذف الزوائد.', accent: 'واحتفظ بالقصة.',
     intro: 'ابدأ بتفريغ الحوار. احذف الإعادات، وراجع التعديلات مع Chat Pro، ونسّق الكابشن بالعربية والإنجليزية داخل Premiere Pro.',

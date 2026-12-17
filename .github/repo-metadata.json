@@ -1,0 +1,20 @@
+{
+  "description": "An Adobe Premiere Pro CEP panel for Arabic and English captions, dialogue editing and timeline review with Chat Pro and Bridge.",
+  "homepage": "https://margergesplus.com",
+  "topics": [
+    "adobe-premiere-pro",
+    "premiere-pro",
+    "adobe-cep",
+    "cep-extension",
+    "video-editing",
+    "dialogue-editing",
+    "captions",
+    "subtitles",
+    "transcription",
+    "arabic",
+    "rtl",
+    "extendscript",
+    "javascript",
+    "ffmpeg"
+  ]
+}

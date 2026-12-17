@@ -146,6 +146,14 @@
 #tabAddCaptions.ah-cs #captions-safe-zone-overlays > div {
     position:absolute; inset:0; width:100%; height:100%; max-height:none; object-fit:contain;
 }
+#tabAddCaptions.ah-cs #captions-graphics-preview[data-cs-expanded='true'] {
+    position:fixed; inset:0; box-sizing:border-box; z-index:9999; height:100%; overflow:auto; border-radius:0;
+}
+#tabAddCaptions.ah-cs #captions-graphics-preview[data-cs-expanded='true'] #captions-canvas-container[data-cs-empty='false'] {
+    max-width:calc((100vh - 156px) * .5625); margin-inline:auto;
+}
+#tabAddCaptions.ah-cs #button-captions-graphics-preview-fill[aria-pressed='true'],
+#tabAddCaptions.ah-cs #button-captions-graphics-safe-zone[aria-expanded='true'] { background:var(--cs-selected); color:white; }
 #tabAddCaptions.ah-cs #captions-preview-transcript-container { gap:0; }
 #tabAddCaptions.ah-cs #captions-preview-transcript-container > div:first-child { padding:9px 5px 0 0; gap:8px; }
 #tabAddCaptions.ah-cs #captions-preview-transcript-container > div:first-child > * { margin:0; }

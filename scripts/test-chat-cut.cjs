@@ -146,9 +146,15 @@ test('partial, unknown or inconsistent results require inspection, clear working
     h=>h.after=s=>s.clips[1].source_id='wrong',h=>h.after=s=>s.clips[0].end_ticks=ticks(4),h=>h.after=s=>s.clips[2].enabled=false,
     h=>h.after=s=>s.clips[1].id=s.clips[0].id,h=>h.after=s=>s.clips[1].linked_ids=['other'],h=>h.after=s=>s.tracks[1].locked=true]){
     const h=await fixture(),{spec}=await h.prepare();change(h);
-    await assert.rejects(h.actions.confirm(spec.id),{code:'HOST_UNVERIFIED'},String(change));
+    await assert.rejects(h.actions.confirm(spec.id),{code:h.error?.code==='CHAT_RECOVERY'?'CHAT_RECOVERY':'HOST_UNVERIFIED'},String(change));
     assert.ok(h.calls.slice(h.calls.findIndex(c=>c.name===split)+1).some(c=>c.name==='inspect_timeline_snapshot'));
     await assert.rejects(h.actions.confirm(spec.id),{code:'STALE_PROPOSAL'});
     await assert.rejects(h.prepare(),{code:'WORKING_COPY_REQUIRED'});assert.equal(h.by(split).length,1);
   }
+});
+
+test('recoverable host refusal from a guarded split still gets independent readback, not generic uncertainty',async()=>{
+ const h=await fixture(),{spec}=await h.prepare();h.error={code:'HOST_RECOVERY_REQUIRED'};
+ await assert.rejects(h.actions.confirm(spec.id),{code:'CHAT_RECOVERY'});
+ assert.equal(h.by(split).length,1);assert.ok(h.calls.slice(h.calls.findIndex(c=>c.name===split)+1).some(c=>c.name==='inspect_timeline_snapshot'));
 });

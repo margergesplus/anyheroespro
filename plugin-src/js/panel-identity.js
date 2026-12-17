@@ -21,7 +21,7 @@
         if(!original||!original.trim())return;
         const memo=cache.get(node)||Object.create(null), last=memo[field];
         const source=last&&last.output===original?last.source:original, key=clean(source);
-        let pair=packs[group].get(key)||packs.runtime.get(key);
+        let pair=packs[group].get(key)||packs.runtime.get(key)||packs.shell.get(key);
         if(!pair&&node.parentElement&&node.parentElement.id==='ahpKeysPillText'&&/^\d+ مفاتيح$/.test(key))pair=[key,key.split(' ')[0]+' keys'];
         if(!pair)return;
         const output=source.replace(/\S[\s\S]*\S|\S/,()=>pair[locale==='en'?1:0]);
@@ -39,7 +39,7 @@
         if(!el||el.nodeType!==1||el.closest(ignore))return;
         // A dynamic timeline name or caption may equal a label. Never translate
         // arbitrary newly inserted content; only allow explicitly owned UI regions.
-        if(!initial&&!el.closest('button,.btn,.card-header,.status-indicator,.ahp-keys-grid,.ahp-keys-pill,#status,#ahpKeysFeedback,[role="status"],.hud-header,[id$="StageTitle"],[id$="StageDesc"],[id$="Task"]'))return;
+        if(!initial&&!el.closest('button,.btn,.card-header,.status-indicator,.ahp-keys-grid,.ahp-keys-pill,#status,#ahpKeysFeedback,[role="status"],.hud-header,[id$="StageTitle"],[id$="StageDesc"],[id$="Task"],#anyheroespro-captions-sync-title,#anyheroespro-captions-sync-desc,[data-ahp-empty]'))return;
         if(el.tagName==='OPTION'&&!el.hasAttribute('value'))return;
         for(const name of ['title','placeholder','aria-label'])if(el.hasAttribute(name))translate(el,name,group);
         for(let n=el.firstChild;n;n=n.nextSibling){

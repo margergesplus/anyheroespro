@@ -175,3 +175,16 @@ test('pending recovery blocks preview and approval while native information rema
     assert.equal(result.kind,'error'); assert.match(result.text,/recovery/i); assert.doesNotMatch(result.text,/private/);
     blocked=false; assert.equal((await service.confirm(p.spec.id)).kind,'error'); assert.deepEqual(writes,[]);
 });
+
+test('UI adapter notifies Bridge once per pending recovery, without host diagnostics or false alarms',async()=>{
+    const doc=new EventTarget(), events=[];
+    doc.addEventListener('anyheroes:recovery',e=>events.push([e.detail.reason,Object.keys(e.detail),e.bubbles]));
+    let code='HOST_RECOVERY_REQUIRED';
+    const actions={cancel(){},prepare:async()=>{throw Object.assign(Error('private project details'),{code});}};
+    const {service}=panel({node:true,actions,timers:{document:doc,CustomEvent}});
+    const r=await service.ask('clear timeline',{lang:'en'});
+    assert.match(r.text,/Bridge.*Connect/);
+    assert.deepEqual(events,[['HOST_RECOVERY_REQUIRED',['reason'],true]]);
+    code='CHAT_RECOVERY';await service.ask('create working copy');assert.equal(events.length,2);
+    code='CHAT_REFUSED';await service.ask('create working copy');assert.equal(events.length,2);
+});

@@ -32,7 +32,7 @@
 #ahpBridge strong,#ahpBridge label:not(.br-switch){font:700 14px/1.5 var(--br-display);text-wrap:balance}
 #ahpBridge #brStatus{font-size:16px;justify-content:start}
 #ahpBridge #brStatus[data-state=running]{color:var(--ahp-success)}
-#ahpBridge #brStatus[data-state=error],#ahpBridge summary [data-level=blocked],#ahpBridge summary [data-level=retest]{color:var(--br-error)}
+#ahpBridge #brStatus[data-state=error],#ahpBridge summary [data-level=blocked]{color:var(--br-error)}
 #ahpBridge #brStatus[data-state=error]::before{background:currentColor}
 #ahpBridge button,#ahpBridge select,#ahpBridge input:not([type=checkbox]),#ahpBridge textarea{font:inherit;color:var(--ahp-text);background:var(--ahp-surface-2);border:1px solid var(--br-control);border-radius:11px;padding:8px 10px;min-height:44px;margin:0;max-width:100%}
 #ahpBridge button,#ahpBridge select,#ahpBridge summary,#ahpBridge .br-switch{cursor:pointer}
@@ -84,7 +84,9 @@
 #ahpBridge summary bdi{font:600 12px/1.5 var(--br-mono);overflow-wrap:anywhere}
 #ahpBridge summary .br-badges{display:flex;flex-wrap:wrap;gap:5px;max-width:100%}
 #ahpBridge summary [data-level]{max-width:100%;padding:2px 7px;border-radius:6px;background:var(--ahp-surface-3);color:var(--ahp-bronze-soft);font-size:12px;font-weight:600}
-#ahpBridge summary [data-level=verified]{color:var(--ahp-success)}
+#ahpBridge summary [data-level=verified],#ahpBridge summary [data-level=tested]{color:var(--ahp-success);background:#14342f}
+#ahpBridge summary [data-level=missing]{color:var(--ahp-muted);background:#232a37}
+#ahpBridge summary [data-level=retest],#ahpBridge summary [data-level=requires]{color:#ffcd7a;background:#392c1d}
 #ahpBridge summary [data-level=history],#ahpBridge summary [data-level=local]{color:var(--ahp-blue-soft)}
 @media(max-width:380px){
   #ahpBridge header{padding:10px;gap:6px}#ahpBridge h2{font-size:17px}
@@ -99,6 +101,7 @@
 @media(max-width:380px){#ahpBridge details button+button{margin-inline-start:0}}
 #ahpBridge ol{list-style:none;padding:0;margin:10px 0}
 #ahpBridge li{padding:9px 0;border-bottom:1px solid var(--ahp-border);display:flex;gap:12px}
+#ahpBridge #brRecovery{background:#302416;color:#ffdb9d;border-color:#8e673a;border-inline-start:4px solid #ffcd7a;font-weight:600;line-height:1.7}
 #ahpBridge #brHandoff{margin-top:12px;border-color:var(--ahp-bronze)}
 #ahpBridge .br-engines{border-color:rgba(68,114,217,.45);background:linear-gradient(160deg,rgba(176,141,106,.08),var(--ahp-surface) 55%)}
 #ahpBridge #brEngineList{list-style:none;padding:0;margin:8px 0 0}

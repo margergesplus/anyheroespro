@@ -125,7 +125,7 @@
         const transport = moduleFor('transport').createTransport();
         const media = moduleFor('media').createMedia();
         const snapshot = () => w.AnyheroesproSharedState ? w.AnyheroesproSharedState.getSnapshot() : {permissions:{fullEditingAccess:false,allowPaidExternalCredits:false}};
-        const writeTools = new Set(['create_sequence_checkpoint','duplicate_sequence','set_active_sequence','set_playhead_position','add_marker','set_clip_scale','set_clip_volume','split_clip']);
+        const writeTools = new Set(['create_sequence_checkpoint','duplicate_sequence','set_active_sequence','set_playhead_position','add_marker','set_clip_scale','set_clip_volume','split_clip','remove_from_timeline']);
         const actions = moduleFor('actions').createActions({call: (name,args) => {
             if (writeTools.has(name)) {
                 const current = snapshot();
@@ -139,6 +139,13 @@
             actions, media, policy: moduleFor('policy'), studio: transport.call, snapshot, provider, ai: advice, pick,
             readContext, nativeReads, timelineQuestion,
             health: () => transport.call('get_bridge_telemetry', {}),
+            onRecovery(reason) {
+                // A single bubbling notification reaches document and window; no host diagnostics.
+                try {
+                    const target = w.document || w;
+                    target.dispatchEvent(new w.CustomEvent('anyheroes:recovery', {bubbles:true, detail:{reason}}));
+                } catch (_) { /* The recovery warning in chat must still appear. */ }
+            },
             // Policy accepts only mapped, non-mutating IDs from this helper, never free-form lessons.
             playbook: family => w.AnyheroesproMontageMemory ? w.AnyheroesproMontageMemory.buildToolPlaybookPrompt(family) : ''
         });

@@ -1,0 +1,23 @@
+# Changelog
+
+[Download the latest panel](https://github.com/margergesplus/anyheroespro/releases/latest) · [Installation](README.md#install) · [Documentation](docs/README.md)
+
+## 1.5.0
+
+### Editing and captions
+
+- **Super** brings ten editing modes into a compact 2D layout. Story analysis and cutting remain separate steps.
+- **Add Captions Pro** groups text review, templates, styling, motion and export into five inspector tabs.
+- Switch between Arabic and English from the panel header. The language choice is saved locally and applies to Chat Pro and Bridge without translating your transcript.
+- Open the panel logo to see 25 official links for ANYHEROES and MarGerges Plus. Local character animations can be paused independently of processing.
+
+### Chat Pro and Bridge
+
+- Chat Pro adds a native read of the active Premiere sequence alongside Bridge. Local commands include sequence summaries, gap checks and tool search.
+- Seven actions have review cards: create a working copy, create a checkpoint, move the playhead, add a marker, set scale, set volume and **experimentally split a selected clip**. The split requires an eligible clip on a verified working copy; it does not remove footage.
+- Optional text AI adds fal.ai model choices, including GPT-6.3 Astra. Availability and charges depend on your account. See the [data and review rules](docs/CHAT_PRO.ar.md).
+- The Chat Pro catalog lists 464 tools on 24 pages. Bridge separates prior-list membership (426 included, 38 outside) from current evidence (27 verified reads and seven local checks). These are not counts of completed edits. See the [audit](docs/TOOL_AUDIT.ar.md).
+
+### Upgrading
+
+Back up any local panel changes before installing. The panel ZIP does not include credentials or companion engines. Check your local paths and reopen Premiere after the update.

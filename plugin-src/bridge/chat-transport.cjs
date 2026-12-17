@@ -9,7 +9,7 @@ const pins = {
 };
 const writes = new Set([
   'create_sequence_checkpoint','duplicate_sequence','add_marker','set_playhead_position',
-  'set_active_sequence','set_clip_scale','set_clip_volume','split_clip','apply_edit_plan','apply_extended_edit_plan'
+  'set_active_sequence','set_clip_scale','set_clip_volume','split_clip','remove_from_timeline','apply_edit_plan','apply_extended_edit_plan'
 ]);
 const allowed = {
   core: new Set([
@@ -133,6 +133,8 @@ function acknowledged(name,data,args) {
     case 'set_playhead_position': return Number.isFinite(data.positionSeconds);
     case 'set_clip_scale': return Number.isFinite(data.scale) && data.scale === args.scale;
     case 'set_clip_volume': return Number.isFinite(data.volumeDb) && data.clamped !== true;
+    case 'remove_from_timeline': return data.removed === true && data.linkedPartnersRemoved === 0 &&
+      Array.isArray(data.removedClipIds) && data.removedClipIds.length === 1 && data.removedClipIds[0] === args.node_id;
     case 'split_clip': return data.split === true && data.timelineVerified === true && data.splitClipCount === 1 &&
       data.trackIndex === args.track_index && data.trackType === args.track_type && data.requestedSeconds === args.time_seconds &&
       data.atSeconds === args.time_seconds && data.keyframeSemantics === 'unverified';
@@ -143,9 +145,15 @@ function acknowledged(name,data,args) {
     default: return false;
   }
 }
+function recoverySignal(v) {
+  if (!record(v)) return false;
+  return v.recoveryRequired===true || v.recovery_required===true || [v.code,v.error,v.reason,v.message].some(s=>
+    typeof s==='string' && /\b(?:HOST_RECOVERY_REQUIRED|abandoned(?:[_ ]process)?[_ ]lease)\b/i.test(s));
+}
 function normalize(name,args,result) {
+  const body=result&&result.structuredContent;
+  if ([result,result&&result.error,body,body&&body.error,body&&body.data,body&&body.data&&body.data.shared].some(recoverySignal)) throw fault('CHAT_RECOVERY');
   if (!record(result) || result.isError || result.error || result.success === false || result.ok === false) throw fault('CHAT_REFUSED');
-  const body = result.structuredContent;
   if (!record(body)) throw fault('CHAT_PROTOCOL');
   const writing = writes.has(name);
   const {receipt,...payload} = body;
@@ -212,7 +220,7 @@ function session(engine) {
       const job = pending.get(msg.id);
       if (!job || msg.method || own(msg,'result') === own(msg,'error')) return stop('CHAT_PROTOCOL');
       pending.delete(msg.id); clearTimeout(job.timer);
-      if (own(msg,'error')) job.reject(fault('CHAT_REFUSED'));
+      if (own(msg,'error')) job.reject(fault(recoverySignal(msg.error)||recoverySignal(msg.error&&msg.error.data)?'CHAT_RECOVERY':'CHAT_REFUSED'));
       else job.resolve(msg.result);
     }
   });
@@ -253,6 +261,17 @@ function session(engine) {
   function validate(name,args,preflighting=false) {
     if (!schemas.has(name)) throw fault('CHAT_UNAVAILABLE');
     if (!matches(args,schemas.get(name),0)) throw fault('CHAT_ARGUMENTS');
+    if (name==='remove_from_timeline') {
+      if (args.ripple!==false || args.include_linked!==false || !args.node_id || 'allow_large_ripple' in args || 'large_ripple_threshold' in args) throw fault('CHAT_ARGUMENTS');
+      if (!preflighting) {
+        const t=args.expected_cep_target,c=t&&t.clip;
+        const id=s=>typeof s==='string' && !!s.trim();
+        if (!local(args.expected_project_path) || !/^[a-f0-9]{32}\.clear\.\d{1,3}\.remove_from_timeline$/.test(args.idempotency_key) || !t || t.backend!=='cep' || !id(t.sequence_id) ||
+            !id(t.project_document_id) || !c || c.node_id!==args.node_id || !id(c.project_item_id) || !['video','audio'].includes(c.track_type) ||
+            !Number.isInteger(c.track_index) || c.track_index<0 || c.track_index>255 ||
+            !['start_ticks','end_ticks','in_ticks','out_ticks'].every(k=>typeof c[k]==='string' && /^\d{1,30}$/.test(c[k]))) throw fault('CHAT_ARGUMENTS');
+      }
+    }
     if (name === 'split_clip' && !preflighting) {
       // Native split has track-wide defaults. Never dispatch those defaults, or an unbound razor.
       const target=args.expected_cep_target, c=target && target.clip;
@@ -296,7 +315,7 @@ function createTransport() {
       const copy = snapshot(args);
       if (!sessions.has(engine) || sessions.get(engine).stopped) {
         // Never carry a structural edit from a dead preview session into a replacement process.
-        if (name==='split_clip') throw fault('CHAT_UNAVAILABLE');
+        if (name==='split_clip'||name==='remove_from_timeline') throw fault('CHAT_UNAVAILABLE');
         sessions.set(engine,session(engine));
       }
       return sessions.get(engine).call(name,copy);

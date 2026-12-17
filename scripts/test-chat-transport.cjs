@@ -12,6 +12,7 @@ const directories = {directory:at('Core Bridge'),legacyDirectory:at('Studio Brid
 const tool = (name,properties={},required=[]) => ({name,inputSchema:{type:'object',properties,required}});
 const guards={expected_project_path:{type:'string'},expected_cep_target:{type:'object',anyOf:[{required:['sequence_id']}],properties:{backend:{const:'cep'},sequence_id:{type:'string'}},additionalProperties:false}};
 const schema = [tool('get_project_info'),
+  tool('remove_from_timeline',{node_id:{type:'string'},ripple:{type:'boolean'},include_linked:{type:'boolean'},expected_project_path:{type:'string'},expected_cep_target:{type:'object'},idempotency_key:{type:'string'}},['node_id']),
   tool('split_clip',{time_seconds:{type:'number',minimum:0},track_type:{enum:['video','audio']},track_index:{type:'number',minimum:0},
     expected_project_path:{type:'string'},expected_cep_target:{type:'object'},idempotency_key:{type:'string'}},['time_seconds']),
   tool('get_effect_properties',{node_id:{type:'string'},effect_name:{type:'string'}},['node_id','effect_name']),
@@ -170,6 +171,28 @@ test('direct split requires an exact guarded, keyed clip and provisional receipt
     const conf={},bad=setup(t,conf);
     await bad.call('get_project_info');conf.reply=core('split_clip',d,r);
     await assert.rejects(bad.call('split_clip',args),e=>!!e.code&&!e.data);
+  }
+});
+test('clear dispatch refuses ripple, linked default, wrong target, missing keys and mismatched removal receipts',async t=>{
+  const name='remove_from_timeline',args={node_id:'n',ripple:false,include_linked:false,idempotency_key:'a'.repeat(32)+'.clear.0.remove_from_timeline',expected_project_path:at('edit.prproj'),
+    expected_cep_target:{backend:'cep',sequence_id:'seq',project_document_id:'doc',clip:{node_id:'n',project_item_id:'media',track_type:'video',track_index:0,
+      start_ticks:'0',end_ticks:'100',in_ticks:'1',out_ticks:'101'}}};
+  const data={verified:true,removed:true,removedClipIds:['n'],linkedPartnersRemoved:0};
+  const receipt={version:1,dispatch:'dispatched',outcome:'verified'};
+  const cfg={},s=setup(t,cfg);await assert.rejects(s.call(name,args),{code:'CHAT_UNAVAILABLE'});await s.call('get_project_info');
+  for(const change of [{node_id:'other'},{ripple:true},{include_linked:true},{idempotency_key:''},{idempotency_key:'arbitrary'},{expected_cep_target:{}}]){
+    await assert.rejects(s.call(name,{...args,...change}),{code:'CHAT_ARGUMENTS'});
+  }
+  assert.equal(s.calls.length,1);
+  cfg.reply=core(name,data,receipt);assert.deepEqual(await s.call(name,args),data);
+  for(const r of [{...data,removedClipIds:['other']},{...data,removedClipIds:['n','x']},{...data,linkedPartnersRemoved:1},{...data,removed:false}]){
+    cfg.reply=core(name,r,receipt);await assert.rejects(s.call(name,args),{code:'CHAT_UNVERIFIED'});
+  }
+});
+test('host recovery codes on refused MCP envelopes are preserved, not flattened or exposed',async t=>{
+  for(const body of [{error:'HOST_RECOVERY_REQUIRED: private'},{data:{recoveryRequired:true}},{data:{reason:'abandoned_process_lease'}}]){
+    const s=setup(t,{reply:{isError:true,structuredContent:{ok:false,...body}}});
+    await assert.rejects(s.call('get_project_info'),e=>e.code==='CHAT_RECOVERY'&&!e.message.includes('private'));
   }
 });
 test('MCP errors and negative read outcomes never become local data',async t=>{

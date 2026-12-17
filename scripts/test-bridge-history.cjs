@@ -48,25 +48,41 @@ function mount(initialLanguage='ar'){
   ids.ahpBridge.querySelectorAll=q=>q==='[data-page]'?tabs:[];
   ids.ahpBridge.querySelector=()=>new Element();
   const document=Object.assign(new EventTarget(),{documentElement:{lang:initialLanguage},getElementById:id=>ids[id],createElement:()=>new Element()});
-  vm.runInNewContext(read('js/bridge-center.js'),{window:{},document,CustomEvent,setInterval(){},CSInterface:class {getSystemPath(){return root;}},
+  const window=new EventTarget();
+  vm.runInNewContext(read('js/bridge-center.js'),{window,document,CustomEvent,setInterval(){},CSInterface:class {getSystemPath(){return root;}},
     require(id){if(id==='path'||/\.(json|cjs)$/.test(id)&&['view.cjs','catalog.json','verified.json','montage-map.json'].includes(path.basename(id)))return require(id);throw Error('Offline');}});
   const tab=name=>tabs.find(t=>t.dataset.page===name).onclick();
   ids.ahpBridgeBtn.onclick();tab('tools');
   function query(value){ids.brQuery.value=value;ids.brQuery.oninput();return ids.brResults.children[0];}
-  return {ids,query,document,tab};
+  return {ids,query,document,window,tab};
 }
+
+test('Connect retains the last recovery refusal, without acknowledging it or exposing raw host data',()=>{
+  const {ids,document,window,tab}=mount('en');
+  const emit=detail=>document.dispatchEvent(new CustomEvent('anyheroes:recovery',{detail}));
+  emit({reason:'HOST_RECOVERY_REQUIRED',message:'private source path'});tab('home');
+  const banner=ids.brRecovery;
+  assert.ok(banner&&!banner.hidden&&/unfinished operation/i.test(banner.textContent));
+  assert.match(banner.textContent,/sequence/i);
+  assert.doesNotMatch(banner.textContent,/private source path/);
+  ids.brLang.onclick();assert.match(banner.textContent,/السيكوانس/);
+  emit({reason:'CHAT_REFUSED'});assert.equal(banner.hidden,false);
+  emit({recoveryRequired:false});assert.equal(banner.hidden,true);
+  window.dispatchEvent(new CustomEvent('anyheroes:recovery',{detail:{reason:'CHAT_RECOVERY'}}));assert.equal(banner.hidden,false);
+  assert.equal(banner.children.length,0,'advisory text only');
+});
 
 test('Bridge shows the actual outcome, the gate, and the receipt without claiming a live edit',()=>{
   const {ids,query}=mount();
-  assert.match(ids.brInfo.textContent,/426/);
+  assert.match(ids.brInfo.textContent,/تم اختبارها.*426/);
   assert.match(ids.brInfo.textContent,/خارج القائمة السابقة: 38/);
-  assert.match(ids.brInfo.textContent,/اختبار معزول: 12/);
+  assert.match(ids.brInfo.textContent,/تحتاج إعادة اختبار: 12/);
   assert.match(ids.brInfo.textContent,/27/);
   assert.match(ids.brInfo.textContent,/\b7\b/);
   assert.match(query('move_clip').children[0].textContent,/فشل سابق/);
-  assert.match(query('trim_clip').children[0].textContent,/سابق/);
+  assert.match(query('trim_clip').children[0].textContent,/تم اختبارها/);
   assert.match(query('predict_timeline_edit').children[0].textContent,/محاكاة/);
-  assert.match(query('replace_clip_media').children[0].textContent,/غير متاحة/);
+  assert.match(query('replace_clip_media').children[0].textContent,/غير متاح/);
   assert.match(query('relink_media').children[0].textContent,/محمية/);
   assert.match(query('sync_clips_by_audio').children[0].textContent,/فحص محلي/);
   ids.brLang.onclick();
@@ -76,7 +92,7 @@ test('Bridge shows the actual outcome, the gate, and the receipt without claimin
   assert.ok(read.textContent.includes(verified.receipts.get_clip_adjustment_layer.checkedOn));
   assert.ok(read.textContent.includes(verified.receipts.get_clip_adjustment_layer.receiptHash.slice(0,12)));
   assert.match(query('ripple_delete').children[0].textContent,/preview only/i);
-  assert.match(query('import_mogrt_from_library').children[0].textContent,/no attempt/i);
+  assert.match(query('import_mogrt_from_library').children[0].textContent,/needs setup.*not tested yet/i);
 });
 
 test('Bridge keeps history focus and selection, announces results and clears stale filters on stage navigation',()=>{
@@ -113,9 +129,24 @@ test('confirmed receipt and history are both visible before expanding; filter co
   assert.match(query('get_active_sequence').children[0].textContent,/prior sweep/i);
   assert.match(query('unnest_sequence').children[0].textContent,/partial change/i);
   query('');ids.brHistory.value='unlisted';ids.brHistory.onchange();
-  assert.match(ids.brInfo.textContent,/On prior list: 0/);
+  assert.match(ids.brInfo.textContent,/Tested \(prior list\): 0/);
   assert.match(ids.brInfo.textContent,/Outside prior list: 38/);
   assert.match(ids.brInfo.textContent,/Verified read: 0/);
   assert.match(ids.brInfo.textContent,/Local check: 0/);
-  assert.match(ids.brInfo.textContent,/Isolated retest: 12/);
+  assert.match(ids.brInfo.textContent,/Retest needed: 12/);
+});
+
+test('Tested is explicit, historical, and distinct from read receipts and gated failed attempts',()=>{
+  const {ids,query}=mount('en');
+  assert.match(ids.brInfo.textContent,/Tested \(prior list\): 426.*Outside prior list: 38/);
+  const edit=query('trim_clip');
+  assert.match(edit.children[0].textContent,/\bTested\b/);
+  assert.equal(edit.children[0].children[1].children[0].dataset.level,'tested');
+  assert.match(edit.textContent,/previous session.*Premiere updates/i);
+  assert.doesNotMatch(edit.children[0].textContent,/verified/i);
+  assert.match(query('move_clip').children[0].textContent,/Retest needed.*Past failure/);
+  assert.doesNotMatch(query('move_clip').children[0].textContent,/not tested/i);
+  assert.match(query('get_project_info').children[0].textContent,/Verified read.*2026-12-17/);
+  assert.match(query('sync_clips_by_audio').children[0].textContent,/Local check/);
+  assert.match(query('add_text_overlay').children[0].textContent,/Unavailable.*Past failure/);
 });

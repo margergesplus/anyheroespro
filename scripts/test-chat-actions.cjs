@@ -333,3 +333,72 @@ test('inconsistent or incomplete write receipts never retry or report success',a
     await assert.rejects(h.actions.confirm(spec.id)); assert.equal(h.writes.length,1);
   }
 });
+
+const clear='clear_timeline',remove='remove_from_timeline';
+async function clearFixture(){
+  const h=fixture();await h.run(duplicate);h.calls=[];h.writes=[];
+  h.remaining=clips.map((c,i)=>({...c,linked_ids:[clips[1-i].id]}));h.removals=[];
+  h.wrap=s=>({...s,schema_version:1,session_id:h.session||s.session_id,
+    completeness:{...s.completeness,links:true,locks:true},clips:structuredClone(h.remaining),
+    pagination:{offset:0,total:h.remaining.length,next_offset:null}});
+  h.intercept=(n,a)=>{
+    if(n==='get_timeline_summary')return {...h.active,totalClips:h.remaining.length,videoTrackCount:1,audioTrackCount:1,
+      durationSeconds:h.remaining.length?10:0,markerCount:0,playheadSeconds:0};
+    if(n!==remove)return;
+    h.removals.push(a);const index=h.removals.length;
+    const receipt={removed:true,verified:true,removedClipIds:[a.node_id],linkedPartnersRemoved:0};
+    if(!h.noop){h.remaining=h.remaining.filter(c=>c.id!==a.node_id).map(c=>({...c,linked_ids:[]}));h.revision=index===1?'b':'c';}
+    if(h.afterRemove)h.afterRemove(index,receipt);
+    return receipt;
+  };
+  return h;
+}
+test('clear requires the confirmed session copy, exact non-ripple targets, separate keys and final empty readback',async()=>{
+  const original=fixture();await assert.rejects(original.actions.prepare(clear),{code:'WORKING_COPY_REQUIRED'});
+  await assert.rejects(original.actions.prepare(clear,{node_id:'x'}),{code:'INVALID_ARGUMENT'});
+  await assert.rejects(original.actions.prepare(remove,{node_id:'x'}),{code:'UNSUPPORTED'});
+  const h=await clearFixture();const {spec}=await h.actions.prepare(clear,{},'en');
+  assert.equal(spec.tool,clear);assert.match(spec.detail,/Cut Copy/);assert.match(spec.detail,/1 video.*1 audio/i);
+  assert.doesNotMatch(JSON.stringify(spec),/private|node|prproj/i);assert.equal(h.removals.length,0);
+  const result=await h.actions.confirm(spec.id);assert.equal(result.context.clips,0);assert.match(result.text,/0/);
+  assert.equal(h.removals.length,2);assert.equal(new Set(h.removals.map(a=>a.idempotency_key)).size,2);
+  assert.deepEqual(new Set(h.removals.map(a=>a.node_id)),new Set(['audio-node','video-node']));
+  for(const a of h.removals){
+    const type=a.node_id.split('-')[0];assert.equal(a.ripple,false);assert.equal(a.include_linked,false);
+    assert.equal(a.expected_project_path,h.path);assert.ok(a.idempotency_key);
+    assert.deepEqual(a.expected_cep_target,{...guard,sequence_id:'work',clip:{node_id:a.node_id,project_item_id:'private-source',
+      track_type:type,track_index:0,start_ticks:'0',end_ticks:'2540160000000',in_ticks:'0',out_ticks:'2540160000000'}});
+    assert.ok(h.calls.some(c=>c.name==='can_execute'&&c.args.tool_name===remove&&c.args.arguments.node_id===a.node_id));
+  }
+  await assert.rejects(h.actions.confirm(spec.id),{code:'STALE_PROPOSAL'});
+  await assert.rejects(h.actions.prepare(clear),{code:'TIMELINE_EMPTY'});
+});
+test('clear refuses locked or unknown tracks, incomplete snapshots, oversized or changed targets and stale confirmation',async()=>{
+  const h=await clearFixture();h.locked=true;await assert.rejects(h.actions.prepare(clear),{code:'TRACK_LOCKED'});
+  for(const change of [w=>w.truncated=true,w=>w.clock+=90000,w=>w.session='changed',w=>w.active=original,w=>w.document='changed',
+    w=>w.remaining[1].id=w.remaining[0].id,w=>w.remaining[1].in_ticks='10',w=>w.remaining[0].track_id='foo',w=>w.blocked=true,w=>w.actions.cancel()]){
+    const w=await clearFixture();const {spec}=await w.actions.prepare(clear);change(w);
+    await assert.rejects(w.actions.confirm(spec.id),undefined,String(change));assert.equal(w.removals.length,0);
+  }
+  const big=await clearFixture();big.remaining=Array.from({length:1001},(_,i)=>({...clips[0],id:String(i),linked_ids:[]}));
+  await assert.rejects(big.actions.prepare(clear),{code:'CLEAR_LIMIT'});
+});
+test('clear stops after the first inconsistent or uncertain write, never retries and invalidates working proof',async()=>{
+  for(const change of [(h,r)=>r.removedClipIds=['someone-else'],(h,r)=>r.linkedPartnersRemoved=1,(h,r)=>r.verified=false,
+    h=>h.remaining.push({...h.remaining[0],id:'extra'}),h=>h.session='new',h=>h.locked=true,h=>h.actions.cancel(),h=>h.clock+=90000,
+    h=>{throw Object.assign(Error('lost'),{code:'CHAT_TIMEOUT'});},h=>h.remaining[0].out_ticks='1000']){
+    const h=await clearFixture();const {spec}=await h.actions.prepare(clear);
+    h.afterRemove=(_,r)=>change(h,r);
+    await assert.rejects(h.actions.confirm(spec.id),{code:'HOST_UNVERIFIED'},String(change));
+    assert.equal(h.removals.length,1);await assert.rejects(h.actions.confirm(spec.id),{code:'STALE_PROPOSAL'});
+    assert.ok(h.calls.slice(h.calls.findIndex(x=>x.name===remove)+1).some(x=>x.name==='inspect_timeline_snapshot'));
+  }
+  const h=await clearFixture();h.noop=true;await assert.rejects(h.run(clear),{code:'HOST_UNVERIFIED'});assert.equal(h.removals.length,1);
+  await assert.rejects(h.actions.prepare(clear),{code:'WORKING_COPY_REQUIRED'});
+});
+test('recovery signals remain visible across write and verification boundaries',async()=>{
+  const h=await clearFixture();h.afterRemove=()=>{throw Object.assign(Error('private'),{code:'CHAT_RECOVERY'});};
+  await assert.rejects(h.run(clear),{code:'CHAT_RECOVERY'});assert.equal(h.removals.length,1);
+  const d=fixture();d.intercept=n=>{if(n===duplicate)throw Object.assign(Error('private'),{code:'CHAT_RECOVERY'});};
+  await assert.rejects(d.run(duplicate),{code:'CHAT_RECOVERY'});
+});
