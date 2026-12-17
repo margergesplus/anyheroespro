@@ -153,8 +153,13 @@ export function bridgeLabels(html){
   // Undo/Redo are bound once in addCaptions.js; inline duplicates fired twice per click.
   html=html.replace(/\s*onclick="g_captions_styled\.load(?:Previous|Next)EditedCaptions\(\)"/g,'');
   // ASS/XML export buttons have no exporter; show them as unavailable instead of silent no-ops.
-  for(const id of ['exportAssBtn','exportXmlBtn','directExportXmlBtn','directExportAssBtn'])
-    html=html.replace(`<button id="${id}" `,`<button id="${id}" disabled aria-disabled="true" title="غير متاح في هذا الإصدار · Not available in this version" `);
+  const off=' disabled aria-disabled="true" title="غير متاح في هذا الإصدار · Not available in this version"';
+  for(const id of ['exportAssBtn','exportXmlBtn','directExportXmlBtn','directExportAssBtn']){
+    const open=`<button id="${id}"`;
+    // Idempotent: the shell sync re-reads its own output, so collapse any repeats first.
+    while(html.includes(open+off+off))html=html.replace(open+off+off,open+off);
+    if(!html.includes(open+off))html=html.replace(open+' ',open+off+' ');
+  }
   const heroMarker='<!--@ANYHEROES_HERO-->';
   if(html.includes(heroMarker)){
     const hero=read(join(root,'plugin-src/hero.html'),'utf8').trim();
