@@ -49,7 +49,7 @@
     return icon ? icon.key : null;
   }
   function displayLabel(label) {
-    return label === 'X' ? 'X (Twitter)' : label;
+    return label;
   }
   function dimension(size) {
     var n = typeof size === 'number' || typeof size === 'string' ? Number(size) : NaN;

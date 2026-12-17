@@ -82,7 +82,7 @@ test('both public channel lists remain visible and complete without JavaScript',
     assert.deepEqual([...group[1].matchAll(/href="([^"]+)"/g)].map(m => m[1]).sort(), official(brand));
     const links = [...group[1].matchAll(/<a\b([^>]*)>(<img [^>]+>)([^<]+)<\/a>/g)];
     assert.equal(links.length,official(brand).length);
-    assert.equal(links.find(([,attributes]) => attributes.includes('href="https://x.com/'))?.[3], 'X (Twitter)');
+    assert.equal(links.find(([,attributes]) => attributes.includes('href="https://x.com/'))?.[3], 'X');
     for (const [,attributes,icon,platform] of links) {
       assert.ok(attributes.includes(`aria-label="${platform} — ${brand}"`), `${platform} — ${brand}`);
       assert.doesNotMatch(attributes + icon, /aria-labelledby=|role=/);
@@ -223,7 +223,7 @@ test('both footer groups restore missing slots with descriptive working links ev
   for (const group of channels) {
     const brand = group.dataset.brandLinks;
     assert.deepEqual(group.children.map(a => a.href).sort(), official(brand));
-    assert.equal(group.children.find(a => a.href.startsWith('https://x.com/')).textContent, 'X (Twitter)');
+    assert.equal(group.children.find(a => a.href.startsWith('https://x.com/')).textContent, 'X');
     for (const link of group.children) {
       assert.ok(link.textContent);
       assert.equal(link.getAttribute('aria-label'),`${link.textContent} — ${brand}`);

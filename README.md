@@ -8,13 +8,13 @@
     <img src="media/release-151/hero.gif" width="100%" alt="anyheroespro — dialogue editing and bilingual captions in Adobe Premiere Pro">
   </picture>
 
-  <p>Made by <a href="https://margergesplus.com"><img src="website/assets/img/margergesplus-192.png" width="40" height="40" align="middle" alt=""> <strong>MarGerges Plus</strong></a></p>
-
   <a href="https://github.com/margergesplus/anyheroespro/releases/latest"><img alt="Download v1.5.0" src="https://img.shields.io/badge/release-v1.5.0-4472d9?style=flat-square"></a>
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-b08d6a?style=flat-square"></a>
   <a href="#install"><img alt="Premiere Pro 2019+ · CEP 9+" src="https://img.shields.io/badge/Premiere_Pro-2019%2B_%C2%B7_CEP_9%2B-514e94?style=flat-square"></a>
   <a href="https://github.com/margergesplus/anyheroespro/actions/workflows/ci.yml"><img alt="Continuous integration status" src="https://img.shields.io/github/actions/workflow/status/margergesplus/anyheroespro/ci.yml?branch=main&amp;label=CI&amp;style=flat-square"></a>
   <a href="https://www.facebook.com/margergesplus"><img src="website/assets/img/margergesplus-64.png" height="20" align="top" alt="MarGerges Plus on Facebook" title="MarGerges Plus on Facebook"></a>
+
+  <p>Made by <a href="https://margergesplus.com">MarGerges Plus</a></p>
 
   <p><a href="docs/USER_GUIDE.md"><strong>EN</strong></a> | <a href="docs/USER_GUIDE.ar.md"><strong>العربية</strong></a></p>
   <p><a href="https://github.com/margergesplus/anyheroespro/releases/latest"><strong>Download v1.5.0</strong></a> · <a href="#install">Install</a> · <a href="docs/README.md">Documentation</a> · <a href="CHANGELOG.md">What's new</a> · <a href="#about">About</a> · <a href="https://github.com/margergesplus/anyheroespro/issues/new/choose">Get help</a></p>
@@ -110,7 +110,7 @@ The panel logo opens the same **25 official links** listed here.
 | <picture><source media="(prefers-color-scheme: dark)" srcset="media/brand/github-mono.svg"><img src="media/brand/github.svg" width="16" height="16" alt=""></picture> GitHub | [anyheroespro](https://github.com/margergesplus/anyheroespro) | [margergesplus](https://github.com/margergesplus) |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="media/brand/facebook-mono.svg"><img src="media/brand/facebook.svg" width="16" height="16" alt=""></picture> Facebook | [ANYHEROES](https://www.facebook.com/ANYHEROES) | [margergesplus](https://www.facebook.com/margergesplus) |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="media/brand/instagram-mono.svg"><img src="media/brand/instagram.svg" width="16" height="16" alt=""></picture> Instagram | [ANYHEROES](https://www.instagram.com/ANYHEROES) | [margergesplus](https://www.instagram.com/margergesplus) |
-| <picture><source media="(prefers-color-scheme: dark)" srcset="media/brand/x-mono.svg"><img src="media/brand/x.svg" width="16" height="16" alt=""></picture> X (Twitter) | [ANYHEROES](https://x.com/ANYHEROES) | [margergesplus](https://x.com/margergesplus) |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="media/brand/x-mono.svg"><img src="media/brand/x.svg" width="16" height="16" alt=""></picture> X | [ANYHEROES](https://x.com/ANYHEROES) | [margergesplus](https://x.com/margergesplus) |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="media/brand/linkedin-mono.svg"><img src="media/brand/linkedin.svg" width="16" height="16" alt=""></picture> LinkedIn | [ANYHEROES](https://www.linkedin.com/in/ANYHEROES) | [Profile](https://www.linkedin.com/in/margergesplus) · [Company](https://www.linkedin.com/company/margergesplus) |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="media/brand/pinterest-mono.svg"><img src="media/brand/pinterest.svg" width="16" height="16" alt=""></picture> Pinterest | [ANYHEROES](https://www.pinterest.com/ANYHEROES) | [margergesplus](https://www.pinterest.com/margergesplus) |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="media/brand/youtube-mono.svg"><img src="media/brand/youtube.svg" width="16" height="16" alt=""></picture> YouTube<br><picture><source media="(prefers-color-scheme: dark)" srcset="media/brand/tiktok-mono.svg"><img src="media/brand/tiktok.svg" width="16" height="16" alt=""></picture> TikTok<br><picture><source media="(prefers-color-scheme: dark)" srcset="media/brand/threads-mono.svg"><img src="media/brand/threads.svg" width="16" height="16" alt=""></picture> Threads | — | [@MarGergesPlus](https://www.youtube.com/@MarGergesPlus)<br>[@margergesplus](https://www.tiktok.com/@margergesplus)<br>[@margergesplus](https://www.threads.net/@margergesplus) |

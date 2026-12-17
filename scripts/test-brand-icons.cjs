@@ -44,11 +44,11 @@ test('CEP and website provide one DOM-free brand API', () => {
     assert.equal(icons.markup(key,24),read(`media/brand/${key}-mono.svg`).trim());
   }
 });
-test('X keeps its data identity but displays a distinct Twitter label', () => {
+test('X keeps its data identity and plain label', () => {
   const {icons}=load();
   assert.equal(icons.get('x').label,'X');
   assert.equal(icons.forLabel('X'),'x');
-  assert.equal(icons.displayLabel('X'),'X (Twitter)');
+  assert.equal(icons.displayLabel('X'),'X');
   assert.equal(icons.forLabel(icons.displayLabel('X')),'x');
   for (const label of ['LinkedIn Company','X (Twitter)','GitHub']) assert.equal(icons.displayLabel(label),label);
 });

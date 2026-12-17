@@ -57,7 +57,7 @@
       group.replaceChildren(...channels.map(({brand,label,url}) => {
         const anchor = document.createElement('a');
         anchor.href = url;
-        const display = window.AnyheroesBrandIcons?.displayLabel?.(label) || (label === 'X' ? 'X (Twitter)' : label);
+        const display = window.AnyheroesBrandIcons?.displayLabel?.(label) || label;
         anchor.textContent = display;
         anchor.setAttribute('aria-label', `${display} — ${brand}`);
         const key = window.AnyheroesBrandIcons?.forLabel?.(label) || label.split(' ')[0].toLowerCase();
