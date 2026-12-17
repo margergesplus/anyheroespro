@@ -1,0 +1,65 @@
+<template id="ahHeroMaster">
+  <span class="ah-figure" aria-hidden="true">
+    <svg viewBox="0 0 180 170" class="ah-rig" focusable="false" fill="none">
+      <defs>
+        <linearGradient id="hero-shell" x1="0.18" y1="0" x2="0.75" y2="1"><stop stop-color="#859eff"/><stop offset=".16" stop-color="#4556ae"/><stop offset=".42" stop-color="#293982"/><stop offset=".76" stop-color="#182965"/><stop offset="1" stop-color="#0a1236"/></linearGradient>
+        <linearGradient id="hero-edge" x1="0.25" y1="0" x2="0.65" y2="1"><stop stop-color="#fff"/><stop offset=".25" stop-color="#98ccff"/><stop offset=".58" stop-color="#4c70d6"/><stop offset="1" stop-color="#0b1638"/></linearGradient>
+        <linearGradient id="hero-ruby" x1="0.28" y1="0" x2="0.62" y2="1"><stop stop-color="#ff868b"/><stop offset=".23" stop-color="#fa263e"/><stop offset=".7" stop-color="#d30d2e"/><stop offset="1" stop-color="#820522"/></linearGradient>
+        <radialGradient id="hero-lens" cx=".38" cy=".25" r=".9"><stop stop-color="#fff"/><stop offset=".76" stop-color="#cdf7ff"/><stop offset="1" stop-color="#71b9ff"/></radialGradient>
+        <linearGradient id="hero-metal" x1=".2" y1="0" x2=".7" y2="1"><stop stop-color="#fff"/><stop offset=".24" stop-color="#b3cdf6"/><stop offset=".52" stop-color="#687fb6"/><stop offset=".73" stop-color="#fcfdff"/><stop offset="1" stop-color="#718fc5"/></linearGradient>
+      </defs>
+      <g class="ah-torso">
+        <path fill="#081337" d="M61 112Q46 119 48 136L59 150 77 158H104L122 150 132 128 119 112Z"/>
+        <path fill="url(#hero-shell)" stroke="url(#hero-edge)" stroke-width="2" d="M60 114Q43 105 36 125L30 138 52 147 63 136 78 156H102L117 136 128 147 150 138 144 125Q138 106 120 114Z"/>
+        <path fill="#7084e3" d="M38 124q7-14 23-9l-12 7-15 10zM142 124q-7-14-23-9l12 7 15 10z"/>
+        <path stroke="#85b5ff" stroke-width="2.4" d="m54 133 16 7m56-7-16 7"/>
+        <path stroke="#da1735" stroke-width="5" d="m33 134 17 7m97-7-17 7"/>
+      </g>
+      <g class="ah-head">
+        <path fill="#090e31" stroke="#4f77cd" stroke-width="1.4" d="M28 44 58 18Q90 1 122 18L152 44V98L128 119 93 129 50 120 28 98Z"/>
+        <path fill="url(#hero-metal)" d="M52 27Q91 0 128 27L112 56H66Z"/>
+        <path fill="url(#hero-shell)" d="M61 26Q90 9 119 26L110 44H72Z"/>
+        <path fill="#132765" stroke="url(#hero-metal)" stroke-width="2" d="M22 54Q13 55 13 63V87Q13 92 24 95L34 84V60ZM158 54Q167 55 167 63V87Q167 92 156 95L146 84V60Z"/>
+        <path stroke="#79e4ff" stroke-width="3" stroke-linecap="round" d="M17 68V81M163 68V81"/>
+        <path fill="url(#hero-metal)" d="M25 40Q24 34 30 31L61 10Q59 46 90 46T119 10L151 31Q156 34 155 40V104Q155 112 148 116L119 132 61 132 31 116Q25 112 25 105Z"/>
+        <path fill="url(#hero-shell)" stroke="url(#hero-edge)" stroke-width="1.8" d="M23 36Q23 31 30 28L58 13Q52 50 90 50T122 13L150 28Q157 31 157 36V99Q157 106 149 110L119 125Q114 98 90 98T61 125L31 110Q23 106 23 99Z"/>
+        <path fill="#a2cbff" opacity=".4" d="M26 40V35L56 18 55 26 31 37 27 88ZM154 40V35L124 18 125 26 149 37 153 88Z"/>
+        <path fill="#070f37" opacity=".52" d="M29 75 58 101 54 116 30 103ZM151 75 122 101 126 116 150 103Z"/>
+        <path fill="#576fd1" opacity=".38" d="M34 42 53 33Q70 63 106 50L86 64 57 54Z"/>
+        <path stroke="#435bb3" stroke-width="1.6" d="M34 92 53 104M146 92 127 104"/>
+        <g class="ah-visor">
+          <path fill="#061337" stroke="#577de0" stroke-width="1.2" d="M31 51Q32 48 40 52L85 77Q86 83 75 85 46 97 31 51ZM149 51Q148 48 140 52L95 77Q94 83 105 85 134 97 149 51Z"/>
+          <path fill="url(#hero-lens)" d="M35 54 82 80Q60 87 51 78 43 71 35 54ZM145 54 98 80Q120 87 129 78 137 71 145 54Z"/>
+          <path stroke="#fff" stroke-width="2" d="M38 57 77 79M142 57 103 79"/>
+        </g>
+        <g class="ah-badge">
+          <circle cx="90" cy="121" r="30" fill="#0a163d"/>
+          <circle cx="90" cy="121" r="27" fill="url(#hero-metal)"/>
+          <circle cx="90" cy="120" r="23" fill="url(#hero-ruby)" stroke="#ffe0e5" stroke-width=".8"/>
+          <path d="M76 130 90 105 104 130M82 124H98" stroke="#820622" stroke-width="6" stroke-linejoin="round"/>
+          <path d="M76 128 90 103 104 128M82 122H98M82 131Q90 135 98 131" stroke="#fff" stroke-width="5" stroke-linejoin="round"/>
+          <path stroke="#ffd0d4" stroke-width="1.3" stroke-linecap="round" d="M73 111Q76 104 84 101"/>
+        </g>
+      </g>
+      <g class="ah-glove">
+        <path d="M137 145Q130 142 130 134L133 122Q134 116 141 119L145 121 149 109Q152 101 158 105L160 110 156 120Q164 120 165 130L161 141Q158 150 148 148Z" fill="url(#hero-shell)" stroke="url(#hero-edge)" stroke-width="2"/>
+        <path d="m149 122 7-1m-9 8 13 3m-15 4 11 3" stroke="#96c5ff" stroke-linecap="round" stroke-width="2"/>
+        <path fill="url(#hero-ruby)" d="m128 136 25 12-4 8-25-12z"/>
+      </g>
+    </svg>
+    <img class="ah-portrait" src="assets/anyheroespro-portrait.png" alt="" width="480" height="480" draggable="false" decoding="async">
+    <span class="ah-prop"><i></i><i></i><i></i></span>
+  </span>
+  <video preload="none" muted playsinline aria-hidden="true">
+    <source data-reaction="caption" src="assets/anyheroespro-motion.caption.webm" type="video/webm">
+    <source data-reaction="focus" src="assets/anyheroespro-motion.focus.webm" type="video/webm">
+    <source data-reaction="arrange" src="assets/anyheroespro-motion.arrange.webm" type="video/webm">
+    <source data-reaction="export" src="assets/anyheroespro-motion.export.webm" type="video/webm">
+    <source data-reaction="motion" src="assets/anyheroespro-motion.motion.webm" type="video/webm">
+    <source data-reaction="loading" src="assets/anyheroespro-motion.loading.webm" type="video/webm">
+    <source data-reaction="thinking" src="assets/anyheroespro-motion.thinking.webm" type="video/webm">
+    <source data-reaction="audio" src="assets/anyheroespro-motion.audio.webm" type="video/webm">
+    <source data-reaction="link" src="assets/anyheroespro-motion.link.webm" type="video/webm">
+    <source data-reaction="done" src="assets/anyheroespro-motion.done.webm" type="video/webm">
+  </video>
+</template>

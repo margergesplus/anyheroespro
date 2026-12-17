@@ -40,7 +40,7 @@
 
 ### Option 1 — Release zip (easiest)
 
-1. Download **`anyheroespro-v1.4.0.zip`** from [Releases](https://github.com/margergesplus/anyheroespro/releases/latest).
+1. Download **`anyheroespro-v1.5.0.zip`** from [Releases](https://github.com/margergesplus/anyheroespro/releases/latest).
 2. Unzip anywhere.
 3. **Windows:** right-click `install.ps1` → *Run with PowerShell*.
    **macOS:** open Terminal in the folder → `bash install.sh`.
@@ -120,7 +120,9 @@ The **status bar** at the bottom shows what is running. The **results card** app
 4. Ask your assistant to call `verify_premiere_connection` with `backend: cep`. Check the project and sequence before edits. **Start when the panel opens** is opt-in. Closing the dialog leaves the connector running; unloading the extension ends this instance. The activity log is session-only.
 5. **Tools** is a versioned index, not permission to execute. English IDs and descriptions are searchable alongside Arabic categories and keywords. Check status and authority. Protected and raw-script entries are reference only. Choose an entry or **Master 1/2** to review and copy a request to your assistant. No automatic chat sync, new command server or timeline change occurs when preparing a request. Always review a duplicate before committing an edit.
 
-**Statuses:** All **464 tools are 100% enabled** (**426** *Live verified* inside Premiere in an isolated QA project without touching active user work + remaining tools *Enabled* with safe clone routing, preview and confirmation). **anyheroes Studio** adds 11 tools (11/11 live verified) on its own private folder. To migrate a previously shared folder set `legacyDirectory` alongside `directory` in local preferences. Automatic start is reset on migration.
+**anyheroes Chat Pro:** Open Chat Pro or select **Open in Chat Pro** from Bridge. Try `/help`, `Summarize sequence`, `Find gaps`, `Create working copy` or `/captions`. Browse 464 entries across 24 pages. Optional Text AI can plan up to three steps via GPT-6.3 Astra or another available model. It shares your message, up to three short prior exchanges and numeric timeline statistics; charges may apply. Seven changes support review, including experimental split on an eligible working copy. The review card is the only place to approve a proposed change. See [commands and limits](CHAT_PRO.ar.md).
+
+**Statuses:** 464 catalog entries, not 464 successful edits. Verified read means a recorded readback on a specific host. Local checks, unverified tools, prerequisites, protected actions and unavailable routes are separate. A copied request is not execution. [Evidence](TOOL_AUDIT.ar.md). To migrate a previously shared folder set `legacyDirectory` alongside `directory` in local preferences. Automatic start is reset on migration.
 
 **Operational Montage Map:** the **Montage Map** tab inside Bridge (and [MONTAGE_TOOL_MAP.ar.md](MONTAGE_TOOL_MAP.ar.md)) organizes all 464 tools across **8 ordered montage stages**, linking each tool to its target timeline track (`V1..V3` / `A1..A3`), governing editing & caption rules, and pre/post safety gates, and feeds directly into `AnyheroesproMontageMemory`.
 
@@ -232,3 +234,11 @@ Debug: open `http://localhost:8098` in Chrome while the panel is open.
 ---
 
 <p align="center"><sub>© 2026 MarGerges Plus · MIT · Adobe and Premiere Pro are trademarks of Adobe Inc.</sub></p>
+
+### 1.5.0 · Context, not assumptions
+
+Chat Pro reads the active sequence locally when the panel is open. Ask “What’s on my timeline?” for duration, video and audio clip counts, and track counts. It does not identify the content of a shot by counting clips. The guarded engines are still required for actions, and unsaved or unresolved projects remain read-only. A pending recovery must be reviewed; reloading does not authorize edits.
+
+Super shows the ten native editing choices as compact illustrated controls. Hover or use the keyboard, select a mode and expand its explanation if needed. Motion is local; disable it using the character control or the operating system’s reduced motion preference.
+
+In Bridge, filter the earlier test history separately from current support. A previous positive response is not a verified mutation. The earlier 426-name list is preserved as history, with 38 entries outside it. Select a tool to inspect its scope, gate and evidence.

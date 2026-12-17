@@ -59,7 +59,7 @@ To maintain readability, words forming a single semantic concept must be grouped
 - **Organizations & Places**: Group hospital and clinic names completely (e.g., "مستشفى المقطم التخصصي", "مستشفى المقطم", "عيادات صحة").
 - **Compound Nouns & Specializations**: Group specialized terms (e.g., "الذكاء الاصطناعي", "البطاقة الرقمية", "أمراض المخ والأعصاب", "جراحة القلب والصدر", "الأطراف الصناعية", "القدم السكري", "مشط القدم", "مفصل الكاحل", "مفصل الركبة", "قطع رباط صليبي").
 - **Common Collocations**: Group compound terms (e.g., "على فكرة", "يعني إيه", "عشان كده", "من فضلك", "كل سنة وانت طيب", "من غير", "لما جينا", "مع شركة خاصة").
-- **Numbers & Units**: Group numbers with percentages, currencies, or durations (e.g., "49 في المية", "درجة 3", "50 جنيه", "لمدة 20 يوم", "بعد أسبوعين", "من 38", "لـ 40").
+- **Numbers & Units**: Group numbers with percentages, currencies, or durations (e.g., "49 %", "درجة 3", "50 جنيه", "لمدة 20 يوم", "بعد أسبوعين", "من 38", "لـ 40").
 
 - **👑 Option 5: Smart Rules Word-by-Word (نظام العرض الذكي: كلمة بكلمة في العادي + دمج الكيانات والشركات والأسماء والمفتاحية كعرض واحد)**:
   - **Normal Spoken Words**: Displayed snappy and dynamic, word-by-word (single words) with fluid timing so each word remains visible until the next word begins.
@@ -70,7 +70,7 @@ To maintain readability, words forming a single semantic concept must be grouped
     - All compound medical, technical, and lifestyle terms (e.g., `"CAT-CAM Technology"`, `"Basilar Blood Flow"`, `"High Heels"`, `"Best Solution"`, `"Back Support"`, `"Long Term Quality"`, `"After Service"`, `"القدم السكري"`, `"الأطراف الصناعية"`, `"مشط القدم"`, `"مفصل الكاحل"`, `"قطع رباط صليبي"`).
     - All religious phrases (e.g., `"الحمد لله"`, `"إن شاء الله"`, `"ما شاء الله"`, `"بسم الله الرحمن الرحيم"`).
     - All prefixed prepositions merged with entities (e.g., `"لـ Al Ahly Medical Company"`, `"مع Orthomedics"`).
-    - All numbers with units (e.g., `"49 في المية"`, `"درجة 3"`, `"50 جنيه"`, `"لمدة 20 يوم"`, `"بعد أسبوعين"`).
+    - All numbers with units (e.g., `"49 %"`, `"درجة 3"`, `"50 جنيه"`, `"لمدة 20 يوم"`, `"بعد أسبوعين"`).
     - All highlighted keywords and key entities (`important: true`).
     MUST NEVER be broken or split word-by-word; they are displayed together as a single compound chunk (عرض واحد متصل).
   - **Context-Aware Bilingual & Franco Routing (التمييز الثلاثي الذكي والمنع التام للفرانكو)**:
@@ -268,6 +268,9 @@ All terms below must be converted to their original English Latin characters wit
 ---
 
 ## 8. Stutter Filtering & Allowed Emphatic Repeats (معالجة التكرارات والتهتهة)
+- **Display, not raw transcription**: keep the last complete Arabic attempt (`و-و-والسكر` → `والسكر`, `ك-كويس` → `كويس`). Never change genuine hyphenated words, ranges or emphatic repetitions. A montage cut may target only the broken head and must preserve at least 150 ms of the final attempt; skip unsafe short cuts.
+- **Spoken percentages**: preserve the original words in the raw transcript; render `99 في المية`, `99 في المائة` and `99 بالمية` as one atomic `99 %` cue spanning the complete phrase, including Eastern Arabic digits. This overrides the spoken-form examples below.
+- **Final coverage check**: before montage, check each meaningful ASR token against its timed caption, allowing spelling, glossary, percentage and same-time second-engine equivalents. Restore omissions at source time and flag them for auditory review. Never apply this recovery to the deliberately edited timeline.
 - **Accidental Stutter Removal**: If a speaker stammers or stutters accidentally (e.g., "في في", "عشان عشان"), remove the redundant word.
 - **Allowed Egyptian Emphatic Repeats (ALLOWED_REPEATS)**:
   - Do NOT remove intentional Egyptian colloquial repetitions used for emphasis or gradation:
@@ -687,7 +690,7 @@ Option 3 in Super anyheroespro Montage combines the analytical intelligence of:
 6. **الكيانات التجارية والطبية**: `Al Ahly Medical Company`، `Al Ahly Medical Company (AMC)`، `Senior Medical Network`، `Orthomedics`، `CAT-CAM Technology`، `High Heels`، `Blood Flow`، `Basilar Blood Flow`، `Best Solution`، `Back Support`، `Human Error`، `Long Term Quality`، `After Service`، `Patient Selection`، `الأطراف الصناعية`، `بالأطراف الصناعية`، `شركة خاصة`، `مع شركة خاصة`.
 7. **المصطلحات الطبية المتخصصة والإضافة**: `الذكاء الاصطناعي`، `البطاقة الرقمية`، `القدم السكري`، `مشط القدم`، `مفصل الكاحل`، `مفصل الركبة`، `قطع رباط صليبي`، `حب الشباب`، `آثار الحبوب`، `جلسات الليزر`، `تنظيف البشرة`، `حقن الفيلر`، `زراعة الشعر`، `تقويم الأسنان`، `رقم الموبايل`، `اسم المريض`، `سعر الكشف`، `نتيجة التحليل`، `أمراض المخ والأعصاب`، `جراحة القلب والصدر`.
 8. **المصطلحات الإنجليزية مع الأرقام والتصنيفات (يُمنع فصلها نهائياً)**: `Skin Type 3`، `Skin Type 4`، `Type 1`، `Type 2`، `Stage 3`، `SPF 50`، `Skin Care`، `Fractional Laser`، `HydraFacial Session`، `Sun Block`، `Laser Clinic`.
-9. **الأرقام والوحدات والمدد**: `49 في المية`، `درجة 3`، `50 جنيه`، `لمدة 20 يوم`، `بعد أسبوعين`، `رقم 1`، `الطابق الثالث`، `وفي 49 مكان`. (ممنوع عرض رقم منفرد يتيم).
+9. **الأرقام والوحدات والمدد**: `49 %`، `درجة 3`، `50 جنيه`، `لمدة 20 يوم`، `بعد أسبوعين`، `رقم 1`، `الطابق الثالث`، `وفي 49 مكان`. (ممنوع عرض رقم منفرد يتيم).
 
 ---
 
@@ -715,7 +718,7 @@ Option 3 in Super anyheroespro Montage combines the analytical intelligence of:
 - أسماء الشركات والمراكز والعيادات والعلامات التجارية (Al Ahly Medical Company, Orthomedics).
 - المصطلحات والتقنيات الطبية التخصصية (Prosthesis, Socket, CAT-CAM, بالأطراف الصناعية, القدم السكري, Basilar Blood Flow, Stroke).
 - الإجراءات والعلاجات والخدمات الرئيسية (Laser, Botox, Filler, HydraFacial, Dermapen, Skin Booster, After Service, Training).
-- تصنيفات الدرجات والنسب المهمة (Skin Type 3, 49 في المية).
+- تصنيفات الدرجات والنسب المهمة (Skin Type 3, 49 %).
 
 ضع `"important": false` لـ:
 - حروف الجر وأدوات العطف، الأفعال العادية، الضمائر، الكلمات الانتقالية، والجمل الاعتيادية غير التخصصية.

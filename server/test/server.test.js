@@ -34,6 +34,10 @@ test('health, contact (inbox fallback), validation and static site', async () =>
     assert.equal((await good.json()).channel, 'inbox');
     assert.match(readFileSync(process.env.INBOX_FILE, 'utf8'), /more caption styles/);
 
+    const clip = await fetch(`${base}/assets/img/anyheroespro-motion.thinking.webm`);
+    assert.equal(clip.status, 200);
+    assert.equal(clip.headers.get('content-type'), 'video/webm');
+    assert.ok((await clip.arrayBuffer()).byteLength > 1000);
     const page = await fetch(`${base}/`);
     assert.equal(page.status, 200);
     assert.match(await page.text(), /anyheroespro/);

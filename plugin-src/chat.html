@@ -1,0 +1,101 @@
+<dialog id="ahpChat" lang="ar" dir="rtl" aria-labelledby="ahpChatTitle">
+    <svg class="ahc-defs" width="0" height="0" aria-hidden="true">
+        <defs>
+            <symbol id="ahc-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+            <symbol id="ahc-mark" viewBox="0 0 32 32"><path fill="currentColor" stroke="none" fill-rule="evenodd" d="M10 2h12a8 8 0 0 1 8 8v10a8 8 0 0 1-8 8H12l-7 3v-5a8 8 0 0 1-3-6V10a8 8 0 0 1 8-8ZM6 21l8-14h4L10 21zm7 0 3-5h4l-2-4 2-4 7 13z"/></symbol>
+        </defs>
+    </svg>
+    <div class="ahc-top">
+        <h1 id="ahpChatTitle" dir="ltr"><svg aria-hidden="true"><use href="#ahc-mark"/></svg>anyheroes <span>Chat Pro</span></h1>
+        <button type="button" id="ahpChatLang" dir="auto">EN</button>
+        <button type="button" id="ahpChatReset"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-6M10 14l1-4 7-7 3 3-7 7z"/></svg></button>
+        <button type="button" id="ahpChatClose"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
+    </div>
+    <div class="ahc-strip">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5h18v14H3zM3 9h18M7 13h4m3 0h3M7 16h8"/></svg>
+        <bdi id="ahpChatSequence" role="status"></bdi><span id="ahpChatMeta"></span>
+        <button type="button" id="ahpChatRefresh"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-1.8 6M20 5v6h-6"/></svg></button>
+    </div>
+    <div id="ahpChatThread" role="region" tabindex="0">
+        <div id="ahpChatStudio">
+            <svg class="ahc-art" aria-hidden="true" viewBox="0 0 348 112" fill="none">
+                <defs>
+                    <linearGradient id="ahc-edge"><stop stop-color="white" stop-opacity="0"/><stop offset=".25" stop-color="white"/><stop offset=".75" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></linearGradient>
+                    <linearGradient id="ahc-cut" x2="1" y2="1"><stop stop-color="#a9c7ff"/><stop offset=".52" stop-color="#4975eb"/><stop offset="1" stop-color="#1d49c6"/></linearGradient>
+                    <mask id="ahc-fade"><rect width="348" height="112" fill="url(#ahc-edge)"/></mask>
+                    <pattern id="ahc-ticks" width="30" height="10" patternUnits="userSpaceOnUse"><path stroke="#adb7cd" d="M1 0v7m6-7v4m6-4v4m6-4v4m6-4v4"/></pattern>
+                    <pattern id="ahc-wave" width="62" height="18" patternUnits="userSpaceOnUse"><path stroke="#bbd0f1" stroke-width="1.5" d="M1 8v2m3-5v8m3-6v4m3-4v4m3-8v12m3-13v14m3-11v8m3-4v1m3-4v6m3-1V7m3 1v2m3-4v6m3-9v12m3-10v8m3-5v2m3-5v8m3-6v4m3-2v1m3-4v6m3-5v4"/></pattern>
+                </defs>
+                <g mask="url(#ahc-fade)">
+                    <rect y="10" width="348" height="9" fill="url(#ahc-ticks)" opacity=".65"/>
+                    <g fill="#a9c7ff" opacity=".24"><rect x="26" y="27" width="78" height="15" rx="3"/><rect x="268" y="47" width="64" height="21" rx="3"/><rect x="4" y="72" width="108" height="18" rx="3"/></g>
+                    <rect x="108" y="27" width="99" height="15" rx="3" fill="#315dd1"/>
+                    <rect x="211" y="27" width="100" height="15" rx="3" fill="#224493"/>
+                    <rect x="7" y="47" width="131" height="21" rx="3" fill="#2656d7"/>
+                    <rect x="143" y="47" width="120" height="21" rx="3" fill="url(#ahc-cut)" stroke="#a9c7ff"/>
+                    <path fill="#f5f7ff" stroke="none" d="m198 52 9 5.5-9 5.5z"/>
+                    <rect x="116" y="72" width="199" height="18" rx="3" fill="#1b2c4a"/>
+                    <rect x="8" y="72" width="307" height="18" fill="url(#ahc-wave)"/>
+                    <path d="M174 17v85" stroke="#dfbd96" stroke-width="1.5"/><path d="M168 8h12v8l-6 6-6-6z" fill="#dfbd96"/>
+                </g>
+            </svg>
+            <div class="ahc-kicker" id="ahpChatKicker"></div>
+            <h2 id="ahpChatHeading"></h2><p id="ahpChatIntro"></p>
+            <div class="ahc-prompts">
+                <button type="button" id="ahpChatSummary"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5h18v5H3zM3 14h8v5H3zm12 0h6v5h-6z"/></svg><span class="ahc-choice"><span id="ahpChatSummaryText"></span><small id="ahpChatSummaryHint"></small></span><svg class="ahc-go" aria-hidden="true"><use href="#ahc-arrow"/></svg></button>
+                <button type="button" id="ahpChatGaps"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7h5v10H3zm13 0h5v10h-5zM12 4v3m0 3v4m0 3v3"/></svg><span class="ahc-choice"><span id="ahpChatGapsText"></span><small id="ahpChatGapsHint"></small></span><svg class="ahc-go" aria-hidden="true"><use href="#ahc-arrow"/></svg></button>
+                <button type="button" id="ahpChatCopy"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2m9-4v5m-2.5-2.5h5"/></svg><span class="ahc-choice"><span id="ahpChatCopyText"></span><small id="ahpChatCopyHint"></small></span><svg class="ahc-go" aria-hidden="true"><use href="#ahc-arrow"/></svg></button>
+            </div>
+        </div>
+        <div id="ahpChatLog" role="log" aria-live="polite"></div>
+        <div id="ahpChatPlan" role="group" aria-labelledby="ahpChatPlanLabel" hidden>
+            <strong id="ahpChatPlanLabel"></strong><h3 id="ahpChatAction" dir="auto"></h3>
+            <p id="ahpChatDetail" dir="auto"></p><code id="ahpChatToolName" dir="ltr"></code>
+            <div class="ahc-choices"><button type="button" id="ahpChatCancel"></button><button type="button" id="ahpChatConfirm"></button></div>
+        </div>
+    </div>
+    <div id="ahpChatDrawer" hidden>
+        <div class="ahc-back"><button type="button" id="ahpChatBack"><svg class="ahc-go" aria-hidden="true"><use href="#ahc-arrow"/></svg></button><h2 id="ahpChatDrawerTitle"></h2></div>
+        <div id="ahpChatSearch" hidden>
+            <input id="ahpChatQuery" maxlength="128" dir="auto" type="search" autocomplete="off" aria-controls="ahpChatResults">
+            <div class="ahc-directory">
+                <span id="ahpChatResultCount" role="status" aria-live="polite" aria-atomic="true"></span>
+                <nav id="ahpChatPager" hidden>
+                    <button type="button" id="ahpChatPrev" aria-controls="ahpChatResults"><svg class="ahc-go" aria-hidden="true"><use href="#ahc-arrow"/></svg></button>
+                    <span id="ahpChatPage" dir="ltr"></span>
+                    <button type="button" id="ahpChatNext" aria-controls="ahpChatResults"><svg class="ahc-go" aria-hidden="true"><use href="#ahc-arrow"/></svg></button>
+                </nav>
+            </div>
+            <div id="ahpChatResults" role="group" aria-describedby="ahpChatResultCount"></div>
+        </div>
+        <div id="ahpChatMedia" hidden>
+            <p id="ahpChatMediaNote"></p>
+            <button type="button" id="ahpChatProbe"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 21V3h10l5 5v13zM14 3v6h5M8 13h7m-7 4h4"/></svg><span id="ahpChatProbeText"></span></button>
+            <button type="button" id="ahpChatSilence"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 10v4m4-8v12m4-16v20m4-14v8m4-6v4"/></svg><span id="ahpChatSilenceText"></span></button>
+            <button type="button" id="ahpChatReference"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/></svg><span id="ahpChatReferenceText"></span></button>
+            <button type="button" id="ahpChatPipeline"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 5h8v5H2zm12 9h8v5h-8zm-4-6h8v3M5 13v4h5"/></svg><span id="ahpChatPipelineText"></span></button>
+            <button type="button" id="ahpChatMotion"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 8V5h14v3M12 5v14m-4 0h8"/></svg><span id="ahpChatMotionText"></span></button>
+        </div>
+    </div>
+    <div class="ahc-bottom">
+        <div class="ahc-activity">
+            <div id="ahpChatProgress" role="status" dir="auto" hidden></div>
+            <button type="button" id="ahpChatStop" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1" fill="currentColor"/></svg></button>
+        </div>
+        <div id="ahpChatModelRow" hidden>
+            <label id="ahpChatModelLabel" for="ahpChatModel"></label>
+            <select id="ahpChatModel" aria-describedby="ahpChatPrivacy" dir="auto"></select>
+        </div>
+        <div class="ahc-composer">
+            <textarea id="ahpChatInput" rows="1" maxlength="4000" dir="auto" spellcheck="false" autocomplete="off" autofocus></textarea>
+            <div class="ahc-bar">
+                <button type="button" id="ahpChatAdd" aria-controls="ahpChatMedia" aria-expanded="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+                <button type="button" id="ahpChatTools" aria-controls="ahpChatSearch" aria-expanded="false"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 5 5"/></svg><span id="ahpChatToolsText"></span></button>
+                <button type="button" id="ahpChatAI" aria-pressed="false" aria-describedby="ahpChatPrivacy"><i aria-hidden="true"></i><span id="ahpChatAIText"></span></button>
+                <button type="button" id="ahpChatSend" disabled><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></button>
+            </div>
+        </div>
+        <div id="ahpChatAIHint" role="note" hidden></div>
+        <div id="ahpChatPrivacy" role="note" hidden></div>
+    </div>
+</dialog>

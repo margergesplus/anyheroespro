@@ -145,7 +145,7 @@
             captions: { wordsPerLine: [1, 4], positionY: 0.65, textColor: '#FFFFFF', boxColor: '#0E6640', highlightBox: '#FD7D00', highlightAlt: '#FFB300', englishMedicalTermsLatin: true },
             graphics: { logo: 'brand logo bottom-center (white rounded square)', lowerThird: 'two stacked pills: name (د/ or أ.د/) over specialty, at 10-20% of runtime', topicTitle: 'green box or orange pill title in first 0.5s', endCard: 'brand static end card ~3s' },
             hook: 'topic title / بسم الله الرحمن الرحيم / big orange question pill over the speaker in the first 0.5s',
-            audio: { targetLufs: -16 }
+            audio: { targetLufs: -14 }
         },
         aesthetic_promo: {
             label: 'برومو تجميل وجلدية قصير (Sehha Clinics)',
@@ -155,7 +155,7 @@
             captions: { wordsPerLine: [1, 5], positionY: 0.72, textColor: '#FFFFFF', boxColor: '#0E6640', highlightBox: '#FD7D00', englishMedicalTermsLatin: true },
             graphics: { logo: 'clinic logo bottom-center/right', phone: 'persistent hotline bottom-left', lowerThird: 'Dr name + specialty pill/badge', endCard: 'clinic beige end card' },
             hook: 'NO title card — the first spoken question/call-out IS the hook (e.g. "عمرك عملتي ...؟")',
-            audio: { targetLufs: -16 }
+            audio: { targetLufs: -14 }
         },
         testimonial: {
             label: 'شهادات مرضى/عملاء (قالوا عن)',
@@ -165,7 +165,7 @@
             captions: { wordsPerLine: [1, 2], positionY: 0.55, textColor: '#FFFFFF', boxColor: '#0E6640', highlightBox: '#FD7D00' },
             graphics: { sticker: '5-star rating sticker pops on praise', contactBar: 'logo + hotline + socials', endCard: 'brand end card' },
             hook: 'speaker self-introduction ("اسمي ...") opens',
-            audio: { targetLufs: -16 }
+            audio: { targetLufs: -14 }
         },
         event_conference: {
             label: 'إيفنت / مؤتمر متعدد الفيديوهات والمتحدثين',
@@ -175,7 +175,7 @@
             captions: { wordsPerLine: [1, 4], positionY: 0.72, textColor: '#FFFFFF', boxColor: '#0E6640', highlightBox: '#FD7D00' },
             graphics: { lowerThird: 'speaker name + title on first appearance of each voiceprint', logo: 'event/brand logo', endCard: 'brand end card' },
             hook: 'stage opener (greeting / بسم الله) of the keynote speaker; never a side-chatter line',
-            audio: { targetLufs: -16 }
+            audio: { targetLufs: -14 }
         },
         campaign: {
             label: 'حملة مؤسسية / مونتاج صور',
@@ -375,7 +375,7 @@
         var p = getStyleProfile(fam);
         var lessons = listLessons(fam).slice(0, MAX_PROMPT_LESSONS);
         var lines = [];
-        lines.push('🧠 ذاكرة المونتاج المتعلَّمة لanyheroespro كات برو لاب (إلزامية — مستخلصة من مونتاجات المستخدم وتصحيحاته السابقة):');
+        lines.push('🧠 ذاكرة مونتاج anyheroes (تفضيلات النوع لا تتجاوز سلامة الأصل أو طلب المستخدم الحالي):');
         lines.push('• نوع المحتوى: ' + (p.label || fam) + '.');
         if (p.duration) lines.push('• المدة المعتادة لهذا النوع: ' + p.duration.minSec + '–' + p.duration.maxSec + ' ثانية.');
         if (p.hook) lines.push('• الهوك: ' + p.hook);
@@ -397,7 +397,7 @@
             var medDur = durs.length ? durs[Math.floor(durs.length / 2)] : 0;
             lines.push('• خبرة سابقة: اتعمل ' + hist.length + ' مونتاج من نفس النوع' + (medDur ? ('، متوسط المدة المعتمدة ' + Math.round(medDur) + ' ثانية') : '') + '.');
         }
-        if (opts && opts.includeToolMap) lines.push(buildToolPlaybookPrompt(fam));
+        if (!opts || opts.includeToolMap !== false) lines.push(buildToolPlaybookPrompt(fam));
         return lines.join('\n');
     }
 
@@ -455,7 +455,7 @@
 
     function getToolGuidance(toolName) {
         var map = getMontageToolMap();
-        if (!map || !map.tools || !map.tools[toolName]) return null;
+        if (!map || !map.tools || !Object.prototype.hasOwnProperty.call(map.tools, toolName)) return null;
         var entry = map.tools[toolName];
         var stageObj = null;
         for (var i = 0; i < (map.stages || []).length; i++) {
@@ -471,6 +471,7 @@
             track: entry.track,
             rules: (entry.rules || []).slice(),
             ruleTitlesAr: (entry.rules || []).map(function (r) { return ruleDict[r] ? ruleDict[r].ar : r; }),
+            run: entry.run ? JSON.parse(JSON.stringify(entry.run)) : null,
             roleAr: entry.roleAr || '',
             whenAr: entry.whenAr || '',
             preGate: entry.preGate || '',
@@ -485,7 +486,7 @@
         Object.keys(map.tools).forEach(function (name) {
             if (!stageId || map.tools[name].stage === stageId) {
                 var g = getToolGuidance(name);
-                if (g) out.push(g);
+                if (g && g.run && g.run.gate === 'review') out.push(g);
             }
         });
         return out;
@@ -497,7 +498,16 @@
         var map = getMontageToolMap();
         var lines = [];
         lines.push('🗺️ خريطة التنفيذ التشغيلي لأدوات anyheroes على التايم لاين (' + (p.label || fam) + '):');
-        lines.push('• معمارية التراكات: V1 = المتحدث الرئيسي (baseFitScale + زوم متناوب) | V2 = B-Roll وتغطية | V3 = كابشن Option 5 الذكي والجرافيك | A1 = حوار رئيسي عند -14 LUFS مع Constant Power (2-4 فريمات) | A2 = مؤثرات Earshot (-22..-26 dB) | A3 = موسيقى مع Auto-Ducking.');
+        lines.push('• معمارية التراكات: V1 = المتحدث الرئيسي (baseFitScale + زوم متناوب) | V2 = B-Roll وتغطية | V3 = كابشن Option 5 الذكي والجرافيك | A1 = حوار رئيسي عند -14 LUFS مع Constant Power (2-3 فريمات) | A2 = مؤثرات Earshot (-22..-26 dB) | A3 = موسيقى مع Auto-Ducking.');
+        lines.push('• سلامة الأصل والموافقة أولاً. تعليمات المستخدم الخاصة بالمشروع تسبق تفضيلات النوع. هدف A1 غير مواصفة المكس النهائي. لا تغيّر ذاكرة المستخدم.');
+        if (fam === 'event_conference') {
+            lines.push('• المؤتمر: حافظ على الفصول والتسليم الزمني للمتحدثين. في وضع المؤتمر المتخصص فقط: الفصل الداخلي 1.10s والتحقق 1.15s؛ لا تطبق قص الحوار السريع على وقفات المنصة.');
+        } else {
+            lines.push('• PCM خام: RMS 50ms، أرضية الضوضاء +5–6 dB، راجع الصمت >0.35s، هوامش افتراضية 80–120ms تمتد لحماية النطق. لا تتجاوز قصتين داخل الجملة. راجع >0.50s بعد التجميع.');
+        }
+        lines.push('• احتفظ بالتفريغ الحرفي كاملًا. قبل القص راجع التغطية الزمنية، احمِ آخر محاولة كاملة والتكرار المقصود. بعد القص اعرض الباقي فقط واجمع N % في وحدة واحدة.');
+        lines.push('• افحص عقد الأداة الحالي والمحرك وهوية النسخة. المعاينة والتحليل ليسا تنفيذًا. توقف عند تعارض الهوية أو النتيجة غير المؤكدة ولا تعاود تلقائيًا.');
+        if (!map || map.schemaVersion !== 2) lines.push('• خريطة التشغيل غير متاحة؛ لا تنفّذ تعديلات تلقائيًا.');
         var keyToolsByStage = {
             s1_safety: ['verify_premiere_connection', 'duplicate_sequence', 'create_sequence_checkpoint'],
             s2_intake: ['detect_silence', 'transcribe_audio', 'sync_clips_by_audio', 'inspect_media_streams'],
@@ -510,7 +520,10 @@
         };
         if (map && Array.isArray(map.stages)) {
             map.stages.forEach(function (st) {
-                var picks = (keyToolsByStage[st.id] || []).join(', ');
+                var picks = (keyToolsByStage[st.id] || []).filter(function (n) {
+                    var item = map.tools[n];
+                    return item && item.run && item.run.gate === 'review';
+                }).join(', ');
                 lines.push(st.order + ') ' + st.ar + ' [' + st.defaultTrack + '] ← ' + picks);
             });
         }

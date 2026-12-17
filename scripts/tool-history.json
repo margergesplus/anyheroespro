@@ -1,0 +1,1858 @@
+{
+  "acknowledge_operation_recovery": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "add_adjustment_layer": {
+    "listedBefore": false,
+    "history": "failed"
+  },
+  "add_audio_keyframes": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "add_audio_transition": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "add_audio_transition_to_clip": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "add_caption_graphics": {
+    "listedBefore": false,
+    "history": "failed"
+  },
+  "add_custom_metadata_field": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "add_keyframe": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "add_marker": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "add_marker_to_project_item": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "add_markers_batch": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "add_text_overlay": {
+    "listedBefore": false,
+    "history": "failed"
+  },
+  "add_title": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "add_to_render_queue": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "add_to_timeline": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "add_to_timeline_batch": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "add_track": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "add_tracks": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "add_transition": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "add_transition_to_clip": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "adjust_audio_levels": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "analyze_dialogue_edit_candidates": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "analyze_loudness": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "analyze_video_interlacing": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "analyze_video_qc": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "apply_after_effects_render_handoff": {
+    "listedBefore": false,
+    "history": "failed"
+  },
+  "apply_audio_effect": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "apply_edit_plan": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "apply_effect": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "apply_extended_edit_plan": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "apply_lut": {
+    "listedBefore": false,
+    "history": "failed"
+  },
+  "apply_mogrt_premiere_handoff": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "apply_scene_review_workflow": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "apply_send_clip_to_after_effects": {
+    "listedBefore": false,
+    "history": "failed"
+  },
+  "apply_spot_workflow_plan": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "apply_stacked_camera_edit": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "attach_custom_property": {
+    "listedBefore": false,
+    "history": "failed"
+  },
+  "audit_project_structure": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "audit_timeline_health": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "auto_reframe_sequence": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "batch_add_transitions": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "batch_apply_effect": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "batch_enable_disable": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "batch_rename_clips": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "bind_media_provenance": {
+    "listedBefore": true,
+    "history": "local-only"
+  },
+  "build_caption_artifact": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "build_edit_review_evidence": {
+    "listedBefore": true,
+    "history": "local-only"
+  },
+  "build_project_handoff_manifest": {
+    "listedBefore": true,
+    "history": "local-only"
+  },
+  "can_execute": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "cancel_workflow_job": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "capture_frame": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "check_caption_safe_zone": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "check_captions": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "check_offline_media": {
+    "listedBefore": true,
+    "history": "sweep"
+  },
+  "clear_item_in_out": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "clear_sequence_in_out": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "close_all_source_clips": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "close_project": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "close_sequence": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "close_source_monitor": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "color_correct": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "compare_cmx3600_edls": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "compute_mask_fit_motion": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "consolidate_and_transfer": {
+    "listedBefore": false,
+    "history": "failed"
+  },
+  "consolidate_duplicates": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "convert_timeline_time": {
+    "listedBefore": true,
+    "history": "local-only"
+  },
+  "copy_effect_values": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "copy_effects_between_clips": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "create_bars_and_tone": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "create_bin": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "create_caption_track": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "create_context_edit_plan": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "create_editorial_context_pack": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "create_editorial_plan": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "create_mogrt_batch": {
+    "listedBefore": false,
+    "history": "failed"
+  },
+  "create_mogrt_recipe": {
+    "listedBefore": false,
+    "history": "failed"
+  },
+  "create_project": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "create_project_backup": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "create_sequence": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "create_sequence_checkpoint": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "create_sequence_from_clips": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "create_sequence_from_preset": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "create_smart_bin": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "create_source_freeze_frame": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "create_subclip": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "create_subsequence": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "crop_clip": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "delete_bin": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "delete_marker": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "delete_multiple_project_items": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "delete_preview_files": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "delete_project_item": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "delete_sequence": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "delete_track": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "deselect_all_clips": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "detach_proxy": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "detect_active_picture_bounds": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "detect_audio_transients": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "detect_beats": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "detect_motion_peaks": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "detect_repeated_takes": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "detect_scene_edits": {
+    "listedBefore": false,
+    "history": "failed"
+  },
+  "detect_silence": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "detect_source_scene_changes": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "diff_sequence_snapshots": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "duplicate_clip": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "duplicate_sequence": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "enable_disable_clip": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "encode_file": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "encode_project_item": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "enqueue_after_effects_render": {
+    "listedBefore": false,
+    "history": "failed"
+  },
+  "evaluate_expression": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "execute_extendscript": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "export_aaf": {
+    "listedBefore": false,
+    "history": "failed"
+  },
+  "export_and_verify": {
+    "listedBefore": true,
+    "history": "inconclusive"
+  },
+  "export_as_fcp_xml": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "export_as_project": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "export_facility_metadata_table": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "export_frame": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "export_omf": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "export_review_markers": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "export_sequence": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "export_sequence_clip_review_frames": {
+    "listedBefore": false,
+    "history": "failed"
+  },
+  "export_sequence_edl": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "export_sequence_job_start": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "export_sequence_marker_review_frames": {
+    "listedBefore": false,
+    "history": "failed"
+  },
+  "export_sequence_review_frames": {
+    "listedBefore": false,
+    "history": "failed"
+  },
+  "extract_selection": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "find_item_usages": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "find_items_by_media_path": {
+    "listedBefore": true,
+    "history": "sweep"
+  },
+  "find_project_item_by_name": {
+    "listedBefore": true,
+    "history": "other-engine"
+  },
+  "freeze_frame": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "generate_media_contact_sheet": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "get_active_sequence": {
+    "listedBefore": true,
+    "history": "sweep"
+  },
+  "get_advanced_feature_support": {
+    "listedBefore": true,
+    "history": "sweep"
+  },
+  "get_all_project_paths": {
+    "listedBefore": true,
+    "history": "sweep"
+  },
+  "get_av_feature_support": {
+    "listedBefore": true,
+    "history": "sweep"
+  },
+  "get_bin_contents": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "get_bridge_telemetry": {
+    "listedBefore": true,
+    "history": "sweep"
+  },
+  "get_capabilities": {
+    "listedBefore": true,
+    "history": "sweep"
+  },
+  "get_caption_style_guidance": {
+    "listedBefore": true,
+    "history": "sweep"
+  },
+  "get_clip_adjustment_layer": {
+    "listedBefore": true,
+    "history": "conflict"
+  },
+  "get_clip_at_playhead": {
+    "listedBefore": true,
+    "history": "conflict"
+  },
+  "get_clip_at_position": {
+    "listedBefore": true,
+    "history": "sweep"
+  },
+  "get_clip_links": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "get_clip_markers": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "get_clip_properties": {
+    "listedBefore": true,
+    "history": "sweep"
+  },
+  "get_clip_speed": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "get_clip_volume": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "get_color_label": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "get_color_space": {
+    "listedBefore": true,
+    "history": "sweep"
+  },
+  "get_duplicate_media": {
+    "listedBefore": true,
+    "history": "sweep"
+  },
+  "get_effect_properties": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "get_encoder_presets": {
+    "listedBefore": true,
+    "history": "other-engine"
+  },
+  "get_export_file_extension": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "get_export_job_status": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "get_footage_interpretation": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "get_full_clip_info": {
+    "listedBefore": true,
+    "history": "sweep"
+  },
+  "get_full_project_overview": {
+    "listedBefore": true,
+    "history": "sweep"
+  },
+  "get_full_sequence_info": {
+    "listedBefore": true,
+    "history": "sweep"
+  },
+  "get_graphics_white_luminance": {
+    "listedBefore": true,
+    "history": "sweep"
+  },
+  "get_insertion_bin": {
+    "listedBefore": true,
+    "history": "sweep"
+  },
+  "get_item_info": {
+    "listedBefore": true,
+    "history": "sweep"
+  },
+  "get_keyframes": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "get_last_operations": {
+    "listedBefore": true,
+    "history": "sweep"
+  },
+  "get_linked_items": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "get_metadata": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "get_mogrt_component": {
+    "listedBefore": true,
+    "history": "other-engine"
+  },
+  "get_next_edit_point": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "get_offline_media": {
+    "listedBefore": true,
+    "history": "sweep"
+  },
+  "get_operation_performance": {
+    "listedBefore": true,
+    "history": "sweep"
+  },
+  "get_playhead_position": {
+    "listedBefore": true,
+    "history": "sweep"
+  },
+  "get_premiere_state": {
+    "listedBefore": true,
+    "history": "sweep"
+  },
+  "get_project_info": {
+    "listedBefore": true,
+    "history": "sweep"
+  },
+  "get_project_item_info": {
+    "listedBefore": true,
+    "history": "sweep"
+  },
+  "get_project_panel_metadata": {
+    "listedBefore": true,
+    "history": "sweep"
+  },
+  "get_project_scratch_disks": {
+    "listedBefore": true,
+    "history": "other-engine"
+  },
+  "get_qe_clip_info": {
+    "listedBefore": true,
+    "history": "sweep"
+  },
+  "get_render_queue_status": {
+    "listedBefore": true,
+    "history": "other-engine"
+  },
+  "get_selected_clips": {
+    "listedBefore": true,
+    "history": "sweep"
+  },
+  "get_sequence_count": {
+    "listedBefore": true,
+    "history": "sweep"
+  },
+  "get_sequence_in_out_points": {
+    "listedBefore": true,
+    "history": "sweep"
+  },
+  "get_sequence_markers_by_type": {
+    "listedBefore": true,
+    "history": "conflict"
+  },
+  "get_sequence_settings": {
+    "listedBefore": true,
+    "history": "sweep"
+  },
+  "get_sequence_structure": {
+    "listedBefore": true,
+    "history": "sweep"
+  },
+  "get_source_monitor_info": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "get_source_monitor_position": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "get_target_tracks": {
+    "listedBefore": true,
+    "history": "sweep"
+  },
+  "get_timeline_gaps": {
+    "listedBefore": true,
+    "history": "sweep"
+  },
+  "get_timeline_summary": {
+    "listedBefore": true,
+    "history": "sweep"
+  },
+  "get_total_clip_count": {
+    "listedBefore": true,
+    "history": "sweep"
+  },
+  "get_track_info": {
+    "listedBefore": true,
+    "history": "sweep"
+  },
+  "get_unused_media": {
+    "listedBefore": true,
+    "history": "sweep"
+  },
+  "get_used_media_report": {
+    "listedBefore": true,
+    "history": "sweep"
+  },
+  "get_value_at_time": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "get_version_info": {
+    "listedBefore": true,
+    "history": "sweep"
+  },
+  "get_work_area": {
+    "listedBefore": true,
+    "history": "sweep"
+  },
+  "get_workspaces": {
+    "listedBefore": true,
+    "history": "sweep"
+  },
+  "get_xmp_metadata": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "has_proxy": {
+    "listedBefore": true,
+    "history": "sweep"
+  },
+  "import_ae_comps": {
+    "listedBefore": false,
+    "history": "failed"
+  },
+  "import_edl": {
+    "listedBefore": false,
+    "history": "failed"
+  },
+  "import_fcp_xml": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "import_folder": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "import_image_sequence": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "import_media": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "import_mogrt": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "import_mogrt_from_library": {
+    "listedBefore": false,
+    "history": "no-record"
+  },
+  "import_sequences": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "insert_from_source": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "inspect_after_effects_render_templates": {
+    "listedBefore": false,
+    "history": "error"
+  },
+  "inspect_after_effects_template_source": {
+    "listedBefore": false,
+    "history": "no-record"
+  },
+  "inspect_cmx3600_edl": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "inspect_dom_object": {
+    "listedBefore": true,
+    "history": "other-engine"
+  },
+  "inspect_edit_readiness": {
+    "listedBefore": true,
+    "history": "sweep"
+  },
+  "inspect_fcpxml_interchange": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "inspect_film_editorial_workflow": {
+    "listedBefore": true,
+    "history": "simulation"
+  },
+  "inspect_interchange_artifact": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "inspect_interchange_loss_report": {
+    "listedBefore": true,
+    "history": "sweep"
+  },
+  "inspect_media_streams": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "inspect_mogrt_library": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "inspect_operation_recovery": {
+    "listedBefore": true,
+    "history": "sweep"
+  },
+  "inspect_otio_interchange": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "inspect_project_item_av_metadata": {
+    "listedBefore": true,
+    "history": "sweep"
+  },
+  "inspect_project_recovery": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "inspect_rendered_video_scopes": {
+    "listedBefore": true,
+    "history": "local-only"
+  },
+  "inspect_sequence_av_settings": {
+    "listedBefore": true,
+    "history": "sweep"
+  },
+  "inspect_sequence_review_report": {
+    "listedBefore": true,
+    "history": "sweep"
+  },
+  "inspect_stabilizer_status": {
+    "listedBefore": true,
+    "history": "sweep"
+  },
+  "inspect_timeline_snapshot": {
+    "listedBefore": true,
+    "history": "sweep"
+  },
+  "inspect_workflow_checkpoint": {
+    "listedBefore": true,
+    "history": "local-only"
+  },
+  "inspect_workflow_job": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "invert_selection": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "is_work_area_enabled": {
+    "listedBefore": true,
+    "history": "sweep"
+  },
+  "lift_selection": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "link_selection": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "list_available_audio_effects": {
+    "listedBefore": true,
+    "history": "sweep"
+  },
+  "list_available_audio_transitions": {
+    "listedBefore": true,
+    "history": "sweep"
+  },
+  "list_available_effects": {
+    "listedBefore": true,
+    "history": "sweep"
+  },
+  "list_available_transitions": {
+    "listedBefore": true,
+    "history": "sweep"
+  },
+  "list_clip_effects": {
+    "listedBefore": true,
+    "history": "sweep"
+  },
+  "list_extensions": {
+    "listedBefore": true,
+    "history": "sweep"
+  },
+  "list_markers": {
+    "listedBefore": true,
+    "history": "sweep"
+  },
+  "list_project_items": {
+    "listedBefore": true,
+    "history": "sweep"
+  },
+  "list_sequence_checkpoints": {
+    "listedBefore": true,
+    "history": "sweep"
+  },
+  "list_sequence_tracks": {
+    "listedBefore": true,
+    "history": "sweep"
+  },
+  "list_sequences": {
+    "listedBefore": true,
+    "history": "sweep"
+  },
+  "list_stock_titles": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "lock_track": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "manage_media_watch": {
+    "listedBefore": true,
+    "history": "local-only"
+  },
+  "manage_project_context": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "manage_proxies": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "map_keyframe_time_domain": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "map_source_ranges_to_timeline": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "map_word_timeline_occurrences": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "match_frame": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "move_clip": {
+    "listedBefore": false,
+    "history": "failed"
+  },
+  "move_clip_to_track": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "move_item_to_bin": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "move_items_to_bin": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "move_playhead_to_edit": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "multiple_undo": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "mute_track": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "navigate_playhead": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "nest_clips": {
+    "listedBefore": false,
+    "history": "failed"
+  },
+  "normalize_loudness_file": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "open_extension": {
+    "listedBefore": true,
+    "history": "inconclusive"
+  },
+  "open_in_source": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "open_project": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "overwrite_clip": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "overwrite_from_source": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "paste_clip_attributes": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "ping": {
+    "listedBefore": true,
+    "history": "sweep"
+  },
+  "plan_active_speaker_reframe": {
+    "listedBefore": true,
+    "history": "local-only"
+  },
+  "plan_audio_post_turnover": {
+    "listedBefore": true,
+    "history": "local-only"
+  },
+  "plan_beat_montage": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "plan_captions": {
+    "listedBefore": true,
+    "history": "local-only"
+  },
+  "plan_chapter_markers": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "plan_client_notes_checklist": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "plan_cross_app_workflow": {
+    "listedBefore": true,
+    "history": "sweep"
+  },
+  "plan_emphasis_zoom_keyframes": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "plan_filler_word_removal": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "plan_media_synchronization": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "plan_multicam_angle_switches": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "plan_music_remix": {
+    "listedBefore": true,
+    "history": "local-only"
+  },
+  "plan_pause_tightening": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "plan_platform_delivery_matrix": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "plan_reaction_captions": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "plan_scene_segments": {
+    "listedBefore": true,
+    "history": "local-only"
+  },
+  "plan_short_export_folder": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "plan_short_subscribe_cta": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "plan_shot_match": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "plan_silence_review_markers": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "plan_speaker_checkerboard": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "plan_word_mute_ranges": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "play_source_monitor": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "play_timeline": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "predict_timeline_edit": {
+    "listedBefore": true,
+    "history": "simulation"
+  },
+  "prepare_transcript_workflow": {
+    "listedBefore": false,
+    "history": "failed"
+  },
+  "preview_after_effects_render": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "preview_after_effects_render_handoff": {
+    "listedBefore": false,
+    "history": "needs-input"
+  },
+  "preview_brand_spot": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "preview_edit_plan": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "preview_editorial_plan": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "preview_extended_edit_plan": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "preview_facility_metadata_intake": {
+    "listedBefore": true,
+    "history": "local-only"
+  },
+  "preview_mogrt_batch": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "preview_mogrt_library_publish": {
+    "listedBefore": true,
+    "history": "local-only"
+  },
+  "preview_mogrt_premiere_handoff": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "preview_mogrt_recipe": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "preview_motion_graphics_demo": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "preview_otio_snapshot_export": {
+    "listedBefore": true,
+    "history": "local-only"
+  },
+  "preview_product_spot": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "preview_project_intake": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "preview_scene_review_workflow": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "preview_send_clip_to_after_effects": {
+    "listedBefore": false,
+    "history": "needs-input"
+  },
+  "preview_stacked_camera_edit": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "preview_watched_media_import": {
+    "listedBefore": true,
+    "history": "local-only"
+  },
+  "preview_workflow_recipe": {
+    "listedBefore": true,
+    "history": "local-only"
+  },
+  "publish_mogrt_to_library": {
+    "listedBefore": true,
+    "history": "local-only"
+  },
+  "rank_short_form_candidates": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "razor_all_tracks": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "read_sequence_captions": {
+    "listedBefore": true,
+    "history": "sweep"
+  },
+  "read_video_scopes": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "redo": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "refresh_media": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "relink_media": {
+    "listedBefore": false,
+    "history": "no-record"
+  },
+  "remove_all_effects": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "remove_effect": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "remove_effect_by_name": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "remove_from_timeline": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "remove_keyframe": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "remove_keyframe_range": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "remove_selected_clips": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "remove_transition": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "rename_bin": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "rename_clip": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "rename_project_item": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "rename_track": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "replace_clip": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "replace_clip_media": {
+    "listedBefore": false,
+    "history": "no-record"
+  },
+  "retime_caption_file": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "reverse_clip": {
+    "listedBefore": false,
+    "history": "failed"
+  },
+  "review_broll_placements": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "review_dialogue_candidates": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "review_quote_paper_edit": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "review_sync_evidence": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "review_text_changes": {
+    "listedBefore": true,
+    "history": "local-only"
+  },
+  "ripple_delete": {
+    "listedBefore": true,
+    "history": "dry-run"
+  },
+  "ripple_remove_timeline_ranges": {
+    "listedBefore": true,
+    "history": "dry-run"
+  },
+  "roll_edit": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "save_project": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "save_project_as": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "save_workflow_checkpoint": {
+    "listedBefore": true,
+    "history": "local-only"
+  },
+  "scene_edit_detection": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "search_project_context": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "search_project_items": {
+    "listedBefore": true,
+    "history": "sweep"
+  },
+  "search_workflow_recipes": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "select_all_clips": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "select_clips_by_color": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "select_clips_by_name": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "select_clips_by_pattern": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "select_clips_in_range": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "select_disabled_clips": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "select_item": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "set_active_sequence": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "set_all_tracks_targeted": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "set_anti_alias_quality": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "set_blend_mode": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "set_clip_anchor_point": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "set_clip_duration": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "set_clip_opacity": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "set_clip_pan": {
+    "listedBefore": false,
+    "history": "failed"
+  },
+  "set_clip_position": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "set_clip_properties": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "set_clip_properties_batch": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "set_clip_rotation": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "set_clip_scale": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "set_clip_selection": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "set_clip_speed_qe": {
+    "listedBefore": false,
+    "history": "failed"
+  },
+  "set_clip_start_time": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "set_clip_volume": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "set_clips_volume": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "set_color_label": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "set_color_value": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "set_effect_property": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "set_footage_interpretation": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "set_frame_blend": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "set_graphics_white_luminance": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "set_item_in_out": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "set_keyframe_interpolation": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "set_metadata": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "set_offline": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "set_override_frame_rate": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "set_override_pixel_aspect_ratio": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "set_playhead_position": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "set_poster_frame": {
+    "listedBefore": false,
+    "history": "failed"
+  },
+  "set_project_item_audio_channel_mapping": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "set_project_panel_metadata": {
+    "listedBefore": false,
+    "history": "failed"
+  },
+  "set_project_scratch_disk": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "set_scale_to_frame_size": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "set_scale_width_height": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "set_scratch_disk_path": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "set_sequence_audio_settings": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "set_sequence_display_format": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "set_sequence_field_type": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "set_sequence_frame_rate": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "set_sequence_in_out_points": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "set_sequence_pixel_aspect_ratio": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "set_sequence_resolution": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "set_sequence_settings": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "set_source_in_out": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "set_start_time": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "set_target_track": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "set_time_interpolation": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "set_track_states": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "set_transcode_on_ingest": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "set_uniform_scale": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "set_work_area": {
+    "listedBefore": false,
+    "history": "failed"
+  },
+  "set_workspace": {
+    "listedBefore": true,
+    "history": "inconclusive"
+  },
+  "set_xmp_metadata": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "set_zero_point": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "setup_ducking": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "slide_edit": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "slip_edit": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "speed_change": {
+    "listedBefore": false,
+    "history": "failed"
+  },
+  "split_clip": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "stabilize_clip": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "start_batch_encode": {
+    "listedBefore": true,
+    "history": "inconclusive"
+  },
+  "start_local_analysis_job": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "stop_playback": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "toggle_track_visibility": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "transcribe_audio": {
+    "listedBefore": false,
+    "history": "no-record"
+  },
+  "trim_clip": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "undo": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "unlink_selection": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "unnest_sequence": {
+    "listedBefore": false,
+    "history": "partial-failed"
+  },
+  "update_marker": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "validate_cmx3600_edl": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "validate_export_preset": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "validate_mogrt_brand_kit": {
+    "listedBefore": true,
+    "history": "local-only"
+  },
+  "validate_platform_publish_package": {
+    "listedBefore": true,
+    "history": "sweep"
+  },
+  "validate_project_for_export": {
+    "listedBefore": true,
+    "history": "other-engine"
+  },
+  "verify_after_effects_connection": {
+    "listedBefore": false,
+    "history": "no-record"
+  },
+  "verify_caption_render_evidence": {
+    "listedBefore": true,
+    "history": "inconclusive"
+  },
+  "verify_delivery_conformance": {
+    "listedBefore": true,
+    "history": "local-only"
+  },
+  "verify_delivery_file": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "verify_fcpxml_media_references": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "verify_mogrt_artifact": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "verify_premiere_connection": {
+    "listedBefore": true,
+    "history": "sweep"
+  },
+  "verify_temporal_render_artifact": {
+    "listedBefore": true,
+    "history": "inconclusive"
+  },
+  "verify_timeline_postconditions": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "wait_workflow_job": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "sync_clips_by_audio": {
+    "listedBefore": true,
+    "history": "inconclusive"
+  },
+  "apply_audio_effect_to_all_clips": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "import_sequences_from_project": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "link_audio_video": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "razor_timeline_at_time": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "build_motion_graphics_demo": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "assemble_product_spot": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "build_brand_spot_from_mogrt_and_assets": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "search_tools": {
+    "listedBefore": true,
+    "history": "sweep"
+  },
+  "get_tool_schema": {
+    "listedBefore": true,
+    "history": "historic"
+  },
+  "invoke_tool": {
+    "listedBefore": true,
+    "history": "historic"
+  }
+}

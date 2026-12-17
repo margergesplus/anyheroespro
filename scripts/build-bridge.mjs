@@ -2,9 +2,10 @@
 import {readFileSync as read,writeFileSync as write,mkdirSync,copyFileSync} from 'node:fs';
 import {join,dirname,resolve} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
+import {approvedAssets,verifyAsset} from './panel-assets.mjs';
 const root=dirname(dirname(fileURLToPath(import.meta.url)));
 const src=join(root,'plugin-src','bridge');
-const files=['view.cjs','controller.cjs','connector.cjs','engines.cjs','verified.json','montage-map.json','transport.cjs','bridge-directory-security.cjs','extension-actions.cjs','panel-commands.cjs','catalog.json','LICENSE'];
+const files=['chat-director.cjs','chat-service.cjs','chat-actions.cjs','chat-transport.cjs','chat-policy.cjs','chat-media.cjs','view.cjs','controller.cjs','connector.cjs','engines.cjs','verified.json','montage-map.json','transport.cjs','bridge-directory-security.cjs','extension-actions.cjs','panel-commands.cjs','catalog.json','LICENSE'];
 const groups=[
  ['captions',/caption|transcri|subtitle|scribe|filler_word|retake|dialogue|quote_paper|word_mute/],
  ['audio',/audio|music|ducking|volume|pan$|silence|loudness|beat|sound/],
@@ -32,7 +33,7 @@ async function vendor(dir){
   const report=buildToolCapabilityReport(registry,caps);
   if(report.total!==453) throw Error('Unexpected catalog size');
   const tools=report.tools.map(t=>({name:t.name,group:groups.find(([,re])=>re.test(t.name))?.[0]||'project',
-    status:'ready',authority:t.authority.required,
+    status:t.status==='unsupported'||/^Unavailable/i.test(registry[t.name].description)?'blocked':'catalog',authority:t.authority.required,
     description:clean(registry[t.name].description)}));
   const data=JSON.stringify({engine:'anyheroes Core',tools},null,2)+'\n';
   if(/(?:\b[A-Z]:[\\/]|\/Users\/|\/home\/|PRIVATE KEY|\bAIza\w{20})/i.test(data)) throw Error('Nonportable metadata');
@@ -120,9 +121,41 @@ export function integrateMaster(source){
     }
 }`);
   }
-  return source;
+  // This listener prepares a plan only. Its own clock must stop at the review
+  // boundary, including errors, without finishing or cancelling a subsequent run.
+  const start=source.indexOf("_safeAddListener('superAnyheroesproAnalyzeBtn', 'click', async function () {");
+  const end=source.indexOf('function _renderSuperAnyheroesproStoryboard()',start);
+  if(start<0||end<=start) throw Error('Missing Super analysis listener');
+  let body=source.slice(start,end);
+  if(!body.includes('var analysisClock = _sbTimerInterval;')){
+    body=body.replace('_showSuperAnyheroespro3dProgress();',`_showSuperAnyheroespro3dProgress();
+            var analysisClock = _sbTimerInterval;`)
+      .replace(/_setStatus\('[^'\n]*تم إتمام الخطوة 5[^'\n]*', 'success'\);/,"_setStatus('الخطة جاهزة للمراجعة. التقطيع في الخطوة 6.', 'success');")
+      .replace(/\n        \}(\s*\}\);\s*)$/,`\n        } finally {
+            if (analysisClock != null && _sbTimerInterval === analysisClock) {
+                clearInterval(analysisClock);
+                _sbTimerInterval = null;
+                var analysisStop = document.getElementById('superAnyheroesproCancelWrap');
+                if (analysisStop) analysisStop.style.display = 'none';
+            }
+        }$1`);
+  }
+  if(!body.includes('var analysisClock = _sbTimerInterval;')||!body.includes('clearInterval(analysisClock);'))throw Error('Unexpected Super analysis lifecycle');
+  return source.slice(0,start)+body+source.slice(end);
 }
 export function bridgeLabels(html){
+  const heroMarker='<!--@ANYHEROES_HERO-->';
+  if(html.includes(heroMarker)){
+    const hero=read(join(root,'plugin-src/hero.html'),'utf8').trim();
+    if(html.split(heroMarker).length!==2 || !hero.startsWith('<template id="ahHeroMaster"') || !hero.endsWith('</template>'))throw Error('Hero template boundaries changed');
+    html=html.replace(heroMarker,()=>hero);
+  }
+  const marker='<!--@ANYHEROES_CHAT-->';
+  if(html.includes(marker)){
+    const fragment=read(join(root,'plugin-src/chat.html'),'utf8').trim();
+    if(html.split(marker).length!==2 || !fragment.startsWith('<dialog id="ahpChat"') || !fragment.endsWith('</dialog>'))throw Error('Chat shell boundaries changed');
+    html=html.replace(marker,()=>fragment);
+  }
   return html.replace('🤖 مزامنة الإعدادات مع Antigravity Chat (MCP Bridge)','تجهيز إعدادات Master 1 في Bridge')
     .replace('🤖 مزامنة إعدادات Master 2 مع Antigravity Chat (MCP Bridge)','تجهيز إعدادات Master 2 في Bridge');
 }
@@ -134,11 +167,25 @@ function syncShell(){
   for(const s of [template,old])if(s.split(start).length!==2||s.split(end).length!==2||s.indexOf(end)<s.indexOf(start))throw Error('Panel boundaries changed');
   const html=template.slice(0,template.indexOf(start))+old.slice(old.indexOf(start),old.indexOf(end))+template.slice(template.indexOf(end));
   const main=join(root,'plugin/js/main.js');const js=integrateMaster(read(main,'utf8'));
-  for(const name of ['css/bridge.css','js/bridge-center.js'])copyFileSync(join(root,'plugin-src',name),join(root,'plugin',name));
+  copyFileSync(join(root,'plugin-src/manifest.xml'),join(root,'plugin/CSXS/manifest.xml'));
+  for(const name of ['js/panel-identity.js','css/web-identity.css','js/super-studio.js','css/super-studio.css','css/hero.css','js/hero.js','css/caption-studio.css','js/caption-studio.js','css/anyheroes-chat-pro.css','js/anyheroes-chat-service.js','js/anyheroes-chat-pro.js','css/bridge.css','js/bridge-center.js','js/anyheroespro-montage-memory.js','js/anyheroespro-color-unify.js'])copyFileSync(join(root,'plugin-src',name),join(root,'plugin',name));
+  for(const item of approvedAssets.filter(x=>x.file==='anyheroespro-modes.png'||x.file.startsWith('anyheroespro-portrait.')||x.file.startsWith('anyheroespro-motion.'))){
+    const folder=join(root,'plugin-src/assets');verifyAsset(folder,item);
+    copyFileSync(join(folder,item.file),join(root,'plugin/assets',item.file));
+  }
   write(target,bridgeLabels(html));write(main,js);
 }
 export function copyBridge(){
   const out=join(root,'plugin','bridge');mkdirSync(out,{recursive:true});
+  const shell=join(root,'plugin/js');mkdirSync(shell,{recursive:true});
+  copyFileSync(join(root,'website/assets/js/brand-links.js'),join(shell,'brand-links.js'));
+  const labels={};
+  for(const group of ['shell','super','masters','intelligence','captions','runtime']){
+    const rows=JSON.parse(read(join(root,'plugin-src/locales',group+'.json'),'utf8').replace(/^\uFEFF/,''));
+    if(!rows.length||rows.some(row=>row.length!==3||row.some(v=>typeof v!=='string'||!v.trim())))throw Error('Incomplete UI labels: '+group);
+    labels[group]=rows;
+  }
+  write(join(shell,'panel-labels.js'),'// Generated from plugin-src/locales. Static interface text only.\nwindow.AnyheroesLabels = '+JSON.stringify(labels).replace(/</g,'\\u003c').replace(/\u2028/g,'\\u2028').replace(/\u2029/g,'\\u2029')+';\n');
   for(const file of files)copyFileSync(join(src,file),join(out,file));
 }
 if(process.argv[1] && resolve(process.argv[1])===fileURLToPath(import.meta.url)){

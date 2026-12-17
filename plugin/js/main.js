@@ -6361,6 +6361,7 @@ function _initSuperAnyheroespro() {
     _safeAddListener('superAnyheroesproAnalyzeBtn', 'click', async function () {
         try {
             _showSuperAnyheroespro3dProgress();
+            var analysisClock = _sbTimerInterval;
 
             var cacheObj = _resolveValidSourceSuperAnyheroesproCache();
             var hasSessionCache = !!(cacheObj && cacheObj.captions && cacheObj.captions.length > 0);
@@ -6647,7 +6648,7 @@ function _initSuperAnyheroespro() {
                     task: 'جاهز للتقطيع',
                     log: 'Storyline montage plan generated successfully with best hook'
                 });
-                _setStatus('👑 تم إتمام الخطوة 5 (السيناريو والحوار واختيار الهوك) بنجاح 100%! جاهز للخطوة 6.', 'success');
+                _setStatus('الخطة جاهزة للمراجعة. التقطيع في الخطوة 6.', 'success');
             }
         } catch (err) {
             if (window._anyheroesproAbortRequested || (err && (err.isAnyheroesproAbort || err.name === 'AbortError' || (err.message && err.message.indexOf('تم إيقاف') !== -1)))) {
@@ -6658,6 +6659,13 @@ function _initSuperAnyheroespro() {
             var cleanAnalyzeErr = _cleanAnyheroesproUiErrorText(err);
             _updateSuperAnyheroespro3dProgress(0, 'stage1', '⚠️ حدث خطأ أثناء المعالجة', cleanAnalyzeErr, { task: 'خطأ', log: 'ERROR: ' + cleanAnalyzeErr });
             _setStatus('⚠️ خطأ في تحليل SUPER anyheroespro: ' + cleanAnalyzeErr, 'error');
+        } finally {
+            if (analysisClock != null && _sbTimerInterval === analysisClock) {
+                clearInterval(analysisClock);
+                _sbTimerInterval = null;
+                var analysisStop = document.getElementById('superAnyheroesproCancelWrap');
+                if (analysisStop) analysisStop.style.display = 'none';
+            }
         }
     });
 
@@ -8034,9 +8042,10 @@ function _initSuperAnyheroespro() {
                     // 🎨 Unified colour & lighting across speaker clips + photos/B-roll (user review Rmxogh2hwivts)
                     if (typeof window.anyheroesproUnifyColorOnTimeline === 'function') {
                         try {
-                            _setStatus('🎨 ANY HEROES: توحيد الألوان والإضاءة بين الفيديو والصور على لقطة مرجعية...');
-                            var colorRes = await window.anyheroesproUnifyColorOnTimeline({ targetSequenceName: (cutParsed && cutParsed.clonedSequenceName) || undefined });
-                            console.log('[ANY HEROES] Color unify:', colorRes);
+                            _setStatus('🎨 ANY HEROES: معاينة توحيد الألوان والإضاءة بدون تعديل اللقطات...');
+                            var colorRes = await window.anyheroesproUnifyColorOnTimeline({ targetSequenceId: cutParsed && cutParsed.clonedSequenceId, targetSequenceName: cutParsed && cutParsed.clonedSequenceName, dryRun: true });
+                            if (colorRes && colorRes.success) _setStatus('🎨 ANY HEROES: اقتراحات تصحيح الألوان لـ ' + colorRes.planned + ' لقطة (معاينة فقط)');
+                            console.log('[ANY HEROES] Color preview:', colorRes);
                         } catch (colorErr) {
                             console.warn('[ANY HEROES] color unify warning:', colorErr);
                         }

@@ -1,0 +1,255 @@
+'use strict';
+// Static delivery contracts for both Pages and the Squarespace code block. No network.
+const assert = require('node:assert/strict');
+const test = require('node:test');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const root = path.resolve(__dirname, '..');
+const site = path.join(root, 'website');
+const read = file => fs.readFileSync(path.join(site, file), 'utf8');
+const html = read('index.html');
+const attrs = name => [...html.matchAll(new RegExp(`\\s${name}="([^"]+)"`, 'g'))].map(match => match[1]);
+const ids = attrs('id');
+
+test('static preview links to setup without advertising an unpublished download', () => {
+  const schema = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]+?)<\/script>/)[1]);
+  assert.equal(schema.softwareVersion, '1.5.0');
+  assert.equal(schema.downloadUrl, undefined);
+  assert.ok(!attrs('href').some(href => href.includes('/releases/latest')));
+  assert.equal(html.match(/id="downloadBtn" href="([^"]+)"/)[1], '#install');
+  assert.ok(html.includes('v' + schema.softwareVersion));
+});
+
+test('links, accessibility relationships and contact field names survive embedding', () => {
+  assert.equal(new Set(ids).size, ids.length, 'duplicate ID');
+  const refs = attrs('href').filter(link => link.startsWith('#')).map(link => link.slice(1));
+  for (const id of [...refs, ...attrs('for'), ...attrs('aria-controls'), ...attrs('aria-labelledby'), ...attrs('aria-describedby')]) {
+    for (const item of id.split(/\s+/)) assert.ok(ids.includes(item), `missing target ${item}`);
+  }
+  for (const id of ['contactForm','formStatus','langBtn','navlinks','downloadBtn','engines','how','rules','captions','keys','stack','install','faq','contact','chat','bridge']) assert.ok(ids.includes(id), id);
+  for (const name of ['name','email','topic','message','website']) assert.ok(attrs('name').includes(name), name);
+});
+
+test('every visible bilingual label resolves, including controls and playback state', () => {
+  const window = {};
+  vm.runInNewContext(read('assets/js/i18n.js'), { window });
+  const { ar, en } = window.AHP_I18N;
+  for (const key of [...attrs('data-i18n'), ...attrs('data-label')]) assert.ok(ar[key]?.trim(), key);
+  for (const key of ['pause','play','motion.error','st.mailto','copied','copy','err.name_required','err.email_invalid','err.message_too_short']) {
+    assert.ok(ar[key] && en[key], key);
+  }
+});
+
+const reactions = { cut:'motion', chat:'thinking', audio:'audio', load:'loading', bridge:'link', arrange:'arrange', focus:'focus', caption:'caption', export:'export', review:'done' };
+
+test('only the selected reaction is requested; all ten clips and the still ship with the site', () => {
+  assert.equal((html.match(/<video\b/g) || []).length, 1);
+  assert.ok(!/<(?:video|source)\b[^>]*\ssrc=/.test(html), 'do not eagerly download video on reduced motion');
+  const clips = attrs('data-src');
+  assert.deepEqual(attrs('data-scene'), Object.keys(reactions));
+  assert.deepEqual(clips.map(x => path.basename(x)), Object.values(reactions).map(key => `anyheroespro-motion.${key}.webm`));
+  assert.equal(html.match(/id="sceneIndex">([^<]+)/)[1], '01 / 10');
+  const portrait = attrs('src').find(x => x.endsWith('/anyheroespro-portrait.png'));
+  assert.ok(portrait, 'still fallback');
+  for (const asset of [...clips, portrait]) {
+    assert.ok(asset.startsWith('assets/'), `must be CDN-rewritable: ${asset}`);
+    const shipped = fs.readFileSync(path.join(site, asset));
+    assert.ok(shipped.equals(fs.readFileSync(path.join(root, 'plugin/assets', path.basename(asset)))), asset);
+  }
+});
+
+// Resolve official channels from the two columns in the project's support table, not from the UI.
+const brands = ['ANYHEROES', 'MarGerges Plus'];
+const support = fs.readFileSync(path.join(root,'README.md'), 'utf8').split(/\r?\n/)
+  .filter(line => /^\| (Email|Web|Facebook|Instagram|X|LinkedIn|Pinterest|YouTube|Behance|Vimeo)\b/.test(line));
+function official(brand) {
+  const urls = support.flatMap(row => [...row.split('|')[brands.indexOf(brand)+2].matchAll(/\]\(([^)]+)\)/g)].map(m => m[1]));
+  urls.push('https://github.com/margergesplus' + (brand === 'ANYHEROES' ? '/anyheroespro' : ''));
+  return urls.sort();
+}
+
+test('both public channel lists remain visible and complete without JavaScript', () => {
+  const footer = html.split('<footer')[1].split('</footer>')[0];
+  assert.equal(footer.includes('<details>'), false, 'do not hide channels behind closed disclosure widgets');
+  for (const brand of brands) {
+    const group = footer.match(new RegExp(`<nav[^>]*data-brand-links="${brand}"[^>]*>([\\s\\S]*?)</nav>`));
+    assert.ok(group, brand);
+    assert.deepEqual([...group[1].matchAll(/href="([^"]+)"/g)].map(m => m[1]).sort(), official(brand));
+  }
+});
+
+test('shared channel records cover all 19 project profiles, official emails, site and GitHub', () => {
+  const scripts = attrs('src').filter(src => src.endsWith('.js'));
+  assert.ok(scripts.includes('assets/js/brand-links.js'), 'missing shared links');
+  assert.ok(scripts.indexOf('assets/js/brand-links.js') < scripts.indexOf('assets/js/site.js'));
+  const window = {};
+  vm.runInNewContext(read('assets/js/brand-links.js'), {window});
+  const links = Array.from(window.AnyheroesBrandLinks);
+  assert.equal(links.length, 25);
+  for (const brand of brands) {
+    const records = links.filter(link => link.brand === brand);
+    assert.deepEqual(records.map(link => link.url).sort(), official(brand));
+    assert.equal(new Set(records.map(link => link.label.trim())).size, records.length);
+    assert.ok(records.every(link => link.label.trim()));
+  }
+});
+
+// Exercise the actual runtime with an offline media/DOM boundary. No browser or host calls.
+async function loadSite({ reduce = false, release = null, saveData = false, oldEmbed = false } = {}) {
+  class Element extends EventTarget {
+    dataset = {}; style = {}; attrs = {}; classList = new Set();
+    constructor() { super(); this.classList.remove = this.classList.delete; }
+    setAttribute(name, value) { this.attrs[name] = String(value); }
+    getAttribute(name) { return this.attrs[name]; }
+    querySelector(selector) { return nodes[selector] || null; }
+    querySelectorAll(selector) {
+      if (selector === '[data-scene]') return scenes;
+      if (selector === '[data-brand-links]') return channels;
+      if (selector === '[data-i18n]') return [nodes['#sceneCopy'],nodes['#downloadLabel'],nodes['#releaseStatus']];
+      if (selector === '[data-label]') return nodes['#toggleMotion'].dataset.label ? [nodes['#toggleMotion']] : [];
+      return [];
+    }
+    replaceChildren(...children) { this.children = children; }
+    click() { this.dispatchEvent(new Event('click')); }
+  }
+  const nodes = Object.fromEntries(['#showcase','video','#toggleMotion','use','.track span','#time','#motionError','#sceneIndex','#sceneCopy','#langBtn','#langBtn span','#statVersion','#downloadBtn','#downloadLabel','#releaseStatus'].map(key => [key, new Element()]));
+  nodes['#statVersion'].textContent = 'v1.5.0';
+  nodes['#downloadBtn'].href = html.match(/id="downloadBtn" href="([^"]+)"/)[1];
+  for (const id of ['sceneCopy','downloadLabel','releaseStatus']) {
+    const match = html.match(new RegExp(`id="${id}"[^>]*data-i18n="([^"]+)">([^<]+)`));
+    if (match) { nodes['#'+id].dataset.i18n = match[1]; nodes['#'+id].textContent = match[2]; }
+  }
+  const scenes = attrs('data-scene').map((scene, i) => Object.assign(new Element(), { dataset:{ scene, src:attrs('data-src')[i] } }));
+  const channels = brands.map(brandLinks => Object.assign(new Element(), { dataset:{ brandLinks }, children:[] }));
+  const video = nodes.video;
+  video.play = async () => { video.paused = false; video.dispatchEvent(new Event('playing')); };
+  video.pause = () => { video.paused = true; };
+  Object.defineProperty(video, 'src', { get:() => video.getAttribute('src'), set:v => video.setAttribute('src', v) });
+  const root = new Element();
+  const document = Object.assign(new Element(), { documentElement:root, getElementById:() => null, createElement:() => new Element() });
+  if (oldEmbed) {
+    const base = 'https://cdn.jsdelivr.net/gh/margergesplus/anyheroespro@main/website/';
+    const next = Object.assign(new Element(), { localName:'div', attributes:[] });
+    const asset = Object.assign(new Element(), { localName:'button', attributes:[{ name:'data-src', value:attrs('data-src').at(-1) }] });
+    next.querySelector = selector => ['#showcase','#contactForm'].includes(selector) ? new Element() : null;
+    next.querySelectorAll = selector => selector === '*' ? [asset] : scenes;
+    nodes['.ahp-site'] = new Element();
+    root.querySelectorAll = selector => selector === '[data-scene]' ? scenes.slice(0,6) : Element.prototype.querySelectorAll.call(root,selector);
+    root.replaceChildren = site => { if (site === next) root.lastAsset = asset.getAttribute('data-src'); };
+    document.currentScript = { src:base + 'assets/js/site.js' };
+    document.getElementById = id => id === 'ahp-root' ? root : null;
+    document.createElement = tag => tag === 'template' ? { content:{ querySelector:() => next } } : new Element();
+  }
+  const context = vm.createContext({ AbortController, setTimeout, clearTimeout, window:{ matchMedia:() => ({ matches:reduce }) }, navigator:{ language:'en', connection:{ saveData } }, document,
+    fetch:async url => ({ ok:!url.endsWith('/latest') || !!release, text:async () => html, json:() => url.endsWith('/latest') ? release : {} }) });
+  if (attrs('src').includes('assets/js/brand-links.js')) vm.runInContext(read('assets/js/brand-links.js'), context);
+  vm.runInContext(read('assets/js/i18n.js'), context);
+  await vm.runInContext(read('assets/js/site.js'), context);
+  await new Promise(resolve => setImmediate(resolve));
+  return { nodes, root, scenes, document, video, channels };
+}
+
+test('both footer groups restore missing slots with descriptive working links even after a locale switch', async () => {
+  const {channels,nodes} = await loadSite();
+  nodes['#langBtn'].click();
+  for (const group of channels) {
+    const brand = group.dataset.brandLinks;
+    assert.deepEqual(group.children.map(a => a.href).sort(), official(brand));
+    assert.ok(group.children.every(a => a.textContent && a.getAttribute('aria-label')?.includes(brand)));
+  }
+});
+
+test('reduced motion avoids autoplay; playback, captions and localized controls follow scene selection', async () => {
+  const { nodes, root, scenes, video, document } = await loadSite({ reduce:true });
+  assert.equal(video.src, undefined);
+  scenes[2].click();
+  assert.equal(video.src, undefined);
+  nodes['#toggleMotion'].click();
+  assert.ok(video.src.endsWith('.audio.webm'));
+  assert.equal(video.paused, false);
+  nodes['#langBtn'].click();
+  assert.equal(root.dir, 'rtl');
+  assert.match(nodes['#sceneCopy'].textContent, /الحوار/);
+  assert.match(nodes['#toggleMotion'].getAttribute('aria-label'), /إيقاف/);
+  document.hidden = true;
+  document.dispatchEvent(new Event('visibilitychange'));
+  assert.equal(video.paused, true);
+  document.hidden = false;
+  document.dispatchEvent(new Event('visibilitychange'));
+  assert.equal(video.paused, false);
+  nodes['#toggleMotion'].click();
+  scenes[4].click();
+  assert.equal(video.paused, true);
+  nodes['#toggleMotion'].click();
+  assert.ok(video.src.endsWith('.link.webm'));
+});
+
+test('an older six-scene Squarespace shell upgrades its relative media using the trusted CDN', async () => {
+  const { root } = await loadSite({oldEmbed:true});
+  assert.equal(root.lastAsset, 'https://cdn.jsdelivr.net/gh/margergesplus/anyheroespro@main/website/assets/img/anyheroespro-motion.done.webm');
+});
+
+test('all reactions select one scene, update the index and keep bilingual descriptions', async () => {
+  const { scenes, nodes, video } = await loadSite();
+  assert.equal(scenes.length, 10);
+  for (const [index, scene] of scenes.entries()) {
+    scene.click();
+    assert.ok(video.src.endsWith(`.${reactions[scene.dataset.scene]}.webm`));
+    assert.equal(nodes['#sceneIndex'].textContent, `${String(index+1).padStart(2,'0')} / 10`);
+    assert.deepEqual(scenes.filter(button => button.getAttribute('aria-pressed') === 'true'), [scene]);
+    const caption = nodes['#sceneCopy'];
+    assert.match(caption.textContent, /[a-z] /);
+    nodes['#langBtn'].click();
+    assert.match(caption.textContent, /\p{Script=Arabic}/u);
+    nodes['#langBtn'].click();
+  }
+});
+
+test('data saver requires opt-in and media errors return to a localized still', async () => {
+  const { scenes, nodes, video } = await loadSite({ saveData:true });
+  assert.equal(video.src, undefined);
+  nodes['#toggleMotion'].click();
+  video.error = { code:4 };
+  video.dispatchEvent(new Event('error'));
+  assert.equal(nodes['#showcase'].classList.has('playing'), false);
+  assert.equal(nodes['#motionError'].hidden, false);
+  scenes.at(-1).click();
+  assert.equal(nodes['#motionError'].hidden, true);
+  assert.equal(video.paused, true);
+});
+
+const download = tag => `https://github.com/margergesplus/anyheroespro/releases/download/${tag}/app.zip`;
+const published = tag => ({ tag_name:tag, assets:[{ name:'app.zip', browser_download_url:download(tag) }] });
+
+test('404, stale, draft, incomplete and misdirected releases leave setup as the fallback', async () => {
+  const release = published('v1.5.0');
+  for (const result of [null, published('v1.4.0'), {...release,draft:true}, {...release,prerelease:true},
+    {...release,assets:[]}, {...release,assets:published('v1.4.0').assets},
+    {...release,assets:[{name:'app.zip',browser_download_url:download('v1.5.0').replace('app.zip','../other.zip')}] }]) {
+    const { nodes } = await loadSite({ release:result });
+    assert.equal(nodes['#downloadBtn'].href, '#install');
+    assert.equal(nodes['#statVersion'].textContent, 'v1.5.0');
+    assert.equal(nodes['#downloadLabel'].dataset.i18n, 'setup');
+  }
+});
+
+test('only a published package at or above the preview version enables the localized download', async () => {
+  for (const tag of ['v1.5.0','v1.10.0']) {
+    const { nodes } = await loadSite({ release:published(tag) });
+    assert.equal(nodes['#downloadBtn'].href, download(tag));
+    assert.equal(nodes['#statVersion'].textContent, tag);
+    assert.match(nodes['#downloadLabel'].textContent, /Download/);
+    nodes['#langBtn'].click();
+    assert.match(nodes['#downloadLabel'].textContent, /تنزيل/);
+    assert.match(nodes['#releaseStatus'].textContent, /\p{Script=Arabic}/u);
+  }
+});
+
+test('title and motion state follow the chosen language and controls', async () => {
+  const {nodes,document}=await loadSite({reduce:true});
+  assert.match(document.title,/anyheroespro v1\.5\.0/);
+  assert.equal(nodes['#toggleMotion'].getAttribute('aria-pressed'),'false');
+  nodes['#langBtn'].click();assert.match(document.title,/مونتاج/);
+  nodes['#toggleMotion'].click();assert.equal(nodes['#toggleMotion'].getAttribute('aria-pressed'),'true');
+});

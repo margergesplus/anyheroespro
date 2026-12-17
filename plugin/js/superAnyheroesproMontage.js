@@ -67,7 +67,7 @@
      * @param {Array} words - Deepgram words: [{ word, start, end, confidence }]
      * @returns {Array} Array of { start, end, type: 'stutter'|'filler', word, confidence }
      */
-    SuperAnyheroesproMontage.detectStutters = function(words) {
+    SuperAnyheroesproMontage.detectStutters = function(words, opts) {
         if (!words || words.length === 0) return [];
 
         // If window.detectAndTagStutters is available from gemini.js, use its advanced acoustic analysis!
@@ -89,10 +89,18 @@
                     });
                 }
             }
+            // An intra-word hesitation is not a full-word deletion.
+            if (typeof window.anyheroesproIntraWordStutterCuts === 'function') {
+                var partial = window.anyheroesproIntraWordStutterCuts(words, opts || {});
+                cutsFromTagged = cutsFromTagged.concat(partial.filter(function (cut) {
+                    return !cutsFromTagged.some(function (whole) { return whole.start <= cut.start && whole.end >= cut.end; });
+                })).sort(function (a, b) { return a.start - b.start; });
+            }
             if (cutsFromTagged.length > 0) {
                 console.log('[SuperAnyheroesproMontage] Advanced acoustic engine detected ' + cutsFromTagged.length + ' stutters/fillers');
-                return cutsFromTagged;
             }
+            // Empty is a valid decision. Legacy guesses can remove digits and emphasis.
+            return cutsFromTagged;
         }
 
         var ARABIC_HESITATION_REGEX = /^(يعني\s*)?([اآأإ]+|[اآأإ]+ه+|ام+|م+|اي+ه+|اح+م*|ت+\.{0,3}|um+|uh+|er+|ah+|hmm+|هم+|m+h*m*)$/i;
@@ -242,8 +250,18 @@
         for (i = 0; i < silences.length; i++) {
             allCuts.push({ start: silences[i].start, end: silences[i].end, type: silences[i].type });
         }
+        var reviewCuts = [];
         for (i = 0; i < stutters.length; i++) {
-            allCuts.push({ start: stutters[i].start, end: stutters[i].end, type: stutters[i].type });
+            var candidate = stutters[i];
+            // Estimated word starts are display hints, not safe audio cuts. A neighbor
+            // merged into a partial cut could consume the protected end of the word.
+            if (candidate.keep && (!candidate.snapped || silences.concat(stutters).some(function (other) {
+                return other !== candidate && other.start <= candidate.end + 0.05 && other.end >= candidate.start - 0.05;
+            }))) {
+                reviewCuts.push(candidate);
+                continue;
+            }
+            allCuts.push({ start: candidate.start, end: candidate.end, type: candidate.type });
         }
 
         // Sort by start time
@@ -352,6 +370,7 @@
         return {
             speechSegments: speechSegments,
             cutRegions: mergedCuts,
+            reviewCuts: reviewCuts,
             totalSpeechDuration: totalSpeechDuration,
             totalDuration: totalDuration
         };
@@ -604,7 +623,7 @@
                 statusCb('🔍 [Stage 1] تم اكتشاف ' + silences.length + ' منطقة صمت');
 
                 // Stage 1b: Detect stutters from Deepgram words
-                var stutters = SuperAnyheroesproMontage.detectStutters(config.deepgramWords || []);
+                var stutters = SuperAnyheroesproMontage.detectStutters(config.deepgramWords || [], { pcm: config.pcm, fps: config.fps });
                 statusCb('🗣️ [Stage 1] تم اكتشاف ' + stutters.length + ' تأتأة/حشو صوتي');
 
                 // Stage 2: Build cut map
@@ -633,7 +652,8 @@
                         originalDuration: cutMap.totalDuration,
                         speechDuration: cutMap.totalSpeechDuration,
                         silencesRemoved: silences.length,
-                        stuttersRemoved: stutters.length,
+                        stuttersRemoved: stutters.length - cutMap.reviewCuts.length,
+                        pendingStutterReview: cutMap.reviewCuts.length,
                         segmentsKept: segments.length,
                         captionsResynced: newCaptions.length,
                         hookInjected: !!config.hookInfo,

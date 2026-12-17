@@ -1,0 +1,232 @@
+/* Chat lives in the native top layer. Keep all panel overrides inside the dialog. */
+#ahpChat {
+    /* Site palette and type, scoped here because the panel and dialog can differ in language. */
+    --ahp-bg:#0a0b0e; --surface:#11141c; --line:#2c3240; --ink:#f5f7ff; --ahp-text-muted:#adb7cd;
+    --ice:#a9c7ff; --blue:#1d49c6; --bronze:#dfbd96; --error:#ffadb9;
+    --body:Inter,'Segoe UI',Cairo,Arial,sans-serif; --display:'Inter Tight',Inter,'Segoe UI',Cairo,Arial,sans-serif;
+    --mono:'JetBrains Mono',Consolas,Cairo,monospace; --tracking:-.045em; --leading:1.02;
+    --gap: clamp(12px, 4.5vw, 28px);
+    position: fixed; inset: 0; margin: auto; padding: 0; width: 100%; height: 100%;
+    max-width: 760px; max-height: none; overflow: hidden; border: 0;
+    color: var(--ink); background: var(--ahp-bg); color-scheme: dark;
+    text-align: start; font: 400 16px/1.65 var(--body); -webkit-font-smoothing: antialiased;
+    box-shadow: 0 0 0 1px var(--line);
+}
+#ahpChat[dir="rtl"] { --body:Cairo,Inter,'Segoe UI',Arial,sans-serif; --display:Cairo,Inter,'Segoe UI',Arial,sans-serif; --tracking:0; --leading:1.36; }
+#ahpChat ::selection { background:#3159bc; color:white; }
+#ahpChat[open] { display: flex; flex-direction: column; }
+#ahpChat:not([open]), #ahpChat [hidden] { display: none !important; }
+#ahpChat::backdrop { background:#0a0b0ef2; }
+#ahpChat *, #ahpChat *::before, #ahpChat *::after { margin: 0; box-sizing: border-box; min-width: 0; }
+#ahpChat .ahc-defs { position: absolute; width: 0; height: 0; }
+#ahpChat svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.85; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+#ahpChat button {
+    display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 8px;
+    min-height: 44px; min-width: 44px; padding: 9px; cursor: pointer; border-radius: 11px;
+    background: #141a26; color: var(--ink); border: 1px solid #44516a;
+    font: 600 14px/1.45 var(--body); text-align: start;
+    transition: background .18s, color .18s, border-color .18s, box-shadow .18s;
+}
+#ahpChat button:not(:disabled):hover { color: white; border-color: var(--ice); background: #1c283e; }
+#ahpChat button:not(:disabled):active { background: #224493; }
+#ahpChat button:disabled { cursor: default; opacity: .65; }
+#ahpChat button:focus-visible, #ahpChatThread:focus-visible, #ahpChatModel:focus-visible { outline: 3px solid #9fcbff; outline-offset: -3px; }
+#ahpChat .ahc-top, #ahpChat .ahc-strip, #ahpChat .ahc-bar, #ahpChat .ahc-back, #ahpChat .ahc-choices {
+    display: flex; align-items: center; flex: none; gap: 4px;
+}
+#ahpChat .ahc-top { padding: 6px var(--gap); background: #0a0b0ef2; }
+#ahpChat .ahc-top button, #ahpChat .ahc-strip button { border-color: transparent; background: transparent; color: #c3ccdc; }
+#ahpChatTitle { display: flex; align-items: center; gap: 4px; font: 800 clamp(16px,4.5vw,25px)/1 'Inter Tight',Inter,Arial,sans-serif; letter-spacing: -.045em; }
+#ahpChatTitle span { color: var(--ice); }
+#ahpChat #ahpChatTitle svg { width: 27px; height: 27px; margin-right: 5px; color: var(--ice); }
+#ahpChat #ahpChatLang { margin-inline-start: auto; padding-inline: 4px; font: 600 15px/1.4 Cairo,Inter,sans-serif; color: #d1daee; }
+#ahpChat .ahc-strip { padding: 0 var(--gap); gap: 9px; background: #0f131d; border-block: 1px solid var(--line); font-size: 13px; }
+#ahpChat .ahc-strip > svg { color: var(--ice); }
+#ahpChatSequence { flex: 1; white-space: nowrap; text-overflow: ellipsis; overflow: hidden; font-weight: 600; user-select: text; }
+#ahpChatMeta { color: var(--ahp-text-muted); white-space: nowrap; font: 500 12px/1.6 var(--mono); }
+#ahpChat #ahpChatRefresh svg { width: 16px; height: 16px; }
+#ahpChatThread, #ahpChatDrawer { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: var(--gap); }
+#ahpChatThread { position: relative; display: flex; flex-direction: column; }
+#ahpChatStudio { flex: none; width: 100%; max-width: 440px; margin: auto; text-align: start; }
+/* Only the idle hero sits in the website monitor. The player moves it beside progress while working. */
+#ahpChat #ahpChatStudio > .ah-chat-feature, #ahpChat .ahc-art {
+    position: relative; isolation: isolate; border-radius: 22px; overflow: hidden;
+    background: radial-gradient(ellipse at 50% 48%,#5b97ff66 0,#1b489a46 42%,transparent 76%);
+}
+#ahpChat #ahpChatStudio > .ah-chat-feature::before {
+    content: ''; position: absolute; inset: 0; z-index: -1;
+    background: linear-gradient(90deg,#b5dbff21 1px,transparent 1px),linear-gradient(#b5dbff21 1px,transparent 1px);
+    background-size: 9% 11.5%; -webkit-mask-image: radial-gradient(ellipse,#000,transparent 78%); mask-image: radial-gradient(ellipse,#000,transparent 78%);
+}
+#ahpChat #ahpChatStudio > .ah-chat-feature::after { display: none; }
+#ahpChat .ahc-art { width: 100%; height: auto; display: block; margin: 0 auto 12px; stroke: none; stroke-width: 1; }
+#ahpChat .ahc-kicker { display: flex; align-items: center; gap: 14px; font: 500 12px/1.6 var(--mono); letter-spacing: .09em; text-transform: uppercase; color: var(--bronze); margin-block-end: 12px; width: fit-content; }
+#ahpChat .ahc-kicker::before { content: ''; width: 24px; height: 2px; background: var(--bronze); }
+#ahpChat[dir="rtl"] .ahc-kicker { letter-spacing: 0; font: 700 14px/1.7 var(--body); }
+#ahpChatHeading, #ahpChatDrawerTitle, #ahpChatAction { font: 700 clamp(25px,7vw,38px)/var(--leading) var(--display); letter-spacing: var(--tracking); text-wrap: balance; }
+#ahpChatIntro { color: var(--ahp-text-muted); margin: 10px 0 20px; line-height: 1.75; text-wrap: balance; }
+#ahpChat .ahc-prompts { display: grid; gap: 8px; }
+#ahpChat .ahc-prompts button, #ahpChatMedia button { width: 100%; justify-content: flex-start; padding: 9px 16px; }
+#ahpChat .ahc-prompts svg, #ahpChatMedia svg { color: var(--ice); }
+#ahpChat .ahc-prompts .ahc-go { margin-inline-start: auto; }
+#ahpChat .ahc-choice { flex: 1; display: grid; gap: 2px; }
+#ahpChat .ahc-choice small { font: 400 13px/1.55 var(--body); color: var(--ahp-text-muted); }
+#ahpChat[dir="rtl"] .ahc-prompts .ahc-go, #ahpChat[dir="ltr"] .ahc-back .ahc-go { transform: scaleX(-1); }
+/* A compact user bubble opposite an editorial response; the label is the status, not the color. */
+#ahpChatLog { display: flex; flex-direction: column; gap: 24px; flex: none; }
+#ahpChatLog:not(:empty), #ahpChatPlan { padding: clamp(12px, 4vw, 22px); border: 1px solid #333e54; border-radius: 20px; background: #121928; }
+#ahpChat .ahc-msg, #ahpChatPlan, #ahpChatResults { overflow-wrap: anywhere; user-select: text; }
+#ahpChat .ahc-msg {
+    --accent: var(--ice); width: 100%; padding-bottom: 24px; border-bottom: 1px solid #36435a;
+    color: #ccdaef; font-size: 16px; line-height: 1.75;
+}
+#ahpChat .ahc-msg p, #ahpChatDetail { white-space: pre-wrap; unicode-bidi: plaintext; }
+#ahpChat .ahc-line + .ahc-line { margin-top: 3px; }
+#ahpChat .ahc-line:empty { height: .45em; }
+#ahpChat .ahc-by { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--accent); margin-bottom: 9px; }
+#ahpChat .ahc-author { font: 700 14px/1.6 var(--body); }
+#ahpChat .ahc-outcome { margin-inline-start: auto; font: 500 12px/1.6 var(--mono); letter-spacing: .09em; text-transform: uppercase; }
+#ahpChat[dir="rtl"] .ahc-outcome { letter-spacing: 0; font: 700 14px/1.7 var(--body); }
+#ahpChat .ahc-user {
+    margin-inline-start: auto; width: fit-content; max-width: 88%; padding: 10px 18px;
+    background: #23479e; color: white; border: none; border-radius: 16px; border-end-end-radius: 3px;
+}
+#ahpChat .ahc-user .ahc-by { margin-bottom: 2px; color: white; }
+#ahpChat .ahc-reply:last-child, #ahpChat .ahc-error:last-child { padding-bottom: 0; border-bottom: none; }
+#ahpChat .ahc-reply[data-outcome="plan"] { --accent: var(--bronze); }
+#ahpChat .ahc-error { --accent: var(--error); }
+#ahpChatLog .ahc-link { max-width: 100%; margin-top: 9px; margin-inline-end: 5px; padding: 9px 13px; white-space: normal; overflow-wrap: anywhere; }
+#ahpChatPlan { margin-top: 14px; flex: none; background: var(--surface); }
+#ahpChatPlanLabel { color: var(--bronze); font-size: 14px; }
+#ahpChatAction { font-size: 21px; margin: 8px 0; }
+#ahpChatToolName { display: block; margin-top: 8px; color: var(--ahp-text-muted); font: 12px/1.6 var(--mono); }
+#ahpChat .ahc-choices { margin-top: 14px; gap: 8px; }
+#ahpChat .ahc-choices button { flex: 1; }
+#ahpChat .ahc-choices #ahpChatConfirm { flex: 1.5; }
+#ahpChatDrawer { display: flex; flex-direction: column; padding-block-start: 10px; }
+#ahpChat .ahc-back { gap: 8px; margin-bottom: 10px; }
+#ahpChat .ahc-back h2 { font-size: 23px; }
+#ahpChatMedia { display: grid; gap: 8px; }
+#ahpChatMediaNote { color: var(--ahp-text-muted); margin-bottom: 6px; font-size: 14px; }
+#ahpChatSearch { display: flex; flex-direction: column; flex: 1; min-height: 154px; }
+/* The catalog uses the full panel. Keep Stop reachable during an initial sequence read. */
+#ahpChat[data-drawer="Tools"] .ahc-composer,
+#ahpChat[data-drawer="Tools"] #ahpChatModelRow,
+#ahpChat[data-drawer="Tools"] #ahpChatAIHint,
+#ahpChat[data-drawer="Tools"] #ahpChatPrivacy { display: none; }
+#ahpChat[data-drawer="Tools"] .ahc-bottom { padding-block: 0; }
+#ahpChat .ahc-directory { display: flex; align-items: center; flex: none; justify-content: space-between; gap: 6px; margin-bottom: 10px; }
+#ahpChatResultCount { color: var(--ice); font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
+#ahpChatPager { display: flex; align-items: center; gap: 8px; }
+#ahpChat[dir="ltr"] #ahpChatPrev svg, #ahpChat[dir="rtl"] #ahpChatNext svg { transform: scaleX(-1); }
+#ahpChatPage { color: var(--bronze); font: 500 13px/1.6 var(--mono); white-space: nowrap; }
+#ahpChat #ahpChatQuery, #ahpChat #ahpChatInput {
+    font: inherit; font-size: 14px; text-align: start; color: var(--ink); user-select: text;
+    width: 100%; background: transparent; border-radius: 0; border: 0; box-shadow: none !important; outline: none;
+}
+#ahpChat #ahpChatQuery { flex: none; border: 1px solid #44516a; border-radius: 11px; padding: 9px 12px; background: var(--surface); margin-bottom: 10px; }
+#ahpChat #ahpChatQuery:focus { border-color: var(--ice) !important; }
+#ahpChatResults {
+    flex: 1; overflow: auto; overscroll-behavior: contain; color: var(--ahp-text-muted);
+    display: grid; grid-template-columns: minmax(0,1fr); gap: 9px; align-content: start;
+}
+#ahpChatResults .ahc-link {
+    display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start;
+    width: 100%; padding: 12px 16px; gap: 5px;
+    white-space: normal; overflow-wrap: anywhere; text-align: start;
+}
+#ahpChatResults .ahc-tool-title { color: #f5f7ff; font-size: 15px; line-height: 1.7; }
+#ahpChatResults .ahc-tool-name { font: 500 13px/1.6 var(--mono); color: var(--ice); }
+#ahpChatResults .ahc-tool-description { font-weight: 400; color: var(--ahp-text-muted); font-size: 14px; line-height: 1.65; }
+#ahpChatResults .ahc-tool-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 9px; padding-top: 6px; font-size: 12px; line-height: 1.6; }
+#ahpChatResults .ahc-engine { text-transform: capitalize; color: var(--ink); }
+#ahpChatResults .ahc-stage { color: var(--ahp-text-muted); font-weight: 500; }
+#ahpChatResults .ahc-mode { border-radius: 6px; padding: 2px 7px; background: #1b2c4a; color: #bed6ff; }
+#ahpChatResults [data-mode="review"], #ahpChatResults [data-mode="requires"] { color: var(--bronze); }
+#ahpChatResults [data-mode="blocked"] { color: var(--error); }
+#ahpChat .ahc-bottom { flex: none; padding: 8px var(--gap) var(--gap); }
+#ahpChatProgress, #ahpChatPrivacy { font-size: 12px; color: var(--ahp-text-muted); overflow-wrap: anywhere; }
+#ahpChatProgress { color: var(--ice); padding-bottom: 8px; max-height: 15vh; overflow: auto; }
+#ahpChatProgress::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-inline-end: 8px; background: var(--ice); animation: ahcPulse 1s ease infinite alternate; }
+@keyframes ahcPulse { to { opacity: .3; } }
+#ahpChatModelRow { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+#ahpChatModelLabel { color: var(--ice); font-size: 13px; font-weight: 650; }
+#ahpChat #ahpChatModel {
+    flex: 1; width: 100%; min-height: 44px; padding: 9px; border-radius: 11px; border: 1px solid #44516a;
+    font: 600 14px/1.45 var(--body); color: var(--ink); background: #141a26; cursor: pointer; text-overflow: ellipsis;
+}
+#ahpChat #ahpChatModel:disabled { opacity: .65; cursor: default; }
+#ahpChatAIHint { margin-top: 6px; text-align: center; color: var(--ahp-text-muted); font-size: 12px; line-height: 1.55; }
+#ahpChatPrivacy { margin-top: 8px; line-height: 1.55; text-align: start; color: #ccdaef; }
+#ahpChat .ahc-composer { padding: 9px; background: var(--surface); border: 1px solid #44516a; border-radius: 20px; }
+#ahpChat .ahc-composer:focus-within { border-color: var(--ice); }
+#ahpChat #ahpChatInput { display: block; min-height: 32px; max-height: 22vh; padding: 4px 5px; resize: none; overflow-y: auto; line-height: 1.65; }
+#ahpChat textarea::placeholder, #ahpChat input::placeholder { opacity: 1; color: var(--ahp-text-muted); }
+#ahpChat .ahc-bar { margin-top: 8px; gap: 8px; flex-wrap: wrap; }
+#ahpChat .ahc-bar button { border-color: transparent; border-radius: 10px; color: #bdcae1; background: #171f30; }
+#ahpChat .ahc-bar button:not(:disabled):hover { background: #24334e; color: white; }
+#ahpChat .ahc-bar button[aria-expanded="true"], #ahpChat #ahpChatAI[aria-pressed="true"] { border-color: #7399f0; background: #224493; color: white; }
+#ahpChatAI i { display: inline-flex; background: #44516a; border-radius: 12px; width: 22px; height: 13px; padding: 2px; flex: none; }
+#ahpChatAI i::before { content: ''; background: white; width: 9px; height: 9px; border-radius: 50%; }
+#ahpChatAI[aria-pressed="true"] i { background: #4975eb; justify-content: flex-end; }
+#ahpChat .ahc-activity { display: flex; align-items: center; gap: 8px; }
+#ahpChat #ahpChatStop { margin-inline-start: auto; margin-bottom: 8px; color: var(--error); }
+#ahpChat #ahpChatSend { margin-inline-start: auto; }
+#ahpChat #ahpChatSend, #ahpChat #ahpChatConfirm {
+    background: linear-gradient(115deg,#2656d7,#315dd1); box-shadow: inset 0 1px #b5cdff55,0 6px 24px #17367c47;
+    border-color: #4975eb; color: white; border-radius: 11px;
+}
+#ahpChat #ahpChatSend:hover:not(:disabled), #ahpChat #ahpChatConfirm:hover:not(:disabled) { background: #254dbf; border-color: #a3bfff; }
+#ahpChat #ahpChatSend svg { stroke-width: 2.3; width: 20px; height: 20px; }
+@media (min-width: 600px) {
+    #ahpChat .ahc-bottom, #ahpChatThread, #ahpChatDrawer { padding-inline: 8%; }
+    #ahpChatResults { grid-template-columns: repeat(2, minmax(0,1fr)); }
+    #ahpChatResults .ahc-tool-meta { margin-top: auto; }
+}
+@media (max-width: 380px) {
+    #ahpChat { --gap: 12px; }
+    #ahpChat .ahc-top, #ahpChat .ahc-bar { gap: 2px; }
+    #ahpChat #ahpChatTitle { font-size: 14px; }
+    #ahpChat .ahc-bar button { padding: 0 5px; gap: 5px; font-size: 13px; }
+    #ahpChat .ahc-top button { min-width: 36px; padding-inline: 6px; }
+    #ahpChat .ahc-prompts button { padding-inline: 9px; }
+}
+@media (max-height: 660px) {
+    #ahpChat .ahc-art { height: 78px; margin-bottom: 10px; }
+    #ahpChatIntro { margin: 5px 0 14px; font-size: 14px; }
+    #ahpChat .ahc-kicker { margin-block-end: 6px; }
+    #ahpChat .ahc-prompts button { min-height: 44px; padding-block: 7px; }
+    #ahpChat .ahc-bottom { padding-block: 4px 10px; }
+}
+@media (max-height: 520px) {
+    #ahpChat .ahc-top { padding-block: 5px; }
+    #ahpChat .ahc-strip { padding-block: 0; }
+    #ahpChatThread { padding-block: 8px; }
+    #ahpChat .ahc-art { height: 46px; margin-bottom: 4px; }
+    #ahpChatHeading { font-size: 20px; margin-bottom: 10px; }
+    #ahpChatIntro { display: none; }
+    #ahpChat .ahc-prompts { gap: 5px; }
+    #ahpChat .ahc-prompts button { font-size: 13px; min-height: 38px; padding-block: 4px; }
+    #ahpChat .ahc-choice small { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
+    #ahpChat .ahc-composer { padding: 6px; border-radius: 14px; }
+    #ahpChat .ahc-bar { margin-top: 2px; }
+    #ahpChat .ahc-bottom { max-height: 56vh; overflow-y: auto; }
+    #ahpChatModelRow { margin-bottom: 4px; }
+    #ahpChat .ahc-directory { margin-bottom: 5px; }
+}
+@media (max-width: 320px) {
+    #ahpChat .ahc-directory { flex-wrap: wrap; }
+    #ahpChat .ahc-bar button { min-width: 36px; }
+    #ahpChat .ahc-user { padding-inline: 11px; }
+}
+@media (pointer: coarse) {
+    #ahpChat .ahc-bar button, #ahpChatPager button, #ahpChat #ahpChatModel { min-height: 44px; }
+    #ahpChatPager button { min-width: 44px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    #ahpChat button { transition: none; }
+    #ahpChatProgress::before { animation: none; }
+}
+
+#ahpChat .ahc-sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+#ahpChatThread, #ahpChatLog { cursor:default; }

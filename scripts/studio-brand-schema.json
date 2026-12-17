@@ -1,0 +1,208 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "sequenceName": {
+      "type": "string",
+      "description": "Name for the new sequence"
+    },
+    "assetPaths": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Absolute paths to source assets in edit order"
+    },
+    "mogrtPath": {
+      "description": "Optional absolute path to a .mogrt title or branding template",
+      "type": "string"
+    },
+    "clipDuration": {
+      "description": "Default spacing in seconds for asset placement. Defaults to 4.0",
+      "type": "number"
+    },
+    "videoTrackIndex": {
+      "description": "Base video track for the main assets. Defaults to 0",
+      "type": "number"
+    },
+    "titleTrackIndex": {
+      "description": "Video track for the optional MOGRT overlay. Defaults to 1",
+      "type": "number"
+    },
+    "titleStartTime": {
+      "description": "Timeline start time in seconds for the optional MOGRT. Defaults to 0.4",
+      "type": "number"
+    },
+    "transitionName": {
+      "description": "Default transition when clipPlan does not override it. Defaults to \"Cross Dissolve\" in template mode.",
+      "type": "string"
+    },
+    "transitionDuration": {
+      "description": "Transition duration in seconds. Defaults to 0.5",
+      "type": "number"
+    },
+    "motionStyle": {
+      "description": "Fallback motion style when clipPlan does not override it. Defaults to \"alternate\" in template mode.",
+      "type": "string",
+      "enum": [
+        "push_in",
+        "pull_out",
+        "alternate",
+        "none"
+      ]
+    },
+    "clipPlan": {
+      "description": "Optional explicit edit plan. Reuses assemble_product_spot clipPlan semantics.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "assetIndex": {
+            "description": "Index in assetPaths to place for this step. Defaults to the current step index.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "time": {
+            "description": "Timeline position in seconds for this step.",
+            "type": "number"
+          },
+          "trackIndex": {
+            "description": "Video track index for this step. Defaults to videoTrackIndex.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "insertMode": {
+            "description": "Placement mode for this step.",
+            "type": "string",
+            "enum": [
+              "overwrite",
+              "insert"
+            ]
+          },
+          "transitionAfter": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "description": "Transition to apply after this clip. Set \"none\" to skip this boundary.",
+                "type": "string"
+              },
+              "duration": {
+                "description": "Transition duration in seconds.",
+                "type": "number"
+              }
+            },
+            "additionalProperties": false
+          },
+          "motion": {
+            "type": "object",
+            "properties": {
+              "style": {
+                "description": "Simple motion style for this clip.",
+                "type": "string",
+                "enum": [
+                  "push_in",
+                  "pull_out",
+                  "alternate",
+                  "none"
+                ]
+              },
+              "from": {
+                "description": "Starting keyframe value.",
+                "type": "number"
+              },
+              "to": {
+                "description": "Ending keyframe value.",
+                "type": "number"
+              },
+              "startTime": {
+                "description": "Start time for keyframe animation in seconds.",
+                "type": "number"
+              },
+              "endTime": {
+                "description": "End time for keyframe animation in seconds.",
+                "type": "number"
+              },
+              "componentName": {
+                "description": "Component name for keyframing. Defaults to \"Motion\".",
+                "type": "string"
+              },
+              "paramName": {
+                "description": "Parameter name for keyframing. Defaults to \"Scale\".",
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "trim": {
+            "type": "object",
+            "properties": {
+              "inPoint": {
+                "description": "Clip in point in seconds.",
+                "type": "number"
+              },
+              "outPoint": {
+                "description": "Clip out point in seconds.",
+                "type": "number"
+              },
+              "duration": {
+                "description": "Target clip duration in seconds.",
+                "type": "number"
+              }
+            },
+            "additionalProperties": false
+          },
+          "effects": {
+            "description": "Effect names to apply to this clip.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "color": {
+            "type": "object",
+            "properties": {
+              "brightness": {
+                "type": "number"
+              },
+              "contrast": {
+                "type": "number"
+              },
+              "saturation": {
+                "type": "number"
+              },
+              "hue": {
+                "type": "number"
+              },
+              "temperature": {
+                "type": "number"
+              },
+              "tint": {
+                "type": "number"
+              },
+              "highlights": {
+                "type": "number"
+              },
+              "shadows": {
+                "type": "number"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "applyDefaultPolish": {
+      "description": "Whether to apply the legacy light polish pass (blur + small color tweak). Defaults to false.",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "sequenceName",
+    "assetPaths"
+  ],
+  "additionalProperties": false
+}

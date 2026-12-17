@@ -20,15 +20,40 @@ const words={get:'عرض',list:'قائمة',create:'إنشاء',add:'إضافة'
   analyze:'تحليل',detect:'اكتشاف',duplicate:'نسخ',apply:'تطبيق',move:'تحريك',rotation:'دوران',silence:'صمت',zoom:'زوم',plan:'خطة',
   volume:'مستوى الصوت',music:'موسيقى',subtitle:'ترجمة',reframe:'تأطير',reverse:'عكس',cut:'قص',trim:'قص',razor:'قص',split:'تقسيم'};
 function norm(text){return String(text||'').toLowerCase().replace(/[أإآ]/g,'ا').replace(/[\u064B-\u065Fـ]/g,'').replace(/[_-]/g,' ').trim();}
-function search(tools,query,group,status,stage){
+// Prior list membership overlaps both the historical outcome and the current gate.
+// These labels are for display and search only; only evidence() can validate a receipt.
+const historyLabels={
+  listed:['في القائمة السابقة','On prior list'],unlisted:['خارج القائمة السابقة','Outside prior list'],
+  historic:['إشارة نجاح سابقة','Prior success signal'],sweep:['مسح سابق','Prior sweep'],
+  failed:['فشل سابق','Past failure'],'partial-failed':['تغيير جزئي وفشل التحقق','Partial change, check failed'],
+  'local-only':['فحص محلي سابق','Past local check'],simulation:['محاكاة','Simulation'],
+  'dry-run':['معاينة فقط','Preview only'],'other-engine':['محرك آخر','Other engine'],
+  conflict:['تعارض سابق','Past conflict'],inconclusive:['نتيجة غير حاسمة','Inconclusive'],
+  'no-record':['بلا محاولة مسجلة','No attempt logged'],error:['رُفض الطلب','Request rejected'],
+  'needs-input':['مدخلات ناقصة','Missing inputs']
+};
+const statusLabels={
+  verified:['قراءة مؤكدة','Verified read'],local:['فحص محلي','Local check'],ready:['السجل السابق فقط','Prior history only'],
+  blocked:['غير متاحة','Unavailable'],retest:['يلزم اختبار معزول','Isolated retest'],requires:['تحتاج تجهيز','Prerequisite'],
+  guarded:['محمية','Protected'],studio:['anyheroes Studio','anyheroes Studio']
+};
+function membership(run){
+  return run&&run.listedBefore===true?'listed':run&&run.listedBefore===false?'unlisted':'';
+}
+function search(tools,query,group,status,stage,history){
   const tokens=norm(query).split(/\s+/), rows=[];
   for(const tool of tools){
     if(group&&group!==tool.group)continue;
     if(stage&&tool.stage!==stage)continue;
     if(status==='studio'?tool.engine!=='studio':(status&&status!==tool.status))continue;
+    const prior=membership(tool.run),outcome=tool.run&&tool.run.history;
+    if(history&&history!==prior&&history!==outcome)continue;
+    if(!query){rows.push({tool,score:0});continue;}
     const name=norm(tool.name+' '+(tool.ar||labels[tool.name]||'')+' '+tool.name.split('_').map(w=>words[w]||'').join(' '));
-    const mapText=norm([tool.roleAr,tool.track,tool.stageLabelAr,tool.stageLabelEn,(tool.ruleTitlesAr||[]).join(' '),(tool.ruleTitlesEn||[]).join(' ')].filter(Boolean).join(' '));
-    const total=name+' '+norm(tool.description+' '+groups[tool.group].join(' '))+' '+mapText;
+    const mapText=norm([tool.run&&tool.run.reason,tool.run&&tool.run.required.join(' '),tool.roleAr,tool.track,tool.stageLabelAr,tool.stageLabelEn,(tool.ruleTitlesAr||[]).join(' '),(tool.ruleTitlesEn||[]).join(' ')].filter(Boolean).join(' '));
+    const detail=norm([outcome,historyLabels[outcome],historyLabels[prior],statusLabels[tool.status],
+      tool.proof&&tool.proof.receiptHash,tool.proof&&tool.proof.checkedOn].join(' '));
+    const total=name+' '+norm(tool.description+' '+groups[tool.group].join(' '))+' '+mapText+' '+detail;
     if(tokens.every(q=>total.includes(q)))rows.push({tool,score:tokens.filter(q=>name.includes(q)).length});
   }
   return rows.sort((a,b)=>b.score-a.score).map(row=>row.tool);
@@ -47,10 +72,20 @@ const companions=[
   ['get_tool_schema','diagnostics','عرض مدخلات الأداة','Read the exact input schema of an anyheroes Studio tool.'],
   ['invoke_tool','diagnostics','استدعاء أداة بالاسم','Generic dispatcher. Review the specific named operation instead.']
 ];
-function extraTools(){return companions.map(([name,group,ar,description])=>({name,group,ar,description,status:'ready',engine:'studio',backend:'studio',authority:'edit'}));}
-// anyheroes status: verified = passed a live check in Premiere; ready = enabled; guarded = disabled to protect the project.
+function extraTools(){return companions.map(([name,group,ar,description])=>({name,group,ar,description,status:'ready',engine:'studio',backend:'studio',authority:['get_tool_schema','search_tools'].includes(name)?'inspect':'edit'}));}
+// Name-only lists cannot demonstrate execution. Readback and local checks have different scopes.
+function evidence(t,r,qa){
+  const p=qa&&qa.schemaVersion===2&&qa.receipts&&qa.receipts[t.name];
+  if(!r||r.gate!=='review'||!p||p.name!==t.name||p.engine!==r.engine||p.engine!==(t.engine||'core')||p.contractHash!==r.contractHash||
+     !/^[0-9a-f]{64}$/.test(p.receiptHash)||!/^\d{4}-\d\d-\d\d$/.test(p.checkedOn)||!p.host||typeof p.observed!=='string'||!p.observed.trim())return null;
+  if(p.mode==='host-read'&&t.authority==='inspect'&&r.scope==='read'&&/^Premiere /.test(p.host))return p;
+  if(p.mode==='local'&&r.scope==='local'&&p.host==='local')return p;
+  return null;
+}
+function contractText(r){
+  return r.scope+' · '+r.risk+' | Required: '+(r.required.map(k=>k+':'+r.inputs[k]).join(', ')||'check conditional inputs')+'.';
+}
 function decorate(tools,verified,montageMap){
-  const set=new Set(verified||[]);
   const stagesById={};
   if(montageMap&&Array.isArray(montageMap.stages)){
     montageMap.stages.forEach(s=>{stagesById[s.id]=s;});
@@ -58,11 +93,12 @@ function decorate(tools,verified,montageMap){
   const rulesDict=(montageMap&&montageMap.rules)||{};
   const mapTools=(montageMap&&montageMap.tools)||{};
   return tools.map(t=>{
-    const status=set.has(t.name)?'verified':'ready';
     const m=mapTools[t.name];
+    const run=m&&m.run,proof=evidence(t,run,verified);
+    const status=!run?'guarded':run.gate!=='review'?run.gate:proof?(proof.mode==='host-read'?'verified':'local'):'ready';
     const st=m&&stagesById[m.stage];
     const extra=m?{
-      stage:m.stage,
+      run,proof,stage:m.stage,
       stageOrder:st?st.order:9,
       stageLabelAr:st?st.ar:'',
       stageLabelEn:st?st.en:'',
@@ -86,16 +122,16 @@ function handoff(tool,montageMap){
   const st=(m.stage&&stagesById[m.stage])||null;
   const rulesDict=(montageMap&&montageMap.rules)||{};
   let base;
-  if(tool.name==='replace_clip_media'||tool.status==='guarded'||tool.status==='unsupported'){
-    base='anyheroes Core: '+tool.name+' (route safely via replace_clip on the working sequence clone so other sequences keep their original source media) — verify_premiere_connection first, preview, and ask before changing anything.';
-  }else if(tool.authority==='unsafe-script'||tool.name==='invoke_tool'){
-    base='anyheroes '+(tool.engine==='studio'?'Studio':'Core')+': '+tool.name+' — verify_premiere_connection first. Run strictly in read-only or previewed mode on a working sequence clone and ask for explicit confirmation before any project change.';
-  }else if(tool.engine==='studio'){
-    base='anyheroes Studio: '+tool.name+'. Verify the connection and schema first. '+(tool.name==='sync_clips_by_audio'?'Preview the offset only; omit apply. ':'')+'Ask before making any changes.';
-  }else{
-    base='anyheroes Core: '+tool.name+' — verify_premiere_connection first. Check inputs, preview the operation, and ask before changing anything.';
-  }
-  if(!m||!m.track)return base;
+  const r=m.run;
+  base='anyheroes '+(tool.engine==='studio'?'Studio':'Core')+': '+tool.name+' — ';
+  if(!r||!r.inputs||r.engine!==(tool.engine||'core'))return base+'DO NOT RUN: missing matching contract. Inspect the current schema first.'+(tool.name==='sync_clips_by_audio'?' Analysis only; omit apply.':'')+' No changes even on a working sequence clone.';
+  if(r.gate!=='review')base+='DO NOT RUN automatically. '+(r.reason||'Protected operation: review all affected targets and require explicit approval.');
+  else base+='Check current tool schema, capabilities and conditional inputs. Never invent missing values or substitute another engine.';
+  if(r.gate!=='blocked'&&r.scope!=='local'&&tool.name!=='verify_premiere_connection')base+=' Before host access: verify_premiere_connection. Confirm project and sequence identity.';
+  if(r.gate!=='blocked'&&['change','output','local','preview'].includes(r.scope))base+=' No writes or uploads without review and explicit approval. Never overwrite. For edits, back up and use a verified working sequence clone; project-wide actions require a separate project copy. Stop on identity mismatch or uncertain result.';
+  if(r.gate!=='blocked'&&r.inputs.expected_project_path&&['change','output'].includes(r.scope))base+=' For CEP writes bind expected_project_path'+(r.inputs.expected_cep_target?' and, where applicable, expected_cep_target':'')+'.';
+  if(r.gate!=='blocked'&&r.engine==='core'&&['change','output'].includes(r.scope))base+=' Use can_execute with exact arguments before dispatch. A preflight does not prove execution.';
+  base+='\nPurpose: '+tool.description+'\n'+contractText(r)+'\n'+(r.gate==='blocked'?'Do not attempt this route. Alternative only; original check not performed.':'Before: '+r.before)+'\nEvidence required: '+r.check;
   const stageLine=st?(st.en+' ('+st.ar+')'):(tool.stageLabelEn||tool.stageLabelAr||m.stage||'');
   const ruleLine=(m.rules||[]).map(r=>rulesDict[r]?rulesDict[r].en:(tool.ruleTitlesEn&&tool.ruleTitlesEn[0])||r).join('; ');
   return base+'\nMontage stage: '+stageLine+' | Target track: '+m.track+
@@ -115,4 +151,4 @@ function preset(master,config){
   if(typeof config.fontFamily==='string' && /^[\p{L}\p{N} _-]{1,55}$/u.test(config.fontFamily))settings.fontFamily=config.fontFamily;
   return {master,settings};
 }
-module.exports={groups,labels,search,handoff,preset,extraTools,decorate};
+module.exports={groups,labels,historyLabels,statusLabels,membership,search,handoff,preset,extraTools,decorate,contractText};

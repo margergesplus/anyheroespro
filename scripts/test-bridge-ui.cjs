@@ -13,12 +13,12 @@ test('Header control precedes Keys without adding an engine tab; accessible moda
  assert.match(ui,/trigger\.focus\(/);assert.match(ui,/showModal\(/);
  assert.doesNotMatch(ui,/evalScript|\.innerHTML|\.exec\(|spawn\(/);
 });
-test('Arabic and English queries narrow the catalog, statuses filter, all 464 tools enabled with safe handoff',()=>{
+test('Arabic and English queries narrow the catalog, statuses filter, catalog availability is not execution',()=>{
  const v=model();const tools=require('../plugin-src/bridge/catalog.json').tools;
  const has=(q,n)=>v.search(tools,q,'','').some(t=>t.name===n);
  assert.ok(has('تصدير','export_sequence'));assert.ok(has('صوت','adjust_audio_levels'));assert.ok(has('قص','trim_clip'));
  assert.ok(has('تحريك','add_keyframe'));assert.ok(has('كابشن','create_caption_track'));assert.ok(has('keyframe','add_keyframe'));
- assert.equal(v.search(tools,'','','ready').length,453);assert.equal(v.search(tools,'','audio','').length,23);
+ assert.equal(v.search(tools,'','','catalog').length,422);assert.equal(v.search(tools,'','','blocked').length,10);assert.equal(v.search(tools,'','audio','').length,23);
  assert.equal(v.search(tools,'zzzz_no_such_tool_93827','','').length,0);
  assert.match(v.handoff(tools.find(t=>t.name==='replace_clip_media')),/replace_clip/);
  assert.match(v.handoff(tools.find(t=>t.name==='execute_extendscript')),/working sequence clone/);
@@ -49,10 +49,14 @@ test('Studio catalog contains only complementary tools with anyheroes routing; l
  assert.match(view.handoff(sync),/anyheroes Studio/);assert.match(view.handoff(sync),/omit apply/);
  assert.match(view.handoff(extra.find(t=>t.name==='invoke_tool')),/working sequence clone/);
  const verified=require('../plugin-src/bridge/verified.json');
- assert.ok(verified.tools.length>=420 && verified.tools.includes('verify_premiere_connection'));
- const all=view.decorate(main.concat(extra),verified.tools);
- assert.ok(all.every(t=>typeof view.handoff(t)==='string' && view.handoff(t).length>20),'Every one of the 464 tools must be enabled with an actionable handoff');
- assert.equal(all.filter(t=>t.status==='verified').length,new Set(verified.tools.filter(n=>all.some(t=>t.name===n))).size);
+ const map=require('../plugin-src/bridge/montage-map.json');
+ assert.ok(verified.receipts.verify_premiere_connection.observed);
+ const all=view.decorate(main.concat(extra),verified,map);
+ assert.ok(all.every(t=>typeof view.handoff(t)==='string' && view.handoff(t).length>20),'All tools require guidance including protected and unavailable routes');
+ const reads=Object.keys(verified.receipts).filter(n=>verified.receipts[n].mode==='host-read').sort();
+ assert.deepEqual(all.filter(t=>t.status==='verified').map(t=>t.name).sort(),reads);
+ assert.equal(all.filter(t=>t.status==='blocked').length,10);
+ assert.ok(all.every(t=>t.status!=='verified'||t.authority==='inspect'));
  assert.equal(view.search(all,'','','studio').length,11);
  assert.ok(!all.some(t=>/experimental|unsupported|companion|supported|limited/.test(t.status)));
  assert.doesNotMatch(JSON.stringify(all)+JSON.stringify(view.handoff(all[0])),/premiere-pro-mcp|adobe-premiere|EXPERIMENTAL|Premiere MCP/i);

@@ -1,0 +1,102 @@
+/* The site's typography, neutral surfaces and two button treatments. Keep the
+   timeline, caption canvas, footage, swatches and user preset colors untouched. */
+:root {
+  color-scheme:dark;
+  --ahp-bg:#0a0b0e; --surface:#11141c; --line:#2c3240; --ink:#f5f7ff; --ahp-text-muted:#adb7cd;
+  --ice:#a9c7ff; --blue:#1d49c6; --bronze:#dfbd96; --error:#ffadb9;
+  --body:Inter,'Segoe UI',Cairo,Arial,sans-serif; --display:'Inter Tight',Inter,'Segoe UI',Cairo,Arial,sans-serif;
+  --mono:'JetBrains Mono',Consolas,Cairo,monospace; --tracking:-.045em; --leading:1.02;
+  --ahp-surface:var(--surface); --ahp-surface-2:#141a26; --ahp-surface-3:#152138; --ahp-border:var(--line);
+  --ahp-text:var(--ink); --ahp-muted:var(--ahp-text-muted); --ahp-blue:#4975eb; --ahp-blue-strong:var(--blue); --ahp-blue-soft:var(--ice);
+  --ahp-bronze:var(--bronze); --ahp-bronze-soft:var(--bronze); --ahp-violet:var(--ice); --ahp-ring:0 0 0 3px #9fcbff;
+  --primary:var(--blue); --primary-light:var(--ice); --text2:var(--ink); --text3:var(--ahp-text-muted); --card-bg:var(--surface);
+  --web-action:linear-gradient(115deg,#2656d7,#315dd1); --web-shadow:inset 0 1px #b5cdff55,0 6px 24px #17367c47;
+}
+html[dir="rtl"] { --body:Cairo,Inter,'Segoe UI',Arial,sans-serif; --display:Cairo,Inter,'Segoe UI',Arial,sans-serif; --tracking:0; --leading:1.36; }
+html body {background:var(--ahp-bg)!important; color:var(--ink); font:400 13px/1.6 var(--body); -webkit-font-smoothing:antialiased}
+html body .app-container {background:transparent; min-width:0; max-width:none; padding:0}
+html body .app-container .ahp-header {flex:none; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:5px; padding:6px 10px!important; background:#0a0b0ef2!important; border:0!important; border-bottom:1px solid #ffffff16!important; box-shadow:none; height:auto; backdrop-filter:blur(17px)}
+.ahp-header .ahp-brand {gap:7px; background:none; padding:0; text-align:left; cursor:pointer; border:0; color:var(--ink); min-height:44px; flex:none; box-shadow:none; direction:ltr}
+.ahp-brand .ahp-brand__name {letter-spacing:-.045em;font:800 16px/1.18 'Inter Tight',Inter,'Segoe UI',Arial,sans-serif}
+.ahp-brand .ahp-brand__name b {color:var(--ice); font-weight:inherit}
+.ahp-brand .ahp-brand__by {color:var(--bronze); font:500 10px/1.4 Inter,'Segoe UI',sans-serif; opacity:1}
+.ahp-brand:hover .ahp-brand__name {color:var(--ice)}
+.ahp-header .ahp-header__actions {display:flex; flex-wrap:wrap; gap:5px; align-items:center; justify-content:flex-end; min-width:0}
+.ahp-header #ahpKeysPill,.ahp-header .ahp-version {display:none}
+html body .ahp-header .ahp-icon-btn[id], #ahpLinksClose, #ahpKeysModal .btn, #ahpKeysModal .ahp-icon-btn,
+#tabAI .card button.btn,#tabAI .generate-btn, .main-content [id^="tabAnyheroesproMaster"] .card .btn {
+  min-height:44px; height:auto; border:1px solid #44516a!important; border-radius:11px!important; font:650 13px/1.45 var(--body)!important;
+  background:#141a26!important; color:var(--ink)!important; box-shadow:none!important; padding:9px 12px; text-shadow:none!important;
+  transition:background .18s,color .18s,border-color .18s,box-shadow .18s; white-space:normal; text-align:center; cursor:pointer; overflow-wrap:break-word;
+}
+html body .ahp-header .ahp-icon-btn[id] {padding:0 7px; min-width:42px; width:auto; gap:4px; align-items:center; display:inline-flex; justify-content:center; font-size:12px!important; white-space:nowrap}
+html body .ahp-header .ahp-icon-btn[id]:hover, #ahpLinksClose:hover,#ahpKeysModal .btn:hover,
+#tabAI .card button.btn:hover,.main-content [id^="tabAnyheroesproMaster"] .card .btn:hover {border-color:var(--ice)!important;background:#1c283e!important;transform:none!important}
+html body .ahp-header #ahpChatBtn.ahp-icon-btn, #ahpKeysModal #ahpSaveKeysText, #tabAI .card button[data-web-primary],
+#tabAI #generateBtn, .main-content [id^="tabAnyheroesproMaster"] .card button.btn[data-web-primary] {background:var(--web-action)!important;color:white!important;border-color:#4975eb!important;box-shadow:var(--web-shadow)!important}
+html body .ahp-header #ahpChatBtn.ahp-icon-btn:hover, #ahpKeysModal #ahpSaveKeysText:hover, #tabAI .card button[data-web-primary]:hover,
+#tabAI #generateBtn:hover, .main-content [id^="tabAnyheroesproMaster"] .card button.btn[data-web-primary]:hover {background:#254dbf!important;border-color:#a3bfff!important}
+.ahp-header #ahpLocale {font-family:var(--mono);color:var(--ice)!important}
+html body .app-tabs.ahp-tabs {padding:7px 10px!important;flex:none;background:var(--ahp-bg)!important;border-bottom:1px solid var(--line)!important}
+.app-tabs.ahp-tabs .tabs-row {gap:5px!important}
+html body .app-tabs.ahp-tabs .ahp-tab {position:relative; display:flex;flex-flow:column;align-items:center;justify-content:center; min-height:52px; padding:5px 1px!important; gap:3px; border-radius:7px!important; border:1px solid #333e54!important; color:var(--ahp-text-muted)!important; background:#152138!important; transform:none!important; box-shadow:none!important; transition:background .18s,border-color .18s; --tab-accent:var(--ice); text-shadow:none!important}
+.app-tabs.ahp-tabs .ahp-tab .ahp-icon {display:none}
+html body .app-tabs.ahp-tabs .ahp-tab::before {content:attr(data-ordinal)!important;display:block;position:static; color:var(--bronze);font:500 10px/1.25 var(--mono);letter-spacing:.09em;background:none;opacity:1;width:auto;height:auto;transform:none}
+.app-tabs.ahp-tabs .ahp-tab::after {display:none!important}
+html body .app-tabs.ahp-tabs .ahp-tab span {font:700 11px/1.4 var(--body);white-space:normal;overflow-wrap:anywhere;letter-spacing:0}
+html body .app-tabs.ahp-tabs .ahp-tab:hover {background:#1c283e!important;border-color:var(--ice)!important;color:white!important}
+html body .app-tabs.ahp-tabs .ahp-tab.active {background:#224493!important;border-color:#7399f0!important;color:white!important;box-shadow:inset 0 -3px var(--ice)!important}
+.app-container main.main-content {padding:10px!important; background:radial-gradient(ellipse 93% 410px at 10% 0%,#142853 0%,transparent 83%),var(--ahp-bg)!important; min-width:0;min-height:0;scroll-padding:10px; scrollbar-color:#44516a var(--ahp-bg)}
+html[dir=rtl] .app-container main.main-content {background:radial-gradient(ellipse 93% 410px at 90% 0%,#142853 0%,transparent 83%),var(--ahp-bg)!important}
+.app-container main.main-content::-webkit-scrollbar-thumb {background:#44516a}
+html body .main-content .tab-pane:not(#tabAddCaptions) .card,html body #ahpKeysModal .ahp-modal__card {border:1px solid #333e54!important; border-radius:20px!important; background:var(--surface)!important; box-shadow:none!important; backdrop-filter:none; min-width:0; text-align:start; font-family:var(--body)}
+.main-content .tab-pane:not(#tabAddCaptions) .card::before,.main-content .tab-pane:not(#tabAddCaptions) .card::after {display:none}
+.main-content .tab-pane:not(#tabAddCaptions) .card-header {border-bottom:1px solid var(--line)!important;background:#0f131d!important;gap:8px;flex-wrap:wrap; padding:13px 14px; text-align:start}
+.main-content .tab-pane:not(#tabAddCaptions) .card-header h3 {flex:1 1 140px; color:var(--ink)!important; font:750 15px/1.5 var(--display)!important; letter-spacing:var(--tracking);text-shadow:none; text-align:start; background:none!important; -webkit-text-fill-color:currentColor; overflow-wrap:break-word}
+.main-content .tab-pane:not(#tabAddCaptions) .card-header h3::before {content:'';width:18px;height:2px;display:inline-block;background:var(--bronze);vertical-align:middle;margin-inline-end:9px}
+.main-content .tab-pane:not(#tabAddCaptions) .card-body {padding:14px; min-width:0}
+.main-content .tab-pane:not(#tabAddCaptions) .info-box, .main-content [id^="tabAnyheroesproMaster"] .font-upload-card, #tabAI .sub-section {border:1px solid #333e54!important; border-radius:12px!important; padding:12px; color:var(--ahp-text-muted)!important;background:#0f131d!important; font:500 12px/1.75 var(--body);text-align:start; box-shadow:none!important; overflow-wrap:anywhere}
+.main-content [id^="tabAnyheroesproMaster"] .font-upload-title,#tabAI .input-label,.main-content [id^="tabAnyheroesproMaster"] .input-label {color:var(--ink)!important; font:650 12px/1.6 var(--body);text-align:start}
+#tabAI .source-option .source-card {background:#152138!important;border:1px solid #333e54!important;border-radius:11px; box-shadow:none!important; color:var(--ink)!important; min-height:60px;gap:5px; padding:9px 5px; transform:none!important}
+#tabAI .source-option input:checked + .source-card {background:#224493!important;border-color:#7399f0!important;box-shadow:inset 0 -3px var(--ice)!important}
+#tabAI .source-option .source-label {font:650 12px/1.55 var(--body); color:var(--ink)!important}
+#tabAI .source-card .source-icon,#tabAI .generate-icon {display:none}
+.main-content [id^="tabAnyheroesproMaster"] .btn-row,#tabAI .btn-row {display:flex; flex-wrap:wrap;gap:8px}
+.main-content [id^="tabAnyheroesproMaster"] .btn-row .btn,#tabAI .btn-row .btn {min-width:0; flex:1 1 125px}
+.main-content [id^="tabAnyheroesproMaster"] .card-body [style*="color:"]:not(button):not([type="color"]) {color:var(--ahp-text-muted)!important}
+.main-content .tab-pane:not(#tabAddCaptions) input[type="range"] {accent-color:var(--ice)}
+.main-content .tab-pane:not(#tabAddCaptions) input[type="range"]::-webkit-slider-thumb {background:var(--ice)!important;box-shadow:none!important}
+.main-content .tab-pane:not(#tabAddCaptions) select,.main-content .tab-pane:not(#tabAddCaptions) input[type="number"],.main-content .tab-pane:not(#tabAddCaptions) input[type="text"],.main-content .tab-pane:not(#tabAddCaptions) textarea,#ahpKeysModal textarea {border-radius:9px!important; background:#0a0b0e!important; border:1px solid #44516a!important; color:var(--ink)!important; min-height:38px;max-width:100%;font-size:13px}
+.main-content .tab-pane:not(#tabAddCaptions) button:disabled {cursor:default;opacity:.56}
+.app-container #status {background:#0f131d!important; border-top:1px solid var(--line)!important; color:var(--ahp-text-muted);font:600 12px/1.55 var(--body);padding:6px 12px;min-height:30px;flex:none}
+#ahpLinks {position:fixed;inset:0;margin:auto;padding:0;width:calc(100% - 24px);max-width:510px;max-height:calc(100% - 28px);overflow:auto;border:1px solid #333e54;border-radius:20px;color:var(--ink);background:var(--surface);font-family:var(--body)}
+#ahpLinks:not([open]) {display:none}
+#ahpLinks::backdrop {background:#040509d8}
+#ahpLinks header {display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;position:sticky;top:0;background:#0f131d;border-bottom:1px solid var(--line)}
+#ahpLinksClose {min-width:44px;font-size:22px!important;padding:0 8px}
+#ahpLinks h2 {font:750 17px/1.4 var(--display);margin:0}
+#ahpNetworks {padding:0 16px 16px}
+#ahpNetworks h3 {font:600 13px/1.5 var(--mono);letter-spacing:.05em;color:var(--bronze);margin:18px 0 8px;text-align:left;direction:ltr}
+#ahpNetworks nav {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;direction:ltr}
+#ahpNetworks a {background:#141a26;color:var(--ice);border-radius:11px;border:1px solid #44516a;display:flex;align-items:center;justify-content:space-between;min-height:44px;text-decoration:none;font:600 12px/1.3 var(--body);padding:6px 10px}
+#ahpNetworks a::after {content:'↗'}
+#ahpNetworks a:hover {border-color:var(--ice);background:#1c283e}
+html body button:focus-visible,html body a:focus-visible,html body .ahp-tab:focus-visible {outline:3px solid #9fcbff!important;outline-offset:-3px!important}
+@media(max-width:495px){
+ html body .app-container .ahp-header {display:grid;grid-template-columns:auto 1fr;gap:6px;padding:5px 8px!important}
+ .ahp-header .ahp-brand img {width:28px;height:28px}
+ .ahp-header .ahp-brand__name {font-size:14px}.ahp-brand .ahp-brand__by {font-size:9px}
+ .ahp-header #ahpChatBtn svg,.ahp-header #ahpBridgeBtn svg {display:none}
+ html body .ahp-header .ahp-icon-btn[id] {min-width:36px;padding:0 6px;font-size:11px!important}
+ .ahp-header .ahp-header__actions {gap:4px}
+}
+@media(max-width:390px){
+ .ahp-header .ahp-brand>div {display:none}.ahp-header .ahp-brand {min-width:34px;justify-content:center}
+ .ahp-header .ahp-header__actions {justify-content:space-between;gap:3px}
+ html body .ahp-header .ahp-icon-btn[id] {min-width:38px; padding:0 5px}
+ html body .app-tabs.ahp-tabs .ahp-tab span {font-size:10.5px}
+ .main-content .tab-pane:not(#tabAddCaptions) .card-body {padding:10px}
+ .main-content [id^="tabAnyheroesproMaster"] .grid-3 {grid-template-columns:repeat(2,minmax(0,1fr))}
+ #tabAI .source-options {gap:5px;flex-wrap:wrap}
+}
+@media(prefers-reduced-motion:reduce){.app-container .ahp-tab,.ahp-header button,.app-container button.btn {transition:none!important;animation:none!important}}

@@ -1153,6 +1153,15 @@
      * + Zero Franco + Zero Orphans + Strict Entity Boundaries) on ANY engine's raw words.
      */
     async function applyAnyheroesproGoldenRulesParallel(rawWords, audioPath, grouping, secondaryComparison, statusCb) {
+        var out = await _applyAnyheroesproGoldenRulesParallelCore(rawWords, audioPath, grouping, secondaryComparison, statusCb);
+        // The direct model path already checks coverage. Include local fallbacks and re-grouped results too.
+        if (Array.isArray(out) && !out.coverageReport && typeof window.anyheroesproFinalizeCaptionCoverage === 'function') {
+            return window.anyheroesproFinalizeCaptionCoverage(out, rawWords, grouping || '5', secondaryComparison, statusCb);
+        }
+        return out;
+    }
+
+    async function _applyAnyheroesproGoldenRulesParallelCore(rawWords, audioPath, grouping, secondaryComparison, statusCb) {
         if (!Array.isArray(rawWords) || rawWords.length === 0) return [];
         var grp = String(grouping || '5');
         var gmCreds = (typeof window._getGeminiCredentials === 'function')
@@ -1170,6 +1179,7 @@
                 secondaryComparison || null
             );
             if (Array.isArray(verified) && verified.length > 0) {
+                if (verified.coverageReport) return verified;
                 return (typeof window.applyAnyheroesproGoldenRulesDeterministic === 'function')
                     ? window.applyAnyheroesproGoldenRulesDeterministic(verified, grp)
                     : verified;

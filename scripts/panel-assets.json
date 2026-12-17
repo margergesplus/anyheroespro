@@ -8,6 +8,54 @@
     "sha256": "0515d68714c24f7503e1ce3ebc36d0d31f3a63c84c96d434e8d6d10513d81c48"
   },
   {
+    "file": "anyheroespro-modes.png",
+    "sha256": "a3964ad839922405bdb680f7e1afa2021e001be4b8b364d5062a0426b7f6f5cd"
+  },
+  {
+    "file": "anyheroespro-motion.arrange.webm",
+    "sha256": "e47fa4a11fc760336c1066dfb2c9cb0d36cc1b47a5a9fba5f2a375a5e6abb0f5"
+  },
+  {
+    "file": "anyheroespro-motion.audio.webm",
+    "sha256": "68e07276933cb938b0b6ea975cf3b0c8bd882178ff995e62cd907524dded98d0"
+  },
+  {
+    "file": "anyheroespro-motion.caption.webm",
+    "sha256": "4b6517eb48ccf40207fdccdf2443b56293884346692290713b86f007fb0b638d"
+  },
+  {
+    "file": "anyheroespro-motion.done.webm",
+    "sha256": "4366c707c1682b3429ed6a1cfca5a118ef07093cb5ef7bff83aaadf12f540fed"
+  },
+  {
+    "file": "anyheroespro-motion.export.webm",
+    "sha256": "b73f10ea9c3561c8c6bfe9996f54dedd49bf312c9e7b750da41b40896fd47f63"
+  },
+  {
+    "file": "anyheroespro-motion.focus.webm",
+    "sha256": "91472f6bcb98d0518499f0b07ede50e8003b5aff94cf94cd5d3b7e54678f230e"
+  },
+  {
+    "file": "anyheroespro-motion.link.webm",
+    "sha256": "c6f8c4fac873af5d4efe5e8bba18210d3de13933c524a0f9489a1256fe04e52a"
+  },
+  {
+    "file": "anyheroespro-motion.loading.webm",
+    "sha256": "c34ccc5522703a95a2b8141aff380d29b6823735344d9fb781a1746aa2a29bf4"
+  },
+  {
+    "file": "anyheroespro-motion.motion.webm",
+    "sha256": "ecbf0994db6e991ed9cd6604f902203fd2629c711f54e9db5c1984c4139cdbe9"
+  },
+  {
+    "file": "anyheroespro-motion.thinking.webm",
+    "sha256": "99f99065ec323181791921323ca768b7dc4f8426fc940685a6e327fbee5b0c4e"
+  },
+  {
+    "file": "anyheroespro-portrait.png",
+    "sha256": "9028ab4868c1d3180e8a937e2f2cd779b62b959ce55d646afa6d3a7462d1f307"
+  },
+  {
     "file": "earshot/CREDITS.md",
     "sha256": "27148e3fb3239a02c8f187472b8f207d1e1c236ee9023872034494d63192c5d2"
   },

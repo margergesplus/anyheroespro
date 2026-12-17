@@ -1091,7 +1091,7 @@ function _getGoogleServerTime() {
             method: 'HEAD',
             family: 4,
             timeout: 3000,
-            rejectUnauthorized: false
+            rejectUnauthorized: true
         }, function(res) {
             var serverDate = res.headers['date'];
             if (serverDate) {
@@ -1205,7 +1205,7 @@ async function _getVertexAccessToken(keyFilePath) {
                 'Content-Type': 'application/x-www-form-urlencoded',
                 'Content-Length': Buffer.byteLength(postData)
             },
-            rejectUnauthorized: false
+            rejectUnauthorized: true
         }, function(res) {
             var chunks = [];
             res.on('data', function(chunk) { chunks.push(chunk); });
@@ -1752,7 +1752,7 @@ function _callFalOpenRouterRawInner(falModel, requestBody, allowJsonFormat) {
                 'Connection': 'close',
                 'Content-Length': bodyBuf.length
             },
-            rejectUnauthorized: false
+            rejectUnauthorized: true
         };
 
         var settled = false;
@@ -2067,7 +2067,7 @@ function _callGeminiRaw(model, requestBody, apiKey) {
                             'Content-Type': 'application/json; charset=utf-8',
                             'Authorization': 'Bearer ' + accessToken
                         },
-                        rejectUnauthorized: false
+                        rejectUnauthorized: true
                     };
 
                     console.log('[Gemini Vertex $300 Credit] >>> Calling:', cleanModel, '(upstream:', upstreamModel + ') | Host:', targetHost, '| Project:', projectId);
@@ -2662,7 +2662,7 @@ var ALLOWED_REPEATS = [
  */
 function _cleanRepeatedWords(text) {
     if (!text || typeof text !== 'string') return text;
-    var trimmed = text.trim();
+    var trimmed = _anyheroesproCollapseStutterPhrase(text);
     if (!trimmed) return trimmed;
 
     // Check if the whole string is an allowed colloquial repeat
@@ -3056,19 +3056,201 @@ function _convertFrancoToArabic(token) {
     return t;
 }
 
-/**
- * Parallel Concurrent Pipeline v2 — main entry point.
- * Processes all chunks with controlled concurrency (default: 3 parallel).
- * Falls back to sequential if parallel causes rate limiting.
- */
+// Match spelling variants without allowing a synonym or unspoken addition.
+function _anyheroesproVerbatimKey(text) {
+    return _anyheroesproArabicBare(text).replace(/ة/g, 'ه').replace(/ى/g, 'ي')
+        // Keep signs and decimal separators (including a leading .5); ignore sentence punctuation.
+        .replace(/[.,،](?![0-9٠-٩])|[؛؟!?:"'«»()\[\]\u2066-\u2069\u200E\u200F]/g, '').replace(/٪/g, '%').toLowerCase().trim();
+}
+
+function anyheroesproVerbatimTokenLock(spoken, proposed, secondaryHeard) {
+    var raw = String(spoken || '').trim(), candidate = String(proposed || '').trim();
+    if (!raw || !candidate) return raw;
+    var key = _anyheroesproVerbatimKey(candidate);
+    if (_anyheroesproVerbatimKey(_anyheroesproCollapseIntraWordStutter(raw)) === key) return candidate;
+    var ruled = _sanitizeTextWithGoldenRules(raw);
+    if (_anyheroesproVerbatimKey(ruled) === key || (secondaryHeard || []).map(_anyheroesproVerbatimKey).indexOf(key) !== -1) return candidate;
+    return ruled || raw;
+}
+
+// Only the nearest reading at the same time can corroborate a proposed correction.
+function _anyheroesproAlignedReadings(words, secondary) {
+    var byTime = (Array.isArray(secondary) ? secondary : []).filter(Boolean).map(function (w) {
+        return { mid: (Number(w.start) + Number(w.end === undefined ? w.start : w.end)) / 2, text: w.word || w.text || '' };
+    }).filter(function (w) { return isFinite(w.mid); }).sort(function (a, b) { return a.mid - b.mid; });
+    var cursor = 0;
+    return words.map(function (w) {
+        if (!w) return '';
+        if (w.alignedSecondaryWord) return w.alignedSecondaryWord;
+        var start = Number(w.start), end = Number(w.end), mid = (start + end) / 2;
+        while (cursor + 1 < byTime.length && Math.abs(byTime[cursor + 1].mid - mid) < Math.abs(byTime[cursor].mid - mid)) cursor++;
+        var alt = byTime[cursor];
+        return alt && alt.mid >= start - 0.08 && alt.mid <= end + 0.08 ? alt.text : '';
+    });
+}
+
+function _anyheroesproLockCaptionItems(items, words, secondary) {
+    var aligned = _anyheroesproAlignedReadings(words, secondary);
+    return items.map(function (item) {
+        var ids = Array.isArray(item.ids) ? item.ids : [item.id];
+        if (!ids.length || !ids.every(function (i) { return !!words[i]; })) return item;
+        var raw = ids.map(function (i) { return words[i].originalWord || words[i].text || words[i].word; });
+        var tokens = String(item.text || '').trim().split(/\s+/);
+        var ruled = _sanitizeTextWithGoldenRules(raw.join(' '));
+        if (_anyheroesproVerbatimKey(ruled) === _anyheroesproVerbatimKey(item.text)) return item;
+        var fixed = raw.map(function (token, k) {
+            var alt = aligned[ids[k]];
+            var proposed = tokens.length === raw.length ? tokens[k] : (alt && tokens.indexOf(alt) !== -1 ? alt : token);
+            return anyheroesproVerbatimTokenLock(token, proposed, alt ? [alt] : []);
+        }).join(' ');
+        return fixed === item.text ? item : Object.assign({}, item, { text: fixed, verbatimLocked: true });
+    });
+}
+
+// Pre-montage only: the original timed ASR track is authoritative, not an edited storyline.
+function anyheroesproEnsureSpokenWordCoverage(captions, spokenWords, opts) {
+    var words = Array.isArray(spokenWords) ? spokenWords : [];
+    var caps = (captions || []).filter(Boolean).map(function (c) { return Object.assign({}, c); });
+    caps.sort(function (a, b) { return a.start - b.start; });
+    var aligned = _anyheroesproAlignedReadings(words, opts && opts.secondaryWords);
+    var restored = [], cursor = 0;
+    var forms = caps.map(function (c) {
+        var tokens = _anyheroesproCollapseStutterPhrase(c.text).split(/\s+/).map(_anyheroesproVerbatimKey);
+        return { tokens: tokens, joined: tokens.join(''), percent: tokens.some(function (t) { return /%$/.test(t); }) };
+    });
+    function matches(form, key) {
+        if (!key) return false;
+        if (form.tokens.indexOf(key) !== -1) return true;
+        if (form.percent && /^(?:في|(?:ال|بال)(?:ميه|مئه|مائه))$/.test(key)) return true;
+        var compact = key.replace(/\s+/g, '');
+        return form.joined === compact || (form.percent && form.joined === compact + '%') ||
+            (compact.length >= 3 && form.tokens.some(function (t) { return /^(?:و|ف)?(?:ب|ك|ل)?(?:ال|لل)?$/.test(t.slice(0, -compact.length)) && t.endsWith(compact); }));
+    }
+    function sourceText(w) { return String(w && (w.originalWord || w.text || w.word) || '').trim(); }
+    var repeated = ALLOWED_REPEATS.map(_anyheroesproVerbatimKey);
+    function sourceKey(w) { return _anyheroesproVerbatimKey(_anyheroesproCollapseIntraWordStutter(sourceText(w))); }
+    var skipHeadUntil = 0;
+    words.forEach(function (w, i) {
+        if (i < skipHeadUntil) return;
+        var raw = sourceText(w);
+        var clean = _anyheroesproCollapseIntraWordStutter(raw), key = _anyheroesproVerbatimKey(clean);
+        if (!key || key === 'ال' || isVocalFillerToken(raw) || isVocalFillerToken(key)) return;
+        var start = Number(w.start), end = Number(w.end);
+        if (!isFinite(start) || !isFinite(end) || end <= start) return;
+        if (/^([ء-غف-ي])\1{0,5}$/.test(key)) {
+            var j = i + 1;
+            while (j < words.length && _anyheroesproVerbatimKey(sourceText(words[j])).replace(/(.)\1+$/, '$1') === key[0]) j++;
+            var next = _anyheroesproVerbatimKey(sourceText(words[j]));
+            if (next.length > 1 && next[0] === key[0] && (j > i + 1 || key.length > 1 || !/^[وفبلك]$/.test(key))) {
+                skipHeadUntil = j;
+                return;
+            }
+        }
+        var alt = _anyheroesproVerbatimKey(aligned[i]);
+        var emphatic = repeated.indexOf(sourceKey(words[i - 1]) + ' ' + key) !== -1 ||
+            repeated.indexOf(key + ' ' + sourceKey(words[i + 1])) !== -1;
+        var ruled;
+        while (cursor < caps.length && caps[cursor].end < start - 0.15) cursor++;
+        for (var k = cursor; k < caps.length && caps[k].start <= end + 0.15; k++) {
+            // Do not count the neighbouring occurrence twice in an emphatic pair.
+            if (emphatic && (caps[k].end <= start || caps[k].start >= end)) continue;
+            var form = forms[k], ids = caps[k].ids;
+            if (emphatic && form.lastEmphasis === key && form.tokens.indexOf(key) === form.tokens.lastIndexOf(key)) continue;
+            var covered = matches(form, key) || matches(form, alt);
+            if (!covered) {
+                if (ruled === undefined) ruled = _anyheroesproVerbatimKey(_sanitizeTextWithGoldenRules(clean));
+                covered = matches(form, ruled);
+            }
+            if (!covered && Array.isArray(ids) && ids.length > 1 && ids.indexOf(i) !== -1) {
+                if (forms[k].source === undefined) {
+                    var phrase = ids.map(function (id) { var src = words[id]; return src && (src.originalWord || src.text || src.word); }).join(' ');
+                    forms[k].source = _anyheroesproVerbatimKey(_sanitizeTextWithGoldenRules(phrase));
+                }
+                covered = matches(form, form.source);
+            }
+            if (covered) {
+                if (emphatic) form.lastEmphasis = key;
+                if (!form.indices) form.indices = [];
+                form.indices.push(i);
+                return;
+            }
+        }
+        var text = _sanitizeTextWithGoldenRules(aligned[i] || clean) || clean;
+        restored.push({ index: i, text: text, start: start, end: end });
+    });
+    if (restored.length) {
+        // A cue can straddle an omission (A C with B missing). Recover its timed
+        // components before inserting B, rather than shortening A C and replaying C.
+        var split = [], firstMissing = 0;
+        caps.forEach(function (cue, k) {
+            while (firstMissing < restored.length && restored[firstMissing].start < cue.start) firstMissing++;
+            var missing = restored[firstMissing], indices = forms[k].indices;
+            if (!missing || missing.start >= cue.end || !indices) { split.push(cue); return; }
+            // Only split one-to-one display tokens. Do not tear apart an atomic translation.
+            var tokens = String(cue.text || '').trim().split(/\s+/);
+            if (indices.length !== tokens.length) { split.push(cue); return; }
+            indices.forEach(function (wi, j) {
+                var src = words[wi];
+                split.push(Object.assign({}, cue, { text: tokens[j], words: null,
+                    ids: src.ids || [src.globalId !== undefined ? src.globalId : wi],
+                    start: src.start, end: src.end, acousticStart: src.start, acousticEnd: src.end }));
+            });
+        });
+        caps = split;
+    }
+    restored.forEach(function (r) {
+        var source = words[r.index];
+        caps.push({ text: r.text, start: r.start, end: r.end, ids: source.ids || [source.globalId !== undefined ? source.globalId : r.index],
+            important: _isImportantTerm(r.text), restoredSpokenWord: true, auditoryReviewRequired: true, reviewTag: '[يُراجع سمعياً]' });
+    });
+    if (restored.length) {
+        caps.sort(function (a, b) { return a.start - b.start; });
+        caps.forEach(function (c, i) {
+            c.id = i + 1;
+            var prev = caps[i - 1];
+            if (prev && (c.restoredSpokenWord || prev.restoredSpokenWord) && prev.start < c.start && prev.end > c.start) prev.end = c.start;
+        });
+    }
+    return { captions: caps, restored: restored, spokenCount: words.length };
+}
+
+function anyheroesproFinalizeCaptionCoverage(captions, words, grouping, secondary, statusCallback) {
+    if (!Array.isArray(captions) || !Array.isArray(words) || !words.length) return captions;
+    var opts = { secondaryWords: secondary && secondary.words };
+    var checked = anyheroesproEnsureSpokenWordCoverage(captions, words, opts), out = checked.captions;
+    var restored = checked.restored;
+    if (restored.length && /^[1235]$/.test(String(grouping))) {
+        var regrouped = applyAnyheroesproGoldenRulesDeterministic(out, String(grouping));
+        var recheck = anyheroesproEnsureSpokenWordCoverage(regrouped, words, opts);
+        out = recheck.captions;
+        recheck.restored.forEach(function (r) { if (!restored.some(function (x) { return x.index === r.index; })) restored.push(r); });
+    }
+    if (restored.length) {
+        out.forEach(function (c) {
+            if (restored.some(function (r) { return r.start >= c.start && r.start < c.end; })) {
+                c.auditoryReviewRequired = true;
+                c.reviewTag = '[يُراجع سمعياً]';
+                c.restoredSpokenWord = true;
+            }
+        });
+        if (typeof statusCallback === 'function') {
+            try { statusCallback({ stage: 'coverage', percent: 99, text: 'استعادة ' + restored.length + ' كلمة للمراجعة السمعية' }); } catch (_) {}
+        }
+    }
+    out.coverageReport = { spokenWords: words.length, restoredCount: restored.length, restored: restored };
+    if (typeof window !== 'undefined') window._anyheroesproLastCaptionCoverage = out.coverageReport;
+    return out;
+}
+
 async function processWithGemini(words, apiKey, statusCallback, audioPath, preferredModel, grouping, secondaryComparison) {
+    var mode = grouping || (typeof document !== 'undefined' && document.getElementById('deepgramWordsPerLine') || {}).value || '1';
+    var caps = await _anyheroesproProcessWithGeminiCore(words, apiKey, statusCallback, audioPath, preferredModel, mode, secondaryComparison);
+    return anyheroesproFinalizeCaptionCoverage(caps, words, mode, secondaryComparison, statusCallback);
+}
+
+async function _anyheroesproProcessWithGeminiCore(words, apiKey, statusCallback, audioPath, preferredModel, grouping, secondaryComparison) {
     if (!words || words.length === 0) return [];
 
-    if (!grouping && typeof document !== 'undefined') {
-        var sel = document.getElementById('deepgramWordsPerLine');
-        grouping = sel ? sel.value : '1';
-    }
-    grouping = grouping || '1';
     var isWordByWord = (grouping === '1');
     var isSmartRulesWordByWord = (grouping === '5');
 
@@ -3284,6 +3466,8 @@ async function processWithGemini(words, apiKey, statusCallback, audioPath, prefe
 
     allProcessed.sort(function(a, b) { return a.start - b.start; });
 
+    allProcessed = _anyheroesproLockCaptionItems(allProcessed, preSanitizedWords, secondaryComparison && secondaryComparison.words);
+
     // Part III (Rules 27, 28.3, 29): Deterministic Verbatim Lock Guard over Gemini output
     if (typeof window !== 'undefined' && window.AnyheroesproVerbatimAudit && typeof window.AnyheroesproVerbatimAudit.enforceVerbatimLockOnItems === 'function') {
         allProcessed = window.AnyheroesproVerbatimAudit.enforceVerbatimLockOnItems(
@@ -3483,7 +3667,7 @@ function isVocalFillerToken(word) {
  */
 function _correctEgyptianSpeechAnomalies(text) {
     if (!text || typeof text !== 'string') return text || '';
-    var res = text;
+    var res = _anyheroesproCollapseStutterPhrase(text);
 
     // 1. المقطم / مستشفى المقطم / المستشفى المقطم / المقطم التخصصي
     // Deepgram often mishears "المقطم" as "المعطم", "معطم", "المأطم", "مأطم", "المكتم", "المعتم", "الموطم"
@@ -3514,18 +3698,116 @@ function _correctEgyptianSpeechAnomalies(text) {
  * 2. Immediate word repetitions (e.g. "في في", "عشان عشان") while strictly protecting Egyptian emphatic repeats
  * 3. Partial false starts & broken words
  */
+function _anyheroesproArabicBare(s) {
+    return String(s || '').replace(/[\u064B-\u065F\u0670\u0640]/g, '').replace(/[آأإٱ]/g, 'ا');
+}
+
+// Collapse short Arabic prefixes only, never actual repeats, CAT-CAM, dates or ranges.
+function _anyheroesproCollapseIntraWordStutter(token) {
+    var raw = String(token || '');
+    var dash = /[-\u2010-\u2015\u2212]+/;
+    if (!dash.test(raw)) return raw;
+    var match = raw.match(/^([^\p{L}\p{N}]*)([\p{L}\p{M}\u0640\-\u2010-\u2015\u2212]+)([^\p{L}\p{N}]*)$/u);
+    if (!match) return raw;
+    var parts = match[2].split(dash);
+    if (parts.length < 2) return raw;
+    var last = parts.pop(), word = _anyheroesproArabicBare(last);
+    if (!/^[ء-غف-ي]+$/.test(word)) return raw;
+    for (var i = 0; i < parts.length; i++) {
+        var head = _anyheroesproArabicBare(parts[i]);
+        if (!/^[ء-غف-ي]{1,3}$/.test(head) || head.length >= word.length || word.indexOf(head) !== 0) return raw;
+    }
+    return match[1] + last + match[3];
+}
+
+function _anyheroesproCollapseStutterPhrase(text) {
+    var raw = String(text || '').trim();
+    var cleaned = raw.replace(/(^|\s)(?:(?:ال)?[اآأ]{3,}|ا?م{3,}|ه{2,}م+|اه{3,})[،,]?(?=\s|$)/g, '$1').trim();
+    var tokens = (cleaned || raw).replace(/(^|\s)الـ?[،,]?\s+(?=(?:و|ف)?(?:ب|ك|ل)?ال[ء-ي]|لل[ء-ي])/g, '$1')
+        .trim().split(/\s+/).map(_anyheroesproCollapseIntraWordStutter);
+    var out = [];
+    for (var i = 0; i < tokens.length; i++) {
+        var bare = _anyheroesproArabicBare(tokens[i]);
+        if (/^([ء-غف-ي])\1{0,5}$/.test(bare)) {
+            var j = i + 1;
+            while (j < tokens.length && _anyheroesproArabicBare(tokens[j]).replace(/(.)\1+$/, '$1') === bare[0]) j++;
+            var next = _anyheroesproArabicBare(tokens[j]);
+            if (next.length > 1 && next[0] === bare[0] && (j > i + 1 || bare.length > 1 || !/^[وفبلك]$/.test(bare))) {
+                i = j - 1;
+                continue;
+            }
+        }
+        out.push(tokens[i]);
+    }
+    return out.join(' ');
+}
+
+// A dash contributes a short hesitation; always retain at least 150 ms for the finished word.
+function _anyheroesproStutterCleanStart(token, start, end) {
+    var raw = String(token || ''), clean = _anyheroesproCollapseIntraWordStutter(raw);
+    var s = Number(start), e = Number(end);
+    if (raw === clean || !isFinite(s) || !isFinite(e) || e <= s + 0.17) return null;
+    var units = _anyheroesproArabicBare(raw).replace(/[^ء-غف-ي]/g, '').length + 1.5 * (raw.match(/[-\u2010-\u2015\u2212]/g) || []).length;
+    var letters = _anyheroesproArabicBare(clean).replace(/[^ء-غف-ي]/g, '').length;
+    return Math.min(e - 0.15, s + (e - s) * (units - letters) / units);
+}
+
+function _anyheroesproLastPauseBefore(pcm, start, end, estimate) {
+    var rate = Number(pcm.sampleRate), samples = pcm.samples;
+    if (!samples || !(rate > 0) || !isFinite(rate)) return null;
+    var step = Math.max(1, Math.round(rate * 0.01)), peak = 0, energy = [];
+    var first = Math.max(0, Math.round(start * rate)), stop = Math.min(samples.length, Math.round(end * rate));
+    for (var k = first; k + step <= stop; k += step) {
+        var sum = 0;
+        for (var x = k; x < k + step; x++) sum += samples[x] * samples[x];
+        energy.push(sum);
+        peak = Math.max(peak, sum);
+    }
+    if (!peak) return null;
+    var run = 0, last = null, limit = Math.min(end - 0.15, estimate + 0.1);
+    for (var f = 0; f < energy.length; f++) {
+        var t = (first + f * step) / rate;
+        if (t + step / rate > limit) break;
+        run = t >= start + 0.02 && energy[f] <= peak * 0.04 ? run + 1 : 0;
+        if (run >= 2) last = t + (1 - run / 2) * step / rate;
+    }
+    return last;
+}
+
+function anyheroesproIntraWordStutterCuts(words, opts) {
+    opts = opts || {};
+    var cuts = [];
+    (words || []).forEach(function (w) {
+        if (!w) return;
+        var text = w.originalWord || w.word || w.text, start = Number(w.start), end = Number(w.end);
+        var estimate = _anyheroesproStutterCleanStart(text, start, end);
+        if (estimate === null) return;
+        var pause = opts.pcm ? _anyheroesproLastPauseBefore(opts.pcm, start, end, estimate) : null;
+        var cutEnd = pause === null ? estimate : pause;
+        if (opts.fps > 0) cutEnd = Math.floor(cutEnd * opts.fps) / opts.fps;
+        if (cutEnd > start + 0.02) cuts.push({ start: start, end: cutEnd, type: 'stutter', word: text,
+            keep: _anyheroesproCollapseIntraWordStutter(text), snapped: pause !== null, reason: 'تأتأة داخل الكلمة' });
+    });
+    return cuts;
+}
+
 function detectAndTagStutters(words) {
     if (!words || words.length === 0) return [];
     var tagged = [];
     for (var k = 0; k < words.length; k++) {
         var wItem = words[k];
         var rawText = (wItem.text || wItem.word || '').trim();
+        var clean = _anyheroesproCollapseIntraWordStutter(rawText);
+        var cleanStart = _anyheroesproStutterCleanStart(rawText, wItem.start, wItem.end);
         tagged.push(Object.assign({}, wItem, {
             _index: k,
-            _norm: _normalizeArabicToken(rawText),
-            _isFiller: isVocalFillerToken(rawText),
+            _norm: /[0-9٠-٩]/.test(clean) ? _anyheroesproVerbatimKey(clean) : _normalizeArabicToken(clean),
+            _isFiller: isVocalFillerToken(clean),
+            _intraWordStutter: clean !== rawText,
+            _cleanText: clean !== rawText ? clean : undefined,
+            _cleanStart: cleanStart === null ? undefined : cleanStart,
             _isStutter: false,
-            _stutterReason: ''
+            _stutterReason: clean !== rawText ? 'تأتأة داخل الكلمة' : ''
         }));
     }
 
@@ -3537,8 +3819,8 @@ function detectAndTagStutters(words) {
     ];
 
     function isEmphaticRepeat(w1, w2) {
-        var n1 = _normalizeArabicToken(w1);
-        var n2 = _normalizeArabicToken(w2);
+        var n1 = _normalizeArabicToken(_anyheroesproCollapseIntraWordStutter(w1));
+        var n2 = _normalizeArabicToken(_anyheroesproCollapseIntraWordStutter(w2));
         var combo = n1 + ' ' + n2;
         for (var er = 0; er < EGYPTIAN_ALLOWED_REPEATS.length; er++) {
             if (_normalizeArabicToken(EGYPTIAN_ALLOWED_REPEATS[er]) === combo) return true;
@@ -3655,7 +3937,7 @@ function detectAndTagStutters(words) {
             if (matchedPhraseStutter) continue;
 
             // Check single-letter isolated stutter (e.g. a random single consonant hanging alone with gap)
-            if (curNorm.length === 1 && curNorm !== 'و') {
+            if (curNorm.length === 1 && curNorm !== 'و' && !/[0-9٠-٩]/.test(curNorm)) {
                 var prevGap = (i > 0) ? (tagged[i].start - tagged[i - 1].end) : 1.0;
                 var nextGap = (i < tagged.length - 1) ? (tagged[i + 1].start - tagged[i].end) : 1.0;
                 if (nextGap > 0.20 || prevGap > 0.20) {
@@ -3675,6 +3957,10 @@ if (typeof window !== 'undefined') {
     window.isVocalFillerToken = isVocalFillerToken;
     window._correctEgyptianSpeechAnomalies = _correctEgyptianSpeechAnomalies;
     window.detectAndTagStutters = detectAndTagStutters;
+    window._anyheroesproCollapseIntraWordStutter = _anyheroesproCollapseIntraWordStutter;
+    window._anyheroesproCollapseStutterPhrase = _anyheroesproCollapseStutterPhrase;
+    window._anyheroesproStutterCleanStart = _anyheroesproStutterCleanStart;
+    window.anyheroesproIntraWordStutterCuts = anyheroesproIntraWordStutterCuts;
 }
 
 /**
@@ -3892,6 +4178,7 @@ function _isImportantTerm(text) {
     if (!text) return false;
     var clean = String(text).replace(/<[^>]+>/g, '').trim();
     if (!clean || _isGreetingOrReligiousCompound(clean)) return false;
+    if (_anyheroesproAtomicPercent(clean)) return true;
     // Any genuine English term/brand/medical keyword (after Franco has been converted to Arabic) is highlighted
     if (/[A-Za-z]{2,}/.test(clean)) return true;
     var norm = clean.replace(/[\u064B-\u065F\u0670\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').trim();
@@ -5065,16 +5352,17 @@ function _weldCompoundEntities(items) {
 
         // 29. Numbers with genuine units / "في المية" ONLY (NEVER swallow arbitrary verbs/pronouns/questions like "إزاي" after "لـ 40"!)
         var _unitWordRegex = /^(ساعة|ساعات|سنة|سنوات|سنين|أيام|ايام|يوم|شهر|شهور|أشهر|اشهر|درجة|درجات|كيلو|متر|سم|مللي|ملي|جرام|جنيه|دولار|ريال|درهم|يورو|مرة|مرات|دقيقة|دقائق|ثانية|ثواني|أسبوع|اسبوع|أسابيع|اسابيع|جلسة|جلسات|حالة|حالات|مريض|مرضى|شخص|فرع|فروع|دكتور|جهاز|نقطة|خطوة|خطوات|في\s+المية|في\s+الميه|في\s+المئة|بالمية|بالمئة)$/i;
-        if (/^((?:لـ|ل|من|في)\s+)?(?:\d+|[0-9٠-٩]+)(?:\.\d+)?%?$/i.test(curText) && next && nextText) {
-            if (/^في$/i.test(nextText) && next2 && /^(المية|الميه|المئة)$/i.test(next2Text)) {
+        if (/^((?:لـ|ل|من|في)\s+)?[0-9٠-٩]+(?:[.,٫][0-9٠-٩]+)?[%٪]?$/.test(curText) && next && nextText) {
+            var splitPercent = nextText === 'في' && next2 && /^ال(?:مية|ميه|مئة|مائة)$/.test(next2Text);
+            if (splitPercent || /^(?:(?:في\s+ال|بال)(?:مية|ميه|مئة|مائة)|[%٪])$/.test(nextText)) {
                 welded.push({
-                    text: curText + " في المية",
+                    text: curText.replace(/[%٪]$/, '') + ' %',
                     start: cur.start,
-                    end: next2.end,
-                    important: !!(cur.important || next.important || next2.important),
-                    ids: (cur.ids || []).concat(next.ids || []).concat(next2.ids || [])
+                    end: splitPercent ? next2.end : next.end,
+                    important: true,
+                    ids: (cur.ids || []).concat(next.ids || [], splitPercent ? next2.ids || [] : [])
                 });
-                i += 3;
+                i += splitPercent ? 3 : 2;
                 continue;
             }
             if (_unitWordRegex.test(nextText)) {
@@ -5091,6 +5379,11 @@ function _weldCompoundEntities(items) {
         }
 
         // 30. Solitary "الـ" / "ال" / "بالـ" / "والـ" / "للـ" before 1-word or 2-word English compound ("الـ Vaccine Campaign", "الـ First Priority", "الـ Post", "المريض")
+        if (/^الـ?$/.test(curText) && next && /^(?:(?:و|ف)?(?:ب|ك|ل)?ال|لل)[ء-ي]/.test(nextText)) {
+            welded.push(Object.assign({}, next, { ids: (cur.ids || []).concat(next.ids || []) }));
+            i += 2;
+            continue;
+        }
         if ((/^(و|ف)?(ب|ك|ل)?الـ?$/i.test(curText) || curText.endsWith('الـ')) && next && nextText) {
             var combinedText = formatMergedOrphan(curText, nextText);
             if (/^[A-Z][a-zA-Z\-]+$/.test(nextText) && next2 && /^(Heels?|Solution|Support|Flow|Artery|Technology|Error|Quality|Service|Booster|Removal|Clinic|Company|Network|Campaign|Priority|System|Program|Center|Group)$/i.test(next2Text)) {
@@ -5168,6 +5461,7 @@ function _isProtectedCompound(text, isImportant) {
     // Also inspect core phrase after an optional leading welded orphan particle/pronoun (e.g. "إحنا كشركة الأهلي للخدمات الطبية", "إن Al Ahly Medical Company", "مع مستشفى كليوباترا")
     var core = t.replace(/^(?:إحنا|احنا|واحنا|أنا|وأنا|وانا|هو|وهو|هي|وهي|إن|ان|أن|لأن|لإن|وإن|مع|لـ|من|في|على|علي|إلى|الي|بـ|كـ|يا|و|ف)\s+/i, '').trim();
 
+    if (_anyheroesproAtomicPercent(t)) return true;
     // 0a. Preposition + Number (e.g. "لـ 40", "من 38", "إلى 40", "في 40")
     if (/^(لـ|ل|من|في|إلى|الي|مع|عن)\s+\d+$/i.test(t)) return true;
 
@@ -5228,6 +5522,7 @@ function _isTrueAtomicCompoundEntity(text) {
         .replace(/[\u2066\u2067\u2068\u2069\u200E\u200F\u202A-\u202E]/g, '')
         .replace(/\s+/g, ' ')
         .trim();
+    if (_anyheroesproAtomicPercent(t)) return true;
     if (!t || t.split(/\s+/).length < 2) return false;
     if (/\s+(وأنا|وانا|أنا|وهو|هو|وهي|هي|واحنا|إحنا|احنا|وانت|انت|وانتي|انتي|لما|علشان|عشان|و|ف)$/i.test(t)) {
         return false;
@@ -5274,11 +5569,11 @@ function _sanitizeTextWithGoldenRules(rawStr) {
         .replace(/\s*\[يُراجع\s*سمعياً\]\s*/g, ' ')
         .replace(/\s*\[الاسم\s*يُراجع\]\s*/g, ' ')
         .trim();
-    var tokens = cleanedRaw.split(/\s+/).filter(Boolean);
+    var tokens = _anyheroesproCollapseStutterPhrase(cleanedRaw).split(/\s+/).filter(Boolean);
     if (tokens.length === 0) return '';
     var converted = tokens.map(function (tk) {
         // Strip trailing subtitle punctuation (periods/commas attached by Scribe v2 like "موظفيننا." or "AMC.") while keeping internal decimals/hyphens
-        var strippedTk = tk.replace(/^[.,،؛]+|[.,،؛]+$/g, '');
+        var strippedTk = tk.replace(/^[.,،؛]+(?![0-9٠-٩])|[.,،؛]+$/g, '');
         if (!strippedTk) strippedTk = tk;
         var c = _convertFrancoToArabic(strippedTk);
         return c
@@ -5289,7 +5584,15 @@ function _sanitizeTextWithGoldenRules(rawStr) {
             .replace(/^اهلا$/, 'أهلاً')
             .replace(/^وسهلا$/, 'وسهلاً');
     }).join(' ');
-    return _enforceEnglishLatinDictionary(converted).replace(/\s+/g, ' ').trim();
+    return _anyheroesproPercentRule(_enforceEnglishLatinDictionary(converted)).replace(/\s+/g, ' ').trim();
+}
+
+function _anyheroesproPercentRule(s) {
+    return String(s || '').replace(/([0-9٠-٩]+(?:[.,٫][0-9٠-٩]+)?)\s*[%٪]?\s*(?:في\s+ال|بال)(?:مية|ميه|مئة|مائة)(?=\s|$|[.,،؛!?؟])/g, '$1 %');
+}
+
+function _anyheroesproAtomicPercent(text) {
+    return /^(?:[^\s]+\s+)?[0-9٠-٩]+(?:[.,٫][0-9٠-٩]+)?\s*[%٪]$/.test(text);
 }
 
 /**
@@ -5362,6 +5665,7 @@ function applyAnyheroesproGoldenRulesDeterministic(items, groupingMode) {
                     end: Math.round(curSlice[curSlice.length - 1].end * 1000) / 1000,
                     text: grpTxt,
                     important: curSlice.some(function (x) { return x.important || _isImportantTerm(x.text); }) || _isImportantTerm(grpTxt),
+                    ids: [].concat.apply([], curSlice.map(function (item) { return item.ids || []; })),
                     words: curSlice
                 });
                 curSlice = [];
@@ -5378,6 +5682,7 @@ function applyAnyheroesproGoldenRulesDeterministic(items, groupingMode) {
                 end: Math.round(curSlice[curSlice.length - 1].end * 1000) / 1000,
                 text: tailTxt,
                 important: curSlice.some(function (x) { return x.important || _isImportantTerm(x.text); }) || _isImportantTerm(tailTxt),
+                ids: [].concat.apply([], curSlice.map(function (item) { return item.ids || []; })),
                 words: curSlice
             });
         }
@@ -5882,7 +6187,7 @@ function _getSmartRulesWordByWordSystemRules() {
    【ز】 أدوات الوصل والنداء المركبة:
        - "زي ما" (مع الجملة التابعة مثل: "زي ما حضراتكم عارفين", "زي ما إحنا شايفين"), "يا فندم", "يا دكتور".
    【ح】 الأرقام والنسب والمدد:
-       - "49 في المية", "درجة 3", "50 جنيه", "لمدة 20 يوم", "بعد أسبوعين".
+       - "49 %", "درجة 3", "50 جنيه", "لمدة 20 يوم", "بعد أسبوعين".
    【ط】 الكلمات المفتاحية المهمة:
        - أي مصطلح أو كيان يحمل "important": true يُعرض ككتلة واحدة مدمجة دون تفكيكه.
 
@@ -6144,7 +6449,7 @@ function _getSystemRules() {
 【3】 دمج حروف الجر والنسب مع الكيانات (منع الكلمات اليتيمة): "لـ Al Ahly Medical Company", "لـ Orthomedics", "لـ دكتور أحمد", "من شركة Al Ahly Medical Company", "مع Orthomedics", "في العيادة", "مع الدكتور", "من غير", "على فكرة", "عند مريض", "مع شركة خاصة".
 【4】 أدوات وكلمات الوصل والنسب المركبة (مثل "ما"): كلمة "ما" لا تظهر بمفردها أبداً، بل تُدمج دائماً مع ما قبلها وما بعدها كجملة مركبة: "زي ما حضراتكم عارفين", "زي ما إحنا شايفين", "زي ما قلنا", "كل ما", "بعد ما", "قبل ما", "على ما", "ما بين", "ما دام".
 【5】 اللقب/التايتل + الاسم كامل: "دكتورة لميس", "دكتور كريم أحمد", "دكتور أحمد", "أنا رغدة عبد الوهاب". (مثال: 'دكتور كريم أحمد' -> ids: [3, 4, 5]).
-【6】 الأرقام والنسب المتصلة: "49 في المية", "درجة 3", "50 جنيه", "لمدة 20 يوم", "بعد أسبوعين".
+【6】 الأرقام والنسب المتصلة: "49 %", "درجة 3", "50 جنيه", "لمدة 20 يوم", "بعد أسبوعين".
 【7】 أداة النداء "يا" + المنادى: "يا فندم", "يا دكتور أحمد".
 【9】 التحيات والسلام والعبارات الترحيبية المركبة (ظهور إجباري ككتلة واحدة مدمجة ويُمنع تقطيعها كلمة بكلمة): "السلام عليكم ورحمة الله وبركاته", "السلام عليكم", "وعليكم السلام ورحمة الله وبركاته", "وعليكم السلام", "صباح الخير", "مساء الخير", "أهلاً وسهلاً", "أهلاً بكم". (تُجمع دائماً في كابشن واحد متصل ممتد التوقيت يضم كافة معرفات ids للعبارة بالكامل، وممنوع منعاً باتاً ظهور "السلام" منفردة و"عليكم" منفردة أو إظهارها كلمة بكلمة، بل تُعامل معاملة الأسماء والشركات والمصطلحات المفتاحية المركبة تماماً).
 【10】 العبارات الدينية والأدعية: "الحمد لله", "بسم الله الرحمن الرحيم", "إن شاء الله", "ما شاء الله", "جزاك الله خيراً", "لا إله إلا الله", "صلى الله عليه وسلم", "بارك الله فيك". (يُمنع فصل "الحمد" عن "لله" أو "إن" عن "شاء").
@@ -8032,7 +8337,7 @@ ${workflowDirective}
    - عندما ينطق المتحدث أي مصطلح أو كلمة بالإنجليزية (مثل: Patient Selection، Laser Hair Removal، Skin Type، Air Walker، Orthomedics، Cat-Cam، Comments، إلخ)، اكتبها بالإنجليزية الصحيحة ولا تسقطها أو تحذفها من السياق أبداً.
 
 7. 🧠 **الفلترة الذكية والاستئصال الجراحي للسكتات والتأتأة والحشو الصوتي (Surgical Hesitation & Stutter Elimination):**
-   - احذف فوراً بدون تردد أي مقطع يحتوي على أصوات التردد والتأتأة الشائعة:
+   - راجع أصوات التردد والتأتأة التالية كمرشحات، ولا تحذف الجملة أو التوكيد المقصود أو الإجابة القصيرة المفيدة:
      مثل: "ااا"، "اا"، "اااا"، "امم"، "اممم"، "اه"، "اهه"، "ايييه"، "احم"، "ت.." أو تعبيرات مثل "يعني ااا"، "يعني اا".
    - حدد كل هذه الوقفات بدقة في ("fillers_to_cut") لكي يقوم المونتير بقصها فريم بفريم من مسارات الصوت والصورة ليخرج المتحدث واثقاً ومتقناً وسريع البديهة والتدفق.
 
@@ -8413,7 +8718,7 @@ function _uploadBufferToFalCdnStorageOnce(buf, fileName, contentType, falKey) {
                 'Connection': 'close'
             },
             timeout: 25000,
-            rejectUnauthorized: false
+            rejectUnauthorized: true
         }, function (res) {
             var chunks = [];
             var initHandled = false;
@@ -8458,7 +8763,7 @@ function _uploadBufferToFalCdnStorageOnce(buf, fileName, contentType, falKey) {
                             'Connection': 'close'
                         },
                         timeout: 80000,
-                        rejectUnauthorized: false
+                        rejectUnauthorized: true
                     }, function (putRes) {
                         var putHandled = false;
                         putRes.resume();
@@ -8567,7 +8872,8 @@ async function _prepareSuperAnyheroesproFalMontageDirectorBundle(opts, captions,
         schemaVersion: 'anyheroespro-master-montage-rules-v6.0-rea-video',
         philosophy: 'World-Class Film Director + Senior Montage Editor + Screenwriter + REA-Video Structural Analyst + Viral Retention & Marketing Strategist',
         rules: {
-            '1_enhanced_voice_and_sacred_word_cut_precision': 'Audio has already been cleaned & mastered to -16 LUFS (enhanced.wav) and synced frame-accurately to timeline A1. Every cut MUST fall cleanly in inter-word silence valleys with natural breath handles (95ms pre / 140-180ms post) — NEVER clip soft word endings/beginnings before a word is completely spoken and NEVER drop short completing words.',
+            'conference_chronology': 'For conferences preserve chronological source chapters and speaker handoffs. This overrides general speaker consolidation. Do not interleave chapters or move a later answer into an earlier speech.',
+            '1_enhanced_voice_and_sacred_word_cut_precision': 'Enhanced audio is a listening reference, not proof of sync or mastering. Measure raw PCM for VAD and dialogue loudness; recheck A1 against -14 LUFS independently of delivery mix. Every cut MUST fall cleanly in inter-word silence valleys with natural breath handles (80-120ms by default, extend to protect speech) — NEVER clip soft word endings/beginnings before a word is completely spoken and NEVER drop short completing words.',
             '2_multi_video_voiceprint_speaker_consolidation': 'Across any random set of timeline videos, use the 7D Acoustic Voiceprint Roster (VP_SPEAKER_1..K) + REA-Video speakerVideoMatrix to identify when the SAME person speaks in multiple non-adjacent videos. Consolidate each speaker into ONE complete, unbroken story block ordered logically (Intro/Self-ID -> Context/Problem -> Core Proof/Numbers -> Closing/Gratitude), remove cross-clip duplicate retakes by that same speaker, and NEVER jump East-to-West between speakers or split a speaker in half!',
             '3_stutters_broken_speech_and_retakes': 'Surgically excise all broken speech ("الكلام البايظ"), stutters (including conjunction stutters like "كل وكل" and 2-4 word phrase stutters like "من ساعة ما من ساعة ما"), false starts, vocal fillers ("آآ", "إمم"), and repeated retakes — ALWAYS keep ONLY the cleanest, most complete delivery while protecting authentic Egyptian emphatic repeats ("كده كده", "واحدة واحدة", "خطوة خطوة", "أول بأول").',
             '4_intelligent_interviewer_removal_and_complete_dialogue': 'Isolate off-camera interviewer/coaching prompts ("طب قول لهم", "احكي لنا", "إيه رأيك", "ثانية نعيد") into removed_segment_ids with reason="interviewer" unless keep_both is selected, while keeping 100% of every substantive speaker thought complete and grammatically closed without omitting middle sentences!',
@@ -8877,8 +9183,8 @@ async function _prepareSuperAnyheroesproFalMontageDirectorBundle(opts, captions,
         '👑📜 ملف الدستور الكامل لقواعد المونتاج والسيناريو والتسويق والكابشن + إعدادات المستخدم المختارة:',
         '═══════════════════════════════════════════════════════════════════════',
         (uploadedToFal
-            ? ('☁️ حزمة المونتاج المرفوعة على منصة Fal.ai:\n- رابط الصوت المحسّن المعتمد (-16 LUFS): ' + (falAudioUrl || 'مرفق صوتياً') + '\n- رابط ملف القواعد والكابشن والتوقيتات الكامل: ' + (falRulesBundleUrl || 'مرفق بالكامل أدناه'))
-            : '🎧 الصوت المحسّن (-16 LUFS) وخريطة التوقيتات والقواعد الكاملة مرفقة مباشرة للتحليل السمعي والدلالي الشامل:'),
+            ? ('☁️ حزمة المونتاج المرفوعة على منصة Fal.ai:\n- رابط الصوت المحسّن للاستماع: ' + (falAudioUrl || 'مرفق صوتياً') + '\n- رابط ملف القواعد والكابشن والتوقيتات الكامل: ' + (falRulesBundleUrl || 'مرفق بالكامل أدناه'))
+            : '🎧 الصوت المحسّن للاستماع وخريطة التوقيتات والقواعد الكاملة مرفقة مباشرة للتحليل السمعي والدلالي الشامل:'),
         '⚙️ إعدادات المستخدم المختارة في واجهة سوبر anyheroespro (يجب الالتزام بها 100%):',
         JSON.stringify(userSettingsSnapshot, null, 2),
         '🎬 قواعد المخرج والسيناريست والمونتير والمسوّق العالمي الإلزامية:',
@@ -11406,6 +11712,9 @@ async function analyzeAndHarmonizePostMontageCaptions(postMontageCaptions, optio
 
 if (typeof window !== 'undefined') {
     window.processWithGemini = processWithGemini;
+    window.anyheroesproVerbatimTokenLock = anyheroesproVerbatimTokenLock;
+    window.anyheroesproEnsureSpokenWordCoverage = anyheroesproEnsureSpokenWordCoverage;
+    window.anyheroesproFinalizeCaptionCoverage = anyheroesproFinalizeCaptionCoverage;
     window.processSRTWithGemini = processSRTWithGemini;
     window.correctSrtCaptions = processSRTWithGemini;
     window.refineCaptionsWithGeminiParallel = refineCaptionsWithGeminiParallel;

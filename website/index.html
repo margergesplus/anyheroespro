@@ -3,425 +3,273 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>anyheroespro — AI editing &amp; captions for Premiere Pro · MarGerges Plus</title>
-  <meta name="description" content="anyheroespro is an open-source Adobe Premiere Pro panel by MarGerges Plus: Super anyheroespro AI montage, Master 1 & 2 editors, Super Intelligence transcription and Add Captions — with golden editing rules built in.">
+  <title>anyheroespro v1.5.0 — Editing, Chat Pro &amp; captions for Premiere Pro</title>
+  <meta name="description" content="An open-source Premiere Pro panel by MarGerges Plus. Edit dialogue, transcribe interviews, style Arabic and English captions and review timeline actions in Chat Pro.">
   <meta name="theme-color" content="#0a0b0e">
   <meta name="api-base" content="">
   <link rel="canonical" href="https://margergesplus.com/">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="anyheroespro — AI editing & captions for Premiere Pro">
-  <meta property="og:description" content="Open-source AI montage, transcription and Arabic/English captions inside Premiere Pro. By MarGerges Plus.">
-  <meta property="og:image" content="assets/img/anyheroes-512.png">
-  <meta name="twitter:card" content="summary_large_image">
+  <meta property="og:url" content="https://margergesplus.com/">
+  <meta property="og:title" content="anyheroespro v1.5.0 for Premiere Pro">
+  <meta property="og:description" content="From the first transcript to the final caption. Meet Chat Pro, Super montage and the Bridge tool catalog.">
+  <meta property="og:image" content="https://cdn.jsdelivr.net/gh/margergesplus/anyheroespro@main/media/release-150/social.png">
+  <meta name="twitter:card" content="summary">
   <link rel="icon" type="image/png" href="assets/img/anyheroes-64.png">
   <link rel="apple-touch-icon" href="assets/img/anyheroes-192.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@700;800;900&family=Cairo:wght@400;600;700;800;900&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Inter+Tight:wght@700;800;900&amp;family=Cairo:wght@400;600;700;800;900&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/site.css">
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"SoftwareApplication","name":"anyheroespro","applicationCategory":"MultimediaApplication","operatingSystem":"Windows, macOS (Adobe Premiere Pro 2019+)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"license":"https://opensource.org/licenses/MIT","author":{"@type":"Organization","name":"MarGerges Plus","email":"anyheroespro@margergesplus.com","url":"https://margergesplus.com","sameAs":["https://www.facebook.com/margergesplus","https://x.com/margergesplus","https://www.instagram.com/margergesplus","https://www.threads.net/@margergesplus","https://www.tiktok.com/@margergesplus","https://www.youtube.com/@MarGergesPlus","https://www.pinterest.com/margergesplus","https://www.linkedin.com/company/margergesplus","https://github.com/margergesplus"]},"sameAs":["https://www.facebook.com/ANYHEROES","https://www.instagram.com/ANYHEROES","https://x.com/ANYHEROES","https://www.linkedin.com/in/ANYHEROES","https://www.pinterest.com/ANYHEROES","https://www.behance.net/ANYHEROES","https://dribbble.com/ANYHEROES","https://vimeo.com/ANYHEROES","https://soundcloud.com/ANYHEROES","https://anyheroes.tumblr.com","https://github.com/margergesplus/anyheroespro"]}
+  {"@context":"https://schema.org","@type":"SoftwareApplication","name":"anyheroespro","softwareVersion":"1.5.0","url":"https://margergesplus.com/", "applicationCategory":"MultimediaApplication","operatingSystem":"Windows, macOS","softwareRequirements":"Adobe Premiere Pro 2019+ with CEP support","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"license":"https://opensource.org/licenses/MIT","author":{"@type":"Organization","name":"MarGerges Plus","email":"anyheroespro@margergesplus.com","url":"https://margergesplus.com","sameAs":["https://www.facebook.com/margergesplus","https://x.com/margergesplus","https://www.instagram.com/margergesplus","https://www.threads.net/@margergesplus","https://www.tiktok.com/@margergesplus","https://www.youtube.com/@MarGergesPlus","https://www.pinterest.com/margergesplus","https://www.linkedin.com/company/margergesplus","https://github.com/margergesplus"]},"sameAs":["https://www.facebook.com/ANYHEROES","https://www.instagram.com/ANYHEROES","https://x.com/ANYHEROES","https://www.linkedin.com/in/ANYHEROES","https://www.pinterest.com/ANYHEROES","https://www.behance.net/ANYHEROES","https://dribbble.com/ANYHEROES","https://vimeo.com/ANYHEROES","https://soundcloud.com/ANYHEROES","https://anyheroes.tumblr.com","https://github.com/margergesplus/anyheroespro"]}
   </script>
 </head>
 <body>
 <a class="skip" href="#main" data-i18n="skip">Skip to content</a>
-<div class="aurora" aria-hidden="true"></div>
-<div class="grain" aria-hidden="true"></div>
-
-<!-- Lucide-style icon sprite -->
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M9.9 3.6 11 7a2 2 0 0 0 1.3 1.3l3.4 1.1-3.4 1.1A2 2 0 0 0 11 11.8l-1.1 3.4-1.1-3.4a2 2 0 0 0-1.3-1.3L4.1 9.4l3.4-1.1A2 2 0 0 0 8.8 7z"/><path d="M18 14v4M16 16h4M19 3v3M17.5 4.5h3"/></symbol>
-  <symbol id="i-crown" viewBox="0 0 24 24"><path d="m2 7 4.5 4L12 4l5.5 7L22 7l-2 12H4z"/><path d="M5 22h14"/></symbol>
-  <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></symbol>
-  <symbol id="i-brain" viewBox="0 0 24 24"><path d="M12 5a3 3 0 1 0-6 .1 4 4 0 0 0-2.5 5.8A4 4 0 0 0 6 18a4 4 0 0 0 6 1.5"/><path d="M12 5a3 3 0 1 1 6 .1 4 4 0 0 1 2.5 5.8A4 4 0 0 1 18 18a4 4 0 0 1-6 1.5"/><path d="M12 5v14.5"/></symbol>
-  <symbol id="i-captions" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M7 15h4M15 15h2M7 11h2M13 11h4"/></symbol>
-  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+<div class="ahp-site" data-edition="1.5.0">
+<svg width="0" height="0" class="sprite" aria-hidden="true">
   <symbol id="i-github" viewBox="0 0 24 24"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.1-1.3-.3-2.5-1-3.5.3-1.2.3-2.4 0-3.5 0 0-1 0-3 1.5a10.6 10.6 0 0 0-6 0C8 2 7 2 7 2c-.3 1.1-.3 2.3 0 3.5A5.4 5.4 0 0 0 6 9c0 3.5 3 5.5 6 5.5-.4.5-.7 1-.8 1.7-.2.6-.2 1.2-.2 1.8v4"/><path d="M9 18c-4.5 2-5-2-7-2"/></symbol>
-  <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5M12 15V3"/></symbol>
-  <symbol id="i-key" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3"/></symbol>
-  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.7-.9L9.6 3.9A2 2 0 0 0 7.9 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2z"/></symbol>
-  <symbol id="i-type" viewBox="0 0 24 24"><path d="M4 7V4h16v3M9 20h6M12 4v16"/></symbol>
-  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.7 9a1 1 0 0 1-.6 0C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.2-2.7a1.2 1.2 0 0 1 1.6 0C14.5 3.8 17 5 19 5a1 1 0 0 1 1 1z"/></symbol>
-  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></symbol>
   <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></symbol>
-  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
-  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
-  <symbol id="i-film" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="2.2"/><path d="M7 2v20M17 2v20M2 12h20M2 7h5M2 17h5M17 17h5M17 7h5"/></symbol>
-  <symbol id="i-wave" viewBox="0 0 24 24"><path d="M2 13a2 2 0 0 0 2-2V7a2 2 0 0 1 4 0v13a2 2 0 0 0 4 0V4a2 2 0 0 1 4 0v13a2 2 0 0 0 4 0v-4a2 2 0 0 1 2-2"/></symbol>
-  <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M15 2v2M15 20v2M2 15h2M2 9h2M20 15h2M20 9h2M9 2v2M9 20v2"/></symbol>
-  <symbol id="i-git" viewBox="0 0 24 24"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M13 6h3a2 2 0 0 1 2 2v7M6 9v12"/></symbol>
-  <symbol id="i-palette" viewBox="0 0 24 24"><circle cx="13.5" cy="6.5" r=".5"/><circle cx="17.5" cy="10.5" r=".5"/><circle cx="8.5" cy="7.5" r=".5"/><circle cx="6.5" cy="12.5" r=".5"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.9 0 1.6-.7 1.6-1.7 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1a1.6 1.6 0 0 1 1.6-1.7h2c3 0 5.6-2.5 5.6-5.6C22 6 17.5 2 12 2z"/></symbol>
-  <symbol id="i-terminal" viewBox="0 0 24 24"><path d="m4 17 6-6-6-6M12 19h8"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+  <symbol id="i-cut" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3.5"/><circle cx="6" cy="18" r="3.5"/><path d="M8.5 8.5 21 21M8.5 15.5 21 3"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 14a4 4 0 0 1-4 4h-6l-7 4V7a4 4 0 0 1 4-4h9a4 4 0 0 1 4 4zM9 9h7m-7 4h4"/></symbol>
+  <symbol id="i-audio" viewBox="0 0 24 24"><path d="M2 10v4M7 5v14M12 2v20M17 7v10M22 10v4"/></symbol>
+  <symbol id="i-caption" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M6 11h4m4 0h4M6 15h7m4 0h1"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.8 1.8M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.8-1.8"/></symbol>
+  <symbol id="i-loading" viewBox="0 0 24 24"><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1M5.6 18.4l2.1-2.1"/></symbol>
+  <symbol id="i-arrange" viewBox="0 0 24 24"><rect x="3" y="5" width="12" height="5" rx="1"/><rect x="9" y="14" width="12" height="5" rx="1"/><path d="M18 7.5h3M3 16.5h3"/></symbol>
+  <symbol id="i-focus" viewBox="0 0 24 24"><path d="M8 4H4v4m12-4h4v4M4 16v4h4m8 0h4v-4"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-export" viewBox="0 0 24 24"><path d="M20 13v7H4v-7m3-4 5-5 5 5m-5-5v11"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m7.5 12 3 3 6-6"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4v16l13-8z" fill="currentColor"/></symbol>
 </svg>
-
-<header class="nav">
-  <div class="container nav__inner">
-    <a class="brand" href="#top" aria-label="anyheroespro home">
-      <img src="assets/img/anyheroes-64.webp" width="36" height="36" alt="">
-      <span>anyheroespro<small>by MarGerges Plus</small></span>
-    </a>
-    <button class="btn btn--ghost btn--sm menu-btn" aria-expanded="false" aria-controls="navlinks" aria-label="Menu"><svg class="icon"><use href="#i-menu"/></svg></button>
-    <ul class="nav__links" id="navlinks">
-      <li><a href="#engines" data-i18n="nav.engines">Engines</a></li>
-      <li><a href="#rules" data-i18n="nav.rules">Golden Rules</a></li>
-      <li><a href="#captions" data-i18n="nav.captions">Captions</a></li>
-      <li><a href="#install" data-i18n="nav.install">Install</a></li>
-      <li><a href="#faq" data-i18n="nav.faq">FAQ</a></li>
-      <li><a href="#contact" data-i18n="nav.contact">Contact</a></li>
-    </ul>
-    <div class="nav__actions">
-      <button class="btn btn--ghost btn--sm" id="langBtn" aria-label="Switch language"><svg class="icon"><use href="#i-globe"/></svg><span>العربية</span></button>
-      <a class="btn btn--primary btn--sm gh-btn" href="https://github.com/margergesplus/anyheroespro" rel="noopener"><svg class="icon"><use href="#i-github"/></svg><span data-i18n="nav.star">Star on GitHub</span></a>
+<header class="masthead">
+  <nav class="container nav" aria-label="Main" data-label="mainNav">
+    <a class="brand" href="#top" dir="ltr"><img src="assets/img/anyheroes-64.webp" width="38" height="38" alt=""><span>anyheroes<b>pro</b></span></a>
+    <button class="menu-btn js-only" aria-expanded="false" aria-controls="navlinks" aria-label="Menu" data-label="menu"><svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg></button>
+    <div class="links" id="navlinks">
+      <a href="#engines" data-i18n="tools">Tools</a><a href="#chat">Chat Pro</a><a href="#bridge">Bridge</a><a href="#install" data-i18n="install">Install</a><a href="#contact" data-i18n="contact">Contact</a>
     </div>
-  </div>
+    <div class="nav-actions">
+      <button class="js-only" id="langBtn"><svg class="icon" aria-hidden="true"><use href="#i-globe"/></svg><span lang="ar">العربية</span></button>
+      <a class="btn small" href="https://github.com/margergesplus/anyheroespro" aria-label="GitHub"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg><span>GitHub</span><span id="statStars" hidden></span></a>
+    </div>
+  </nav>
 </header>
-
 <main id="main">
-  <!-- HERO -->
-  <section class="hero" id="top">
-    <div class="container hero__grid">
-      <div class="reveal">
-        <span class="eyebrow"><span class="dot"></span><span data-i18n="hero.eyebrow">Open source · Premiere Pro panel</span></span>
-        <h1><span data-i18n="hero.t1">Edit like a director.</span><br><span class="grad-text" data-i18n="hero.t2">Caption like a hero.</span></h1>
-        <p class="lead" data-i18n-html="hero.lead">anyheroespro turns raw talking-head footage into a finished, captioned edit inside <span class="nw">Adobe Premiere Pro</span> — AI montage, rehearsal &amp; retake removal, silence-perfect jump cuts and pixel-accurate Arabic/English captions, all governed by a written editing doctrine.</p>
-        <div class="hero__cta">
-          <a class="btn btn--primary" id="downloadBtn" href="https://github.com/margergesplus/anyheroespro/releases/latest"><svg class="icon"><use href="#i-download"/></svg><span data-i18n="hero.download">Download free</span></a>
-          <a class="btn btn--ghost" href="https://github.com/margergesplus/anyheroespro"><svg class="icon"><use href="#i-github"/></svg><span data-i18n="hero.source">View source</span></a>
+  <section id="top" class="hero">
+    <div class="container hero-grid">
+      <div class="intro">
+        <div class="eyebrow"><a href="#install" dir="ltr" id="statVersion">v1.5.0</a><span data-i18n="premiere">For Adobe Premiere Pro</span></div>
+        <h1><span data-i18n="headline">Cut the noise.</span> <em data-i18n="accent">Keep the story.</em></h1>
+        <p data-i18n="intro">Start with a transcript. Cut retakes, review changes in Chat Pro and style Arabic and English captions without leaving Premiere Pro.</p>
+        <div class="actions">
+          <a class="btn btn--primary" id="downloadBtn" href="#install"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span id="downloadLabel" data-i18n="setup">Check setup</span></a>
+          <a class="btn" href="#engines"><span data-i18n="explore">Explore tools</span><svg class="icon arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a>
         </div>
-        <div class="hero__meta">
-          <span><svg class="icon"><use href="#i-check"/></svg><span data-i18n="hero.m1">MIT licensed</span></span>
-          <span><svg class="icon"><use href="#i-check"/></svg><span data-i18n="hero.m2">Bring your own keys</span></span>
-          <span><svg class="icon"><use href="#i-check"/></svg><span data-i18n-html="hero.m3"><span class="nw">Premiere Pro 2019 → 2026</span></span></span>
-        </div>
+        <p class="fine"><span id="releaseStatus" data-i18n="pending">Preview · package not confirmed</span><br><span data-i18n="license">Open source · MIT · Windows &amp; macOS</span></p>
       </div>
-
-      <div class="mock reveal" role="img" aria-label="anyheroespro panel preview">
-        <div class="mock__bar"><img src="assets/img/anyheroes-64.webp" alt=""><b>anyheroespro</b><span class="live">LIVE</span></div>
-        <div class="mock__tabs">
-          <span class="mock__tab is-active"><svg class="icon"><use href="#i-sparkles"/></svg>Super anyheroespro</span>
-          <span class="mock__tab"><svg class="icon"><use href="#i-crown"/></svg>Master 1</span>
-          <span class="mock__tab"><svg class="icon"><use href="#i-layers"/></svg>Master 2</span>
-          <span class="mock__tab"><svg class="icon"><use href="#i-brain"/></svg>SI</span>
-        </div>
-        <div class="mock__body">
-          <div class="wave" id="wave" aria-hidden="true"></div>
-          <div class="track" aria-hidden="true"><span style="flex:3"></span><span class="b" style="flex:1.2"></span><span style="flex:2.2"></span><span style="flex:.8"></span><span class="b" style="flex:1.6"></span><span style="flex:2"></span></div>
-          <div class="caption-demo" dir="rtl">الذكاء <span class="hl">الاصطناعي</span> بيعمل المونتاج</div>
-          <div class="mock__log" aria-hidden="true">
-            <div><span class="k">transcribe</span> scribe-v2 · 1,284 words · 2 speakers <span class="ok">✓</span></div>
-            <div><span class="k">classify</span> 41 rehearsal · 12 retake · 9 crew_talk</div>
-            <div><span class="k">gate</span> silences &gt;0.50s = 0 · axes 7/7 <span class="ok">PASS</span></div>
+      <figure id="showcase" class="showcase">
+        <div class="monitor">
+          <div class="orbit" aria-hidden="true"></div>
+          <div class="performance">
+            <img src="assets/img/anyheroespro-portrait.png" alt="" fetchpriority="high">
+            <video id="reactionVideo" muted playsinline preload="none" loop aria-hidden="true"></video>
+          </div>
+          <div class="screen-top"><span data-i18n="preview">Panel reactions</span><span dir="ltr" id="sceneIndex">01 / 10</span></div>
+          <div class="transport js-only">
+            <button id="toggleMotion" aria-label="Play preview" aria-controls="reactionVideo"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg></button>
+            <div class="track" aria-hidden="true"><span></span></div>
+            <span dir="ltr" id="time" aria-hidden="true">00:00.0</span>
           </div>
         </div>
-      </div>
+        <div class="scene-caption" aria-live="polite" aria-atomic="true"><span id="sceneCopy" data-i18n="scene.cut">Super builds a first cut from your transcript.</span><span id="motionError" hidden></span></div>
+        <div class="scenes js-only" role="group" aria-label="Choose a panel reaction" data-label="selectScene">
+          <button data-src="assets/img/anyheroespro-motion.motion.webm" data-scene="cut" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#i-cut"/></svg><span data-i18n="cut">Cut</span></button>
+          <button data-src="assets/img/anyheroespro-motion.thinking.webm" data-scene="chat" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-chat"/></svg><span data-i18n="ask">Ask</span></button>
+          <button data-src="assets/img/anyheroespro-motion.audio.webm" data-scene="audio" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-audio"/></svg><span data-i18n="audio">Audio</span></button>
+          <button data-src="assets/img/anyheroespro-motion.loading.webm" data-scene="load" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-loading"/></svg><span data-i18n="load">Load</span></button>
+          <button data-src="assets/img/anyheroespro-motion.link.webm" data-scene="bridge" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-link"/></svg><span>Bridge</span></button>
+          <button data-src="assets/img/anyheroespro-motion.arrange.webm" data-scene="arrange" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-arrange"/></svg><span data-i18n="arrange">Arrange</span></button>
+          <button data-src="assets/img/anyheroespro-motion.focus.webm" data-scene="focus" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-focus"/></svg><span data-i18n="focus">Focus</span></button>
+          <button data-src="assets/img/anyheroespro-motion.caption.webm" data-scene="caption" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-caption"/></svg><span data-i18n="captions">Captions</span></button>
+          <button data-src="assets/img/anyheroespro-motion.export.webm" data-scene="export" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-export"/></svg><span data-i18n="export">Export</span></button>
+          <button data-src="assets/img/anyheroespro-motion.done.webm" data-scene="review" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span data-i18n="review">Review</span></button>
+        </div>
+        <figcaption class="js-only" data-i18n="replay">Choose a reaction. Select it again to replay.</figcaption>
+      </figure>
     </div>
-
-    <div class="container">
-      <div class="stats reveal" aria-live="polite">
-        <div class="stat"><b>5</b><span data-i18n="stats.engines">AI engines in one panel</span></div>
-        <div class="stat"><b>8</b><span data-i18n="stats.rules">Golden editing rules</span></div>
-        <div class="stat"><b id="statStars">MIT</b><span data-i18n="stats.stars">Open source, free forever</span></div>
-        <div class="stat"><b id="statVersion">v1.0</b><span data-i18n="stats.version">Latest release</span></div>
+  </section>
+  <section id="engines" class="container section">
+    <div class="kicker" data-i18n="workflow">01 / Workflow</div>
+    <h2 data-i18n="core">Five tabs, one timeline.</h2>
+    <div class="split" id="how">
+      <div class="tool-list">
+        <details open><summary>Super anyheroespro</summary>
+          <p data-i18n="super">Pick from ten compact mode buttons. A single progress view follows the job, with a different reaction for each stage.</p>
+          <ol class="mode-index">
+            <li data-i18n="mode.first">First Cut</li><li data-i18n="mode.review">Review Room</li>
+            <li data-i18n="mode.story">Story Select</li><li data-i18n="mode.clean">Clean Cut</li>
+            <li data-i18n="mode.multi">Multi-Cut</li><li data-i18n="mode.guest">Guest Focus</li>
+            <li data-i18n="mode.event">Event Voices</li><li data-i18n="mode.doc">Documentary</li>
+            <li data-i18n="mode.conf">Conference</li><li data-i18n="mode.signature">Signature Cut</li>
+          </ol>
+          <p data-i18n="mode10">Signature Cut combines speaker-led chapters, B-roll, animated captions and timed effects. Color matching produces a preview, not an applied grade.</p></details>
+        <details><summary>Master 1</summary><p data-i18n="master1">Tighten individual sentences at natural breaks. Review dialogue cuts and adjust music, sound effects and camera moves.</p></details>
+        <details><summary>Master 2</summary><p data-i18n="master2">Compare takes, build a story around topics and check the marked joins for missing context.</p></details>
+        <details><summary>Super Intelligence</summary><p data-i18n="si">Get a word-timed transcript with speaker labels. Translate, correct text and export SRT or VTT subtitles.</p></details>
+        <details><summary>Add Captions Pro</summary><p data-i18n="add">Bring in approved words, set Arabic and Latin fonts separately and check the safe area before placing graphics.</p><a href="#captions" class="text-link" data-i18n="inspectors">Explore the five inspectors</a></details>
+      </div>
+      <div class="timeline" id="rules">
+        <div class="timeline-header"><span data-i18n="example">Example edit</span><span dir="ltr">00:00:12:00</span></div>
+        <div class="tracks" dir="ltr" aria-hidden="true">
+          <div><b>V3</b><i></i><i></i><i></i></div><div><b>V2</b><i></i><i></i></div><div><b>V1</b><i></i><i></i><i></i></div><div><b>A1</b><i></i><i></i></div>
+        </div>
+        <h3 data-i18n="rules">Edit the pause, not the point.</h3>
+        <p data-i18n="doctrine">Start with the full transcript. Check the raw audio for pauses, protect numbers and deliberate repetition, then rebuild captions from the words that remain.</p>
+        <a class="text-link" href="https://github.com/margergesplus/anyheroespro/blob/main/docs/EDITING_DOCTRINE.md" data-i18n="readRules">Read the editing rules</a>
       </div>
     </div>
   </section>
-
-  <!-- ENGINES -->
-  <section class="section" id="engines">
-    <div class="container">
-      <div class="section__head reveal">
-        <span class="eyebrow" data-i18n="eng.eyebrow">Five engines · one workflow</span>
-        <h2 data-i18n="eng.title">Everything a short-form editor needs. Nothing it doesn't.</h2>
-        <p data-i18n="eng.lead">anyheroespro keeps exactly five focused tabs. Each is a complete engine, and they share one transcript, one memory and one set of rules.</p>
+  <section id="chat" class="band">
+    <div class="container section split">
+      <div>
+        <div class="kicker" dir="ltr">02 / Chat Pro</div>
+        <h2 data-i18n="chatTitle">Ask for a cut. Review the plan.</h2>
+        <p data-i18n="chatBody">Ask in Arabic or English about the active sequence, even before saving. With the local companion connected, describe your edit in plain language. Chat Pro proposes supported steps in order. You review one change at a time.</p>
+        <p data-i18n="browse">Search all 464 catalog entries in Chat Pro or browse page by page. The catalog is a reference, not a list of commands Chat can run.</p>
+        <p data-i18n="advice">Optional Text AI can plan up to three steps with GPT-6.3 Astra or another fal.ai model, or use the panel provider. It shares your message, up to three recent exchanges, editing rules and numeric timeline stats, not footage. Provider fees may apply.</p>
+        <a class="text-link" href="#stack" data-i18n="setupLink">Check companion requirements</a>
       </div>
-      <div class="engines">
-        <article class="engine reveal" style="--accent:#4472d9">
-          <div class="engine__icon"><svg class="icon"><use href="#i-sparkles"/></svg></div>
-          <h3>Super anyheroespro</h3>
-          <p data-i18n="eng.super.p">The autonomous montage director. Drop raw footage, pick a target length, and it plans, cuts, zooms and captions the sequence for you.</p>
-          <ul>
-            <li><svg class="icon"><use href="#i-check"/></svg><span data-i18n="eng.super.1">Auto-classifies talking head, interview, tutorial, promo, multi-clip</span></li>
-            <li><svg class="icon"><use href="#i-check"/></svg><span data-i18n="eng.super.2">Removes interviewer, crew talk, rehearsals and retakes</span></li>
-            <li><svg class="icon"><use href="#i-check"/></svg><span data-i18n="eng.super.3">Alternating proportional zoom with configurable cadence</span></li>
-          </ul>
-        </article>
-        <article class="engine reveal" style="--accent:#7c83f2">
-          <div class="engine__icon"><svg class="icon"><use href="#i-brain"/></svg></div>
-          <h3>Super Intelligence · SI</h3>
-          <p data-i18n="eng.si.p">Studio-grade transcription with speaker diarization, word timing and audio events — the single source of truth every other engine reads.</p>
-          <ul>
-            <li><svg class="icon"><use href="#i-check"/></svg><span data-i18n="eng.si.1">ElevenLabs Scribe v2 with Deepgram Nova-3 fallback</span></li>
-            <li><svg class="icon"><use href="#i-check"/></svg><span data-i18n="eng.si.2">Zero Word Drop raw transcript, per-word speaker id</span></li>
-            <li><svg class="icon"><use href="#i-check"/></svg><span data-i18n="eng.si.3">Gemini / Vertex reasoning for structure and hooks</span></li>
-          </ul>
-        </article>
-        <article class="engine reveal" style="--accent:#b08d6a">
-          <div class="engine__icon"><svg class="icon"><use href="#i-crown"/></svg></div>
-          <h3>anyheroespro Master 1</h3>
-          <p data-i18n="eng.m1.p">Precision dialogue editor: silence maps from a raw audio copy, zero-crossing cuts and safe handles.</p>
-          <ul>
-            <li><svg class="icon"><use href="#i-check"/></svg><span data-i18n="eng.m1.1">80–120 ms handles, no clicks or pops</span></li>
-          </ul>
-        </article>
-        <article class="engine reveal" style="--accent:#22d3ee">
-          <div class="engine__icon"><svg class="icon"><use href="#i-layers"/></svg></div>
-          <h3>anyheroespro Master 2</h3>
-          <p data-i18n="eng.m2.p">Story editor: topic-axis coverage, take stitching and the strict full-video sanity gate.</p>
-          <ul>
-            <li><svg class="icon"><use href="#i-check"/></svg><span data-i18n="eng.m2.1">Yellow review markers on every judgement call</span></li>
-          </ul>
-        </article>
-        <article class="engine reveal" style="--accent:#e2475a">
-          <div class="engine__icon"><svg class="icon"><use href="#i-captions"/></svg></div>
-          <h3>Add Captions</h3>
-          <p data-i18n="eng.cap.p">Word-by-word animated captions rebuilt from the words that survive the cut — Arabic, English, or both on one line.</p>
-          <ul>
-            <li><svg class="icon"><use href="#i-check"/></svg><span data-i18n="eng.cap.1">BiDi isolation and keyword highlighting</span></li>
-          </ul>
-        </article>
+      <div class="chat-sample">
+        <div class="sample-label" data-i18n="sample">Example · not a live session</div>
+        <div class="bubble" data-i18n="prompt">Add a marker at 00:12.</div>
+        <div class="response"><img src="assets/img/anyheroespro-portrait.png" width="42" height="42" alt="" loading="lazy"><span data-i18n="response">Preview: review marker at 00:12 on the verified working copy. Confirm in the panel to continue.</span></div>
+        <h3 data-i18n="seven">Seven actions you review</h3>
+        <ul class="checklist"><li data-i18n="clone">Create working copy</li><li data-i18n="backup">Make checkpoint</li><li data-i18n="seek">Move playhead</li><li data-i18n="marker">Add marker</li><li data-i18n="scale">Set clip scale</li><li data-i18n="volume">Set clip volume</li><li data-i18n="split">Split a clip (experimental)</li></ul>
+        <p class="fine" data-i18n="splitRule">To split, select one unlinked clip on the verified working copy and give the exact time on the timeline, not the source clip.</p>
+        <p class="fine" data-i18n="confirm">Review the target and confirm with the button within 90 seconds. A typed “yes” won’t apply changes.</p>
       </div>
     </div>
   </section>
-
-  <!-- PIPELINE -->
-  <section class="section" id="how" style="padding-top:0">
-    <div class="container">
-      <div class="section__head reveal">
-        <span class="eyebrow" data-i18n="pipe.eyebrow">How it works</span>
-        <h2 data-i18n="pipe.title">From raw take to final cut in five passes.</h2>
+  <section id="captions" class="container section split">
+    <div>
+      <div class="kicker" dir="ltr">03 / Add Captions Pro</div>
+      <h2 data-i18n="captionTitle">Every word in place.</h2>
+      <p data-i18n="captionBody">Five inspectors take a transcript from text review to export. Select one to see what you can change.</p>
+      <div class="inspectors js-only" role="group" data-label="selectInspector" aria-label="Caption inspectors">
+        <button data-inspect="review" aria-pressed="true" data-i18n="review">Review</button><button data-inspect="presets" aria-pressed="false" data-i18n="presets">Presets</button><button data-inspect="type" aria-pressed="false" data-i18n="type">Type</button><button data-inspect="motion" aria-pressed="false" data-i18n="motion">Motion</button><button data-inspect="export" aria-pressed="false" data-i18n="export">Export</button>
       </div>
-      <div class="pipeline">
-        <div class="step reveal"><h3 data-i18n="pipe.1.t">Two audio copies</h3><p data-i18n="pipe.1.p">A cleaned copy for transcription, an untouched PCM copy for silence, pitch and LUFS.</p></div>
-        <div class="step reveal"><h3 data-i18n="pipe.2.t">Transcribe everything</h3><p data-i18n="pipe.2.p">Every spoken word kept with timing and speaker. Deletion is a later, separate decision.</p></div>
-        <div class="step reveal"><h3 data-i18n="pipe.3.t">Classify each segment</h3><p data-i18n="pipe.3.p">Speaker, meaning, acoustics and position decide: content, rehearsal, retake, crew talk.</p></div>
-        <div class="step reveal"><h3 data-i18n="pipe.4.t">Cut &amp; direct</h3><p data-i18n="pipe.4.p">Jump cuts on silence valleys, stitched takes, alternating zoom on highlights.</p></div>
-        <div class="step reveal"><h3 data-i18n="pipe.5.t">Gate &amp; caption</h3><p data-i18n="pipe.5.p">Post-build earshot gate, then captions rebuilt only from surviving words.</p></div>
-      </div>
+      <p class="inspector-hint" id="hint" aria-live="polite" data-i18n="hint.review">Check timing and spelling against the spoken words.</p>
+    </div>
+    <div class="caption-art" data-state="review"><span lang="ar" dir="rtl">كل كلمة <mark>في مكانها</mark></span><span lang="en" dir="ltr">Every word <mark>in place.</mark></span></div>
+  </section>
+  <section id="bridge" class="container section split">
+    <div>
+      <div class="kicker" dir="ltr">04 / Bridge</div>
+      <h2 data-i18n="bridgeTitle">464 entries. Eight stages.</h2>
+      <p data-i18n="bridgeBody">Look up a tool’s inputs, target track and review steps. Check the audit before relying on a listing: a catalog entry alone doesn’t mean an action has been tested in Premiere.</p>
+      <ol class="stages"><li data-i18n="s1">Project safety</li><li data-i18n="s2">Transcription</li><li data-i18n="s3">Dialogue cuts</li><li data-i18n="s4">Framing</li><li data-i18n="s5">Captions &amp; graphics</li><li data-i18n="s6">Audio mix</li><li data-i18n="s7">Color &amp; transitions</li><li data-i18n="s8">QC &amp; export</li></ol>
+    </div>
+    <div class="evidence">
+      <h3 data-i18n="audit">Evidence · 17 Dec 2026</h3>
+      <dl><div><dt>27</dt><dd data-i18n="reads">Confirmed reads in Premiere Pro 26.3. No writes verified in this audit.</dd></div>
+      <div><dt>7</dt><dd data-i18n="local">Local checks on test files or the catalog, separate from host reads.</dd></div>
+      <div><dt>426</dt><dd data-i18n="history">Historical entries from earlier records. Not current validation or an additional count.</dd></div></dl>
+      <a class="text-link" href="https://github.com/margergesplus/anyheroespro/blob/main/docs/TOOL_AUDIT.ar.md" data-i18n="auditLink">Read the full audit (Arabic)</a>
     </div>
   </section>
-
-  <!-- RULES -->
-  <section class="section" id="rules">
-    <div class="container">
-      <div class="section__head reveal">
-        <span class="eyebrow" data-i18n="rules.eyebrow">The editing doctrine</span>
-        <h2 data-i18n="rules.title">Eight golden rules. Written down. Enforced in code.</h2>
-        <p data-i18n="rules.lead">Every cut anyheroespro makes can be traced to a rule. Nothing is tuned for one video — the doctrine works for medical, tech, education, business, legal, podcasts and reels.</p>
+  <section id="install" class="band">
+    <div class="container section split">
+      <div>
+        <div class="kicker" data-i18n="start">05 / Setup</div>
+        <h2 data-i18n="getStarted">Open your first edit.</h2>
+        <p data-i18n="requirements">Windows or macOS · Premiere Pro 2019+ with CEP support. FFmpeg handles audio analysis. Voice cleanup needs Node.js 20+ and local Whisper needs Python 3.10+.</p>
+        <a class="btn btn--primary" id="packageBtn" href="https://github.com/margergesplus/anyheroespro/releases" data-i18n="zip">Check GitHub releases</a>
+        <p data-i18n="unzip">If a panel ZIP is listed for this version, extract it. Run install.ps1 with PowerShell on Windows or bash install.sh on macOS. Restart Premiere Pro and open:</p>
+        <p class="path" dir="ltr">Window → Extensions → anyheroespro</p>
       </div>
-      <div class="rules">
-        <div class="rule reveal"><span class="rule__n">1</span><div><h3 data-i18n="r1.t">Transcribe fully first</h3><p data-i18n="r1.p">Zero Word Drop. Uncertain names are flagged for review before they ever reach a caption.</p></div></div>
-        <div class="rule reveal"><span class="rule__n">2</span><div><h3 data-i18n="r2.t">Silence from raw audio</h3><p data-i18n="r2.p">50 ms RMS windows at noise floor + 5–6 dB, never on normalized audio that would clip soft syllables.</p></div></div>
-        <div class="rule reveal"><span class="rule__n">3</span><div><h3 data-i18n="r3.t">Four kinds of evidence</h3><p data-i18n="r3.p">Speaker id, semantic category, acoustic traits and structural position — never one text pattern.</p></div></div>
-        <div class="rule reveal"><span class="rule__n">4</span><div><h3 data-i18n="r4.t">Catch the guest's rehearsal</h3><p data-i18n="r4.p">Not everything the guest says is for the audience. Rehearsals and crew talk are removed; the audience version stays.</p></div></div>
-        <div class="rule reveal"><span class="rule__n">5</span><div><h3 data-i18n="r5.t">Cross-silence retakes</h3><p data-i18n="r5.p">A long pause alone never deletes a sentence. The second take must be similar in meaning and cleaner.</p></div></div>
-        <div class="rule reveal"><span class="rule__n">6</span><div><h3 data-i18n="r6.t">Take stitching</h3><p data-i18n="r6.p">Keep the clean intro of take one, weld it to the completion in take two, mark the seam.</p></div></div>
-        <div class="rule reveal"><span class="rule__n">7</span><div><h3 data-i18n="r7.t">Two cuts per sentence, max</h3><p data-i18n="r7.p">Fillers under 0.25 s stay; internal cuts get 2–3 frame constant-power crossfades.</p></div></div>
-        <div class="rule reveal"><span class="rule__n">8</span><div><h3 data-i18n="r8.t">Review the assembly</h3><p data-i18n="r8.p">No orphaned sentence, repeated idea, or pause above 0.50 s survives the final check.</p></div></div>
-      </div>
-      <div class="gates">
-        <div class="gate reveal"><b>0.35s</b><span data-i18n="g1">internal silence is split</span></div>
-        <div class="gate reveal"><b>≥ 0.40s</b><span data-i18n="g2">minimum slice length</span></div>
-        <div class="gate reveal"><b>0</b><span data-i18n="g3">pauses over 0.50 s in the output</span></div>
-        <div class="gate reveal"><b>100%</b><span data-i18n="g4">topic axes kept in full-video mode</span></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- CAPTIONS -->
-  <section class="section" id="captions">
-    <div class="container split">
-      <div class="reveal">
-        <span class="eyebrow" data-i18n="cap.eyebrow">Master caption ruleset</span>
-        <h2 style="font-size:clamp(30px,4vw,46px);line-height:1.1;margin:14px 0" data-i18n="cap.title">Captions that respect language.</h2>
-        <p style="color:var(--ahp-text-muted);font-size:18px" data-i18n="cap.lead">Built for Egyptian Arabic mixed with English — the hardest case in captioning.</p>
-        <ul class="checklist">
-          <li><svg class="icon"><use href="#i-check"/></svg><div><b data-i18n="c1.t">Zero hallucination, zero repetition</b><span data-i18n="c1.p">Strict 1-to-1 mapping of words to audio timing.</span></div></li>
-          <li><svg class="icon"><use href="#i-check"/></svg><div><b data-i18n="c2.t">BiDi isolation engine</b><span data-i18n="c2.p">English terms never flip or break an Arabic line.</span></div></li>
-          <li><svg class="icon"><use href="#i-check"/></svg><div><b data-i18n="c3.t">Entity welding &amp; phrase grouping</b><span data-i18n="c3.p">Names, brands and terms stay on one line, prefixes like “الـ” handled correctly.</span></div></li>
-          <li><svg class="icon"><use href="#i-check"/></svg><div><b data-i18n="c4.t">Emphatic repeats protected</b><span data-i18n="c4.p">“واحدة واحدة”, “خطوة خطوة” are style — not stutter.</span></div></li>
-        </ul>
-      </div>
-      <div class="cap-stage reveal" aria-label="Animated caption preview" role="img">
-        <div class="person" aria-hidden="true"></div>
-        <p class="cap-line" dir="rtl" id="capLine"><span class="w">خلّي</span> <span class="w">الـ</span><span class="w en">AI</span> <span class="w">يعمل</span> <span class="w">المونتاج</span> <span class="w">عنك</span></p>
-      </div>
-    </div>
-  </section>
-
-  <!-- BYOK -->
-  <section class="section" id="keys">
-    <div class="container">
-      <div class="section__head reveal">
-        <span class="eyebrow" data-i18n="keys.eyebrow">Your keys, your control</span>
-        <h2 data-i18n="keys.title">Ships with zero keys. Add yours in seconds.</h2>
-        <p data-i18n="keys.lead">No credentials are bundled, uploaded or phoned home. Keys stay on your machine and activate instantly — no restart.</p>
-      </div>
-      <div class="byok">
-        <div class="card reveal"><div class="engine__icon"><svg class="icon"><use href="#i-folder"/></svg></div><h3 data-i18n="k1.t">Drop a file in the keys folder</h3><p data-i18n="k1.p">Put a JSON service-account file or a keys.txt in the panel's keys folder. It is detected on open and on every refresh.</p></div>
-        <div class="card reveal"><div class="engine__icon"><svg class="icon"><use href="#i-type"/></svg></div><h3 data-i18n="k2.t">Or paste as text</h3><p data-i18n="k2.p">Open Settings → Keys, paste a key, press Save. It's validated and active immediately.</p></div>
-        <div class="card reveal"><div class="engine__icon"><svg class="icon"><use href="#i-shield"/></svg></div><h3 data-i18n="k3.t">Never committed</h3><p data-i18n="k3.p">The keys folder is git-ignored and secret-scanned in CI, so a key can't leak into a pull request.</p></div>
-      </div>
-      <pre class="reveal" style="margin-top:18px" aria-label="keys.txt example"><span class="c"># anyheroespro/keys/keys.txt — one KEY=value per line</span>
-GEMINI_API_KEY=your-key-here
-FAL_KEY=your-key-here
-DEEPGRAM_API_KEY=your-key-here
-ELEVENLABS_API_KEY=your-key-here
-<span class="c"># Vertex AI: drop your service-account .json next to this file</span></pre>
-    </div>
-  </section>
-
-  <!-- STACK -->
-  <section class="section" id="stack" style="padding-top:0">
-    <div class="container">
-      <div class="section__head reveal">
-        <span class="eyebrow" data-i18n="stack.eyebrow">Built on open tools</span>
-        <h2 data-i18n="stack.title">The production stack.</h2>
-      </div>
-      <div class="stack">
-        <div class="card reveal"><div class="engine__icon"><svg class="icon"><use href="#i-terminal"/></svg></div><div><h3>FFmpeg skill</h3><p data-i18n="s1">Audio extraction, loudness, silence maps and exports.</p></div></div>
-        <div class="card reveal"><div class="engine__icon"><svg class="icon"><use href="#i-film"/></svg></div><div><h3>HyperFrames</h3><p data-i18n="s2">HTML/GSAP motion graphics rendered to video.</p></div></div>
-        <div class="card reveal"><div class="engine__icon"><svg class="icon"><use href="#i-layers"/></svg></div><div><h3>OpenMontage</h3><p data-i18n="s3">Instruction-driven production pipelines.</p></div></div>
-        <div class="card reveal"><div class="engine__icon"><svg class="icon"><use href="#i-wave"/></svg></div><div><h3>rea-video</h3><p data-i18n="s4">Visual event direction for reels.</p></div></div>
-        <div class="card reveal"><div class="engine__icon"><svg class="icon"><use href="#i-git"/></svg></div><div><h3>GitNexus</h3><p data-i18n="s5">Code-graph intelligence keeping the codebase safe to change.</p></div></div>
-        <div class="card reveal"><div class="engine__icon"><svg class="icon"><use href="#i-palette"/></svg></div><div><h3>UI/UX Pro Max</h3><p data-i18n="s6">Design system behind the panel and this site.</p></div></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- INSTALL -->
-  <section class="section" id="install">
-    <div class="container">
-      <div class="section__head reveal">
-        <span class="eyebrow" data-i18n="inst.eyebrow">Install</span>
-        <h2 data-i18n="inst.title">Up and running in two minutes.</h2>
-      </div>
-      <div class="install">
-        <div class="reveal">
-          <div class="tabs" role="tablist" aria-label="Operating system">
-            <button role="tab" aria-selected="true" aria-controls="os-win" id="tab-win">Windows</button>
-            <button role="tab" aria-selected="false" aria-controls="os-mac" id="tab-mac">macOS</button>
-          </div>
-          <div class="copy" id="os-win" role="tabpanel" aria-labelledby="tab-win">
-            <button class="btn btn--ghost btn--sm" data-copy="os-win-code" data-i18n="copy">Copy</button>
-<pre id="os-win-code">git clone https://github.com/margergesplus/anyheroespro
+      <div class="setup">
+        <h3 id="keys" data-i18n="providers">Bring your own provider</h3>
+        <p data-i18n="keys">Cloud features require your own key. Add it in Keys or use the local keys folder. Check provider pricing before processing media.</p>
+        <h3 id="stack" data-i18n="companions">Chat Pro &amp; Bridge setup</h3>
+        <p data-i18n="stack">The panel ZIP is not a full companion install. Configure local Node, Core and Studio paths in chat-engines.json and the shared Bridge folders in bridge.json. Media tools need their own local dependencies.</p>
+        <a class="text-link" href="https://github.com/margergesplus/anyheroespro/blob/main/docs/CHAT_PRO.ar.md" data-i18n="chatGuide">Chat setup &amp; commands (Arabic)</a>
+        <details><summary data-i18n="source">Install from source</summary>
+          <div class="os-switch js-only" role="group" data-label="os" aria-label="Operating system"><button data-os="win" aria-pressed="true" aria-controls="os-win">Windows</button><button data-os="mac" aria-pressed="false" aria-controls="os-mac">macOS</button></div>
+          <div id="os-win"><pre dir="ltr" id="os-win-code">git clone https://github.com/margergesplus/anyheroespro
 cd anyheroespro
-powershell -ExecutionPolicy Bypass -File scripts\install.ps1</pre>
-          </div>
-          <div class="copy" id="os-mac" role="tabpanel" aria-labelledby="tab-mac" hidden>
-            <button class="btn btn--ghost btn--sm" data-copy="os-mac-code" data-i18n="copy">Copy</button>
-<pre id="os-mac-code">git clone https://github.com/margergesplus/anyheroespro
+powershell -File scripts\install.ps1</pre><button class="js-only" data-copy="os-win-code" data-i18n="copy">Copy</button></div>
+          <div id="os-mac"><pre dir="ltr" id="os-mac-code">git clone https://github.com/margergesplus/anyheroespro
 cd anyheroespro
-bash scripts/install.sh</pre>
-          </div>
-        </div>
-        <ol class="checklist reveal" style="counter-reset:none">
-          <li><svg class="icon"><use href="#i-download"/></svg><div><b data-i18n="i1.t">Install the panel</b><span data-i18n="i1.p">The script copies the panel, enables unsigned CEP extensions and fetches FFmpeg &amp; Whisper.</span></div></li>
-          <li><svg class="icon"><use href="#i-key"/></svg><div><b data-i18n="i2.t">Add your keys</b><span data-i18n="i2.p">Folder or text — your choice.</span></div></li>
-          <li><svg class="icon"><use href="#i-sparkles"/></svg><div><b data-i18n="i3.t">Open Window → Extensions → anyheroespro</b><span data-i18n="i3.p">Start with Super anyheroespro on any raw clip.</span></div></li>
-        </ol>
+bash scripts/install.sh</pre><button class="js-only" data-copy="os-mac-code" data-i18n="copy">Copy</button></div>
+        </details>
       </div>
     </div>
   </section>
-
-  <!-- FAQ -->
-  <section class="section" id="faq">
-    <div class="container">
-      <div class="section__head center reveal">
-        <span class="eyebrow">FAQ</span>
-        <h2 data-i18n="faq.title">Questions, answered.</h2>
-      </div>
-      <div class="faq">
-        <details class="reveal"><summary><span data-i18n="q1">Is anyheroespro free?</span><svg class="icon"><use href="#i-plus"/></svg></summary><p data-i18n="a1">Yes. The panel is MIT-licensed open source. You only pay the AI providers you choose to use, with your own keys.</p></details>
-        <details class="reveal"><summary><span data-i18n="q2">Which Premiere Pro versions are supported?</span><svg class="icon"><use href="#i-plus"/></svg></summary><p data-i18n="a2">Premiere Pro 2019 (v13) and newer on Windows and macOS, via CEP 9+.</p></details>
-        <details class="reveal"><summary><span data-i18n="q3">Does it work with Arabic?</span><svg class="icon"><use href="#i-plus"/></svg></summary><p data-i18n="a3">Arabic is a first-class language: Egyptian Arabic normalization, mixed Arabic/English lines, BiDi isolation and Arabic-aware phrase grouping.</p></details>
-        <details class="reveal"><summary><span data-i18n="q4">Where do my keys go?</span><svg class="icon"><use href="#i-plus"/></svg></summary><p data-i18n="a4">Only to your machine and the provider you call. They're never bundled, logged or sent to MarGerges Plus.</p></details>
-        <details class="reveal"><summary><span data-i18n="q5">Can I contribute?</span><svg class="icon"><use href="#i-plus"/></svg></summary><p data-i18n="a5">Please do — open an issue or pull request on GitHub. See CONTRIBUTING.md for the workflow.</p></details>
-      </div>
+  <section class="container section split" id="faq">
+    <h2 data-i18n="faq">Common questions.</h2>
+    <div>
+      <details><summary data-i18n="q1">Is the panel free?</summary><p data-i18n="a1">The panel is MIT licensed. Premiere Pro, third-party AI services and optional tools are separate.</p></details>
+      <details><summary data-i18n="q2">Where does my footage go?</summary><p data-i18n="a2">Chat Pro reads the active sequence locally in Premiere. Cloud transcription sends audio to the provider you choose. Check your permissions before sharing any media.</p></details>
+      <details><summary data-i18n="q3">Can I review before applying a change?</summary><p data-i18n="a3">Chat Pro changes require a review card. For montage, choose interactive review, work on a duplicate and check the marked decisions against your original.</p></details>
+      <details><summary data-i18n="q4">Where can I find the full guide?</summary><div class="actions"><a class="text-link" href="https://github.com/margergesplus/anyheroespro/blob/main/docs/USER_GUIDE.md" lang="en">English</a><a class="text-link" href="https://github.com/margergesplus/anyheroespro/blob/main/docs/USER_GUIDE.ar.md" lang="ar">العربية</a></div></details>
     </div>
   </section>
-
-  <!-- CONTACT -->
-  <section class="section" id="contact">
-    <div class="container">
-      <div class="section__head reveal">
-        <span class="eyebrow" data-i18n="ct.eyebrow">Contact</span>
-        <h2 data-i18n="ct.title">Talk to the team at MarGerges Plus.</h2>
-      </div>
-      <div class="contact">
-        <div class="contact__info reveal">
-          <a class="card" href="mailto:anyheroespro@margergesplus.com"><div class="engine__icon"><svg class="icon"><use href="#i-mail"/></svg></div><div><b>anyheroespro@margergesplus.com</b><small data-i18n="ct.mail">Support, partnerships and press</small></div></a>
-          <a class="card" href="https://github.com/margergesplus/anyheroespro/issues"><div class="engine__icon"><svg class="icon"><use href="#i-github"/></svg></div><div><b>GitHub Issues</b><small data-i18n="ct.issues">Bugs and feature requests</small></div></a>
-          <a class="card" href="https://margergesplus.com"><div class="engine__icon"><svg class="icon"><use href="#i-globe"/></svg></div><div><b>margergesplus.com</b><small>MarGerges Plus</small></div></a>
-          <a class="card" href="mailto:margergesplus@gmail.com"><div class="engine__icon"><svg class="icon"><use href="#i-mail"/></svg></div><div><b>margergesplus@gmail.com</b><small data-i18n="ct.mail2">MarGerges Plus — general enquiries</small></div></a>
-          <div class="social-block">
-            <h3 class="social-title">anyheroespro</h3>
-            <ul class="social" aria-label="anyheroespro social accounts">
-              <li><a href="https://www.facebook.com/ANYHEROES" rel="me noopener" target="_blank">Facebook</a></li>
-              <li><a href="https://www.instagram.com/ANYHEROES" rel="me noopener" target="_blank">Instagram</a></li>
-              <li><a href="https://x.com/ANYHEROES" rel="me noopener" target="_blank">X</a></li>
-              <li><a href="https://www.linkedin.com/in/ANYHEROES" rel="me noopener" target="_blank">LinkedIn</a></li>
-              <li><a href="https://www.pinterest.com/ANYHEROES" rel="me noopener" target="_blank">Pinterest</a></li>
-              <li><a href="https://www.behance.net/ANYHEROES" rel="me noopener" target="_blank">Behance</a></li>
-              <li><a href="https://dribbble.com/ANYHEROES" rel="me noopener" target="_blank">Dribbble</a></li>
-              <li><a href="https://vimeo.com/ANYHEROES" rel="me noopener" target="_blank">Vimeo</a></li>
-              <li><a href="https://soundcloud.com/ANYHEROES" rel="me noopener" target="_blank">SoundCloud</a></li>
-              <li><a href="https://anyheroes.tumblr.com" rel="me noopener" target="_blank">Tumblr</a></li>
-            </ul>
-            <h3 class="social-title">MarGerges Plus</h3>
-            <ul class="social" aria-label="MarGerges Plus social accounts">
-              <li><a href="https://www.facebook.com/margergesplus" rel="me noopener" target="_blank">Facebook</a></li>
-              <li><a href="https://x.com/margergesplus" rel="me noopener" target="_blank">X</a></li>
-              <li><a href="https://www.instagram.com/margergesplus" rel="me noopener" target="_blank">Instagram</a></li>
-              <li><a href="https://www.threads.net/@margergesplus" rel="me noopener" target="_blank">Threads</a></li>
-              <li><a href="https://www.tiktok.com/@margergesplus" rel="me noopener" target="_blank">TikTok</a></li>
-              <li><a href="https://www.youtube.com/@MarGergesPlus" rel="me noopener" target="_blank">YouTube</a></li>
-              <li><a href="https://www.pinterest.com/margergesplus" rel="me noopener" target="_blank">Pinterest</a></li>
-              <li><a href="https://www.linkedin.com/in/margergesplus" rel="me noopener" target="_blank">LinkedIn</a></li>
-              <li><a href="https://www.linkedin.com/company/margergesplus" rel="me noopener" target="_blank">LinkedIn Company</a></li>
-            </ul>
-          </div>
-        </div>
-        <form id="contactForm" class="reveal" novalidate>
-          <div class="row">
-            <div class="field"><label for="f-name" data-i18n="f.name">Name</label><input id="f-name" name="name" autocomplete="name" required><span class="err" id="e-name" aria-live="polite"></span></div>
-            <div class="field"><label for="f-email" data-i18n="f.email">Email</label><input id="f-email" name="email" type="email" autocomplete="email" required><span class="err" id="e-email" aria-live="polite"></span></div>
-          </div>
-          <div class="field"><label for="f-topic" data-i18n="f.topic">Topic</label>
-            <select id="f-topic" name="topic">
-              <option value="support" data-i18n="t.support">Support</option>
-              <option value="feature" data-i18n="t.feature">Feature request</option>
-              <option value="bug" data-i18n="t.bug">Bug report</option>
-              <option value="business" data-i18n="t.business">Business</option>
-              <option value="press" data-i18n="t.press">Press</option>
-              <option value="other" data-i18n="t.other">Other</option>
-            </select>
-          </div>
-          <div class="field"><label for="f-msg" data-i18n="f.msg">Message</label><textarea id="f-msg" name="message" required dir="auto"></textarea><span class="err" id="e-message" aria-live="polite"></span></div>
-          <div class="hp" aria-hidden="true"><label for="f-web">Website</label><input id="f-web" name="website" tabindex="-1" autocomplete="off"></div>
-          <button class="btn btn--primary" type="submit"><svg class="icon"><use href="#i-mail"/></svg><span data-i18n="f.send">Send message</span></button>
-          <p class="form-status" id="formStatus" role="status"></p>
-        </form>
-      </div>
+  <section class="container section split" id="contact">
+    <div>
+      <div class="kicker" data-i18n="contact">Contact</div>
+      <h2 data-i18n="reach">Talk to the team.</h2>
+      <p data-i18n="contactBody">For support, tell us your Premiere Pro version and what happened. Never include keys or private footage.</p>
+      <a class="text-link" href="mailto:anyheroespro@margergesplus.com">anyheroespro@margergesplus.com</a><br>
+      <a class="text-link" href="https://github.com/margergesplus/anyheroespro/issues">GitHub Issues</a>
     </div>
+    <form id="contactForm" novalidate method="post" action="mailto:anyheroespro@margergesplus.com" enctype="text/plain">
+      <div class="pair">
+        <div class="field"><label for="f-name" data-i18n="name">Name</label><input id="f-name" name="name" autocomplete="name" required dir="auto" aria-describedby="e-name"><span class="err" id="e-name" aria-live="polite"></span></div>
+        <div class="field"><label for="f-email" data-i18n="email">Email</label><input id="f-email" name="email" type="email" autocomplete="email" dir="ltr" required aria-describedby="e-email"><span class="err" id="e-email" aria-live="polite"></span></div>
+      </div>
+      <div class="field"><label for="f-topic" data-i18n="topic">Topic</label><select id="f-topic" name="topic">
+        <option value="support" data-i18n="support">Support</option><option value="feature" data-i18n="feature">Feature request</option><option value="bug" data-i18n="bug">Bug report</option><option value="business" data-i18n="business">Business</option><option value="press" data-i18n="press">Press</option><option value="other" data-i18n="other">Other</option>
+      </select></div>
+      <div class="field"><label for="f-msg" data-i18n="message">Message</label><textarea id="f-msg" name="message" dir="auto" required aria-describedby="e-message"></textarea><span class="err" id="e-message" aria-live="polite"></span></div>
+      <div hidden><label for="f-web">Website</label><input id="f-web" name="website" tabindex="-1" autocomplete="off"></div>
+      <button class="btn btn--primary" type="submit" data-i18n="send">Send message</button><p id="formStatus" role="status"></p>
+    </form>
   </section>
 </main>
-
-<footer>
-  <div class="container">
-    <div class="footer">
-      <div>
-        <a class="brand" href="#top"><img src="assets/img/anyheroes-64.webp" width="36" height="36" alt=""><span>anyheroespro</span></a>
-        <p style="color:var(--ahp-text-muted);font-size:14px;max-width:36ch" data-i18n="ft.about">Open-source AI editing and captions for Adobe Premiere Pro.</p>
-        <div class="mgp"><img src="assets/img/margergesplus-64.webp" width="44" height="44" alt="MarGerges Plus logo"><div><small style="color:var(--ahp-text-muted)" data-i18n="ft.by">A production of</small><br><b>MarGerges Plus</b></div></div>
-      </div>
-      <div><h4 data-i18n="ft.product">Product</h4><ul><li><a href="#engines" data-i18n="nav.engines">Engines</a></li><li><a href="#rules" data-i18n="nav.rules">Golden Rules</a></li><li><a href="#captions" data-i18n="nav.captions">Captions</a></li><li><a href="#install" data-i18n="nav.install">Install</a></li></ul></div>
-      <div><h4 data-i18n="ft.dev">Developers</h4><ul><li><a href="https://github.com/margergesplus/anyheroespro">GitHub</a></li><li><a href="https://github.com/margergesplus/anyheroespro/releases">Releases</a></li><li><a href="https://github.com/margergesplus/anyheroespro/blob/main/docs/EDITING_DOCTRINE.md">Doctrine</a></li><li><a href="https://github.com/margergesplus/anyheroespro/blob/main/CONTRIBUTING.md">Contributing</a></li></ul></div>
-      <div><h4 data-i18n="ft.company">Company</h4><ul><li><a href="https://margergesplus.com">margergesplus.com</a></li><li><a href="mailto:anyheroespro@margergesplus.com">anyheroespro@margergesplus.com</a></li><li><a href="mailto:margergesplus@gmail.com">margergesplus@gmail.com</a></li><li><a href="https://www.youtube.com/@MarGergesPlus" target="_blank" rel="noopener">YouTube</a></li><li><a href="https://www.linkedin.com/company/margergesplus" target="_blank" rel="noopener">LinkedIn</a></li><li><a href="https://github.com/margergesplus/anyheroespro/blob/main/LICENSE">MIT License</a></li></ul></div>
+<footer class="container site-footer">
+  <div class="footer-grid">
+    <div><a class="brand" href="#top" dir="ltr"><img src="assets/img/anyheroes-64.webp" width="38" height="38" alt=""><span>anyheroes<b>pro</b></span></a>
+      <a class="maker" href="https://margergesplus.com" dir="ltr"><img src="assets/img/margergesplus-64.webp" width="32" height="32" alt="" loading="lazy">MarGerges Plus</a><a href="mailto:margergesplus@gmail.com">margergesplus@gmail.com</a>
     </div>
-    <div class="legal"><span>© <span id="year">2026</span> MarGerges Plus. <span data-i18n="ft.rights">All rights reserved.</span></span><span data-i18n="ft.note">Adobe and Premiere Pro are trademarks of Adobe Inc.</span></div>
+    <div><h3 data-i18n="product">Product</h3><a href="#engines" data-i18n="tools">Tools</a><a href="#rules" data-i18n="readRules">Read the editing rules</a><a href="#captions" data-i18n="captions">Captions</a><a href="#install" data-i18n="install">Install</a><a href="#faq" data-i18n="faqLink">FAQ</a></div>
+    <div><h3>GitHub</h3><a href="https://github.com/margergesplus/anyheroespro" data-i18n="repo">Repository</a><a href="https://github.com/margergesplus/anyheroespro/releases" data-i18n="releases">Releases</a><a href="https://github.com/margergesplus/anyheroespro/blob/main/CONTRIBUTING.md" data-i18n="contribute">Contributing</a><a href="https://github.com/margergesplus/anyheroespro/blob/main/LICENSE">MIT</a></div>
   </div>
+  <div class="social">
+    <h2 class="kicker" data-i18n="social">Official channels</h2>
+    <div class="channel-row">
+      <h3 id="anyheroesChannels" dir="ltr"><img src="assets/img/anyheroes-64.webp" width="32" height="32" alt="" loading="lazy">ANYHEROES</h3>
+      <nav data-brand-links="ANYHEROES" aria-labelledby="anyheroesChannels" dir="ltr">
+        <a href="https://www.facebook.com/ANYHEROES">Facebook</a><a href="https://www.instagram.com/ANYHEROES">Instagram</a><a href="https://x.com/ANYHEROES">X</a><a href="https://www.linkedin.com/in/ANYHEROES">LinkedIn</a><a href="https://www.pinterest.com/ANYHEROES">Pinterest</a><a href="https://www.behance.net/ANYHEROES">Behance</a><a href="https://dribbble.com/ANYHEROES">Dribbble</a><a href="https://vimeo.com/ANYHEROES">Vimeo</a><a href="https://soundcloud.com/ANYHEROES">SoundCloud</a><a href="https://anyheroes.tumblr.com">Tumblr</a>
+        <a href="https://margergesplus.com">Website</a><a href="mailto:anyheroespro@margergesplus.com">Email</a><a href="https://github.com/margergesplus/anyheroespro">GitHub</a>
+      </nav>
+    </div>
+    <div class="channel-row">
+      <h3 id="margergesChannels" dir="ltr"><img src="assets/img/margergesplus-64.webp" width="32" height="32" alt="" loading="lazy">MarGerges Plus</h3>
+      <nav data-brand-links="MarGerges Plus" aria-labelledby="margergesChannels" dir="ltr">
+        <a href="https://www.facebook.com/margergesplus">Facebook</a><a href="https://x.com/margergesplus">X</a><a href="https://www.instagram.com/margergesplus">Instagram</a><a href="https://www.threads.net/@margergesplus">Threads</a><a href="https://www.tiktok.com/@margergesplus">TikTok</a><a href="https://www.youtube.com/@MarGergesPlus">YouTube</a><a href="https://www.pinterest.com/margergesplus">Pinterest</a><a href="https://www.linkedin.com/in/margergesplus">LinkedIn</a><a href="https://www.linkedin.com/company/margergesplus">LinkedIn Company</a>
+        <a href="https://margergesplus.com">Website</a><a href="mailto:margergesplus@gmail.com">Email</a><a href="https://github.com/margergesplus">GitHub</a>
+      </nav>
+    </div>
+  </div>
+  <div class="legal"><span dir="ltr">© <span id="year">2026</span> MarGerges Plus</span><span data-i18n="trademark">Independent extension. Adobe and Premiere Pro are trademarks of Adobe Inc.</span></div>
 </footer>
-
+</div>
+<script src="assets/js/brand-links.js"></script>
 <script src="assets/js/i18n.js"></script>
 <script src="assets/js/site.js"></script>
 </body>

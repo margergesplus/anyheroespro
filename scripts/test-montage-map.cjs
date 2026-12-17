@@ -55,7 +55,7 @@ test('montage-map.json covers all 464 tools across 8 ordered stages with tracks,
 test('view.cjs decorates tools with montage map, filters by stage, searches role/rules, and embeds rule guidance in handoff', () => {
   const view = require('../plugin-src/bridge/view.cjs');
   const catalog = require('../plugin-src/bridge/catalog.json').tools;
-  const verified = require('../plugin-src/bridge/verified.json').tools;
+  const verified = require('../plugin-src/bridge/verified.json');
   const map = require('../plugin-src/bridge/montage-map.json');
 
   const decorated = view.decorate(catalog.concat(view.extraTools()), verified, map);
@@ -97,6 +97,8 @@ test('Bridge UI integrates montage map tab and stage filter; MontageMemory expos
   assert.ok(g && g.stage && g.track && Array.isArray(g.rules) && g.rules.length > 0);
   const stage3 = mem.recommendToolsForStage('s3_cutting');
   assert.ok(Array.isArray(stage3) && stage3.some(t => t.name === 'trim_clip' || t.name === 'split_clip'));
+  mem._setMemDirForTests(fs.mkdtempSync(path.join(require('node:os').tmpdir(),'anyheroes-playbook-')));
+  mem._setMirrorDirsForTests([]);
   const playbook = mem.buildToolPlaybookPrompt('doctor_tips');
   assert.match(playbook, /V1/);
   assert.match(playbook, /-14 LUFS|LUFS/);

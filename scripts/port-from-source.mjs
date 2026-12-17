@@ -17,7 +17,8 @@ import { prepareAssets, cleanAssetMarkup } from './panel-assets.mjs';
 import { copyBridge, integrateMaster, bridgeLabels } from './build-bridge.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const SRC = process.argv[2] || 'C:/Users/abanoub.lotfy/AppData/Roaming/Adobe/CEP/extensions/Bebo Cut Pro Lab';
+const SRC = process.argv[2];
+if (!SRC) throw new Error('Pass the reviewed source panel directory explicitly.');
 const OUT = join(ROOT, 'plugin');
 const SHELL = join(ROOT, 'plugin-src'); // hand-written anyheroespro files (keystore, keys UI, theme, manifest)
 if (!existsSync(join(SRC, 'index.html'))) throw new Error('Source not found: ' + SRC);
@@ -92,6 +93,10 @@ function patch(text, file, pairs) {
 const HOME_DIR = "require('path').join(require('os').homedir(), '.anyheroespro'";
 const JS_PATCHES = {
   'main.js': [
+    // Mode 10: preview on the identified clone only. The local planner lives in plugin-src/js.
+    ['توحيد الألوان والإضاءة بين الفيديو والصور على لقطة مرجعية...', 'معاينة توحيد الألوان والإضاءة بدون تعديل اللقطات...'],
+    ['window.anyheroesproUnifyColorOnTimeline({ targetSequenceName: (cutParsed && cutParsed.clonedSequenceName) || undefined })', 'window.anyheroesproUnifyColorOnTimeline({ targetSequenceId: cutParsed && cutParsed.clonedSequenceId, targetSequenceName: cutParsed && cutParsed.clonedSequenceName, dryRun: true })'],
+    ["console.log('[ANY HEROES] Color unify:', colorRes);", "if (colorRes && colorRes.success) _setStatus('🎨 ANY HEROES: اقتراحات تصحيح الألوان لـ ' + colorRes.planned + ' لقطة (معاينة فقط)');\n                            console.log('[ANY HEROES] Color preview:', colorRes);"],
     ["'🎬 جاري إظهار النتائج ومزامنة anyheroespro شات...'", "'🎬 جاري إظهار النتائج...'"],
     ["'✅ تم توليد الكابشن وربطه مباشرة بـ anyheroespro شات!'", "'✅ تم توليد الكابشن بنجاح!'", 0],
     [" كابشن ومزامنته مباشرة مع anyheroespro شات (anyheroespro Chat)!'", " كابشن بنجاح!'", 0],
@@ -144,13 +149,23 @@ function writeOut(rel, content) {
   mkdirSync(dirname(p), { recursive: true });
   writeFileSync(p, content);
 }
+// These tracked files now contain reviewed local editorial policy. They are not
+// generated from the external panel anymore. Read all before changing the output.
+const editorialFiles = ['js/gemini.js', 'js/captions.js', 'js/superAnyheroesproMontage.js',
+  'js/anyheroespro-multi-engine-asr.js', 'docs/RULES_CONSTITUTION.md'];
+const editorial = new Map(editorialFiles.map(rel => [rel, readFileSync(join(OUT, rel), 'utf8')]));
 /* ───────────────────────── 5. build ───────────────────────── */
-for (const d of ['js', 'jsx', 'css', 'assets', 'modules', 'tools', 'docs', 'CSXS']) rmSync(join(OUT, d), { recursive: true, force: true });
+for (const d of ['jsx', 'css', 'assets', 'modules', 'tools', 'CSXS']) rmSync(join(OUT, d), { recursive: true, force: true });
+// Never remove the locally maintained editorial modules or constitution.
+for (const d of ['js', 'docs']) for (const f of readdirSync(join(OUT, d))) {
+  if (!editorial.has(d + '/' + f)) rmSync(join(OUT, d, f), { recursive: true, force: true });
+}
 rmSync(join(OUT, 'index.html'), { force: true });
 
 // js
 for (const f of JS_KEEP) {
   const outName = renameFile(f);
+  if (editorial.has('js/' + outName) || outName === 'anyheroespro-montage-memory.js') continue;
   let t = sanitize(renameText(read('js/' + f)), outName);
   if (JS_PATCHES[outName]) t = patch(t, outName, JS_PATCHES[outName]);
   if (outName === 'main.js') t = integrateMaster(t) + '\n\n' + readFileSync(join(SHELL, 'main-overrides.js'), 'utf8');
@@ -196,7 +211,7 @@ for (const f of ['clean-voice-worker.mjs', 'package.json', 'package-lock.json'])
 // rules → docs (shipped with the panel, also used by the website)
 writeOut('docs/EDITING_DOCTRINE.md', sanitize(renameText(read('EDITING_DOCTRINE.md')), 'doctrine'));
 writeOut('docs/MASTER_CAPTION_RULESET.md', sanitize(renameText(read('MASTER_CAPTION_RULESET.md')), 'ruleset'));
-writeOut('docs/RULES_CONSTITUTION.md', sanitize(renameText(read('.agents/AGENTS.md')), 'agents'));
+for (const [rel, source] of editorial) writeOut(rel, source);
 // manifest + debug
 writeOut('CSXS/manifest.xml', readFileSync(join(SHELL, 'manifest.xml'), 'utf8'));
 writeOut('.debug', readFileSync(join(SHELL, 'debug.xml'), 'utf8'));

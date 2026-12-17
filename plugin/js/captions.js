@@ -81,6 +81,9 @@ function generateSRT(chunks, settings) {
         var ch = processedChunks[d];
         var chText = (ch.text || '').trim();
         if (!chText) continue;
+        // Clean broken starts even in word mode, without collapsing intentional repeats.
+        if (typeof _anyheroesproCollapseStutterPhrase === 'function') chText = _anyheroesproCollapseStutterPhrase(chText);
+        if (typeof _anyheroesproPercentRule === 'function') chText = _anyheroesproPercentRule(chText);
         if (francoFn) chText = francoFn(chText);
         if (cleanFn && (!isWordByWord || isSmartRulesWordByWord)) chText = cleanFn(chText);
         if (enforceFn) chText = enforceFn(chText);
@@ -96,7 +99,7 @@ function generateSRT(chunks, settings) {
                 var isAllowed = false;
                 var allowedList = (typeof ALLOWED_REPEATS !== 'undefined') ? ALLOWED_REPEATS : (typeof window !== 'undefined' && window.ALLOWED_REPEATS ? window.ALLOWED_REPEATS : []);
                 for (var al = 0; al < allowedList.length; al++) {
-                    if (chText === allowedList[al]) { isAllowed = true; break; }
+                    if (chText === allowedList[al] || prevChText + ' ' + chText === allowedList[al]) { isAllowed = true; break; }
                 }
                 if (!isAllowed) {
                     prevCh.end = Math.max(prevCh.end, ch.end);

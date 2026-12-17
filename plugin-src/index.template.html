@@ -5,14 +5,27 @@
     <meta name="color-scheme" content="dark">
     <meta http-equiv="Content-Security-Policy" content="default-src * 'self' 'unsafe-eval' 'unsafe-inline' data: blob: file:; connect-src * 'self' ws: wss:; font-src * data:; img-src * data: blob: file:; style-src * 'unsafe-inline' data: blob:">
     <title>anyheroespro</title>
+    <script>
+        try {
+            if (localStorage.getItem('anyheroes.lang') === 'en') {
+                document.documentElement.lang = 'en'; document.documentElement.dir = 'ltr';
+            }
+        } catch (_) {}
+    </script>
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/addCaptions.css">
     <link rel="stylesheet" href="css/anyheroespro-live-caption-studio.css">
     <link rel="stylesheet" href="css/anyheroespro-theme.css">
+    <link rel="stylesheet" href="css/web-identity.css">
     <link rel="stylesheet" href="css/bridge.css">
+    <link rel="stylesheet" href="css/anyheroes-chat-pro.css">
+    <link rel="stylesheet" href="css/hero.css">
+    <link rel="stylesheet" href="css/caption-studio.css">
+    <link rel="stylesheet" href="css/super-studio.css">
+    <link rel="preload" as="image" href="assets/anyheroespro-modes.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Cairo:wght@400;600;700;800;900&family=Montserrat:wght@400;600;700;800;900&family=Tajawal:wght@400;700;800;900&family=Almarai:wght@400;700;800&family=Alexandria:wght@400;700;800;900&family=Poppins:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Inter+Tight:wght@700;800;900&family=JetBrains+Mono:wght@500&family=Cairo:wght@400;600;700;800;900&family=Montserrat:wght@400;600;700;800;900&family=Tajawal:wght@400;700;800;900&family=Almarai:wght@400;700;800&family=Alexandria:wght@400;700;800;900&family=Poppins:wght@400;600;700;800;900&display=swap" rel="stylesheet">
     <script src="js/CSInterface.js"></script>
     <script src="js/director-cut-v8.js"></script>
     <script src="js/mp4-fast-audio.js"></script>
@@ -59,17 +72,20 @@
 
     <div class="app-container">
         <header class="app-header ahp-header">
-            <div class="ahp-brand">
+            <button type="button" class="ahp-brand" id="ahpConnect" aria-haspopup="dialog" aria-controls="ahpLinks" aria-label="الموقع والحسابات" title="الموقع والحسابات">
                 <img src="assets/anyheroespro-logo.png" alt="" width="30" height="30">
                 <div>
-                    <div class="ahp-brand__name">anyheroespro</div>
-                    <div class="ahp-brand__by">by MarGerges Plus</div>
+                    <div class="ahp-brand__name">anyheroes<b>pro</b></div>
+                    <div class="ahp-brand__by">MarGerges Plus ↗</div>
                 </div>
-            </div>
+            </button>
             <div class="ahp-header__actions">
                 <span class="ahp-keys-pill" id="ahpKeysPill" title="حالة المفاتيح">
                     <span class="ahp-dot" id="ahpKeysDot"></span><span id="ahpKeysPillText">المفاتيح</span>
                 </span>
+                <button type="button" class="ahp-icon-btn" id="ahpChatBtn" dir="ltr" aria-label="anyheroes Chat Pro" title="anyheroes Chat Pro" aria-haspopup="dialog" aria-controls="ahpChat">
+                    <svg class="ahp-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.5h11a4 4 0 0 1 4 4v7a4 4 0 0 1-4 4H10L4 22v-4.4a4 4 0 0 1-1.5-3.1v-7a4 4 0 0 1 4-4Z"/><path d="m10 8 5 3-5 3Z" fill="currentColor"/></svg><span>Chat Pro</span>
+                </button>
                 <button type="button" class="ahp-icon-btn" id="ahpBridgeBtn" dir="ltr" aria-label="Bridge · ربط Premiere" aria-haspopup="dialog" aria-controls="ahpBridge" title="anyheroes Bridge">
                     <svg class="ahp-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18V6m18 12V6M1 15h22M3 7q9 12 18 0M8 12v3m8-3v3"/></svg>Bridge<i></i>
                 </button>
@@ -79,7 +95,8 @@
                 <button type="button" class="ahp-icon-btn" id="btnReloadExtension" title="تحديث الإضافة" aria-label="تحديث الإضافة">
                     <svg class="ahp-icon"><use href="#ahp-i-refresh"/></svg>
                 </button>
-                <span class="version-badge ahp-version">v1.4</span>
+                <button id="ahpLocale" type="button" class="ahp-icon-btn" title="English" aria-label="English">EN</button>
+                <span class="version-badge ahp-version">v1.5</span>
             </div>
         </header>
 
@@ -110,6 +127,10 @@
         <footer class="status-bar" id="status">🟢 جاهز</footer>
     </div>
 
+    <dialog id="ahpLinks" aria-labelledby="ahpLinksTitle">
+        <header><h2 id="ahpLinksTitle">الروابط الرسمية</h2><button type="button" id="ahpLinksClose" aria-label="إغلاق">×</button></header>
+        <div id="ahpNetworks"></div>
+    </dialog>
     <!-- Keys centre -->
     <div class="ahp-modal" id="ahpKeysModal" role="dialog" aria-modal="true" aria-labelledby="ahpKeysTitle" hidden>
         <div class="ahp-modal__card">
@@ -144,6 +165,8 @@
         </div>
     </div>
 
+    <!--@ANYHEROES_HERO-->
+    <!--@ANYHEROES_CHAT-->
     <dialog id="ahpBridge" dir="rtl" lang="ar" aria-labelledby="brTitle">
         <header><div><small dir="ltr">ANYHEROESPRO MAX</small><h2 id="brTitle" dir="ltr">anyheroes Bridge</h2></div>
             <button type="button" id="brLang">EN</button><button type="button" id="brClose" aria-label="إغلاق"><svg class="ahp-icon" aria-hidden="true"><use href="#ahp-i-x"/></svg></button>
@@ -162,7 +185,7 @@
             </section>
             <section id="br-tools" hidden>
                 <label for="brQuery" data-br="search"></label><input type="search" id="brQuery" dir="auto" autocomplete="off" placeholder="قص · captions · -14 LUFS · Option 5">
-                <div class="br-line br-filters"><select id="brStage"></select><select id="brGroup"></select><select id="brSupport"></select></div>
+                <div class="br-line br-filters"><select id="brStage"></select><select id="brGroup"></select><select id="brSupport"></select><select id="brHistory"></select></div>
                 <p id="brInfo"></p><div id="brResults"></div>
                 <div class="br-line"><button id="brPrev" data-br="prev"></button><bdi id="brIndex"></bdi><button id="brNext" data-br="next"></button></div>
             </section>
@@ -177,6 +200,9 @@
     </dialog>
     <div id="anyheroesproLiveCaptionStudioMount" style="display: none;"></div>
 
+    <script src="js/brand-links.js"></script>
+    <script src="js/panel-labels.js"></script>
+    <script src="js/panel-identity.js"></script>
     <script src="js/keystore.js"></script>
     <script src="js/font-manager.js"></script>
     <script src="js/audio-extractor.js"></script>
@@ -186,6 +212,7 @@
     <script src="js/anyheroespro-montage-review-panel.js"></script>
     <script src="js/super-anyheroespro-core.js"></script>
     <script src="js/gemini.js"></script>
+    <script src="js/anyheroes-chat-service.js"></script>
 <script src="js/engine-failover.js"></script>
     <script src="js/superAnyheroesproMontage.js"></script>
     <script src="js/captions.js"></script>
@@ -199,9 +226,14 @@
     <script src="js/anyheroespro-rea-video-engine.js"></script>
     <script src="js/anyheroespro-clean-enhance-voice.js"></script>
     <script src="js/anyheroespro-earshot-sfx.js"></script>
+    <script src="js/anyheroespro-color-unify.js"></script>
     <script src="js/main.js"></script>
     <script src="js/anyheroespro-live-caption-studio.js"></script>
     <script src="js/keys-center.js"></script>
     <script src="js/bridge-center.js"></script>
+    <script src="js/anyheroes-chat-pro.js"></script>
+    <script src="js/hero.js"></script>
+    <script src="js/caption-studio.js"></script>
+    <script src="js/super-studio.js"></script>
 </body>
 </html>

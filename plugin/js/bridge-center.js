@@ -11,12 +11,12 @@
         folder:['مجلد الاتصال المحلي','Local bridge directory'],local:['استخدم نفس المجلد الخاص بمحرك anyheroes فقط. تشغيل الجسر يسمح بتنفيذ أوامره داخل Premiere.','Use only the anyheroes engine private folder. Starting allows its commands to run in Premiere.'],
         auto:['التشغيل عند فتح الإضافة','Start when the panel opens'],presets:['تجهيز إعدادات المونتاج','Prepare edit settings'],
         presetNote:['راجع الإعدادات ثم انسخها إلى Antigravity. لن يتم تعديل التايم لاين هنا.','Review and copy the settings to Antigravity. This does not edit the timeline.'],
-        search:['البحث بالعربي أو الإنجليزي أو القاعدة','Search by tool, track, or montage rule'],all:['كل الأقسام','All groups'],allStages:['كل مراحل المونتاج (8)','All montage stages (8)'],support:['كل الحالات','All statuses'],
-        companion:['anyheroes Studio','anyheroes Studio'],
-        verified:['مُختبرة لايف','Live verified'],ready:['مفعّلة','Enabled'],guarded:['محمية','Protected'],studio:['anyheroes Studio','anyheroes Studio'],
+        search:['ابحث بالأداة أو القاعدة أو نتيجة الفحص','Search tools, rules or test outcomes'],all:['كل الأقسام','All groups'],allStages:['كل مراحل المونتاج (8)','All montage stages (8)'],support:['كل الحالات','All statuses'],
+        history:['سجل الاختبارات السابق','Prior test history'],unknown:['السجل غير متوفر','History unavailable'],
+        matches:['النتائج','Matches'],receipt:['إيصال الفحص','Check receipt'],current:['الحالة','Status'],
         prev:['السابق','Previous'],next:['التالي','Next'],activity:['نشاط الجلسة','Session activity'],clear:['مسح السجل','Clear log'],
         assistant:['راجع الطلب وانسخه إلى Antigravity','Review and copy to Antigravity'],copy:['نسخ الطلب','Copy request'],copied:['تم النسخ','Copied'],manual:['انسخ يدويًا','Copy manually'],dismiss:['إغلاق','Close'],
-        stopped:['الجسر متوقف','Bridge stopped'],running:['anyheroes متصل','anyheroes connected'],starting:['جارٍ الاتصال…','Connecting…'],error:['الاتصال يحتاج مراجعة','Connection needs attention'],external:['anyheroes متصل','anyheroes connected'],
+        stopped:['الجسر متوقف','Bridge stopped'],running:['الجسر يعمل','Bridge running'],starting:['جارٍ الاتصال…','Connecting…'],error:['الاتصال يحتاج مراجعة','Connection needs attention'],external:['الجسر يعمل','Bridge running'],
         host:['لم يرد Premiere. أغلق أي حوار مفتوح وأعد الفحص.','No response from Premiere. Close open dialogs and check again.'],
         directory:['تعذّر التحقق من المجلد. راجع المسار وصلاحيات المجلد الخاص.','Cannot validate the private folder. Check its path and permissions.'],
         blocked:['بدء التشغيل معلّق. راجع حالة الإيقاف والأوامر السابقة.','Start blocked. Review the saved Stop and pending commands.'],
@@ -25,12 +25,12 @@
         other:['محركات anyheroes شغالة في الخلفية على المجلد ده. اطلب verify_premiere_connection للتأكد.','anyheroes engines are serving this folder in the background. Ask for verify_premiere_connection to confirm.'],
         unavailable:['الموصل غير متاح. افتح الإضافة في Premiere وتأكد من تثبيت ملفات Bridge.','Connector unavailable. Open in Premiere and verify Bridge files are installed.'],
         empty:['لا توجد نتائج مطابقة','No matches'],none:['لا يوجد نشاط بعد','No activity yet'],prepare:['تجهيز طلب للمساعد','Prepare assistant request'],
-        note:['المختبرة لايف = نجحت في فحص حي داخل Premiere. المفعّلة = شغالة وتُنفَّذ بمعاينة وتأكيد.','Live verified = passed a live check in Premiere. Enabled = active, runs with preview and confirmation.'],
+        note:['السجل السابق لا يثبت نجاحًا حاليًا. القراءة والفحص المحلي لا يثبتان التعديل.','Prior results do not prove current success. Reads and local checks do not verify edits.'],
         checked:['تم فحص Premiere','Premiere checked'],failed:['تعذّر تنفيذ أمر','Command failed'],reply:['تم استلام نتيجة','Result received'],request:['استقبال أمر','Command received'],
         busy:['جارٍ تنفيذ أمر','Command in progress'],preset:['تم تجهيز إعدادات محلية','Local settings prepared'], missing:['افتح مشروعًا وسيكوانس ثم أعد الفحص.','Open a project and a sequence, then check again.'],
         engines:['محركات anyheroes','anyheroes engines'],
         engineNote:['يعملان بدون نوافذ منفصلة. هذه قراءة فقط ولا تلمس التايم لاين.','They run without separate windows. Read-only; the timeline is not touched.'],
-        eLive:['متصل','Live'],eStopped:['متوقف','Stopped'],eStale:['لا يستجيب','Not responding'],eMissing:['غير موجود','Not found'],eInvalid:['يحتاج مراجعة','Needs attention'],
+        eLive:['نبض الجسر','Heartbeat'],eStopped:['متوقف','Stopped'],eStale:['لا يستجيب','Not responding'],eMissing:['غير موجود','Not found'],eInvalid:['يحتاج مراجعة','Needs attention'],
         mapTitle:['خريطة المونتاج التنفيذية (8 مراحل · 464 أداة)','Operational Montage Map (8 stages · 464 tools)'],
         mapIntro:['تربط كل أداة بطبقتها على التايم لاين وبالقواعد الذهبية للمونتاج والكابشن الذكي وبوابات الأمان قبل وبعد التنفيذ.','Links every tool to its timeline track, governing editing & caption rules, and pre/post verification gates.'],
         tracksTitle:['معمارية التراكات المعتمدة على التايم لاين','Standard Timeline Track Architecture'],
@@ -41,13 +41,15 @@
     };
     var lang = 0, bridge, catalog, view, montageMap, engines, engineConfig = {}, page = 0, pageSize = 15, active = 'home', timer, lastLog, lastEngines, probing = false;
     var text = function (key) {return (labels[key] || [key,key])[lang];};
-    try { lang = localStorage.getItem('ahp.bridge.lang') === 'en' ? 1 : 0; } catch (_) {}
+    var initialLang=document.documentElement&&document.documentElement.lang;
+    if(!initialLang)try{initialLang=localStorage.getItem('anyheroes.lang')||localStorage.getItem('ahp.bridge.lang');}catch(_){}
+    lang=initialLang==='en'?1:0;
     try {
         var cs = new CSInterface(), path = require('path');
         var base = path.join(cs.getSystemPath('extension'),'bridge');
         var core = require(path.join(base,'catalog.json'));
         view = require(path.join(base,'view.cjs'));
-        var verified = [];try{verified=require(path.join(base,'verified.json')).tools;}catch(_){}
+        var verified = {};try{verified=require(path.join(base,'verified.json'));}catch(_){}
         try{montageMap=require(path.join(base,'montage-map.json'));}catch(_){montageMap=null;}
         catalog = {tools:view.decorate(core.tools.concat(view.extraTools()),verified,montageMap)};
         bridge = require(path.join(base,'connector.cjs')).attach(window,cs);
@@ -73,6 +75,25 @@
     function put(id,value) {var el=by(id); if (el.textContent!==String(value)) el.textContent=value;}
     function add(parent,tag,value) {var node=document.createElement(tag); if(value!==undefined)node.textContent=value; parent.appendChild(node);return node;}
     function option(select,key,title){var item=add(select,'option',title);item.value=key;}
+    function historyText(key){return (view.historyLabels[key]||labels.unknown)[lang];}
+    function statusText(key){return (view.statusLabels[key]||view.statusLabels.guarded)[lang];}
+    function coverage(list){
+        var counts={listed:0,unlisted:0,verified:0,local:0,retest:0};
+        list.forEach(function(t){
+            var member=view.membership(t.run),outcome=t.run&&t.run.history;
+            if(member)counts[member]++;
+            if(outcome)counts[outcome]=(counts[outcome]||0)+1;
+            if(t.status==='retest')counts.retest++;
+            if(t.proof&&t.status==='verified')counts.verified++;
+            if(t.proof&&t.status==='local')counts.local++;
+        });
+        return counts;
+    }
+    function metrics(list){
+        var c=coverage(list);
+        return historyText('listed')+': '+c.listed+' · '+historyText('unlisted')+': '+c.unlisted+'\n'+
+            statusText('verified')+': '+c.verified+' · '+statusText('local')+': '+c.local+' · '+statusText('retest')+': '+c.retest;
+    }
     function translate() {
         modal.lang=lang?'en':'ar';modal.dir=lang?'ltr':'rtl';put('brLang',lang?'عربي':'EN');
         by('brClose').setAttribute('aria-label',text('dismiss'));
@@ -83,7 +104,15 @@
         option(group,'',text('all'));option(status,'',text('support'));
         if(stageEl){stageEl.textContent='';stageEl.setAttribute('aria-label',text('allStages'));option(stageEl,'',text('allStages'));if(montageMap&&montageMap.stages)montageMap.stages.forEach(function(m){option(stageEl,m.id,lang?m.en:m.ar);});stageEl.value=st;}
         if (view) Object.keys(view.groups).forEach(function(k){option(group,k,view.groups[k][lang]);});
-        ['verified','ready','studio'].forEach(function(k){option(status,k,text(k));});
+        var history=by('brHistory'),h=history.value;
+        history.textContent='';history.setAttribute('aria-label',text('history'));option(history,'',text('history'));
+        if(view&&catalog){
+            Object.keys(view.statusLabels).forEach(function(k){option(status,k,statusText(k));});
+            var counts=coverage(catalog.tools);
+            Object.keys(view.historyLabels).forEach(function(k){option(history,k,historyText(k)+' ('+(counts[k]||0)+')');});
+        }
+        history.value=h;
+        by('brInfo').setAttribute('role','status');by('brInfo').setAttribute('aria-atomic','true');
         group.value=g;status.value=s;lastLog=null;lastEngines=null;
         if(active==='tools')results();
         if(active==='map')renderMap();
@@ -132,39 +161,59 @@
             var head=add(card,'div');head.className='br-line';
             add(head,'strong',lang?s.en:s.ar);
             var list=allTools.filter(function(t){return t.stage===s.id;});
-            var verCount=list.filter(function(t){return t.status==='verified';}).length;
-            var badge=add(head,'small',verCount+' / '+list.length);badge.dir='ltr';
+            add(head,'small',metrics(list));
             var trLine=add(card,'p',s.defaultTrack);trLine.className='br-track-pill';trLine.dir='ltr';
             add(card,'p',lang?s.goalEn:s.goalAr);
             var rDict=montageMap.rules||{};
             var rNames=(s.coreRules||[]).map(function(rid){return rDict[rid]?(lang?rDict[rid].en:rDict[rid].ar):rid;}).join(' · ');
             if(rNames)add(card,'p',text('ruleLabel')+rNames);
             var btn=add(card,'button',text('viewStage')+' ('+list.length+')');
-            btn.onclick=function(){if(by('brStage'))by('brStage').value=s.id;by('brGroup').value='';by('brSupport').value='';by('brQuery').value='';page=0;show('tools');};
+            btn.onclick=function(){if(by('brStage'))by('brStage').value=s.id;by('brGroup').value='';by('brSupport').value='';by('brHistory').value='';by('brQuery').value='';page=0;show('tools');by('brQuery').focus();};
         });
     }
     function results(){
         var holder=by('brResults');holder.textContent='';by('brHandoff').hidden=true;
         var stVal=by('brStage')?by('brStage').value:'';
-        var rows=view?view.search(catalog.tools,by('brQuery').value,by('brGroup').value,by('brSupport').value,stVal):[];
+        var rows=catalog?view.search(catalog.tools,by('brQuery').value,by('brGroup').value,by('brSupport').value,stVal,by('brHistory').value):[];
         var pages=Math.max(1,Math.ceil(rows.length/pageSize));page=Math.min(page,pages-1);
-        put('brInfo',catalog?rows.length+' / '+catalog.tools.length+' · '+text('note'):text('unavailable'));
+        put('brInfo',catalog?text('matches')+': '+rows.length+' / '+catalog.tools.length+'\n'+metrics(rows)+'\n'+text('note'):text('unavailable'));
         if(!rows.length)add(holder,'p',text('empty'));
         rows.slice(page*pageSize,(page+1)*pageSize).forEach(function(t){
             var box=add(holder,'details'),summary=add(box,'summary');
-            add(summary,'bdi',t.name).dir='ltr';add(summary,'span',text(t.status)).dataset.level=t.status;
-            var detail=add(box,'div');add(detail,'strong',(!lang && (t.ar||view.labels[t.name]))||view.groups[t.group][lang]);
+            add(summary,'bdi',t.name).dir='ltr';
+            var badges=add(summary,'span'),prior=historyText(t.run&&t.run.history);
+            badges.className='br-badges';
+            if(t.status!=='ready')add(badges,'span',statusText(t.status)).dataset.level=t.status;
+            add(badges,'span',prior).dataset.level=t.status==='ready'||t.proof?'history':'prior';
+            var detail=add(box,'div'),evidence=add(detail,'div');evidence.className='br-evidence';
+            var member=view.membership(t.run);
+            add(evidence,'p',text('history')+': '+prior+(member?' · '+historyText(member):''));
+            add(evidence,'p',text('current')+': '+statusText(t.status));
+            if(t.proof){
+                var receipt=add(evidence,'p',text('receipt')+': ');
+                add(receipt,'bdi',t.proof.checkedOn+' · '+t.proof.host+' · '+t.proof.receiptHash.slice(0,12)).dir='ltr';
+                add(evidence,'p',t.proof.observed).dir='ltr';
+            }
+            add(detail,'strong',(!lang && (t.ar||view.labels[t.name]))||view.groups[t.group][lang]);
             if(t.stageLabelAr||t.track){
                 var meta=add(detail,'p',[(lang?t.stageLabelEn:t.stageLabelAr),t.track].filter(Boolean).join(' · '));
                 meta.className='br-role-meta';
             }
             if(!lang&&t.roleAr)add(detail,'p',t.roleAr);
             add(detail,'p',t.description).dir='ltr';
+            if(t.run){
+                add(detail,'p',view.contractText(t.run)).dir='ltr';
+                if(t.run.reason)add(detail,'p',t.run.reason).dir='ltr';
+                add(detail,'p',t.run.before+' '+t.run.check).dir='ltr';
+            }
             var rulesArr=lang?(t.ruleTitlesEn||[]):(t.ruleTitlesAr||[]);
             if(rulesArr.length)add(detail,'p',text('ruleLabel')+rulesArr.join(' · '));
             if(!lang&&t.preGate)add(detail,'p',text('preLabel')+t.preGate);
             if(!lang&&t.postGate)add(detail,'p',text('postLabel')+t.postGate);
             add(detail,'p',[t.engine==='studio'?'anyheroes Studio':'anyheroes Core',t.authority].filter(Boolean).join(' · ')).dir='ltr';
+            if(window.AnyheroesChatPro)add(detail,'button',lang?'Open in Chat Pro':'افتح في Chat Pro').onclick=function(){
+                modal.close(); window.AnyheroesChatPro.open(t.name);
+            };
             var request=view.handoff(t,montageMap);if(request)add(detail,'button',text('prepare')).onclick=function(){prepare(request);};
         });
         put('brIndex',(page+1)+' / '+pages);by('brPrev').disabled=page===0;by('brNext').disabled=page+1>=pages;
@@ -187,7 +236,19 @@
     }
     modal.addEventListener('close',function(){clearInterval(timer);by('brText').value='';trigger.focus();});
     by('brClose').onclick=function(){modal.close();};trigger.onclick=open;
-    by('brLang').onclick=function(){lang=1-lang;try{localStorage.setItem('ahp.bridge.lang',lang?'en':'ar');}catch(_){} translate();};
+    function setLanguage(code){
+        if(code!=='ar'&&code!=='en')return;
+        var next=code==='en'?1:0;
+        if(next===lang)return;
+        lang=next;
+        translate();
+    }
+    document.addEventListener('anyheroes:language',function(e){setLanguage(e.detail&&e.detail.lang);});
+    by('brLang').onclick=function(){
+        var code=lang?'ar':'en';
+        setLanguage(code);
+        document.dispatchEvent(new CustomEvent('anyheroes:language',{detail:{lang:code}}));
+    };
     modal.querySelectorAll('[data-page]').forEach(function(b){b.onclick=function(){show(b.dataset.page);};});
     by('brCheck').onclick=check;
     function run(action){var p=bridge[action](by('brDir').value);render();Promise.resolve(p).then(render,render);}
@@ -195,7 +256,7 @@
     by('brRetry').onclick=function(){run('reconnect');};
     by('brAuto').onchange=function(){bridge.setAuto(this.checked);render();};
     by('brClear').onclick=function(){if(bridge)bridge.clear();lastLog=null;render();};
-    by('brQuery').oninput=by('brGroup').onchange=by('brSupport').onchange=function(){page=0;results();};
+    by('brQuery').oninput=by('brGroup').onchange=by('brSupport').onchange=by('brHistory').onchange=function(){page=0;results();};
     if(by('brStage'))by('brStage').onchange=function(){page=0;results();};
     function move(n){page+=n;results();modal.querySelector('.br-body').scrollTop=0;by('brQuery').focus();}
     by('brPrev').onclick=function(){move(-1);};by('brNext').onclick=function(){move(1);};

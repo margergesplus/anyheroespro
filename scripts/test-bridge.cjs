@@ -18,7 +18,11 @@ test('anyheroes Core catalog is metadata only, not permission to execute', () =>
     assert.ok(!('handler' in t || 'enabled' in t || 'backend' in t));
     counts[t.status]=(counts[t.status]||0)+1;
   }
-  assert.deepEqual(counts,{ready:453});
+  assert.deepEqual(counts,{guarded:21,blocked:10,catalog:422});
+  for (const t of tools) {
+    if (/^Unavailable/.test(t.description)) assert.equal(t.status,'blocked',t.name);
+    if (t.authority==='unsafe-script') assert.equal(t.status,'guarded',t.name);
+  }
   assert.doesNotMatch(JSON.stringify(tools),/EXPERIMENTAL|premiere-pro-mcp|adobe-premiere-pro-mcp|MCP server/i);
 });
 function fixture(){
@@ -131,10 +135,10 @@ test('A running external connector is reported, never started or stopped by the 
  assert.equal(state.state,'external');assert.equal(state.project,'Demo');assert.equal(state.sequence,'Cut');
  assert.equal((await bridge.diagnose()).state,'external');assert.equal(calls.length,0);
 });
-test('Core connector has asynchronous delivery with opt-in extension actions and full catalog enablement',()=>{
+test('Core connector has asynchronous delivery with opt-in extension actions and unsupported routes blocked',()=>{
  assert.equal(typeof load('panel-commands.cjs').deliver,'function');
  assert.equal(typeof load('extension-actions.cjs').listActions,'function');
  const tools=load('catalog.json').tools;
- assert.equal(tools.find(t=>t.name==='replace_clip_media').status,'ready');
+ assert.equal(tools.find(t=>t.name==='replace_clip_media').status,'blocked');
  assert.ok(!tools.find(t=>t.name==='call_extension_action'));
 });

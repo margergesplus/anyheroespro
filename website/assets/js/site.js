@@ -1,210 +1,332 @@
-/* anyheroespro site runtime — i18n, nav, reveals, demo animations, GitHub stats, contact form. No dependencies. */
-(() => {
+/* anyheroespro · Pages and Squarespace, no framework or analytics. */
+(async () => {
   'use strict';
-  const $ = (s, r = document) => r.querySelector(s);
-  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const REPO = 'margergesplus/anyheroespro';
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const dict = window.AHP_I18N || { ar: {}, en: {} };
-  // Standalone site: <html> is the root. Embedded (Squarespace code block): #ahp-root is the root,
-  // so language direction never flips the host site's own header/footer.
-  const root = document.getElementById('ahp-root') || document.documentElement;
+  const embedded = document.getElementById('ahp-root');
+  const root = embedded || document.documentElement;
+  const $ = (selector, scope = root) => scope.querySelector(selector);
+  const $$ = (selector, scope = root) => Array.from(scope.querySelectorAll(selector));
+
+  // A previously pasted Squarespace code block still references @main scripts.
+  // Upgrade only that shell. Never import a remote script, a head tag or an event handler.
+  async function upgradeEmbed() {
+    if (!embedded || ($('.ahp-site') && $$('[data-scene]').length >= 10 && $$('[data-brand-links]').length === 2)) return;
+    const base = `https://cdn.jsdelivr.net/gh/${REPO}@main/website/`;
+    if (document.currentScript?.src !== base + 'assets/js/site.js') return;
+    const abort = new AbortController();
+    const timeout = setTimeout(() => abort.abort(), 6000);
+    try {
+      const response = await fetch(base + 'index.html', { signal: abort.signal, credentials: 'omit', redirect: 'error' });
+      if (!response.ok) return;
+      const template = document.createElement('template');
+      template.innerHTML = await response.text();
+      const site = template.content.querySelector('.ahp-site[data-edition="1.5.0"]');
+      if (!site || !site.querySelector('#contactForm') || !site.querySelector('#showcase') || site.querySelectorAll('[data-scene]').length !== 10) return;
+      const tags = new Set('div svg symbol path circle rect use header nav a img span b button main section h1 h2 h3 em p figure video figcaption details summary i ul li mark ol dl dt dd pre form label input select option textarea footer br'.split(' '));
+      const allowed = /^(id|class|lang|dir|role|hidden|open|aria-[\w-]+|data-[\w-]+|width|height|viewBox|d|cx|cy|r|rx|x|y|stroke-width|fill|src|href|alt|loading|fetchpriority|muted|loop|playsinline|preload|novalidate|method|action|enctype|type|for|name|autocomplete|required|tabindex|value)$/;
+      for (const element of [site, ...site.querySelectorAll('*')]) {
+        if (!tags.has(element.localName)) return;
+        for (const { name, value } of [...element.attributes]) {
+          if (!allowed.test(name)) return;
+          if (name === 'src' || name === 'data-src') {
+            if (!/^assets\/img\/[\w.-]+\.(png|webp|webm)$/.test(value)) return;
+            element.setAttribute(name, base + value);
+          }
+          if (name === 'href' && !/^(#[\w-]+|https:\/\/|mailto:)/.test(value)) return;
+          if (name === 'action' && value !== 'mailto:anyheroespro@margergesplus.com') return;
+        }
+      }
+      // Don't replace an in-progress form if someone interacted during the request.
+      if ($$('input,textarea').some(field => field.value !== field.defaultValue)) return;
+      root.replaceChildren(site);
+    } catch { /* Keep the existing document available on slow/offline connections. */ }
+    finally { clearTimeout(timeout); }
+  }
+  await upgradeEmbed();
   root.classList.add('js');
+  if (embedded && !$('.ahp-site')) root.classList.add('ahp-legacy');
 
-  /* ---------- i18n ---------- */
-  const enSnapshot = {};
-  $$('[data-i18n]').forEach(el => { enSnapshot[el.dataset.i18n] = el.textContent; });
-  $$('[data-i18n-html]').forEach(el => { enSnapshot[el.dataset.i18nHtml] = el.innerHTML; });
-  let lang = localStorage.getItem('ahp.lang') || ((navigator.language || '').toLowerCase().startsWith('ar') ? 'ar' : 'en');
-  const t = key => (dict[lang] && dict[lang][key]) || (lang === 'en' && enSnapshot[key]) || (dict.en && dict.en[key]) || enSnapshot[key] || key;
+  // Preserve the visible HTML fallback on cached embeds without the shared data script.
+  if (Array.isArray(window.AnyheroesBrandLinks)) {
+    for (const group of $$('[data-brand-links]')) {
+      const channels = window.AnyheroesBrandLinks.filter(item => item.brand === group.dataset.brandLinks);
+      if (!channels.length || channels.some(item => !item.label || !/^(https:\/\/|mailto:)/.test(item.url))) continue;
+      group.replaceChildren(...channels.map(({brand,label,url}) => {
+        const anchor = document.createElement('a');
+        anchor.href = url;
+        anchor.textContent = label;
+        anchor.setAttribute('aria-label', `${label} — ${brand}`);
+        return anchor;
+      }));
+    }
+  }
 
-  function applyLang(next) {
+  const dictionary = window.AHP_I18N || {};
+  const english = { ...dictionary.en };
+  for (const el of $$('[data-i18n]')) english[el.dataset.i18n] = el.textContent;
+  for (const el of $$('[data-label]')) english[el.dataset.label] = el.getAttribute('aria-label');
+  let saved;
+  try { saved = localStorage.getItem('ahp.lang'); } catch { /* Storage is optional. */ }
+  let lang = saved === 'ar' || saved === 'en' ? saved : navigator.language?.toLowerCase().startsWith('ar') ? 'ar' : 'en';
+  const t = key => (lang === 'ar' && dictionary.ar?.[key]) || english[key] || key;
+  const localize = (el, key) => {
+    if (!el) return;
+    el.dataset.i18n = key;
+    el.textContent = t(key);
+  };
+  function setLanguage(next) {
     lang = next;
     root.lang = lang;
+    if (!embedded) document.title = lang === 'ar' ? 'anyheroespro v1.5.0 — مونتاج وشات وكابشن داخل Premiere Pro' : 'anyheroespro v1.5.0 — Editing, Chat Pro & captions for Premiere Pro';
     root.dir = lang === 'ar' ? 'rtl' : 'ltr';
-    $$('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
-    $$('[data-i18n-html]').forEach(el => { el.innerHTML = t(el.dataset.i18nHtml); });
-    const lb = $('#langBtn span');
-    if (lb) lb.textContent = lang === 'ar' ? 'English' : 'العربية';
-    localStorage.setItem('ahp.lang', lang);
-  }
-  $('#langBtn')?.addEventListener('click', () => applyLang(lang === 'ar' ? 'en' : 'ar'));
-  applyLang(lang);
-
-  /* ---------- nav ---------- */
-  const menuBtn = $('.menu-btn');
-  const links = $('#navlinks');
-  menuBtn?.addEventListener('click', () => {
-    const open = links.classList.toggle('open');
-    menuBtn.setAttribute('aria-expanded', String(open));
-  });
-  links?.addEventListener('click', e => { if (e.target.closest('a')) { links.classList.remove('open'); menuBtn?.setAttribute('aria-expanded', 'false'); } });
-  document.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && links?.classList.contains('open')) { links.classList.remove('open'); menuBtn?.setAttribute('aria-expanded', 'false'); menuBtn?.focus(); }
-  });
-
-  /* ---------- reveal ---------- */
-  if (reduce || !('IntersectionObserver' in window)) {
-    $$('.reveal').forEach(el => el.classList.add('in'));
-  } else {
-    const io = new IntersectionObserver(entries => {
-      entries.forEach(en => { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } });
-    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
-    $$('.reveal').forEach((el, i) => { el.style.transitionDelay = `${Math.min(i % 6, 5) * 60}ms`; io.observe(el); });
-  }
-
-  /* ---------- waveform demo ---------- */
-  const wave = $('#wave');
-  if (wave) {
-    const frag = document.createDocumentFragment();
-    for (let i = 0; i < 56; i++) {
-      const b = document.createElement('i');
-      const cut = (i > 17 && i < 22) || (i > 38 && i < 42);
-      if (cut) b.className = 'cut';
-      b.style.height = `${cut ? 14 : 22 + Math.round(Math.abs(Math.sin(i * 1.7)) * 70)}%`;
-      b.style.animationDelay = `${(i % 9) * -0.16}s`;
-      frag.appendChild(b);
+    for (const el of $$('[data-i18n]')) el.textContent = t(el.dataset.i18n);
+    for (const el of $$('[data-label]')) el.setAttribute('aria-label', t(el.dataset.label));
+    const switcher = $('#langBtn span');
+    if (switcher) {
+      switcher.textContent = lang === 'ar' ? 'English' : 'العربية';
+      switcher.lang = lang === 'ar' ? 'en' : 'ar';
     }
-    wave.appendChild(frag);
+    try { localStorage.setItem('ahp.lang', lang); } catch { /* Private mode. */ }
+  }
+  $('#langBtn')?.addEventListener('click', () => setLanguage(lang === 'ar' ? 'en' : 'ar'));
+  setLanguage(lang);
+
+  const menu = $('.menu-btn');
+  const links = $('#navlinks');
+  if (menu && links) {
+    const setMenu = open => {
+      links.classList.toggle('open', open);
+      menu.setAttribute('aria-expanded', String(open));
+    };
+    menu.addEventListener('click', () => setMenu(!links.classList.contains('open')));
+    links.addEventListener('click', event => { if (event.target.closest('a')) setMenu(false); });
+    document.addEventListener('click', event => { if (!event.target.closest('.nav')) setMenu(false); });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && links.classList.contains('open')) { setMenu(false); menu.focus(); }
+    });
+    menu.closest('nav')?.addEventListener('focusout', event => {
+      if (!event.currentTarget.contains(event.relatedTarget)) setMenu(false);
+    });
   }
 
-  /* ---------- karaoke caption demo (pauses when hidden / off-screen) ---------- */
-  const cap = $('#capLine');
-  if (cap && !reduce) {
-    const words = $$('.w', cap);
-    let i = 0, timer = null, visible = false;
-    const tick = () => { words.forEach((w, k) => w.classList.toggle('on', k === i)); i = (i + 1) % (words.length + 1); };
-    const run = () => { if (!timer && visible && !document.hidden) timer = setInterval(tick, 520); };
-    const stop = () => { clearInterval(timer); timer = null; };
-    new IntersectionObserver(([e]) => { visible = e.isIntersecting; visible ? run() : stop(); }).observe(cap);
-    document.addEventListener('visibilitychange', () => (document.hidden ? stop() : run()));
-  } else if (cap) {
-    $$('.w', cap).forEach(w => w.classList.add('on'));
+  function initPlayer(stage) {
+    const video = $('video', stage);
+    const toggle = $('#toggleMotion', stage);
+    const scenes = $$('[data-scene]', stage);
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+    const error = $('#motionError', stage);
+    const bar = $('.track span', stage);
+    const time = $('#time', stage);
+    let wanted = !reduced?.matches && !navigator.connection?.saveData;
+    let visible = !('IntersectionObserver' in window);
+    const indexLabel = $('#sceneIndex', stage);
+    const number = value => String(value).padStart(2, '0');
+    let active;
+    let attempt = 0;
+    video.muted = true;
+    function setToggle() {
+      const label = wanted ? 'pause' : 'play';
+      toggle.dataset.label = label;
+      toggle.setAttribute('aria-pressed', String(wanted));
+      toggle.setAttribute('aria-label', t(label));
+      $('use', toggle).setAttribute('href', '#i-' + label);
+    }
+    function failed() {
+      wanted = false;
+      stage.classList.remove('playing');
+      localize(error, 'motion.error');
+      error.hidden = false;
+      setToggle();
+    }
+    function sync() {
+      const token = ++attempt;
+      setToggle();
+      if (!wanted || !visible || document.hidden) { video.pause(); return; }
+      if (video.getAttribute('src') !== active.dataset.src || video.error) {
+        video.src = active.dataset.src;
+      }
+      video.play().catch(reason => {
+        if (attempt !== token || reason.name === 'AbortError') return;
+        if (reason.name === 'NotAllowedError') { wanted = false; setToggle(); }
+        else failed();
+      });
+    }
+    function progress() {
+      const current = video.currentTime || 0;
+      bar.style.width = `${video.duration ? 100 * current / video.duration : 0}%`;
+      time.textContent = `00:${current.toFixed(1).padStart(4, '0')}`;
+    }
+    video.addEventListener('playing', () => { stage.classList.add('playing'); error.hidden = true; });
+    video.addEventListener('timeupdate', progress);
+    video.addEventListener('error', () => { if (video.error) failed(); });
+    toggle.addEventListener('click', () => { wanted = !wanted; sync(); });
+    function select(button, index) {
+      if (active === button) {
+        if (video.readyState) video.currentTime = 0;
+      } else {
+        active = button;
+        video.pause();
+        stage.classList.remove('playing');
+        error.hidden = true;
+        for (const scene of scenes) scene.setAttribute('aria-pressed', String(button === scene));
+        indexLabel.textContent = `${number(index + 1)} / ${number(scenes.length)}`;
+        localize($('#sceneCopy', stage), 'scene.' + button.dataset.scene);
+        bar.style.width = '0%';
+        time.textContent = '00:00.0';
+      }
+      sync();
+    }
+    scenes.forEach((button, index) => button.addEventListener('click', () => select(button, index)));
+    reduced?.addEventListener?.('change', event => {
+      if (event.matches) { wanted = false; stage.classList.remove('playing'); sync(); }
+    });
+    document.addEventListener('visibilitychange', sync);
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync(); }).observe(stage);
+    }
+    select(scenes[0], 0);
   }
+  if ($('#showcase')) initPlayer($('#showcase'));
 
-  /* ---------- install tabs + copy ---------- */
-  const tabs = $$('[role="tab"]');
-  tabs.forEach(tab => tab.addEventListener('click', () => {
-    tabs.forEach(x => { x.setAttribute('aria-selected', String(x === tab)); $('#' + x.getAttribute('aria-controls')).hidden = x !== tab; });
+  function choices(selector, onSelect) {
+    const buttons = $$(selector);
+    for (const button of buttons) button.addEventListener('click', () => {
+      buttons.forEach(other => other.setAttribute('aria-pressed', String(other === button)));
+      onSelect(button);
+    });
+  }
+  choices('[data-inspect]', button => {
+    $('.caption-art').dataset.state = button.dataset.inspect;
+    localize($('#hint'), 'hint.' + button.dataset.inspect);
+  });
+  function showOS(os) {
+    for (const target of ['mac', 'win']) {
+      const panel = $('#os-' + target);
+      if (panel) panel.hidden = os !== target;
+    }
+  }
+  showOS('win');
+  choices('[data-os]', button => showOS(button.dataset.os));
+  const oldTabs = $$('[role="tab"]');
+  oldTabs.forEach(button => button.addEventListener('click', () => {
+    oldTabs.forEach(tab => tab.setAttribute('aria-selected', String(tab === button)));
+    showOS(button.getAttribute('aria-controls') === 'os-mac' ? 'mac' : 'win');
   }));
-  $$('[data-copy]').forEach(btn => btn.addEventListener('click', async () => {
+  for (const button of $$('[data-copy]')) button.addEventListener('click', async () => {
+    const code = $('#' + button.dataset.copy);
     try {
-      await navigator.clipboard.writeText($('#' + btn.dataset.copy).textContent.trim());
-      btn.textContent = t('copied');
-      setTimeout(() => { btn.textContent = t('copy'); }, 1600);
-    } catch { /* clipboard blocked: user can select manually */ }
-  }));
-
-  /* ---------- GitHub stats (public API, cached 10 min) ---------- */
-  async function ghStats() {
-    const key = 'ahp.gh';
-    try {
-      const c = JSON.parse(sessionStorage.getItem(key) || 'null');
-      if (c && Date.now() - c.at < 600000) return c.v;
-    } catch { /* ignore */ }
-    const [repo, rel] = await Promise.all([
-      fetch(`https://api.github.com/repos/${REPO}`).then(r => (r.ok ? r.json() : null)).catch(() => null),
-      fetch(`https://api.github.com/repos/${REPO}/releases/latest`).then(r => (r.ok ? r.json() : null)).catch(() => null),
-    ]);
-    const v = { stars: repo?.stargazers_count, tag: rel?.tag_name, asset: rel?.assets?.find(a => /\.zxp$|\.zip$/i.test(a.name))?.browser_download_url };
-    sessionStorage.setItem(key, JSON.stringify({ at: Date.now(), v }));
-    return v;
-  }
-  ghStats().then(v => {
-    const statStars = $('#statStars');
-    if (statStars && typeof v.stars === 'number' && v.stars > 0) statStars.textContent = v.stars.toLocaleString();
-    if (v.tag) $('#statVersion').textContent = v.tag;
-    if (v.asset) $('#downloadBtn').href = v.asset;
+      await navigator.clipboard.writeText(code.textContent.trim());
+      localize(button, 'copied');
+    } catch {
+      const range = document.createRange();
+      range.selectNodeContents(code);
+      window.getSelection()?.removeAllRanges();
+      window.getSelection()?.addRange(range);
+      localize(button, 'select');
+    }
+    setTimeout(() => localize(button, 'copy'), 2200);
   });
 
-  /* ---------- contact form ---------- */
+  // Keep setup as the default until GitHub confirms a public package for this edition.
+  async function github() {
+    const key = 'ahp.gh.1.5.public';
+    try {
+      const cached = JSON.parse(sessionStorage.getItem(key));
+      if (cached?.at > Date.now() - 300000) return cached.data;
+    } catch { /* no cache */ }
+    const request = tail => fetch(`https://api.github.com/repos/${REPO}${tail}`)
+      .then(response => response.ok ? response.json() : null).catch(() => null);
+    const [repo, release] = await Promise.all([request(''), request('/releases/latest')]);
+    const tag = release?.tag_name;
+    const data = { stars:repo?.stargazers_count, tag };
+    if (release && !release.draft && !release.prerelease && Array.isArray(release.assets)) {
+      data.asset = release.assets.find(item => /^[\w.-]+\.(zip|zxp)$/i.test(item?.name) &&
+        item.browser_download_url === `https://github.com/${REPO}/releases/download/${tag}/${item.name}`)?.name;
+    }
+    try { if (data.asset) sessionStorage.setItem(key, JSON.stringify({ at:Date.now(), data })); } catch { /* private mode */ }
+    return data;
+  }
+  github().then(({ stars, tag, asset }) => {
+    const count = $('#statStars');
+    if (count && stars > 0) { count.textContent = stars.toLocaleString(); count.hidden = false; }
+    // The GitHub response and CDN may refresh at different times during a release.
+    if (!/^v?\d+\.\d+\.\d+$/.test(tag) || !/^[\w.-]+\.(zip|zxp)$/i.test(asset)) return;
+    const current = $('.ahp-site')?.dataset.edition || '1.5.0';
+    if (tag.replace(/^v/, '').localeCompare(current, 'en', { numeric:true }) < 0) return;
+    if ($('#statVersion')) $('#statVersion').textContent = tag;
+    const url = `https://github.com/${REPO}/releases/download/${tag}/${asset}`;
+    if ($('#downloadBtn')) $('#downloadBtn').href = url;
+    if ($('#packageBtn')) $('#packageBtn').href = url;
+    localize($('#downloadLabel'), 'download');
+    localize($('#packageBtn'), 'download');
+    localize($('#releaseStatus'), 'published');
+    $('#downloadBtn use')?.setAttribute('href', '#i-download');
+  }).catch(() => {});
+
   const form = $('#contactForm');
   const status = $('#formStatus');
-  const EMAIL_RE = /^[^\s@<>()[\]\\,;:"]+@[^\s@<>()[\]\\,;:"]+\.[A-Za-z]{2,}$/;
-
-  function validate(d) {
-    const e = {};
-    if (d.name.trim().length < 2) e.name = 'name_required';
-    if (!EMAIL_RE.test(d.email.trim())) e.email = 'email_invalid';
-    if (d.message.trim().length < 10) e.message = 'message_too_short';
-    return e;
+  const emailPattern = /^[^\s@<>()[\]\\,;:"]+@[^\s@<>()[\]\\,;:"]+\.[A-Za-z]{2,}$/;
+  function validate(data) {
+    const errors = {};
+    if (data.name.length < 2) errors.name = 'err.name_required';
+    if (!emailPattern.test(data.email)) errors.email = 'err.email_invalid';
+    if (data.message.length < 10) errors.message = 'err.message_too_short';
+    for (const field of ['name','email','message']) {
+      const output = $('#e-' + field);
+      form.elements.namedItem(field).setAttribute('aria-invalid', String(!!errors[field]));
+      if (errors[field]) localize(output, errors[field]);
+      else { delete output.dataset.i18n; output.textContent = ''; }
+    }
+    return Object.keys(errors)[0];
   }
-  function showErrors(errs) {
-    ['name', 'email', 'message'].forEach(f => {
-      const field = $(`#e-${f}`).closest('.field');
-      field.setAttribute('aria-invalid', errs[f] ? 'true' : 'false');
-      $(`#e-${f}`).textContent = errs[f] ? t('err.' + errs[f]) : '';
+  async function sendFirestore(data) {
+    const init = await fetch('/__/firebase/init.json');
+    if (!init.ok) throw new Error('No Firebase hosting');
+    const config = await init.json();
+    const base = `projects/${config.projectId}/databases/(default)/documents`;
+    const fields = Object.fromEntries(Object.entries({ ...data, ua:navigator.userAgent.slice(0, 200) })
+      .map(([key, stringValue]) => [key, { stringValue }]));
+    const writes = [{
+      update:{ name:`${base}/anyheroespro_messages/${crypto.randomUUID()}`, fields },
+      updateTransforms:[{ fieldPath:'createdAt', setToServerValue:'REQUEST_TIME' }], currentDocument:{ exists:false }
+    }];
+    const response = await fetch(`https://firestore.googleapis.com/v1/${base}:commit?key=${encodeURIComponent(config.apiKey)}`, {
+      method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify({ writes })
     });
+    if (!response.ok) throw new Error('Firestore unavailable');
   }
-
-  // Channel 1: Firestore REST via Firebase Hosting's reserved init.json (public web config, not a secret).
-  async function sendFirestore(d) {
-    const cfg = await fetch('/__/firebase/init.json').then(r => (r.ok ? r.json() : Promise.reject(new Error('no-firebase'))));
-    const base = `https://firestore.googleapis.com/v1/projects/${cfg.projectId}/databases/(default)/documents`;
-    const name = `projects/${cfg.projectId}/databases/(default)/documents/anyheroespro_messages/${crypto.randomUUID()}`;
-    const body = {
-      writes: [{
-        update: {
-          name,
-          fields: {
-            name: { stringValue: d.name }, email: { stringValue: d.email }, topic: { stringValue: d.topic },
-            message: { stringValue: d.message }, lang: { stringValue: d.lang }, ua: { stringValue: navigator.userAgent.slice(0, 200) },
-          },
-        },
-        updateTransforms: [{ fieldPath: 'createdAt', setToServerValue: 'REQUEST_TIME' }],
-        currentDocument: { exists: false },
-      }],
-    };
-    const res = await fetch(`${base}:commit?key=${encodeURIComponent(cfg.apiKey)}`, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+  async function sendApi(data) {
+    const base = $('meta[name="api-base"]')?.content || '';
+    const response = await fetch(base + '/api/contact', {
+      method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify({ ...data, website:'' })
     });
-    if (!res.ok) throw new Error('firestore ' + res.status);
+    if (!response.ok) throw new Error('Contact endpoint unavailable');
   }
-  // Channel 2: optional Node back end (server/) when <meta name="api-base"> is set or same-origin /api exists.
-  async function sendApi(d) {
-    const apiBase = $('meta[name="api-base"]')?.content || '';
-    const res = await fetch(`${apiBase}/api/contact`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d) });
-    if (!res.ok) throw new Error('api ' + res.status);
-  }
-  // Channel 3: mailto fallback — always works.
-  function sendMailto(d) {
-    const subject = encodeURIComponent(`[anyheroespro · ${d.topic}] ${d.name}`);
-    const body = encodeURIComponent(`${d.message}\n\n— ${d.name} <${d.email}>`);
+  function mailto(data) {
+    const subject = encodeURIComponent(`[anyheroespro · ${data.topic}] ${data.name}`);
+    const body = encodeURIComponent(`${data.message}\n\n— ${data.name} <${data.email}>`);
     location.href = `mailto:anyheroespro@margergesplus.com?subject=${subject}&body=${body}`;
   }
-
-  form?.addEventListener('submit', async e => {
-    e.preventDefault();
-    const fd = new FormData(form);
-    const d = {
-      name: String(fd.get('name') || '').trim(), email: String(fd.get('email') || '').trim(),
-      topic: String(fd.get('topic') || 'other'), message: String(fd.get('message') || '').trim(),
-      website: String(fd.get('website') || ''), lang,
-    };
-    const errs = validate(d);
-    showErrors(errs);
-    if (Object.keys(errs).length) { $(`#f-${Object.keys(errs)[0] === 'message' ? 'msg' : Object.keys(errs)[0]}`).focus(); return; }
-    if (d.website) { status.className = 'form-status ok'; status.textContent = t('st.ok'); form.reset(); return; }
-    const btn = form.querySelector('button[type="submit"]');
-    btn.disabled = true;
-    status.className = 'form-status';
-    status.textContent = t('st.sending');
-    const payload = { name: d.name, email: d.email, topic: d.topic, message: d.message, lang: d.lang };
+  form?.addEventListener('submit', async event => {
+    event.preventDefault();
+    const values = new FormData(form);
+    const text = name => String(values.get(name) || '').trim();
+    const data = { name:text('name'), email:text('email'), topic:text('topic') || 'other', message:text('message'), lang };
+    const firstError = validate(data);
+    if (firstError) { delete status.dataset.i18n; status.textContent = ''; form.elements.namedItem(firstError).focus(); return; }
+    if (values.get('website')) { localize(status, 'st.ok'); form.reset(); return; }
+    const submit = $('button[type="submit"]', form);
+    submit.disabled = true;
+    localize(status, 'st.sending');
     try {
-      if (root.id === 'ahp-root') throw new Error('embedded: use mail app');
-      try { await sendFirestore(payload); } catch { await sendApi({ ...payload, website: '' }); }
-      status.className = 'form-status ok';
-      status.textContent = t('st.ok');
+      if (embedded) { localize(status, 'st.mailto'); mailto(data); return; }
+      try { await sendFirestore(data); } catch { await sendApi(data); }
+      localize(status, 'st.ok');
       form.reset();
     } catch {
-      status.className = 'form-status';
-      status.textContent = t('st.mailto');
-      sendMailto(payload);
-    } finally {
-      btn.disabled = false;
-    }
+      localize(status, 'st.mailto');
+      mailto(data);
+    } finally { submit.disabled = false; }
   });
-
-  const y = $('#year');
-  if (y) y.textContent = String(new Date().getFullYear());
+  if ($('#year')) $('#year').textContent = String(new Date().getFullYear());
 })();

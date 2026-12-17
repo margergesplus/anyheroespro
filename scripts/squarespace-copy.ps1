@@ -1,5 +1,5 @@
 ﻿# anyheroespro — copy the Squarespace code to the clipboard, one piece at a time.
-# Run from anywhere:  powershell -ExecutionPolicy Bypass -File "D:\margergesplus\anyheroespro\scripts\squarespace-copy.ps1"
+# Run from the repository root: powershell -File .\scripts\squarespace-copy.ps1
 $root = Split-Path -Parent $PSScriptRoot
 Set-Location $root
 
