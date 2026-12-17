@@ -35,10 +35,12 @@ async function mount(overrides = {}, globals = {}, initialLang = '') {
     }
     ids.ahpChatBtn = new Element();
     const document = Object.assign(new EventTarget(), {
-        documentElement:{lang:initialLang}, readyState:'complete', createElement:tag => new Element(tag), getElementById:id => ids[id]
+        documentElement:{lang:initialLang}, readyState:'complete', createElement:tag => new Element(tag),
+        createElementNS:(_,tag)=>new Element(tag), getElementById:id => ids[id]
     });
     const service = {provider: () => 'Text model', cancel() {}, refresh: async () => ({context:{name:'Cut A', clips:0, duration:61}}), ...overrides};
-    const window = {AnyheroesChatService:service, CustomEvent, ...globals};
+    const window = {AnyheroesChatService:service, document, CustomEvent, ...globals};
+    if (globals.AnyheroesBrandIcons === true) vm.runInNewContext(src('js/brand-icons.js'), {window,document});
     vm.runInNewContext(src('js/anyheroes-chat-pro.js'), {window, document, CustomEvent});
     ids.ahpChatBtn.click(); await settle();
     const $ = key => ids['ahpChat' + key];

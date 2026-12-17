@@ -69,15 +69,25 @@ function official(brand) {
   return urls.sort();
 }
 
+function channelIcon(label) {
+  return `assets/img/brand/${label.split(' ')[0].toLowerCase()}-mono.svg`;
+}
+
 test('both public channel lists remain visible and complete without JavaScript', () => {
   const footer = html.split('<footer')[1].split('</footer>')[0];
   assert.equal(footer.includes('<details>'), false, 'do not hide channels behind closed disclosure widgets');
   for (const brand of brands) {
-    const group = footer.match(new RegExp(`<nav[^>]*data-brand-links="${brand}"[^>]*>([\\s\\S]*?)</nav>`));
+    const group = footer.match(new RegExp(`<nav data-brand-links="${brand}" aria-label="${brand} channels" dir="ltr">([\\s\\S]*?)</nav>`));
     assert.ok(group, brand);
     assert.deepEqual([...group[1].matchAll(/href="([^"]+)"/g)].map(m => m[1]).sort(), official(brand));
-    for (const [,attributes,platform] of group[1].matchAll(/<a\b([^>]*)>([^<]+)<\/a>/g)) {
+    const links = [...group[1].matchAll(/<a\b([^>]*)>(<img [^>]+>)([^<]+)<\/a>/g)];
+    assert.equal(links.length,official(brand).length);
+    for (const [,attributes,icon,platform] of links) {
       assert.ok(attributes.includes(`aria-label="${platform} — ${brand}"`), `${platform} — ${brand}`);
+      assert.doesNotMatch(attributes + icon, /aria-labelledby=|role=/);
+      assert.ok(icon.includes(`src="${channelIcon(platform)}"`));
+      assert.match(icon,/alt=""/);
+      assert.match(icon,/width="16" height="16"/);
     }
   }
 });
@@ -85,6 +95,8 @@ test('both public channel lists remain visible and complete without JavaScript',
 test('shared channel records cover all 19 project profiles, official emails, site and GitHub', () => {
   const scripts = attrs('src').filter(src => src.endsWith('.js'));
   assert.ok(scripts.includes('assets/js/brand-links.js'), 'missing shared links');
+  assert.ok(scripts.includes('assets/js/brand-icons.js'), 'missing icon library');
+  assert.ok(scripts.indexOf('assets/js/brand-icons.js') < scripts.indexOf('assets/js/site.js'));
   assert.ok(scripts.indexOf('assets/js/brand-links.js') < scripts.indexOf('assets/js/site.js'));
   const window = {};
   vm.runInNewContext(read('assets/js/brand-links.js'), {window});
@@ -95,6 +107,18 @@ test('shared channel records cover all 19 project profiles, official emails, sit
     assert.deepEqual(records.map(link => link.url).sort(), official(brand));
     assert.equal(new Set(records.map(link => link.label.trim())).size, records.length);
     assert.ok(records.every(link => link.label.trim()));
+  }
+});
+
+test('provider names keep decorative 16px icons outside translated text', () => {
+  const body = html.split('<body>')[1];
+  const names = new Map([['GPT-6.3 Astra','openai'],['fal.ai','fal'],['GitHub','github'],['Vertex AI','googlecloud'],['OpenAI GPT-6.3 Astra','openai'],['Claude','claude'],['Gemini','gemini'],['Deepgram','deepgram'],['ElevenLabs','elevenlabs']]);
+  for (const [label,key] of names) {
+    const icon = `<img class="brand-icon" src="assets/img/brand/${key}-mono.svg" alt="" width="16" height="16">`;
+    assert.ok(body.includes(icon + label), `missing ${label}`);
+  }
+  for (const [,tag,contents] of body.matchAll(/<([a-z0-9]+)\b[^>]*data-i18n="[^"]+"[^>]*>([\s\S]*?)<\/\1>/g)) {
+    assert.ok(!contents.includes('class="brand-icon"'), `language change would remove icon in ${tag}`);
   }
 });
 
@@ -131,6 +155,7 @@ async function loadSite({ reduce = false, release = null, saveData = false, oldE
       return [];
     }
     focus() { document.activeElement = this; }
+    prepend(child) { this.children = [child,...(this.children || [])]; }
     replaceChildren(...children) { this.children = children; }
     click() { this.dispatchEvent(new Event('click')); }
   }
@@ -158,16 +183,18 @@ async function loadSite({ reduce = false, release = null, saveData = false, oldE
     const asset = Object.assign(new Element(), { localName:'button', attributes:[{ name:'data-src', value:attrs('data-src').at(-1) }] });
     next.querySelector = selector => ['#showcase','#contactForm'].includes(selector) ? new Element() : null;
     const chapter = Object.assign(new Element(), {localName:'button', attributes:[{name:'data-motion-src',value:chapterPath('chat','webp')},{name:'data-poster-src',value:chapterPath('chat','png')}]});
-    next.querySelectorAll = selector => selector === '*' ? [asset,chapter] : selector === '[data-explain]' ? explain : scenes;
+    const logo = Object.assign(new Element(), {localName:'img',attributes:[{name:'src',value:channelIcon('GitHub')}]});
+    next.querySelectorAll = selector => selector === '*' ? [asset,chapter,logo] : selector === '[data-explain]' ? explain : scenes;
     nodes['.ahp-site'] = new Element();
     root.querySelectorAll = selector => selector === '[data-scene]' ? scenes.slice(0,6) : Element.prototype.querySelectorAll.call(root,selector);
-    root.replaceChildren = site => { if (site === next) { root.lastAsset = asset.getAttribute('data-src'); root.chapter = chapter.attrs; } };
+    root.replaceChildren = site => { if (site === next) { root.lastAsset = asset.getAttribute('data-src'); root.chapter = chapter.attrs; root.logo = logo.getAttribute('src'); } };
     document.currentScript = { src:base + 'assets/js/site.js' };
     document.getElementById = id => id === 'ahp-root' ? root : null;
     document.createElement = tag => tag === 'template' ? { content:{ querySelector:() => next } } : new Element();
   }
   const context = vm.createContext({ AbortController, setTimeout, clearTimeout, window:{ matchMedia:() => media }, navigator:{ language:'en', connection:{ saveData } }, document,
     fetch:async url => ({ ok:!url.endsWith('/latest') || !!release, text:async () => html, json:() => url.endsWith('/latest') ? release : {} }) });
+  if (attrs('src').includes('assets/js/brand-icons.js') && fs.existsSync(path.join(site,'assets/js/brand-icons.js'))) vm.runInContext(read('assets/js/brand-icons.js'), context);
   if (attrs('src').includes('assets/js/brand-links.js')) vm.runInContext(read('assets/js/brand-links.js'), context);
   vm.runInContext(read('assets/js/i18n.js'), context);
   await vm.runInContext(read('assets/js/site.js'), context);
@@ -181,7 +208,17 @@ test('both footer groups restore missing slots with descriptive working links ev
   for (const group of channels) {
     const brand = group.dataset.brandLinks;
     assert.deepEqual(group.children.map(a => a.href).sort(), official(brand));
-    assert.ok(group.children.every(a => a.textContent && a.getAttribute('aria-label') === `${a.textContent} — ${brand}`));
+    for (const link of group.children) {
+      assert.ok(link.textContent);
+      assert.equal(link.getAttribute('aria-label'),`${link.textContent} — ${brand}`);
+      assert.equal(link.getAttribute('aria-labelledby'),undefined);
+      assert.equal(link.children?.length,1);
+      const [icon] = link.children;
+      assert.equal(icon.src, channelIcon(link.textContent));
+      assert.equal(icon.alt,'');
+      assert.equal(icon.width,16);
+      assert.equal(icon.height,16);
+    }
   }
 });
 
@@ -271,6 +308,7 @@ test('an older six-scene Squarespace shell upgrades its relative media using the
   const { root } = await loadSite({oldEmbed:true});
   const base = 'https://cdn.jsdelivr.net/gh/margergesplus/anyheroespro@main/website/assets/img/';
   assert.equal(root.lastAsset, base+'anyheroespro-motion.done.webm');
+  assert.equal(root.logo,base+'brand/github-mono.svg');
   assert.equal(root.chapter['data-motion-src'], base+'explain-chat.webp');
   assert.equal(root.chapter['data-poster-src'], base+'explain-chat.png');
 });

@@ -194,3 +194,85 @@ test('An active AI request drives the hero thinking cue until a real status upda
     finish({kind:'info',text:'Answer'}); await settle();
     assert.equal($('Progress').hidden,true); assert.equal($('Log').getAttribute('aria-busy'),'false');
 });
+
+test('A long tool description, badges and stage occupy separate rows in both languages', async()=>{
+    const tool = {name:'inspect_' + 'long_identifier_'.repeat(8),ar:'افحص المقطع '.repeat(24),
+        description:'Review the timeline metadata. '.repeat(24),stageLabelAr:'المراجعة الأخيرة',stageLabelEn:'Final review',engine:'core',mode:'guide'};
+    const {$} = await mount({list:()=>({items:[tool],total:1,page:0,pages:1})});
+    $('Tools').click();
+    for (const [description,stage] of [[tool.ar,tool.stageLabelAr],[tool.description,tool.stageLabelEn]]) {
+        const card = $('Results').children[0];
+        assert.deepEqual(card.children.map(n=>n.className),['ahc-tool-name','ahc-tool-description','ahc-tool-meta','ahc-stage']);
+        assert.equal(card.children[0].textContent,tool.name);
+        assert.equal(card.children[1].textContent,description);
+        assert.equal(card.children[2].children.length,2);
+        assert.equal(card.children[3].textContent,stage);
+        $('Lang').click();
+    }
+});
+
+test('Catalog CSS keeps intrinsic rows at 320/420/760px and confines the two-line description', ()=>{
+    const css = require('node:fs').readFileSync(require('node:path').join(__dirname,'../plugin-src/css/anyheroes-chat-pro.css'),'utf8');
+    const declarations = selector=>{
+        const start = css.indexOf(selector + ' {');
+        assert.notEqual(start,-1,selector);
+        return Object.fromEntries(css.slice(css.indexOf('{',start)+1,css.indexOf('}',start)).split(';').filter(s=>s.includes(':')).map(s=>s.split(':').map(t=>t.trim().replace(/\s*!important$/,''))));
+    };
+    const grid = declarations('\n#ahpChatResults');
+    const card = declarations('#ahpChatResults > button.ahc-link');
+    const description = declarations('#ahpChatResults .ahc-tool-description');
+    assert.equal(grid['grid-auto-rows'],'max-content');
+    assert.equal(grid.gap,'8px'); assert.equal(card.gap,'8px');
+    assert.equal(card.height,'auto'); assert.equal(card['max-height'],'none'); assert.equal(card.overflow,'hidden');
+    assert.equal(description['-webkit-line-clamp'],'2'); assert.equal(description.overflow,'hidden');
+    assert.equal(grid['grid-template-columns'],'minmax(0,1fr)');
+    const breakpoint = css.match(/@media\s*\(min-width:\s*(\d+)px\)\s*\{\s*#ahpChatResults\s*\{\s*grid-template-columns:\s*repeat\(2,\s*minmax\(0,1fr\)\)/);
+    assert.ok(breakpoint,'provide two equal, shrinkable columns at larger panel widths');
+    assert.deepEqual([320,420,519,520,760].map(width=>width>=Number(breakpoint[1])?2:1),[1,1,1,2,2]);
+});
+
+test('The native selector displays the selected model brand and resolves Panel via the current provider',async()=>{
+    const {models} = require('../plugin-src/bridge/chat-director.cjs');
+    let provider = 'Vertex AI';
+    let engine = 'claude_code';
+    const sent = [];
+    const {$,window,type} = await mount({models,provider:()=>provider,ask:async (_,opts)=>{
+        sent.push(opts.model); return {kind:'info',text:'ok'};
+    }},{AnyheroesBrandIcons:true,_getActiveAnyheroesproProcessingEngine:()=>engine});
+    const check = brand => {
+        const [svg] = $('ModelIcon').children;
+        assert.equal(svg && svg.tagName,'SVG',brand);
+        assert.equal(svg.getAttribute('width'),'16');
+        assert.equal(svg.children[0].getAttribute('d'),window.AnyheroesBrandIcons.get(brand).path);
+    };
+    $('AI').click();
+    assert.ok($('ModelIcon') && !$('ModelIcon').hidden,'render the initial brand');
+    check('openai');
+    for (const [id,brand] of [['openai/gpt-6.3-astra','openai'],['openai/gpt-4.1','openai'],['openai/gpt-4.1-mini','openai'],
+        ['google/gemini-2.5-flash','gemini'],['google/gemini-2.5-pro','gemini'],['panel','googlecloud']]) {
+        $('Model').value = id; $('Model').fire('change');
+        check(brand);
+    }
+    provider = 'fal.ai'; $('AI').click(); $('AI').click(); check('fal');
+    provider = 'Claude'; $('Lang').click(); check('claude');
+    provider = 'Local'; $('Lang').click(); check('claude');
+    engine = 'vertex'; $('Lang').click(); check('googlecloud');
+    engine = 'fal'; $('Lang').click(); check('fal');
+    engine = 'other'; $('Lang').click(); assert.equal($('ModelIcon').hidden,true);
+    assert.equal($('Model').value,'panel');
+    type('ask'); $('Send').click(); await settle(); assert.deepEqual(sent,['panel']);
+});
+
+test('The local fal.ai hint has a decorative provider logo without changing the text or enabling AI', async()=>{
+    const {$,window} = await mount({}, {AnyheroesBrandIcons:true});
+    for (const lang of ['ar','en']) {
+        assert.equal($('').lang,lang);
+        const logo = $('AIHint').children.find(child=>child.tagName==='SVG');
+        assert.ok(logo,'show fal.ai logo');
+        assert.equal(logo.children[0].getAttribute('d'),window.AnyheroesBrandIcons.get('fal').path);
+        assert.equal(logo.getAttribute('aria-hidden'),'true');
+        assert.equal($('AIHint').textContent,$('AI').title);
+        assert.equal($('AI').getAttribute('aria-pressed'),'false');
+        $('Lang').click();
+    }
+});

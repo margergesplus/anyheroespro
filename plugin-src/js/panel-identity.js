@@ -2,7 +2,7 @@
 (function(w,d){
     'use strict';
     const root=d.documentElement, byId=id=>d.getElementById(id), prefs='anyheroes.lang';
-    const groups={tabSuperAnyheroespro:'super',tabAnyheroesproMaster1:'masters',tabAnyheroesproMaster2:'masters',tabAI:'intelligence',tabAddCaptions:'captions'};
+    const groups={tabSuperAnyheroespro:'super',tabAnyheroesproMaster1:'masters',tabAnyheroesproMaster2:'masters',tabAI:'intelligence',tabAddCaptions:'captions',tabAbout:'shell'};
     const packs={}, cache=new WeakMap();
     const entities={'amp':'&','quot':'"','lt':'<','gt':'>','apos':"'",'nbsp':' '};
     const decode=s=>s.replace(/&(amp|quot|lt|gt|apos|nbsp|#\d+|#x[\da-f]+);/gi,(_,key)=>{
@@ -53,17 +53,30 @@
     function mount(){
         const localeButton=byId('ahpLocale'),links=byId('ahpLinks'),trigger=byId('ahpConnect');
         const network=byId('ahpNetworks');
+        const icons=w.AnyheroesBrandIcons;
+        const linkFor=(item,brand)=>{
+            const a=d.createElement('a');a.href=item.url;a.rel='noopener noreferrer';a.target='_blank';a.dir='ltr';
+            a.setAttribute('aria-label',item.label+' — '+brand);
+            const key=icons&&icons.forLabel(item.label);const mark=key&&icons.svg(key,{size:16});
+            if(mark){mark.classList.add('ahp-brand-icon');a.appendChild(mark);}
+            a.appendChild(d.createTextNode(item.label));
+            a.addEventListener('click',event=>{
+                if(w.cep&&w.cep.util&&typeof w.cep.util.openURLInDefaultBrowser==='function'){
+                    event.preventDefault();w.cep.util.openURLInDefaultBrowser(item.url);
+                }
+            });
+            return a;
+        };
+        d.querySelectorAll('[data-about-brand]').forEach(group=>{
+            const brand=group.getAttribute('data-about-brand');
+            for(const item of w.AnyheroesBrandLinks)if(item.brand===brand&&/^https:\/\/|^mailto:/i.test(item.url))group.appendChild(linkFor(item,brand));
+        });
         for(const brand of ['ANYHEROES','MarGerges Plus']){
             const heading=d.createElement('h3');heading.textContent=brand;network.appendChild(heading);
             const group=d.createElement('nav');group.setAttribute('aria-label',brand);network.appendChild(group);
             for(const item of w.AnyheroesBrandLinks){
                 if(item.brand!==brand||!/^https:\/\/|^mailto:/i.test(item.url))continue;
-                const a=d.createElement('a');a.textContent=item.label;a.setAttribute('aria-label',item.label+' — '+brand);a.href=item.url;a.rel='noopener noreferrer';a.target='_blank';a.dir='ltr';
-                a.addEventListener('click',event=>{
-                    if(w.cep&&w.cep.util&&typeof w.cep.util.openURLInDefaultBrowser==='function'){
-                        event.preventDefault();w.cep.util.openURLInDefaultBrowser(item.url);
-                    }
-                });group.appendChild(a);
+                group.appendChild(linkFor(item,brand));
             }
         }
         trigger.setAttribute('aria-expanded','false');

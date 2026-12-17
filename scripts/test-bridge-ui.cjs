@@ -4,7 +4,7 @@ function model(){const f=path.join(dir,'bridge','view.cjs'); assert.ok(fs.exists
 test('Header control precedes Keys without adding an engine tab; accessible modal returns focus',()=>{
  for(const f of ['index.template.html','../plugin/index.html']){
   const html=fs.readFileSync(path.join(dir,f),'utf8');
-  assert.equal((html.match(/class="tab-btn ahp-tab(?: active)?"/g)||[]).length,5);
+  assert.equal((html.match(/class="tab-btn ahp-tab(?: active)?"/g)||[]).length,6);
   assert.equal((html.match(/id="ahpBridgeBtn"/g)||[]).length,1);
   assert.ok(html.indexOf('id="ahpBridgeBtn"')<html.indexOf('id="ahpKeysBtn"'));
   assert.match(html,/<dialog id="ahpBridge"/);assert.match(html,/js\/bridge-center.js/);

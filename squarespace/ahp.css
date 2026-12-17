@@ -190,11 +190,18 @@
 .ahp .site-footer .social{padding-block:26px; border-top:1px solid var(--line)}
 .ahp .site-footer .channel-row{display:grid; grid-template-columns:minmax(180px,20%) 1fr; align-items:start; gap:8px 20px; margin-block:18px}
 .ahp .channel-row h3{display:flex; gap:10px; align-items:center; min-height:44px; font:600 16px/1.5 var(--body); letter-spacing:0}
-.ahp .channel-row img{border-radius:8px}
-.ahp .channel-row nav{display:flex; flex-wrap:wrap; gap:8px; min-width:0}
-.ahp .channel-row a{display:inline-flex; align-items:center; justify-content:center; padding:6px 12px; min-height:44px; min-width:44px; background:var(--surface); border:1px solid var(--line); border-radius:8px; color:#c9d7f0; font-size:14px; font-weight:500}
+.ahp img.brand-icon{display:inline-block; width:16px; height:16px; flex:none; vertical-align:-.12em; border-radius:0; object-fit:contain}
+.ahp .brand-name{display:inline-flex; align-items:center; gap:6px; white-space:nowrap; vertical-align:baseline; unicode-bidi:isolate}
+.ahp .providers{display:flex; flex-wrap:wrap; align-items:center; gap:10px 18px; border-block:1px solid var(--line); padding-block:16px; color:#d5e1f6; font-size:14px; font-weight:500}
+.ahp .providers b{color:var(--bronze); font-size:13px}
+.ahp .provider-route{display:flex; flex-wrap:wrap; gap:4px 6px; align-items:center}
+.ahp #packageBtn{flex-wrap:wrap; gap:6px}
+.ahp .brand-name .brand-icon, .ahp .channel-row .brand-icon{border-radius:0}
+.ahp .channel-row h3 img{border-radius:8px}
+.ahp .channel-row [data-brand-links]{display:flex; flex-wrap:wrap; gap:8px; min-width:0}
+.ahp .channel-row a{display:inline-flex; align-items:center; gap:7px; justify-content:center; padding:6px 12px; min-height:44px; min-width:44px; background:var(--surface); border:1px solid var(--line); border-radius:8px; color:#c9d7f0; font-size:14px; font-weight:500}
 .ahp .channel-row a:hover, .ahp .channel-row a:focus-visible{background:#203355; color:white; border-color:#637faa}
-.ahp[dir="rtl"] .channel-row h3, .ahp[dir="rtl"] .channel-row nav{justify-content:flex-end}
+.ahp[dir="rtl"] .channel-row h3, .ahp[dir="rtl"] .channel-row [data-brand-links]{justify-content:flex-end}
 .ahp .legal{display:flex; justify-content:space-between; gap:18px; padding-block:22px; border-top:1px solid var(--line); flex-wrap:wrap}
 .ahp .hp{display:none}
 .ahp .nav__links{display:flex; flex-wrap:wrap; list-style:none; gap:12px}

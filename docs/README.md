@@ -1,6 +1,8 @@
+<img src="../website/assets/img/anyheroes-192.png" width="56" height="56" alt="ANYHEROES">
+
 # anyheroespro documentation
 
-[Home](../README.md) · [Release notes](../CHANGELOG.md) · [Contributing](../CONTRIBUTING.md) · [Security](../SECURITY.md)
+[Home](../README.md) · [About and official contacts](../README.md#about) · [Release notes](../CHANGELOG.md) · [Contributing](../CONTRIBUTING.md) · [Security](../SECURITY.md)
 
 ## Start here · ابدأ هنا
 
@@ -13,6 +15,7 @@ For a first check, open a test sequence and ask **Chat Pro** to `Summarize seque
 
 | I want to… | Read |
 | --- | --- |
+| Compare text, editing and transcription providers | [Providers and models](../README.md#providers-and-models) |
 | Switch the interface between English and Arabic | [لغة الواجهة وروابط التواصل](WEB_IDENTITY.ar.md) |
 | Check a sequence, preview a change or understand what text AI sends | [أوامر Chat Pro وحدود التنفيذ](CHAT_PRO.ar.md) |
 | Find a Bridge tool by editing stage | [خريطة أدوات المونتاج](MONTAGE_TOOL_MAP.ar.md) |

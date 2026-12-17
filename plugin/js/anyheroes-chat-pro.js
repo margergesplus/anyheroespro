@@ -123,6 +123,37 @@
         const chat = service();
         if (chat && typeof chat.resetConversation === 'function') chat.resetConversation();
     }
+    function providerIcon(label) {
+        const icons = window.AnyheroesBrandIcons;
+        if (!icons) return null;
+        try {
+            const key = icons.forLabel(label);
+            return key ? icons.svg(key, {size:16}) : null;
+        } catch (_) { return null; }
+    }
+    function showModelIcon() {
+        const slot = $('ModelIcon');
+        slot.hidden = true;
+        slot.textContent = '';
+        if (!window.AnyheroesBrandIcons || !ai) return;
+        try {
+            const option = Array.from($('Model').children).find(item => item.value === model);
+            if (!option) return;
+            let label = option.textContent;
+            if (model === 'panel') {
+                label = service().provider();
+                // Display-only fallback for panel engines that don't support text routing.
+                if (label === 'Local' && typeof window._getActiveAnyheroesproProcessingEngine === 'function') {
+                    const engine = window._getActiveAnyheroesproProcessingEngine();
+                    label = {vertex:'Vertex AI', fal:'fal.ai', claude_code:'Claude'}[engine];
+                }
+            }
+            const svg = providerIcon(label);
+            if (!svg) return;
+            slot.appendChild(svg);
+            slot.hidden = false;
+        } catch (_) { /* Branding is optional; never block the native selector. */ }
+    }
     function loadModels() {
         const select = $('Model'), chat = service();
         let choices;
@@ -143,6 +174,7 @@
         const next = choices.some(item => item.id === preferred) ? preferred : choices[0].id;
         if (model && next !== model) forgetConversation();
         select.value = model = next;
+        showModelIcon();
     }
     function setAI(enabled) {
         ai = enabled;
@@ -150,8 +182,16 @@
         $('Privacy').hidden = $('ModelRow').hidden = !ai;
         if (ai) loadModels();
         $('Privacy').textContent = text('privacy');
-        $('AIHint').hidden = ai;
-        $('AIHint').textContent = text('AIHint');
+        const hint = $('AIHint'), hintText = text('AIHint');
+        hint.hidden = ai;
+        const fal = !ai && providerIcon('fal.ai');
+        if (fal && hintText.includes('fal.ai')) {
+            const [before, after] = hintText.split('fal.ai');
+            hint.textContent = before;
+            hint.appendChild(fal);
+            make(hint, 'bdi', '', 'fal.ai').dir = 'ltr';
+            make(hint, 'span', '', after);
+        } else hint.textContent = hintText;
         $('AI').title = text(ai ? 'privacy' : 'AIHint');
         $('AI').setAttribute('aria-describedby', ai ? 'ahpChatPrivacy' : 'ahpChatAIHint ahpChatPrivacy');
     }
@@ -243,19 +283,21 @@
     if (document.addEventListener) document.addEventListener('visibilitychange', autoRefresh);
     function toolCard(tool) {
         const button = action($('Results'), '', () => selectTool(tool.name));
-        const arabic = lang === 'ar' && tool.ar;
+        const description = lang === 'ar' && tool.ar || tool.description;
         const stage = lang === 'ar' ? tool.stageLabelAr : tool.stageLabelEn;
         const mode = tool.mode || tool.status;
-        if (arabic) make(button, 'strong', 'ahc-tool-title', tool.ar).dir = 'auto';
         make(button, 'bdi', 'ahc-tool-name', tool.name).dir = 'ltr';
-        if (!arabic && tool.description) make(button, 'span', 'ahc-tool-description', tool.description).dir = 'auto';
+        if (description) {
+            make(button, 'span', 'ahc-tool-description', description).dir = 'auto';
+            button.title = description;
+        }
         const meta = make(button, 'span', 'ahc-tool-meta');
         if (mode) {
             const badge = make(meta, 'span', 'ahc-mode', text('modes')[mode] || mode);
             badge.setAttribute('data-mode', mode);
         }
         if (tool.engine) make(meta, 'bdi', 'ahc-engine', tool.engine).dir = 'ltr';
-        if (stage) make(meta, 'span', 'ahc-stage', stage).dir = 'auto';
+        if (stage) make(button, 'span', 'ahc-stage', stage).dir = 'auto';
     }
     function search(page) {
         const query = $('Query').value.trim(), list = $('Results'), chat = service();
@@ -454,6 +496,7 @@
         if (!ai || $('Model').value === model) return;
         forgetConversation();
         model = $('Model').value;
+        showModelIcon();
         try { window.localStorage.setItem(modelKey, model); } catch (_) { /* Session only. */ }
     });
     $('Send').addEventListener('click', ask);

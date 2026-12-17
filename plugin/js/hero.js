@@ -7,6 +7,7 @@
         tabAnyheroesproMaster2: {pose:'arrange', title:'Master 2', line:'تنسيق المشاهد واللحظات المهمة', en:'Sequence highlights and shape the story.'},
         tabAI: {pose:'listen', title:'Super Intelligence', line:'تحليل الصوت وتفريغ الحوار', en:'Analyze audio and transcribe dialogue.'},
         tabAddCaptions: {pose:'caption', title:'Add Captions Pro', line:'حرّر النص واضبط الشكل والحركة', en:'Edit captions, styling and motion.'},
+        tabAbout: {pose:'done', title:'anyheroespro', line:'من إنتاج MarGerges Plus', en:'Made by MarGerges Plus.'},
         ahpBridge: {pose:'link', title:'Bridge'}, ahpChat: {pose:'wave', title:'Chat Pro'}
     };
     function action(id) {

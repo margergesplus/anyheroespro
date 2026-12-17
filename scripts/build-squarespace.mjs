@@ -89,6 +89,7 @@ ${body.trim()}
 </div>
 <script src="${CDN}/assets/js/i18n.js" defer></script>
 <script src="${CDN}/assets/js/brand-links.js" defer></script>
+<script src="${CDN}/assets/js/brand-icons.js" defer></script>
 <script src="${CDN}/assets/js/site.js" defer></script>
 `;
 

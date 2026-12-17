@@ -5,7 +5,6 @@
 <div class="ahp" id="ahp-root" lang="en" dir="ltr">
 <div class="ahp-site" data-edition="1.5.0">
 <svg width="0" height="0" class="sprite" aria-hidden="true">
-  <symbol id="i-github" viewBox="0 0 24 24"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.1-1.3-.3-2.5-1-3.5.3-1.2.3-2.4 0-3.5 0 0-1 0-3 1.5a10.6 10.6 0 0 0-6 0C8 2 7 2 7 2c-.3 1.1-.3 2.3 0 3.5A5.4 5.4 0 0 0 6 9c0 3.5 3 5.5 6 5.5-.4.5-.7 1-.8 1.7-.2.6-.2 1.2-.2 1.8v4"/><path d="M9 18c-4.5 2-5-2-7-2"/></symbol>
   <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></symbol>
   <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
   <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol>
@@ -32,7 +31,7 @@
     </div>
     <div class="nav-actions">
       <button class="js-only" id="langBtn"><svg class="icon" aria-hidden="true"><use href="#i-globe"/></svg><span lang="ar">العربية</span></button>
-      <a class="btn small" href="https://github.com/margergesplus/anyheroespro" aria-label="GitHub"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg><span>GitHub</span><span id="statStars" hidden></span></a>
+      <a class="btn small" href="https://github.com/margergesplus/anyheroespro" aria-label="GitHub"><img class="brand-icon" src="https://cdn.jsdelivr.net/gh/margergesplus/anyheroespro@main/website/assets/img/brand/github-mono.svg" alt="" width="16" height="16"><span>GitHub</span><span id="statStars" hidden></span></a>
     </div>
   </nav>
 </header>
@@ -143,7 +142,7 @@
         <h2 data-i18n="chatTitle">Ask for a cut. Review the plan.</h2>
         <p data-i18n="chatBody">Ask in Arabic or English about the active sequence, even before saving. With the local companion connected, describe your edit in plain language. Chat Pro proposes supported steps in order. You review one change at a time.</p>
         <p data-i18n="browse">Search all 464 catalog entries in Chat Pro or browse page by page. The catalog is a reference, not a list of commands Chat can run.</p>
-        <p data-i18n="advice">Optional Text AI can plan up to three steps with GPT-6.3 Astra or another fal.ai model, or use the panel provider. It shares your message, up to three recent exchanges, editing rules and numeric timeline stats, not footage. Provider fees may apply.</p>
+        <p><span data-i18n="adviceStart">Optional Text AI can plan up to three steps with</span> <span class="brand-name" dir="ltr"><img class="brand-icon" src="https://cdn.jsdelivr.net/gh/margergesplus/anyheroespro@main/website/assets/img/brand/openai-mono.svg" alt="" width="16" height="16">GPT-6.3 Astra</span> <span data-i18n="adviceOr">or another</span> <span class="brand-name" dir="ltr"><img class="brand-icon" src="https://cdn.jsdelivr.net/gh/margergesplus/anyheroespro@main/website/assets/img/brand/fal-mono.svg" alt="" width="16" height="16">fal.ai</span><span data-i18n="adviceEnd"> model, or use the panel provider. It shares your message, up to three recent exchanges, editing rules and numeric timeline stats, not footage. Provider fees may apply.</span></p>
         <a class="text-link" href="#stack" data-i18n="setupLink">Check companion requirements</a>
       </div>
       <div class="chat-sample">
@@ -190,13 +189,23 @@
         <div class="kicker" data-i18n="start">05 / Setup</div>
         <h2 data-i18n="getStarted">Open your first edit.</h2>
         <p data-i18n="requirements">Windows or macOS · Premiere Pro 2019+ with CEP support. FFmpeg handles audio analysis. Voice cleanup needs Node.js 20+ and local Whisper needs Python 3.10+.</p>
-        <a class="btn btn--primary" id="packageBtn" href="https://github.com/margergesplus/anyheroespro/releases" data-i18n="zip">Check GitHub releases</a>
+        <a class="btn btn--primary" id="packageBtn" href="https://github.com/margergesplus/anyheroespro/releases"><span data-i18n="zip">Check releases on</span> <span class="brand-name" dir="ltr"><img class="brand-icon" src="https://cdn.jsdelivr.net/gh/margergesplus/anyheroespro@main/website/assets/img/brand/github-mono.svg" alt="" width="16" height="16">GitHub</span></a>
         <p data-i18n="unzip">If a panel ZIP is listed for this version, extract it. Run install.ps1 with PowerShell on Windows or bash install.sh on macOS. Restart Premiere Pro and open:</p>
         <p class="path" dir="ltr">Window → Extensions → anyheroespro</p>
       </div>
       <div class="setup">
         <h3 id="keys" data-i18n="providers">Bring your own provider</h3>
         <p data-i18n="keys">Cloud features require your own key. Add it in Keys or use the local keys folder. Check provider pricing before processing media.</p>
+        <div class="providers">
+          <b data-i18n="worksWith">Works with</b>
+          <span class="brand-name" dir="ltr"><img class="brand-icon" src="https://cdn.jsdelivr.net/gh/margergesplus/anyheroespro@main/website/assets/img/brand/googlecloud-mono.svg" alt="" width="16" height="16">Vertex AI</span>
+          <span class="brand-name" dir="ltr"><img class="brand-icon" src="https://cdn.jsdelivr.net/gh/margergesplus/anyheroespro@main/website/assets/img/brand/fal-mono.svg" alt="" width="16" height="16">fal.ai</span>
+          <span class="brand-name" dir="ltr"><img class="brand-icon" src="https://cdn.jsdelivr.net/gh/margergesplus/anyheroespro@main/website/assets/img/brand/gemini-mono.svg" alt="" width="16" height="16">Gemini</span>
+          <span class="brand-name" dir="ltr"><img class="brand-icon" src="https://cdn.jsdelivr.net/gh/margergesplus/anyheroespro@main/website/assets/img/brand/claude-mono.svg" alt="" width="16" height="16">Claude</span>
+          <span class="brand-name" dir="ltr"><img class="brand-icon" src="https://cdn.jsdelivr.net/gh/margergesplus/anyheroespro@main/website/assets/img/brand/deepgram-mono.svg" alt="" width="16" height="16">Deepgram</span>
+          <span class="brand-name" dir="ltr"><img class="brand-icon" src="https://cdn.jsdelivr.net/gh/margergesplus/anyheroespro@main/website/assets/img/brand/elevenlabs-mono.svg" alt="" width="16" height="16">ElevenLabs</span>
+          <span class="provider-route"><span class="brand-name" dir="ltr"><img class="brand-icon" src="https://cdn.jsdelivr.net/gh/margergesplus/anyheroespro@main/website/assets/img/brand/openai-mono.svg" alt="" width="16" height="16">OpenAI GPT-6.3 Astra</span> <span data-i18n="providerVia">via</span> <span class="brand-name" dir="ltr"><img class="brand-icon" src="https://cdn.jsdelivr.net/gh/margergesplus/anyheroespro@main/website/assets/img/brand/fal-mono.svg" alt="" width="16" height="16">fal.ai</span></span>
+        </div>
         <h3 id="stack" data-i18n="companions">Chat Pro &amp; Bridge setup</h3>
         <p data-i18n="stack">The panel ZIP is not a full companion install. Configure local Node, Core and Studio paths in chat-engines.json and the shared Bridge folders in bridge.json. Media tools need their own local dependencies.</p>
         <a class="text-link" href="https://github.com/margergesplus/anyheroespro/blob/main/docs/CHAT_PRO.ar.md" data-i18n="chatGuide">Chat setup &amp; commands (Arabic)</a>
@@ -227,7 +236,7 @@ bash scripts/install.sh</pre><button class="js-only" data-copy="os-mac-code" dat
       <h2 data-i18n="reach">Talk to the team.</h2>
       <p data-i18n="contactBody">For support, tell us your Premiere Pro version and what happened. Never include keys or private footage.</p>
       <a class="text-link" href="mailto:anyheroespro@margergesplus.com">anyheroespro@margergesplus.com</a><br>
-      <a class="text-link" href="https://github.com/margergesplus/anyheroespro/issues">GitHub Issues</a>
+      <a class="text-link" href="https://github.com/margergesplus/anyheroespro/issues"><span class="brand-name" dir="ltr"><img class="brand-icon" src="https://cdn.jsdelivr.net/gh/margergesplus/anyheroespro@main/website/assets/img/brand/github-mono.svg" alt="" width="16" height="16">GitHub Issues</span></a>
     </div>
     <form id="contactForm" novalidate method="post" action="mailto:anyheroespro@margergesplus.com" enctype="text/plain">
       <div class="pair">
@@ -249,43 +258,43 @@ bash scripts/install.sh</pre><button class="js-only" data-copy="os-mac-code" dat
       <a class="maker" href="https://margergesplus.com" dir="ltr"><img src="https://cdn.jsdelivr.net/gh/margergesplus/anyheroespro@main/website/assets/img/margergesplus-64.webp" width="32" height="32" alt="" loading="lazy">MarGerges Plus</a><a href="mailto:margergesplus@gmail.com">margergesplus@gmail.com</a>
     </div>
     <div><h3 data-i18n="product">Product</h3><a href="#explainer" data-i18n="tour">Panel tour</a><a href="#engines" data-i18n="tools">Tools</a><a href="#rules" data-i18n="readRules">Read the editing rules</a><a href="#captions" data-i18n="captions">Captions</a><a href="#install" data-i18n="install">Install</a><a href="#faq" data-i18n="faqLink">FAQ</a></div>
-    <div><h3>GitHub</h3><a href="https://github.com/margergesplus/anyheroespro" data-i18n="repo">Repository</a><a href="https://github.com/margergesplus/anyheroespro/releases" data-i18n="releases">Releases</a><a href="https://github.com/margergesplus/anyheroespro/blob/main/CONTRIBUTING.md" data-i18n="contribute">Contributing</a><a href="https://github.com/margergesplus/anyheroespro/blob/main/LICENSE">MIT</a></div>
+    <div><h3><span class="brand-name" dir="ltr"><img class="brand-icon" src="https://cdn.jsdelivr.net/gh/margergesplus/anyheroespro@main/website/assets/img/brand/github-mono.svg" alt="" width="16" height="16">GitHub</span></h3><a href="https://github.com/margergesplus/anyheroespro" data-i18n="repo">Repository</a><a href="https://github.com/margergesplus/anyheroespro/releases" data-i18n="releases">Releases</a><a href="https://github.com/margergesplus/anyheroespro/blob/main/CONTRIBUTING.md" data-i18n="contribute">Contributing</a><a href="https://github.com/margergesplus/anyheroespro/blob/main/LICENSE">MIT</a></div>
   </div>
   <div class="social">
     <h2 class="kicker" data-i18n="social">Official channels</h2>
     <div class="channel-row">
       <h3 id="anyheroesChannels" dir="ltr"><img src="https://cdn.jsdelivr.net/gh/margergesplus/anyheroespro@main/website/assets/img/anyheroes-64.webp" width="32" height="32" alt="" loading="lazy">ANYHEROES</h3>
-      <nav data-brand-links="ANYHEROES" aria-labelledby="anyheroesChannels" dir="ltr">
-        <a aria-label="Facebook — ANYHEROES" href="https://www.facebook.com/ANYHEROES">Facebook</a>
-        <a aria-label="Instagram — ANYHEROES" href="https://www.instagram.com/ANYHEROES">Instagram</a>
-        <a aria-label="X — ANYHEROES" href="https://x.com/ANYHEROES">X</a>
-        <a aria-label="LinkedIn — ANYHEROES" href="https://www.linkedin.com/in/ANYHEROES">LinkedIn</a>
-        <a aria-label="Pinterest — ANYHEROES" href="https://www.pinterest.com/ANYHEROES">Pinterest</a>
-        <a aria-label="Behance — ANYHEROES" href="https://www.behance.net/ANYHEROES">Behance</a>
-        <a aria-label="Dribbble — ANYHEROES" href="https://dribbble.com/ANYHEROES">Dribbble</a>
-        <a aria-label="Vimeo — ANYHEROES" href="https://vimeo.com/ANYHEROES">Vimeo</a>
-        <a aria-label="SoundCloud — ANYHEROES" href="https://soundcloud.com/ANYHEROES">SoundCloud</a>
-        <a aria-label="Tumblr — ANYHEROES" href="https://anyheroes.tumblr.com">Tumblr</a>
-        <a aria-label="Website — ANYHEROES" href="https://margergesplus.com">Website</a>
-        <a aria-label="Email — ANYHEROES" href="mailto:anyheroespro@margergesplus.com">Email</a>
-        <a aria-label="GitHub — ANYHEROES" href="https://github.com/margergesplus/anyheroespro">GitHub</a>
+      <nav data-brand-links="ANYHEROES" aria-label="ANYHEROES channels" dir="ltr">
+        <a aria-label="Facebook — ANYHEROES" href="https://www.facebook.com/ANYHEROES"><img class="brand-icon" src="https://cdn.jsdelivr.net/gh/margergesplus/anyheroespro@main/website/assets/img/brand/facebook-mono.svg" alt="" width="16" height="16">Facebook</a>
+        <a aria-label="Instagram — ANYHEROES" href="https://www.instagram.com/ANYHEROES"><img class="brand-icon" src="https://cdn.jsdelivr.net/gh/margergesplus/anyheroespro@main/website/assets/img/brand/instagram-mono.svg" alt="" width="16" height="16">Instagram</a>
+        <a aria-label="X — ANYHEROES" href="https://x.com/ANYHEROES"><img class="brand-icon" src="https://cdn.jsdelivr.net/gh/margergesplus/anyheroespro@main/website/assets/img/brand/x-mono.svg" alt="" width="16" height="16">X</a>
+        <a aria-label="LinkedIn — ANYHEROES" href="https://www.linkedin.com/in/ANYHEROES"><img class="brand-icon" src="https://cdn.jsdelivr.net/gh/margergesplus/anyheroespro@main/website/assets/img/brand/linkedin-mono.svg" alt="" width="16" height="16">LinkedIn</a>
+        <a aria-label="Pinterest — ANYHEROES" href="https://www.pinterest.com/ANYHEROES"><img class="brand-icon" src="https://cdn.jsdelivr.net/gh/margergesplus/anyheroespro@main/website/assets/img/brand/pinterest-mono.svg" alt="" width="16" height="16">Pinterest</a>
+        <a aria-label="Behance — ANYHEROES" href="https://www.behance.net/ANYHEROES"><img class="brand-icon" src="https://cdn.jsdelivr.net/gh/margergesplus/anyheroespro@main/website/assets/img/brand/behance-mono.svg" alt="" width="16" height="16">Behance</a>
+        <a aria-label="Dribbble — ANYHEROES" href="https://dribbble.com/ANYHEROES"><img class="brand-icon" src="https://cdn.jsdelivr.net/gh/margergesplus/anyheroespro@main/website/assets/img/brand/dribbble-mono.svg" alt="" width="16" height="16">Dribbble</a>
+        <a aria-label="Vimeo — ANYHEROES" href="https://vimeo.com/ANYHEROES"><img class="brand-icon" src="https://cdn.jsdelivr.net/gh/margergesplus/anyheroespro@main/website/assets/img/brand/vimeo-mono.svg" alt="" width="16" height="16">Vimeo</a>
+        <a aria-label="SoundCloud — ANYHEROES" href="https://soundcloud.com/ANYHEROES"><img class="brand-icon" src="https://cdn.jsdelivr.net/gh/margergesplus/anyheroespro@main/website/assets/img/brand/soundcloud-mono.svg" alt="" width="16" height="16">SoundCloud</a>
+        <a aria-label="Tumblr — ANYHEROES" href="https://anyheroes.tumblr.com"><img class="brand-icon" src="https://cdn.jsdelivr.net/gh/margergesplus/anyheroespro@main/website/assets/img/brand/tumblr-mono.svg" alt="" width="16" height="16">Tumblr</a>
+        <a aria-label="Website — ANYHEROES" href="https://margergesplus.com"><img class="brand-icon" src="https://cdn.jsdelivr.net/gh/margergesplus/anyheroespro@main/website/assets/img/brand/website-mono.svg" alt="" width="16" height="16">Website</a>
+        <a aria-label="Email — ANYHEROES" href="mailto:anyheroespro@margergesplus.com"><img class="brand-icon" src="https://cdn.jsdelivr.net/gh/margergesplus/anyheroespro@main/website/assets/img/brand/email-mono.svg" alt="" width="16" height="16">Email</a>
+        <a aria-label="GitHub — ANYHEROES" href="https://github.com/margergesplus/anyheroespro"><img class="brand-icon" src="https://cdn.jsdelivr.net/gh/margergesplus/anyheroespro@main/website/assets/img/brand/github-mono.svg" alt="" width="16" height="16">GitHub</a>
       </nav>
     </div>
     <div class="channel-row">
       <h3 id="margergesChannels" dir="ltr"><img src="https://cdn.jsdelivr.net/gh/margergesplus/anyheroespro@main/website/assets/img/margergesplus-64.webp" width="32" height="32" alt="" loading="lazy">MarGerges Plus</h3>
-      <nav data-brand-links="MarGerges Plus" aria-labelledby="margergesChannels" dir="ltr">
-        <a aria-label="Facebook — MarGerges Plus" href="https://www.facebook.com/margergesplus">Facebook</a>
-        <a aria-label="Instagram — MarGerges Plus" href="https://www.instagram.com/margergesplus">Instagram</a>
-        <a aria-label="X — MarGerges Plus" href="https://x.com/margergesplus">X</a>
-        <a aria-label="LinkedIn — MarGerges Plus" href="https://www.linkedin.com/in/margergesplus">LinkedIn</a>
-        <a aria-label="LinkedIn Company — MarGerges Plus" href="https://www.linkedin.com/company/margergesplus">LinkedIn Company</a>
-        <a aria-label="Pinterest — MarGerges Plus" href="https://www.pinterest.com/margergesplus">Pinterest</a>
-        <a aria-label="YouTube — MarGerges Plus" href="https://www.youtube.com/@MarGergesPlus">YouTube</a>
-        <a aria-label="TikTok — MarGerges Plus" href="https://www.tiktok.com/@margergesplus">TikTok</a>
-        <a aria-label="Threads — MarGerges Plus" href="https://www.threads.net/@margergesplus">Threads</a>
-        <a aria-label="Website — MarGerges Plus" href="https://margergesplus.com">Website</a>
-        <a aria-label="Email — MarGerges Plus" href="mailto:margergesplus@gmail.com">Email</a>
-        <a aria-label="GitHub — MarGerges Plus" href="https://github.com/margergesplus">GitHub</a>
+      <nav data-brand-links="MarGerges Plus" aria-label="MarGerges Plus channels" dir="ltr">
+        <a aria-label="Facebook — MarGerges Plus" href="https://www.facebook.com/margergesplus"><img class="brand-icon" src="https://cdn.jsdelivr.net/gh/margergesplus/anyheroespro@main/website/assets/img/brand/facebook-mono.svg" alt="" width="16" height="16">Facebook</a>
+        <a aria-label="Instagram — MarGerges Plus" href="https://www.instagram.com/margergesplus"><img class="brand-icon" src="https://cdn.jsdelivr.net/gh/margergesplus/anyheroespro@main/website/assets/img/brand/instagram-mono.svg" alt="" width="16" height="16">Instagram</a>
+        <a aria-label="X — MarGerges Plus" href="https://x.com/margergesplus"><img class="brand-icon" src="https://cdn.jsdelivr.net/gh/margergesplus/anyheroespro@main/website/assets/img/brand/x-mono.svg" alt="" width="16" height="16">X</a>
+        <a aria-label="LinkedIn — MarGerges Plus" href="https://www.linkedin.com/in/margergesplus"><img class="brand-icon" src="https://cdn.jsdelivr.net/gh/margergesplus/anyheroespro@main/website/assets/img/brand/linkedin-mono.svg" alt="" width="16" height="16">LinkedIn</a>
+        <a aria-label="LinkedIn Company — MarGerges Plus" href="https://www.linkedin.com/company/margergesplus"><img class="brand-icon" src="https://cdn.jsdelivr.net/gh/margergesplus/anyheroespro@main/website/assets/img/brand/linkedin-mono.svg" alt="" width="16" height="16">LinkedIn Company</a>
+        <a aria-label="Pinterest — MarGerges Plus" href="https://www.pinterest.com/margergesplus"><img class="brand-icon" src="https://cdn.jsdelivr.net/gh/margergesplus/anyheroespro@main/website/assets/img/brand/pinterest-mono.svg" alt="" width="16" height="16">Pinterest</a>
+        <a aria-label="YouTube — MarGerges Plus" href="https://www.youtube.com/@MarGergesPlus"><img class="brand-icon" src="https://cdn.jsdelivr.net/gh/margergesplus/anyheroespro@main/website/assets/img/brand/youtube-mono.svg" alt="" width="16" height="16">YouTube</a>
+        <a aria-label="TikTok — MarGerges Plus" href="https://www.tiktok.com/@margergesplus"><img class="brand-icon" src="https://cdn.jsdelivr.net/gh/margergesplus/anyheroespro@main/website/assets/img/brand/tiktok-mono.svg" alt="" width="16" height="16">TikTok</a>
+        <a aria-label="Threads — MarGerges Plus" href="https://www.threads.net/@margergesplus"><img class="brand-icon" src="https://cdn.jsdelivr.net/gh/margergesplus/anyheroespro@main/website/assets/img/brand/threads-mono.svg" alt="" width="16" height="16">Threads</a>
+        <a aria-label="Website — MarGerges Plus" href="https://margergesplus.com"><img class="brand-icon" src="https://cdn.jsdelivr.net/gh/margergesplus/anyheroespro@main/website/assets/img/brand/website-mono.svg" alt="" width="16" height="16">Website</a>
+        <a aria-label="Email — MarGerges Plus" href="mailto:margergesplus@gmail.com"><img class="brand-icon" src="https://cdn.jsdelivr.net/gh/margergesplus/anyheroespro@main/website/assets/img/brand/email-mono.svg" alt="" width="16" height="16">Email</a>
+        <a aria-label="GitHub — MarGerges Plus" href="https://github.com/margergesplus"><img class="brand-icon" src="https://cdn.jsdelivr.net/gh/margergesplus/anyheroespro@main/website/assets/img/brand/github-mono.svg" alt="" width="16" height="16">GitHub</a>
       </nav>
     </div>
   </div>
@@ -295,4 +304,5 @@ bash scripts/install.sh</pre><button class="js-only" data-copy="os-mac-code" dat
 </div>
 <script src="https://cdn.jsdelivr.net/gh/margergesplus/anyheroespro@main/website/assets/js/i18n.js" defer></script>
 <script src="https://cdn.jsdelivr.net/gh/margergesplus/anyheroespro@main/website/assets/js/brand-links.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/margergesplus/anyheroespro@main/website/assets/js/brand-icons.js" defer></script>
 <script src="https://cdn.jsdelivr.net/gh/margergesplus/anyheroespro@main/website/assets/js/site.js" defer></script>

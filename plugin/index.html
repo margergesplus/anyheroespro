@@ -64,6 +64,7 @@
         <symbol id="ahp-i-layers" viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></symbol>
         <symbol id="ahp-i-brain" viewBox="0 0 24 24"><path d="M12 5a3 3 0 1 0-6 .1 4 4 0 0 0-2.5 5.8A4 4 0 0 0 6 18a4 4 0 0 0 6 1.5"/><path d="M12 5a3 3 0 1 1 6 .1 4 4 0 0 1 2.5 5.8A4 4 0 0 1 18 18a4 4 0 0 1-6 1.5"/><path d="M12 5v14.5"/></symbol>
         <symbol id="ahp-i-captions" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M7 15h4M15 15h2M7 11h2M13 11h4"/></symbol>
+        <symbol id="ahp-i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></symbol>
         <symbol id="ahp-i-key" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3"/></symbol>
         <symbol id="ahp-i-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M8 16H3v5"/></symbol>
         <symbol id="ahp-i-folder" viewBox="0 0 24 24"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.7-.9L9.6 3.9A2 2 0 0 0 7.9 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2z"/></symbol>
@@ -107,6 +108,7 @@
                 <button class="tab-btn ahp-tab" data-accent="violet" data-tab="tabAnyheroesproMaster2" role="tab" onclick="switchTab('tabAnyheroesproMaster2')"><svg class="ahp-icon"><use href="#ahp-i-layers"/></svg><span>Master 2</span></button>
                 <button class="tab-btn ahp-tab active" data-accent="soft" data-tab="tabAI" role="tab" aria-selected="true" onclick="switchTab('tabAI')"><svg class="ahp-icon"><use href="#ahp-i-brain"/></svg><span>Super Intelligence</span></button>
                 <button class="tab-btn ahp-tab" data-accent="crimson" data-tab="tabAddCaptions" role="tab" onclick="switchTab('tabAddCaptions')"><svg class="ahp-icon"><use href="#ahp-i-captions"/></svg><span>Add Captions</span></button>
+                <button class="tab-btn ahp-tab" data-accent="soft" data-tab="tabAbout" role="tab" onclick="switchTab('tabAbout')"><svg class="ahp-icon"><use href="#ahp-i-info"/></svg><span>About</span></button>
             </div>
         </nav>
 
@@ -5704,6 +5706,42 @@
             </div>
             </div>
 <!--@@END-PORTED-->
+            <section class="tab-pane hidden" id="tabAbout" aria-labelledby="ahpAboutTitle">
+                <div class="ahp-about">
+                    <div class="ahp-about__hero">
+                        <img src="assets/anyheroespro-logo.png" alt="" width="64" height="64">
+                        <div>
+                            <p class="ahp-about__kicker">من نحن</p>
+                            <h2 id="ahpAboutTitle" translate="no">anyheroes<b>pro</b></h2>
+                            <p class="ahp-about__lead">لوحة Premiere Pro لمونتاج الحوار والكابشن العربي والإنجليزي، من إنتاج MarGerges Plus.</p>
+                        </div>
+                    </div>
+                    <article class="card ahp-about__card">
+                        <div class="card-header"><img class="ahp-about__mark" src="assets/anyheroespro-logo.png" alt="" width="36" height="36"><h3 translate="no">ANYHEROES</h3></div>
+                        <div class="card-body">
+                            <p class="ahp-about__text">علامة anyheroespro. أدوات مونتاج تبدأ من التفريغ: قص الإعادات والسكتات، وبناء الكابشن من الكلمات اللي فضلت في المونتاج، مع مراجعة كل تعديل قبل تطبيقه.</p>
+                            <nav class="ahp-about__links" data-about-brand="ANYHEROES" aria-label="ANYHEROES" translate="no"></nav>
+                        </div>
+                    </article>
+                    <article class="card ahp-about__card">
+                        <div class="card-header"><img class="ahp-about__mark" src="assets/anyheroespro-maker.png" alt="" width="36" height="36"><h3 translate="no">MarGerges Plus</h3></div>
+                        <div class="card-body">
+                            <p class="ahp-about__text">الشركة المنتجة. تصميم ومونتاج ومحتوى مرئي، وأدوات مفتوحة المصدر لصنّاع المحتوى.</p>
+                            <nav class="ahp-about__links" data-about-brand="MarGerges Plus" aria-label="MarGerges Plus" translate="no"></nav>
+                        </div>
+                    </article>
+                    <article class="card ahp-about__card">
+                        <div class="card-header"><h3>الإصدار والترخيص</h3></div>
+                        <div class="card-body">
+                            <dl class="ahp-about__facts">
+                                <dt>الإصدار</dt><dd dir="ltr" translate="no">v1.5.0</dd>
+                                <dt>الترخيص</dt><dd dir="ltr" translate="no">MIT</dd>
+                                <dt>المفاتيح</dt><dd>البلجن مفيهوش أي مفتاح. استخدم مفاتيحك الخاصة.</dd>
+                            </dl>
+                        </div>
+                    </article>
+                </div>
+            </section>
         </main>
 
         <footer class="status-bar" id="status">🟢 جاهز</footer>
@@ -5898,6 +5936,7 @@
         </div>
         <div id="ahpChatModelRow" hidden>
             <label id="ahpChatModelLabel" for="ahpChatModel"></label>
+            <span id="ahpChatModelIcon" aria-hidden="true" hidden></span>
             <select id="ahpChatModel" aria-describedby="ahpChatPrivacy" dir="auto"></select>
         </div>
         <div class="ahc-composer">
@@ -5948,6 +5987,7 @@
     <div id="anyheroesproLiveCaptionStudioMount" style="display: none;"></div>
 
     <script src="js/brand-links.js"></script>
+    <script src="js/brand-icons.js"></script>
     <script src="js/panel-labels.js"></script>
     <script src="js/panel-identity.js"></script>
     <script src="js/keystore.js"></script>

@@ -184,8 +184,8 @@ function syncShell(){
   const html=template.slice(0,template.indexOf(start))+old.slice(old.indexOf(start),old.indexOf(end))+template.slice(template.indexOf(end));
   const main=join(root,'plugin/js/main.js');const js=integrateMaster(read(main,'utf8'));
   copyFileSync(join(root,'plugin-src/manifest.xml'),join(root,'plugin/CSXS/manifest.xml'));
-  for(const name of ['js/panel-identity.js','css/web-identity.css','js/super-studio.js','css/super-studio.css','css/hero.css','js/hero.js','css/caption-studio.css','js/caption-studio.js','css/anyheroes-chat-pro.css','js/anyheroes-chat-service.js','js/anyheroes-chat-pro.js','css/bridge.css','js/bridge-center.js','js/anyheroespro-montage-memory.js','js/anyheroespro-color-unify.js'])copyFileSync(join(root,'plugin-src',name),join(root,'plugin',name));
-  for(const item of approvedAssets.filter(x=>x.file==='anyheroespro-modes.png'||x.file.startsWith('anyheroespro-portrait.')||x.file.startsWith('anyheroespro-motion.'))){
+  for(const name of ['js/brand-icons.js','js/panel-identity.js','css/web-identity.css','js/super-studio.js','css/super-studio.css','css/hero.css','js/hero.js','css/caption-studio.css','js/caption-studio.js','css/anyheroes-chat-pro.css','js/anyheroes-chat-service.js','js/anyheroes-chat-pro.js','css/bridge.css','js/bridge-center.js','js/anyheroespro-montage-memory.js','js/anyheroespro-color-unify.js'])copyFileSync(join(root,'plugin-src',name),join(root,'plugin',name));
+  for(const item of approvedAssets.filter(x=>x.file==='anyheroespro-modes.png'||x.file==='anyheroespro-maker.png'||x.file.startsWith('anyheroespro-portrait.')||x.file.startsWith('anyheroespro-motion.'))){
     const folder=join(root,'plugin-src/assets');verifyAsset(folder,item);
     copyFileSync(join(folder,item.file),join(root,'plugin/assets',item.file));
   }

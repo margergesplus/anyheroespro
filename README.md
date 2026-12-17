@@ -1,11 +1,14 @@
 <div align="center">
+  <img src="website/assets/img/anyheroes-192.png" width="96" height="96" alt="ANYHEROES">
+  <h1>anyheroespro</h1>
+  <p><strong>Cut an interview from its transcript. Caption the words you keep.</strong><br>Arabic and English editing tools in one Adobe Premiere Pro panel.</p>
+
   <picture>
     <source media="(prefers-reduced-motion: reduce)" srcset="media/release-151/social.png">
     <img src="media/release-151/hero.gif" width="100%" alt="anyheroespro — dialogue editing and bilingual captions in Adobe Premiere Pro">
   </picture>
 
-  <h1>anyheroespro</h1>
-  <p><strong>Cut an interview from its transcript. Caption the words you keep.</strong><br>Arabic and English editing tools in one Adobe Premiere Pro panel.</p>
+  <p>Made by <a href="https://margergesplus.com"><img src="website/assets/img/margergesplus-192.png" width="40" height="40" align="middle" alt=""> <strong>MarGerges Plus</strong></a></p>
 
   <a href="https://github.com/margergesplus/anyheroespro/releases/latest"><img alt="Download v1.5.0" src="https://img.shields.io/badge/release-v1.5.0-4472d9?style=flat-square"></a>
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-b08d6a?style=flat-square"></a>
@@ -14,7 +17,7 @@
   <a href="https://margergesplus.com"><img alt="Visit MarGerges Plus" src="https://img.shields.io/badge/website-margergesplus.com-31559f?style=flat-square"></a>
 
   <p><a href="docs/USER_GUIDE.md"><strong>EN</strong></a> | <a href="docs/USER_GUIDE.ar.md"><strong>العربية</strong></a></p>
-  <p><a href="https://github.com/margergesplus/anyheroespro/releases/latest"><strong>Download v1.5.0</strong></a> · <a href="#install">Install</a> · <a href="docs/README.md">Documentation</a> · <a href="CHANGELOG.md">What's new</a> · <a href="https://github.com/margergesplus/anyheroespro/issues/new/choose">Get help</a></p>
+  <p><a href="https://github.com/margergesplus/anyheroespro/releases/latest"><strong>Download v1.5.0</strong></a> · <a href="#install">Install</a> · <a href="docs/README.md">Documentation</a> · <a href="CHANGELOG.md">What's new</a> · <a href="#about">About</a> · <a href="https://github.com/margergesplus/anyheroespro/issues/new/choose">Get help</a></p>
 </div>
 
 ## Feature tour
@@ -77,32 +80,46 @@ The ZIP does not include provider credentials or companion engines. For a first 
 
 [Editing rules](docs/EDITING_DOCTRINE.md) · [Caption rules](docs/MASTER_CAPTION_RULESET.md) · [خريطة أدوات المونتاج](docs/MONTAGE_TOOL_MAP.ar.md) · [أوامر الشات](docs/CHAT_PRO.ar.md)
 
+## Providers and models
+
+Choose a provider for the task, not for the entire panel. Model availability and charges depend on your account.
+
+| Workflow | Options |
+| --- | --- |
+| **Chat Pro** · optional text advice | Use your panel settings or choose a model through <img src="media/brand/fal.svg" width="16" height="16" alt=""> fal.ai, such as <img src="media/brand/openai.svg" width="16" height="16" alt=""> GPT-6.3 Astra or <img src="media/brand/gemini.svg" width="16" height="16" alt=""> Gemini 2.5 Flash. |
+| **Super** · editing analysis | Select <img src="media/brand/googlecloud.svg" width="16" height="16" alt=""> Vertex AI, <img src="media/brand/fal.svg" width="16" height="16" alt=""> fal.ai or <img src="media/brand/claude.svg" width="16" height="16" alt=""> Claude Code in the engine settings. |
+| **Transcription** · speech to text | Options include <img src="media/brand/deepgram.svg" width="16" height="16" alt=""> Deepgram and <img src="media/brand/elevenlabs.svg" width="16" height="16" alt=""> ElevenLabs via <img src="media/brand/fal.svg" width="16" height="16" alt=""> fal.ai. |
+
 ## Privacy and safety
 
 - **Local by default in Chat Pro.** Recognized local commands don't need a cloud model. Keep the original sequence and check the result before retrying any uncertain change.
-- **Text AI is opt-in.** Choose a panel provider or a fal.ai model such as GPT-6.3 Astra. Open questions can send your message, editing instructions, up to three recent exchanges and numeric sequence statistics. This text route does not attach media or project filenames. Availability and charges depend on your provider.
+- **Text AI is opt-in.** Open questions can send your message, editing instructions, up to three recent exchanges and numeric sequence statistics. This text route does not attach media or project filenames.
 - **Transcription is separate.** A cloud transcription service can receive audio. Confirm permissions before sending client material. Keep credentials in **Keys**, never in chat, screenshots or issue reports.
 - **Motion is optional.** Pause character animation in the panel or use your system's reduced-motion setting. Pausing the character does not stop processing.
+
+## About
+
+**ANYHEROES** is the product brand behind anyheroespro. **[MarGerges Plus](https://margergesplus.com)** is the company that produces the panel. For product questions, use the ANYHEROES email below. For company enquiries, contact MarGerges Plus.
+
+The panel logo opens the same **25 official links** listed here.
+
+| Channel | ANYHEROES | MarGerges Plus |
+| --- | --- | --- |
+| Web <img src="media/brand/website.svg" width="16" height="16" alt=""> | [margergesplus.com](https://margergesplus.com) | [margergesplus.com](https://margergesplus.com) |
+| Email <img src="media/brand/email.svg" width="16" height="16" alt=""> | [anyheroespro@margergesplus.com](mailto:anyheroespro@margergesplus.com) | [margergesplus@gmail.com](mailto:margergesplus@gmail.com) |
+| GitHub <img src="media/brand/github.svg" width="16" height="16" alt=""> | [anyheroespro](https://github.com/margergesplus/anyheroespro) | [margergesplus](https://github.com/margergesplus) |
+| Facebook <img src="media/brand/facebook.svg" width="16" height="16" alt=""> | [ANYHEROES](https://www.facebook.com/ANYHEROES) | [margergesplus](https://www.facebook.com/margergesplus) |
+| Instagram <img src="media/brand/instagram.svg" width="16" height="16" alt=""> | [ANYHEROES](https://www.instagram.com/ANYHEROES) | [margergesplus](https://www.instagram.com/margergesplus) |
+| X <img src="media/brand/x.svg" width="16" height="16" alt=""> | [ANYHEROES](https://x.com/ANYHEROES) | [margergesplus](https://x.com/margergesplus) |
+| LinkedIn <img src="media/brand/linkedin.svg" width="16" height="16" alt=""> | [ANYHEROES](https://www.linkedin.com/in/ANYHEROES) | [Profile](https://www.linkedin.com/in/margergesplus) · [Company](https://www.linkedin.com/company/margergesplus) |
+| Pinterest <img src="media/brand/pinterest.svg" width="16" height="16" alt=""> | [ANYHEROES](https://www.pinterest.com/ANYHEROES) | [margergesplus](https://www.pinterest.com/margergesplus) |
+| YouTube <img src="media/brand/youtube.svg" width="16" height="16" alt=""><br>TikTok <img src="media/brand/tiktok.svg" width="16" height="16" alt=""><br>Threads <img src="media/brand/threads.svg" width="16" height="16" alt=""> | — | [@MarGergesPlus](https://www.youtube.com/@MarGergesPlus)<br>[@margergesplus](https://www.tiktok.com/@margergesplus)<br>[@margergesplus](https://www.threads.net/@margergesplus) |
+| Behance <img src="media/brand/behance.svg" width="16" height="16" alt=""><br>Dribbble <img src="media/brand/dribbble.svg" width="16" height="16" alt=""> | [ANYHEROES](https://www.behance.net/ANYHEROES)<br>[ANYHEROES](https://dribbble.com/ANYHEROES) | — |
+| Vimeo <img src="media/brand/vimeo.svg" width="16" height="16" alt=""><br>SoundCloud <img src="media/brand/soundcloud.svg" width="16" height="16" alt=""><br>Tumblr <img src="media/brand/tumblr.svg" width="16" height="16" alt=""> | [ANYHEROES](https://vimeo.com/ANYHEROES)<br>[ANYHEROES](https://soundcloud.com/ANYHEROES)<br>[ANYHEROES](https://anyheroes.tumblr.com) | — |
 
 ## Support and licensing
 
 [Report a bug or request a feature](https://github.com/margergesplus/anyheroespro/issues/new/choose) · [Contribute](CONTRIBUTING.md) · [Report a security concern privately](SECURITY.md)
-
-The panel logo opens these **25 official links** for ANYHEROES and MarGerges Plus.
-
-| Channel | ANYHEROES | MarGerges Plus |
-| --- | --- | --- |
-| Web | [margergesplus.com](https://margergesplus.com) | [margergesplus.com](https://margergesplus.com) |
-| Email | [anyheroespro@margergesplus.com](mailto:anyheroespro@margergesplus.com) | [margergesplus@gmail.com](mailto:margergesplus@gmail.com) |
-| GitHub | [anyheroespro](https://github.com/margergesplus/anyheroespro) | [margergesplus](https://github.com/margergesplus) |
-| Facebook | [ANYHEROES](https://www.facebook.com/ANYHEROES) | [margergesplus](https://www.facebook.com/margergesplus) |
-| Instagram | [ANYHEROES](https://www.instagram.com/ANYHEROES) | [margergesplus](https://www.instagram.com/margergesplus) |
-| X | [ANYHEROES](https://x.com/ANYHEROES) | [margergesplus](https://x.com/margergesplus) |
-| LinkedIn | [ANYHEROES](https://www.linkedin.com/in/ANYHEROES) | [Profile](https://www.linkedin.com/in/margergesplus) · [Company](https://www.linkedin.com/company/margergesplus) |
-| Pinterest | [ANYHEROES](https://www.pinterest.com/ANYHEROES) | [margergesplus](https://www.pinterest.com/margergesplus) |
-| YouTube · TikTok · Threads | — | [YouTube](https://www.youtube.com/@MarGergesPlus) · [TikTok](https://www.tiktok.com/@margergesplus) · [Threads](https://www.threads.net/@margergesplus) |
-| Behance · Dribbble | [Behance](https://www.behance.net/ANYHEROES) · [Dribbble](https://dribbble.com/ANYHEROES) | — |
-| Vimeo · SoundCloud · Tumblr | [Vimeo](https://vimeo.com/ANYHEROES) · [SoundCloud](https://soundcloud.com/ANYHEROES) · [Tumblr](https://anyheroes.tumblr.com) | — |
 
 [MIT license](LICENSE) © 2026 MarGerges Plus · [Upstream Bridge MIT license](plugin/bridge/LICENSE)
 

@@ -10,7 +10,7 @@
   // A previously pasted Squarespace code block still references @main scripts.
   // Upgrade only that shell. Never import a remote script, a head tag or an event handler.
   async function upgradeEmbed() {
-    if (!embedded || ($('.ahp-site') && $$('[data-scene]').length >= 10 && $$('[data-brand-links]').length === 2 && $$('[data-explain]').length === 6)) return;
+    if (!embedded || ($('.ahp-site') && $$('[data-scene]').length >= 10 && $$('[data-brand-links]').length === 2 && $$('[data-explain]').length === 6 && $('.brand-icon'))) return;
     const base = `https://cdn.jsdelivr.net/gh/${REPO}@main/website/`;
     if (document.currentScript?.src !== base + 'assets/js/site.js') return;
     const abort = new AbortController();
@@ -29,7 +29,8 @@
         for (const { name, value } of [...element.attributes]) {
           if (!allowed.test(name)) return;
           if (['src','data-src','data-motion-src','data-poster-src'].includes(name)) {
-            if (!/^assets\/img\/[\w.-]+\.(png|webp|webm)$/.test(value)) return;
+            const icon = element.localName === 'img' && name === 'src' && /^assets\/img\/brand\/[a-z0-9]+-mono\.svg$/.test(value);
+            if (!icon && !/^assets\/img\/[\w.-]+\.(png|webp|webm)$/.test(value)) return;
             element.setAttribute(name, base + value);
           }
           if (name === 'href' && !/^(#[\w-]+|https:\/\/|mailto:)/.test(value)) return;
@@ -48,6 +49,8 @@
 
   // Preserve the visible HTML fallback on cached embeds without the shared data script.
   if (Array.isArray(window.AnyheroesBrandLinks)) {
+    // Read the rewritten path instead of assuming an embed uses the current main branch.
+    const iconPath = $('.brand-icon')?.getAttribute('src')?.replace(/[^/]+$/, '') || 'assets/img/brand/';
     for (const group of $$('[data-brand-links]')) {
       const channels = window.AnyheroesBrandLinks.filter(item => item.brand === group.dataset.brandLinks);
       if (!channels.length || channels.some(item => !item.label || !/^(https:\/\/|mailto:)/.test(item.url))) continue;
@@ -56,6 +59,15 @@
         anchor.href = url;
         anchor.textContent = label;
         anchor.setAttribute('aria-label', `${label} — ${brand}`);
+        const key = window.AnyheroesBrandIcons?.forLabel(label) || label.split(' ')[0].toLowerCase();
+        if (/^[a-z0-9]+$/.test(key)) {
+          const icon = document.createElement('img');
+          icon.className = 'brand-icon';
+          icon.width = icon.height = 16;
+          icon.alt = '';
+          icon.src = `${iconPath}${key}-mono.svg`;
+          anchor.prepend(icon);
+        }
         return anchor;
       }));
     }
