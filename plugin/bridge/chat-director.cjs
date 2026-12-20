@@ -4,7 +4,9 @@
 const choices=[
  ['openai/gpt-6.3-astra','fal.ai · GPT-6.3 Astra'],['openai/gpt-4.1-mini','fal.ai · GPT-4.1 mini'],
  ['openai/gpt-4.1','fal.ai · GPT-4.1'],['google/gemini-2.5-flash','fal.ai · Gemini 2.5 Flash'],
- ['google/gemini-2.5-pro','fal.ai · Gemini 2.5 Pro'],['panel','Panel · إعدادات اللوحة']
+ ['google/gemini-2.5-pro','fal.ai · Gemini 2.5 Pro'],['gemini-api/gemini-2.5-pro','Google Gemini · Gemini 2.5 Pro'],
+ ['gemini-api/gemini-2.5-flash','Google Gemini · Gemini 2.5 Flash'],['vertex-api/gemini-2.5-pro','Vertex AI · Gemini 2.5 Pro'],
+ ['vertex-api/gemini-2.5-flash','Vertex AI · Gemini 2.5 Flash'],['panel','Panel · إعدادات اللوحة']
 ];
 const models=()=>choices.map(([id,label])=>({id,label}));
 const modes=[
@@ -24,7 +26,7 @@ function workflow(q,lang,proposed){
  if(!m)return null;
  return {modeId:m[0],tab:'tabSuperAnyheroespro',tabLabel:lang==='en'?'Open '+m[2]:'افتح «'+m[1]+'»'};
 }
-function isPrivate(t){return /(?:[a-z]:[\\/]|\\\\|file:\/\/|\/(?:Users|home|mnt|media|var|Volumes)\/|BEGIN [A-Z ]*PRIVATE KEY|AIza[\w-]{18}|\b(?:fal_sk_|sk-|ghp_|github_pat_|Bearer\s+)[\w.-]{10}|\b[\w-]{16,}:[\w-]{20,}|\b(?:api[_ ]?key|access_token|password|authorization|fal_key)\s*[:=])/i.test(t);}
+function isPrivate(t){return /(?:[a-z]:[\\/]|\\\\|file:\/\/|\/(?:Users|home|mnt|media|var|Volumes)\/|BEGIN [A-Z ]*PRIVATE KEY|AIza[\w-]{18}|\bAQ\.[\w-]{20,}|\b(?:fal_sk_|sk-|ghp_|github_pat_|Bearer\s+)[\w.-]{10}|\b[\w-]{16,}:[\w-]{20,}|\b(?:api[_ ]?key|access_token|password|authorization|fal_key|vertex_api_key)\s*[:=])/i.test(t);}
 const publicContext=c=>{
  const limited={};for(const k of ['duration','videoTracks','audioTracks','clips','videoClips','audioClips'])if(c&&Number.isFinite(c[k])&&c[k]>=0)limited[k]=c[k];return limited;
 };

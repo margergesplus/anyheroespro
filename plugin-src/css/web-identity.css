@@ -132,3 +132,32 @@ html body .app-tabs.ahp-tabs .tabs-row {grid-template-columns:repeat(5,minmax(0,
  html body .app-tabs.ahp-tabs .tabs-row {grid-template-columns:repeat(5,minmax(0,1fr))!important}
  #tabAbout .ahp-about__hero {flex-direction:column;align-items:flex-start}
 }
+
+/* Personal Encrypted Keys Vault (Direct-Text Per-Provider Cards) */
+#ahpKeysBtn[data-ready="true"] {border-color:#2e6b56!important}
+.ahp-vault-list {display:grid;gap:10px;margin:10px 0}
+.ahp-vault-item {padding:12px 13px;border-radius:15px;border:1px solid #333e54;background:linear-gradient(180deg,#121826 0%,#0d111a 100%);transition:border-color .18s,box-shadow .18s}
+.ahp-vault-item[data-provider="gemini"] {border-inline-start:3px solid #6fa8ff}
+.ahp-vault-item[data-provider="vertex"] {border-inline-start:3px solid #34d399}
+.ahp-vault-item[data-provider="fal"] {border-inline-start:3px solid #dfbd96}
+.ahp-vault-item[data-provider="claude"] {border-inline-start:3px solid #d4a5ff}
+.ahp-vault-item[data-provider="deepgram"] {border-inline-start:3px solid #5eead4}
+.ahp-vault-item:focus-within {border-color:var(--ice);box-shadow:0 0 0 1px #7399f055}
+.ahp-vault-head {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.ahp-vault-title {display:inline-flex;align-items:center;gap:6px;font:700 13px/1.3 var(--display);color:var(--ink);direction:ltr}
+.ahp-vault-badge {font:500 11px/1.4 var(--mono);padding:2px 8px;border-radius:999px;background:#141a26;border:1px solid #333e54;color:var(--ahp-text-muted)}
+.ahp-vault-badge.is-saved {color:#7ef0be;border-color:#28644f;background:#0f241d}
+.ahp-vault-hint {margin:5px 0 9px;font:500 11.5px/1.55 var(--body);color:var(--ahp-text-muted)}
+.ahp-vault-controls {display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center}
+.ahp-vault-controls input[type="password"] {width:100%;min-width:0;min-height:40px;padding:7px 10px;border-radius:10px!important;background:#0a0b0e!important;border:1px solid #44516a!important;color:var(--ink)!important;font:500 12px/1.4 var(--mono)}
+#ahpKeysModal .ahp-vault-btn {min-height:40px!important;padding:6px 12px!important;font-size:12px!important;white-space:nowrap}
+.ahp-vault-result {margin:7px 0 0;min-height:0;font:600 11.5px/1.45 var(--body);color:var(--ahp-text-muted)}
+.ahp-vault-result:empty {display:none}
+.ahp-vault-result.is-ok {color:#7ef0be}
+.ahp-vault-result.is-bad {color:var(--error)}
+.ahp-vault-result.is-wait {color:var(--bronze)}
+.ahp-vault-bulk {margin-top:10px}
+@media(max-width:430px){
+ .ahp-vault-controls {grid-template-columns:1fr 1fr}
+ .ahp-vault-controls input[type="password"] {grid-column:1 / -1}
+}

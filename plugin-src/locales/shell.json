@@ -47,5 +47,21 @@
 ["الإصدار","الإصدار","Version"],
 ["الترخيص","الترخيص","License"],
 ["المفاتيح","المفاتيح","Keys"],
-["البلجن مفيهوش أي مفتاح. استخدم مفاتيحك الخاصة.","البلجن مفيهوش أي مفتاح. استخدم مفاتيحك الخاصة.","The panel ships with no keys. Use your own."]
+["البلجن مفيهوش أي مفتاح. استخدم مفاتيحك الخاصة.","البلجن مفيهوش أي مفتاح. استخدم مفاتيحك الخاصة.","The panel ships with no keys. Use your own."],
+["الصق مفتاحك الشخصي كنص مباشرة — يُحفَظ مشفّراً (AES-256) على جهازك فقط، ولكل خدمة فحص اتصال مستقل.","الصق مفتاحك الشخصي كنص مباشرة — يُحفَظ مشفّراً (AES-256) على جهازك فقط، ولكل خدمة فحص اتصال مستقل.","Paste your personal key directly as text — AES-256 encrypted on this device only, with an independent connection test per service."],
+["مفتاح حسابك في Google AI Studio (AIza...) — يعمل بحدود باقة حسابك (Free / Plus / Pro / Ultra).","مفتاح حسابك في Google AI Studio (AIza...) — يعمل بحدود باقة حسابك (Free / Plus / Pro / Ultra).","Your Google AI Studio key (AIza...) — uses your personal account tier limits (Free / Plus / Pro / Ultra)."],
+["مفتاح منصة Google Cloud Vertex AI النصي المباشر (AQ....) لمشروعك السحابي المستقل.","مفتاح منصة Google Cloud Vertex AI النصي المباشر (AQ....) لمشروعك السحابي المستقل.","Direct Google Cloud Vertex AI Platform key (AQ....) for your own cloud project."],
+["مفتاح fal.ai النصي المباشر — لموديلات GPT-6.3 Astra وScribe v2 وتنقية الصوت.","مفتاح fal.ai النصي المباشر — لموديلات GPT-6.3 Astra وScribe v2 وتنقية الصوت.","Direct fal.ai text key — powers GPT-6.3 Astra, Scribe v2 and Clean Voice."],
+["مفتاح Claude API النصي المباشر (sk-ant-...) للسرد التحريري.","مفتاح Claude API النصي المباشر (sk-ant-...) للسرد التحريري.","Direct Anthropic Claude API text key (sk-ant-...) for editorial writing."],
+["مفتاح Deepgram النصي المباشر لتفريغ الصوت فائق السرعة كلمة بكلمة.","مفتاح Deepgram النصي المباشر لتفريغ الصوت فائق السرعة كلمة بكلمة.","Direct Deepgram text key for fast word-by-word Nova-3 transcription."],
+["اختبار الاتصال","اختبار الاتصال","Test connection"],
+["حفظ","حفظ","Save"],
+["حفظ وتفعيل كل المفاتيح","حفظ وتفعيل كل المفاتيح","Save & activate all"],
+["اختبار كل المحفوظ","اختبار كل المحفوظ","Test all saved"],
+["مشفّر ونشط","مشفّر ونشط","Encrypted"],
+["AIza... (نص مباشر مخفي)","AIza... (نص مباشر مخفي)","AIza... (hidden direct text)"],
+["AQ.... (نص مباشر مخفي)","AQ.... (نص مباشر مخفي)","AQ.... (hidden direct text)"],
+["key_id:secret أو fal_sk_... (مخفي)","key_id:secret أو fal_sk_... (مخفي)","key_id:secret or fal_sk_... (hidden)"],
+["sk-ant-... (نص مباشر مخفي)","sk-ant-... (نص مباشر مخفي)","sk-ant-... (hidden direct text)"],
+["Deepgram API Key (مخفي)","Deepgram API Key (مخفي)","Deepgram API Key (hidden)"]
 ]

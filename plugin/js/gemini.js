@@ -419,9 +419,6 @@ function _normalizeFalModelId(rawMdl) {
 
 function _readFalKeyUnified() {
     try {
-        if (typeof process !== 'undefined' && process.env && typeof process.env.FAL_KEY === 'string' && process.env.FAL_KEY.trim().indexOf(':') !== -1) {
-            return process.env.FAL_KEY.trim();
-        }
         if (typeof window !== 'undefined' && window.AnyheroesproKeystore && typeof window.AnyheroesproKeystore.getFalKey === 'function') {
             var k0 = window.AnyheroesproKeystore.getFalKey();
             if (k0 && k0.trim()) return k0.trim();
@@ -429,6 +426,9 @@ function _readFalKeyUnified() {
         if (typeof getFalKey === 'function') {
             var k1 = getFalKey();
             if (k1 && k1.trim()) return k1.trim();
+        }
+        if (typeof process !== 'undefined' && process.env && typeof process.env.FAL_KEY === 'string' && process.env.FAL_KEY.trim()) {
+            return process.env.FAL_KEY.trim();
         }
         var nReq = (typeof window !== 'undefined' && window.require) ||
             (typeof cep_node !== 'undefined' && cep_node.require) ||
@@ -440,30 +440,80 @@ function _readFalKeyUnified() {
         var crypto = nReq('crypto');
         var home = os.homedir();
         var hostUser = os.hostname() + '_' + os.userInfo().username;
-        var candidates = [
-            { file: path.join(home, '.anyheroespro', 'keys.enc'), seed: 'Anyheroespro_v2_' + hostUser },
-            { file: path.join(home, '.anyheroespro', 'keys.enc'), seed: 'Anyheroespro_v2_' + hostUser }
-        ];
-        for (var i = 0; i < candidates.length; i++) {
-            var c = candidates[i];
-            if (fs.existsSync(c.file)) {
-                var stored = JSON.parse(fs.readFileSync(c.file, 'utf8'));
-                var derived = crypto.createHash('sha256').update(c.seed).digest();
-                var decipher = crypto.createDecipheriv('aes-256-gcm', derived, Buffer.from(stored.iv, 'hex'));
-                decipher.setAuthTag(Buffer.from(stored.tag, 'hex'));
-                var dec = decipher.update(stored.data, 'hex', 'utf8') + decipher.final('utf8');
-                var parsed = JSON.parse(dec);
-                if (parsed && typeof parsed.fal === 'string' && parsed.fal.trim()) {
-                    return parsed.fal.trim();
-                }
+        var cFile = path.join(home, '.anyheroespro', 'keys.enc');
+        if (fs.existsSync(cFile)) {
+            var stored = JSON.parse(fs.readFileSync(cFile, 'utf8'));
+            var derived = crypto.createHash('sha256').update('Anyheroespro_v2_' + hostUser).digest();
+            var decipher = crypto.createDecipheriv('aes-256-gcm', derived, Buffer.from(stored.iv, 'hex'));
+            decipher.setAuthTag(Buffer.from(stored.tag, 'hex'));
+            var dec = decipher.update(stored.data, 'hex', 'utf8') + decipher.final('utf8');
+            var parsed = JSON.parse(dec);
+            if (parsed && typeof parsed.fal === 'string' && parsed.fal.trim()) {
+                return parsed.fal.trim();
             }
         }
-        var appData = (typeof process !== 'undefined' && process.env && process.env.APPDATA) || path.join(home, 'AppData', 'Roaming');
-        var cvpSettings = '';
-        if (fs.existsSync(cvpSettings)) {
-            var cvpObj = JSON.parse(fs.readFileSync(cvpSettings, 'utf8'));
-            var cvpK = String((cvpObj && (cvpObj.falApiKey || cvpObj.userFalApiKey || cvpObj.falKey)) || '').trim();
-            if (cvpK) return cvpK;
+    } catch (_) {}
+    return '';
+}
+
+function _readGeminiApiKeyUnified(explicitCred) {
+    try {
+        if (typeof explicitCred === 'string' && explicitCred.trim() && explicitCred.indexOf('•') === -1 && !/^AQ\.[A-Za-z0-9_\-]{16,}$/.test(explicitCred.trim())) {
+            return explicitCred.trim();
+        }
+        if (explicitCred && typeof explicitCred === 'object' && typeof explicitCred.geminiKey === 'string' && explicitCred.geminiKey.trim() && explicitCred.geminiKey.indexOf('•') === -1) {
+            return explicitCred.geminiKey.trim();
+        }
+        if (typeof window !== 'undefined' && window.AnyheroesproKeystore && typeof window.AnyheroesproKeystore.getGeminiKey === 'function') {
+            var gk = window.AnyheroesproKeystore.getGeminiKey();
+            if (gk && gk.trim()) return gk.trim();
+        }
+        if (typeof loadKeys === 'function') {
+            var lk = loadKeys();
+            if (lk && typeof lk.gemini === 'string' && lk.gemini.trim()) return lk.gemini.trim();
+        }
+        if (typeof process !== 'undefined' && process.env && typeof process.env.GEMINI_API_KEY === 'string' && process.env.GEMINI_API_KEY.trim()) {
+            return process.env.GEMINI_API_KEY.trim();
+        }
+    } catch (_) {}
+    return '';
+}
+
+function _readVertexApiKeyUnified(explicitCred) {
+    try {
+        if (typeof explicitCred === 'string' && /^AQ\.[A-Za-z0-9_\-]{16,}$/.test(explicitCred.trim())) {
+            return explicitCred.trim();
+        }
+        if (explicitCred && typeof explicitCred === 'object' && typeof explicitCred.vertexApiKey === 'string' && explicitCred.vertexApiKey.trim()) {
+            return explicitCred.vertexApiKey.trim();
+        }
+        if (typeof window !== 'undefined' && window.AnyheroesproKeystore && typeof window.AnyheroesproKeystore.getVertexApiKey === 'function') {
+            var vk = window.AnyheroesproKeystore.getVertexApiKey();
+            if (vk && vk.trim()) return vk.trim();
+        }
+        if (typeof loadKeys === 'function') {
+            var lk = loadKeys();
+            if (lk && typeof lk.vertexApiKey === 'string' && lk.vertexApiKey.trim()) return lk.vertexApiKey.trim();
+        }
+        if (typeof process !== 'undefined' && process.env && typeof process.env.VERTEX_API_KEY === 'string' && process.env.VERTEX_API_KEY.trim()) {
+            return process.env.VERTEX_API_KEY.trim();
+        }
+    } catch (_) {}
+    return '';
+}
+
+function _readClaudeApiKeyUnified() {
+    try {
+        if (typeof window !== 'undefined' && window.AnyheroesproKeystore && typeof window.AnyheroesproKeystore.getClaudeKey === 'function') {
+            var ck = window.AnyheroesproKeystore.getClaudeKey();
+            if (ck && ck.trim()) return ck.trim();
+        }
+        if (typeof loadKeys === 'function') {
+            var lk = loadKeys();
+            if (lk && typeof lk.claude === 'string' && lk.claude.trim()) return lk.claude.trim();
+        }
+        if (typeof process !== 'undefined' && process.env && typeof process.env.ANTHROPIC_API_KEY === 'string' && process.env.ANTHROPIC_API_KEY.trim()) {
+            return process.env.ANTHROPIC_API_KEY.trim();
         }
     } catch (_) {}
     return '';
@@ -471,60 +521,17 @@ function _readFalKeyUnified() {
 
 function _writeFalKeyUnified(newKey) {
     var clean = String(newKey || '').trim();
-    if (!clean) return false;
-    if (clean.indexOf(':') === -1) {
-        var ex = _readFalKeyUnified();
-        if (ex && ex.indexOf(':') !== -1) return false;
-    }
+    if (!clean || clean.indexOf('•') !== -1) return false;
     try {
         if (typeof window !== 'undefined' && window.AnyheroesproKeystore && typeof window.AnyheroesproKeystore.saveFalKey === 'function') {
             window.AnyheroesproKeystore.saveFalKey(clean);
-        } else if (typeof saveFalKey === 'function') {
+            return true;
+        }
+        if (typeof saveFalKey === 'function') {
             saveFalKey(clean);
+            return true;
         }
-        var nReq = (typeof window !== 'undefined' && window.require) ||
-            (typeof cep_node !== 'undefined' && cep_node.require) ||
-            (typeof require === 'function' ? require : null);
-        if (nReq) {
-            var fs = nReq('fs');
-            var path = nReq('path');
-            var os = nReq('os');
-            var crypto = nReq('crypto');
-            var home = os.homedir();
-            var hostUser = os.hostname() + '_' + os.userInfo().username;
-            var targets = [
-                { dir: path.join(home, '.anyheroespro'), file: path.join(home, '.anyheroespro', 'keys.enc'), seed: 'Anyheroespro_v2_' + hostUser },
-                { dir: path.join(home, '.anyheroespro'), file: path.join(home, '.anyheroespro', 'keys.enc'), seed: 'Anyheroespro_v2_' + hostUser }
-            ];
-            for (var i = 0; i < targets.length; i++) {
-                var t = targets[i];
-                if (!fs.existsSync(t.dir)) fs.mkdirSync(t.dir, { recursive: true });
-                var existing = {};
-                if (fs.existsSync(t.file)) {
-                    try {
-                        var stored = JSON.parse(fs.readFileSync(t.file, 'utf8'));
-                        var derived = crypto.createHash('sha256').update(t.seed).digest();
-                        var decipher = crypto.createDecipheriv('aes-256-gcm', derived, Buffer.from(stored.iv, 'hex'));
-                        decipher.setAuthTag(Buffer.from(stored.tag, 'hex'));
-                        var dec = decipher.update(stored.data, 'hex', 'utf8') + decipher.final('utf8');
-                        existing = JSON.parse(dec) || {};
-                    } catch (_) { existing = {}; }
-                }
-                existing.fal = clean;
-                var derivedSave = crypto.createHash('sha256').update(t.seed).digest();
-                var iv = crypto.randomBytes(16);
-                var cipher = crypto.createCipheriv('aes-256-gcm', derivedSave, iv);
-                var enc = cipher.update(JSON.stringify(existing), 'utf8', 'hex') + cipher.final('hex');
-                var tag = cipher.getAuthTag();
-                fs.writeFileSync(t.file, JSON.stringify({
-                    v: 2,
-                    iv: iv.toString('hex'),
-                    tag: tag.toString('hex'),
-                    data: enc
-                }), 'utf8');
-            }
-        }
-        return true;
+        return false;
     } catch (e) {
         console.warn('[AnyheroesproRouter] Failed saving Fal key:', e.message);
         return false;
@@ -604,23 +611,39 @@ function _hydrateAnyheroesproEngineDomFromStorageOnce() {
 }
 
 function _getActiveAnyheroesproProcessingEngine() {
+    var hasUsableCreds = function (eng) {
+        if (eng === 'fal') return Boolean(_readFalKeyUnified());
+        if (eng === 'vertex') {
+            if (_readGeminiApiKeyUnified('') || _readVertexApiKeyUnified('')) return true;
+            var vp = (typeof __AHP_VERTEX_JSON === 'function') ? __AHP_VERTEX_JSON() : '';
+            return Boolean(vp && _fsGm && _fsGm.existsSync(vp));
+        }
+        if (eng === 'claude_code') return Boolean(_readClaudeApiKeyUnified());
+        return false;
+    };
     try {
         if (typeof window !== 'undefined' && window._anyheroesproForcedProcessingEngine) {
             return window._anyheroesproForcedProcessingEngine;
         }
         _hydrateAnyheroesproEngineDomFromStorageOnce();
+        var savedEng = '';
+        if (typeof localStorage !== 'undefined') {
+            savedEng = localStorage.getItem('anyheroespro_processing_engine') || localStorage.getItem('cvp_active_engine') || '';
+        }
+        if (savedEng === 'fal' || savedEng === 'vertex' || savedEng === 'claude_code') {
+            if (hasUsableCreds(savedEng)) return savedEng;
+            if (savedEng === 'claude_code' && !hasUsableCreds('fal') && !hasUsableCreds('vertex')) return 'claude_code';
+        }
         if (typeof document !== 'undefined') {
             var provEl = document.getElementById('superAnyheroesproProviderSelect');
             if (provEl && (provEl.value === 'fal' || provEl.value === 'vertex' || provEl.value === 'claude_code')) {
-                return provEl.value;
+                if (hasUsableCreds(provEl.value)) return provEl.value;
             }
         }
-        if (typeof localStorage !== 'undefined') {
-            var savedEng = localStorage.getItem('anyheroespro_processing_engine') || localStorage.getItem('cvp_active_engine');
-            if (savedEng === 'fal' || savedEng === 'vertex' || savedEng === 'claude_code') {
-                return savedEng;
-            }
-        }
+        if (hasUsableCreds('vertex')) return 'vertex';
+        if (hasUsableCreds('fal')) return 'fal';
+        if (hasUsableCreds('claude_code')) return 'claude_code';
+        if (savedEng === 'fal' || savedEng === 'vertex' || savedEng === 'claude_code') return savedEng;
     } catch (_) {}
     return 'vertex';
 }
@@ -929,6 +952,9 @@ if (typeof window !== 'undefined') {
     window._getSelectedAnyheroesproClaudeCodeModel = _getSelectedAnyheroesproClaudeCodeModel;
     window._getActiveAnyheroesproModelDisplayLabel = _getActiveAnyheroesproModelDisplayLabel;
     window._readFalKeyUnified = _readFalKeyUnified;
+    window._readGeminiApiKeyUnified = _readGeminiApiKeyUnified;
+    window._readVertexApiKeyUnified = _readVertexApiKeyUnified;
+    window._readClaudeApiKeyUnified = _readClaudeApiKeyUnified;
     window._writeFalKeyUnified = _writeFalKeyUnified;
     window._refreshSuperAnyheroesproEngineUiState = _refreshSuperAnyheroesproEngineUiState;
     window._syncAnyheroesproProcessingEngineConfig = _syncAnyheroesproProcessingEngineConfig;
@@ -1888,9 +1914,78 @@ function _callFalOpenRouterRawInner(falModel, requestBody, allowJsonFormat) {
 }
 
 /**
- * Call local Claude Code CLI (`claude -p --output-format text`) via stdin (safe for huge transcripts on Windows).
+ * Call Anthropic Claude Messages API directly when the user entered an ANTHROPIC_API_KEY (`sk-ant-...`),
+ * falling back to local Claude Code CLI only when no API key is saved.
  */
+function _callAnthropicMessagesApiRaw(claudeModel, requestBody, anthropicKey) {
+    return new Promise(function (resolve, reject) {
+        if (typeof window !== 'undefined' && window._anyheroesproAbortRequested) {
+            return reject(_makeAnyheroesproAbortError());
+        }
+        if (!_httpsGm) return reject(new Error('Node.js https module not available'));
+        var payload = _convertGeminiRequestToOpenAiPayload(requestBody, 'anthropic/claude-sonnet-4-5', false);
+        var sysText = '';
+        var msgs = [];
+        for (var i = 0; i < payload.messages.length; i++) {
+            var m = payload.messages[i];
+            if (m.role === 'system') {
+                sysText += (sysText ? '\n\n' : '') + String(m.content || '');
+            } else {
+                msgs.push({ role: m.role === 'assistant' ? 'assistant' : 'user', content: String(m.content || '') || '...' });
+            }
+        }
+        if (!msgs.length) msgs.push({ role: 'user', content: 'OK' });
+        var sel = String(claudeModel || _getSelectedAnyheroesproClaudeCodeModel() || 'default').toLowerCase();
+        var apiModel = (sel.indexOf('opus') !== -1) ? 'claude-opus-4-5' : (sel.indexOf('haiku') !== -1 ? 'claude-3-5-haiku-latest' : 'claude-sonnet-4-5');
+        var maxTok = Math.min(8192, Math.max(64, Number(requestBody && requestBody.generationConfig && requestBody.generationConfig.maxOutputTokens) || 4096));
+        var reqObj = { model: apiModel, max_tokens: maxTok, messages: msgs };
+        if (sysText) reqObj.system = sysText;
+        var bodyBuf = Buffer.from(JSON.stringify(reqObj), 'utf8');
+        var req = _httpsGm.request({
+            hostname: 'api.anthropic.com',
+            path: '/v1/messages',
+            method: 'POST',
+            family: 4,
+            headers: {
+                'Content-Type': 'application/json; charset=utf-8',
+                'Content-Length': bodyBuf.length,
+                'x-api-key': anthropicKey,
+                'anthropic-version': '2023-06-01'
+            },
+            rejectUnauthorized: true
+        }, function (res) {
+            var chunks = [];
+            res.on('data', function (c) { chunks.push(c); });
+            res.on('end', function () {
+                var raw = Buffer.concat(chunks).toString('utf8');
+                if (res.statusCode !== 200) {
+                    var detail = raw.slice(0, 300);
+                    try { var eo = JSON.parse(raw); detail = (eo.error && eo.error.message) || detail; } catch (_) {}
+                    var err = new Error('Claude API HTTP ' + res.statusCode + ': ' + detail);
+                    err.statusCode = res.statusCode;
+                    if (res.statusCode === 401 || res.statusCode === 403) err.isAuthFatal = true;
+                    return reject(err);
+                }
+                try {
+                    var data = JSON.parse(raw);
+                    var txt = ((data.content || []).map(function (c) { return (c && c.text) || ''; }).join('')).trim();
+                    if (!txt) return reject(new Error('Claude API returned empty content'));
+                    resolve(txt);
+                } catch (pe) { reject(new Error('Failed to parse Claude API response: ' + pe.message)); }
+            });
+        });
+        req.on('error', function (e) { reject(new Error('خطأ اتصال بـ Claude API: ' + e.message)); });
+        req.setTimeout(180000, function () { try { req.destroy(); } catch (_) {} reject(new Error('انتهت مهلة الاتصال بـ Claude API')); });
+        req.write(bodyBuf);
+        req.end();
+    });
+}
+
 function _callClaudeCodeCliRaw(claudeModel, requestBody) {
+    var directClaudeKey = _readClaudeApiKeyUnified();
+    if (directClaudeKey) {
+        return _callAnthropicMessagesApiRaw(claudeModel, requestBody, directClaudeKey);
+    }
     return new Promise(function (resolve, reject) {
         if (typeof window !== 'undefined' && window._anyheroesproAbortRequested) {
             return reject(_makeAnyheroesproAbortError());
@@ -2008,6 +2103,62 @@ function _callClaudeCodeCliRaw(claudeModel, requestBody) {
     });
 }
 
+function _resolveUpstreamGeminiModelName(model) {
+    var cleanModel = String(model || _getSelectedAnyheroesproVertexModel() || 'gemini-2.5-pro').trim();
+    if (cleanModel.indexOf('models/') === 0) cleanModel = cleanModel.substring(7);
+    if (cleanModel.indexOf('gemini') === -1) cleanModel = _getSelectedAnyheroesproVertexModel() || 'gemini-2.5-pro';
+    if (cleanModel === 'gemini-4-argon' || cleanModel === 'gemini-4-neon' || cleanModel === 'gemini-4-hydrogen' || cleanModel === 'gemini-3.1-pro-preview' || cleanModel.indexOf('gemini-3.1-') === 0 || cleanModel.indexOf('gemini-3-') === 0) {
+        return 'gemini-2.5-pro';
+    }
+    if (cleanModel === 'gemini-4-carbon' || cleanModel === 'gemini-omni-1.2-flash') {
+        return 'gemini-2.5-flash';
+    }
+    return cleanModel;
+}
+
+function _callGeminiApiKeyRaw(model, requestBody, plainApiKey) {
+    return new Promise(function (resolve, reject) {
+        if (!_httpsGm) return reject(new Error('Node.js https module not available'));
+        var cleanModel = model || _getSelectedAnyheroesproVertexModel() || 'gemini-2.5-pro';
+        var upstreamModel = _resolveUpstreamGeminiModelName(cleanModel);
+        var options = {
+            hostname: 'generativelanguage.googleapis.com',
+            path: '/v1beta/models/' + encodeURIComponent(upstreamModel) + ':generateContent',
+            method: 'POST',
+            family: 4,
+            headers: {
+                'Content-Type': 'application/json; charset=utf-8',
+                'x-goog-api-key': plainApiKey
+            },
+            rejectUnauthorized: true
+        };
+        _sendHttpRequest(options, requestBody, resolve, reject, upstreamModel);
+    });
+}
+
+function _callVertexExpressApiKeyRaw(model, requestBody, vertexApiKey) {
+    return new Promise(function (resolve, reject) {
+        if (!_httpsGm) return reject(new Error('Node.js https module not available'));
+        if (typeof AnyheroesproCostGuard !== 'undefined' && AnyheroesproCostGuard) {
+            AnyheroesproCostGuard.checkSpendCapOrThrow();
+        }
+        var cleanModel = model || _getSelectedAnyheroesproVertexModel() || 'gemini-2.5-pro';
+        var upstreamModel = _resolveUpstreamGeminiModelName(cleanModel);
+        var options = {
+            hostname: 'aiplatform.googleapis.com',
+            path: '/v1/publishers/google/models/' + encodeURIComponent(upstreamModel) + ':generateContent',
+            method: 'POST',
+            family: 4,
+            headers: {
+                'Content-Type': 'application/json; charset=utf-8',
+                'x-goog-api-key': vertexApiKey
+            },
+            rejectUnauthorized: true
+        };
+        _sendHttpRequest(options, requestBody, resolve, reject, upstreamModel);
+    });
+}
+
 function _callGeminiRaw(model, requestBody, apiKey) {
     var activeEng = _getActiveAnyheroesproProcessingEngine();
     if (activeEng === 'fal') {
@@ -2018,16 +2169,42 @@ function _callGeminiRaw(model, requestBody, apiKey) {
         return _callClaudeCodeCliRaw(model, requestBody);
     }
 
+    // Separate Google Gemini (AI Studio account key: AIza...) vs Google Vertex AI Platform (Vertex API key: AQ.... or JSON).
+    var ksKeys = (typeof loadKeys === 'function') ? loadKeys() : {};
+    var plainGeminiKey = _readGeminiApiKeyUnified(apiKey);
+    var vertexApiKey = _readVertexApiKeyUnified(apiKey);
+    var vertexKeyPath = (apiKey && typeof apiKey === 'object' && apiKey.vertexKeyPath)
+        ? apiKey.vertexKeyPath
+        : ((typeof __AHP_VERTEX_JSON === 'function') ? __AHP_VERTEX_JSON() : '');
+    var hasValidVertexFile = !!(vertexKeyPath && _fsGm && _fsGm.existsSync(vertexKeyPath));
+    var hasAnyVertex = !!(vertexApiKey || hasValidVertexFile);
+    var explicitAuthMode = (apiKey && typeof apiKey === 'object' && apiKey.authMode) ? apiKey.authMode : (ksKeys.geminiAuthMode || '');
+    var wantsVertex = (explicitAuthMode === 'vertex' && hasAnyVertex) || (!plainGeminiKey && hasAnyVertex);
+
+    if (wantsVertex && vertexApiKey) {
+        return _callVertexExpressApiKeyRaw(model, requestBody, vertexApiKey);
+    }
+    if (plainGeminiKey && !wantsVertex) {
+        return _callGeminiApiKeyRaw(model, requestBody, plainGeminiKey);
+    }
+    if (vertexApiKey) {
+        return _callVertexExpressApiKeyRaw(model, requestBody, vertexApiKey);
+    }
+    if (!hasValidVertexFile && plainGeminiKey) {
+        return _callGeminiApiKeyRaw(model, requestBody, plainGeminiKey);
+    }
+    if (!hasValidVertexFile && !plainGeminiKey && !vertexApiKey) {
+        if (_readFalKeyUnified()) {
+            var autoFalMdl = (model && String(model).indexOf('/') !== -1) ? model : _getSelectedAnyheroesproFalModel();
+            return _callFalOpenRouterRaw(autoFalMdl, requestBody, true);
+        }
+        return Promise.reject(new Error('لم يتم إدخال مفتاح Google Gemini أو Google Vertex AI أو fal.ai بعد. افتح 🔑 مفاتيح الربط في الأعلى والصق مفتاحك الشخصي كنص.'));
+    }
+
     return new Promise(function(resolve, reject) {
         if (!_httpsGm) {
             return reject(new Error('Node.js https module not available'));
         }
-
-        // STRICT BILLING POLICY: When Vertex AI is selected, calls run on Google Cloud Vertex AI
-        // on project 'your-gcp-project' using the official Service Account key file.
-        var vertexKeyPath = (apiKey && typeof apiKey === 'object' && apiKey.vertexKeyPath) 
-            ? apiKey.vertexKeyPath 
-            : ((typeof __AHP_VERTEX_JSON === 'function') ? __AHP_VERTEX_JSON() : '');
 
         _getVertexAccessToken(vertexKeyPath)
             .then(function(authInfo) {
@@ -11840,6 +12017,9 @@ if (typeof window !== 'undefined') {
     window._syncAnyheroesproClaudeCodeModel = _syncAnyheroesproClaudeCodeModel;
     window._refreshSuperAnyheroesproEngineUiState = _refreshSuperAnyheroesproEngineUiState;
     window._readFalKeyUnified = _readFalKeyUnified;
+    window._readGeminiApiKeyUnified = _readGeminiApiKeyUnified;
+    window._readVertexApiKeyUnified = _readVertexApiKeyUnified;
+    window._readClaudeApiKeyUnified = _readClaudeApiKeyUnified;
     window._writeFalKeyUnified = _writeFalKeyUnified;
 
     // 🎓 Montage Review Learning Loop: the editor's critique analyzer uses the same active AI engine (Fal / Vertex / Claude Code)

@@ -38,6 +38,7 @@
     if (typeof text !== 'string') return null;
     var label = text.trim().toLowerCase();
     // Match the model before a routing provider, e.g. “fal.ai · Gemini 2.5 Pro”.
+    if (/^(?:vertex\s*ai\b|vertex-api\/)/.test(label)) return 'googlecloud';
     if (/\b(?:chat\s*gpt|open\s*ai|gpt)(?:\b|\d)/.test(label)) return 'openai';
     if (/\bgemini(?:\b|\d)/.test(label)) return 'gemini';
     if (/\bclaude\b/.test(label)) return 'claude';

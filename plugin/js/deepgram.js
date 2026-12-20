@@ -171,15 +171,7 @@ async function testDeepgramConnection(apiKey) {
 
     if (directResult && directResult.success) return directResult;
 
-    // If Deepgram DNS/network is blocked or key is offline, check if Vertex AI Gemini 2.5 STT fallback is ready
-    try {
-        var vertexKeyExists = _fsDg && _fsDg.existsSync(((typeof __AHP_VERTEX_JSON === 'function') ? __AHP_VERTEX_JSON() : ''));
-        if (vertexKeyExists || (typeof window !== 'undefined' && typeof window.transcribeAudioWithVertexGemini === 'function')) {
-            console.log('[Deepgram] Direct connection unavailable (' + (directResult && directResult.error) + '), Vertex AI Gemini 2.5 Multimodal STT fallback is active.');
-            return { success: true, fallback: 'Vertex AI Gemini 2.5 STT' };
-        }
-    } catch (_) {}
-
+    // Do NOT report fake Deepgram success when testing the Deepgram key directly; report the true HTTP error!
     return directResult;
 }
 

@@ -68,5 +68,5 @@ test('release bundles the 2D grid and all independent 3D busy performances',()=>
    if(file.endsWith('.png')){assert.equal(buf.readUInt32BE(16)*2,buf.readUInt32BE(20)*5);assert.equal(buf[25],6);}else assert.equal(buf.readUInt32BE(0),0x1a45dfa3);
  }assert.equal(sha.size,5);
  for(const ext of ['css','js']){const f=ext+'/super-studio.'+ext;assert.equal(read('plugin-src/'+f),read('plugin/'+f));assert.ok(html.includes(f));}
- assert.equal(read('plugin/CSXS/manifest.xml'),read('plugin-src/manifest.xml'));assert.match(html,/>v1\.5</);
+ assert.equal(read('plugin/CSXS/manifest.xml'),read('plugin-src/manifest.xml'));assert.match(html,/>v1\.6</);
 });

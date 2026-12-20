@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<ExtensionManifest Version="11.0" ExtensionBundleId="com.margergesplus.anyheroespro" ExtensionBundleVersion="1.5.0" ExtensionBundleName="anyheroespro" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+<ExtensionManifest Version="11.0" ExtensionBundleId="com.margergesplus.anyheroespro" ExtensionBundleVersion="1.6.0" ExtensionBundleName="anyheroespro" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
   <Author>MarGerges Plus</Author>
   <Contact mailto="anyheroespro@margergesplus.com"/>
   <Legal href="https://github.com/margergesplus/anyheroespro/blob/main/LICENSE"/>
   <Abstract href="https://margergesplus.com"/>
   <ExtensionList>
-    <Extension Id="com.margergesplus.anyheroespro.panel" Version="1.5.0" />
+    <Extension Id="com.margergesplus.anyheroespro.panel" Version="1.6.0" />
   </ExtensionList>
   <ExecutionEnvironment>
     <HostList>

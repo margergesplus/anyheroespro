@@ -6,11 +6,21 @@
     const vertex = w._callGeminiRaw, fal = w._callFalOpenRouterRaw;
     function provider() {
         const engine = typeof w._getActiveAnyheroesproProcessingEngine === 'function' && w._getActiveAnyheroesproProcessingEngine();
-        return engine === 'vertex' ? 'Vertex AI' : engine === 'fal' ? 'fal.ai' : 'Local';
+        if (engine === 'fal') return 'fal.ai';
+        if (engine === 'vertex') {
+            const ks = w.AnyheroesproKeystore;
+            const loaded = ks && typeof ks.loadKeys === 'function' ? ks.loadKeys() : null;
+            const keyPath = w.__AHP_VERTEX_JSON && w.__AHP_VERTEX_JSON();
+            const vApiKey = ks && typeof ks.getVertexApiKey === 'function' ? ks.getVertexApiKey() : (loaded && loaded.vertexApiKey || '');
+            const hasVtx = !!(vApiKey || keyPath);
+            if (loaded && loaded.gemini && !(loaded.geminiAuthMode === 'vertex' && hasVtx)) return 'Gemini API';
+            return hasVtx ? 'Vertex AI' : (loaded && loaded.gemini ? 'Gemini API' : 'Vertex AI');
+        }
+        return 'Local';
     }
     async function advice(rules, message, options) {
         const selected = options && options.model || 'panel';
-        const current = selected === 'panel' ? provider() : 'fal.ai';
+        const current = selected === 'panel' ? provider() : (/^gemini-api\//.test(selected) ? 'Gemini API' : (/^vertex-api\//.test(selected) ? 'Vertex AI' : 'fal.ai'));
         const previous = (options && options.history || []).map(turn => ({role:turn.role,parts:[{text:turn.text}]}));
         const keys = w.AnyheroesproKeystore && w.AnyheroesproKeystore.hasKeys();
         const request = {
@@ -19,9 +29,12 @@
             generationConfig: {temperature: 0.15, maxOutputTokens: 2000, responseMimeType:'application/json'}
         };
         if (w.AnyheroesproCostGuard) w.AnyheroesproCostGuard.checkSpendCapOrThrow();
-        if (current === 'Vertex AI' && keys && keys.vertex && typeof vertex === 'function') {
-            const model = w._getSelectedAnyheroesproVertexModel();
-            return vertex(model || 'gemini-2.5-pro', request);
+        if ((current === 'Vertex AI' || current === 'Gemini API') && keys && (keys.gemini || keys.vertex) && typeof vertex === 'function') {
+            const model = /^(?:gemini|vertex)-api\//.test(selected) ? selected.slice(11) : w._getSelectedAnyheroesproVertexModel();
+            const cred = current === 'Vertex AI'
+                ? (w.AnyheroesproKeystore.getVertexApiKey ? (w.AnyheroesproKeystore.getVertexApiKey() || {authMode:'vertex'}) : undefined)
+                : (keys.geminiApiKey && w.AnyheroesproKeystore.getGeminiKey ? w.AnyheroesproKeystore.getGeminiKey() : undefined);
+            return vertex(model || 'gemini-2.5-pro', request, cred);
         }
         if (current === 'fal.ai' && keys && keys.fal && typeof fal === 'function') {
             const id = selected === 'panel' ? w._getSelectedAnyheroesproFalModel() : selected;
@@ -181,9 +194,11 @@
             try {
                 allowed();
                 if (!director || !director.models().some(item => item.id === model) || typeof w.fetch !== 'function') throw new ProviderError('AI_OFF');
-                const engine = model === 'panel' ? w._getActiveAnyheroesproProcessingEngine && w._getActiveAnyheroesproProcessingEngine() : 'fal';
+                const isDirectGeminiModel = /^gemini-api\/gemini-[\w.-]+$/.test(model);
+                const isDirectVertexModel = /^vertex-api\/gemini-[\w.-]+$/.test(model);
+                const engine = isDirectGeminiModel ? 'gemini-api' : (isDirectVertexModel ? 'vertex-api' : (model === 'panel' ? w._getActiveAnyheroesproProcessingEngine && w._getActiveAnyheroesproProcessingEngine() : 'fal'));
                 const keys = w.AnyheroesproKeystore;
-                let url, auth, body, id;
+                let url, auth, body, id, extraHeaders = null;
                 if (engine === 'fal') {
                     id = model === 'panel' ? w._getSelectedAnyheroesproFalModel && w._getSelectedAnyheroesproFalModel() : model;
                     const key = keys && keys.getFalKey && keys.getFalKey();
@@ -192,27 +207,57 @@
                     auth = 'Key ' + key.trim();
                     body = Object.assign({},request,{model:id});
                     if (/^(?:openai\/)?(?:gpt-6|o\d)/i.test(id)) delete body.temperature;
+                } else if (engine === 'gemini-api') {
+                    id = model.slice(11);
+                    const gKey = keys && keys.getGeminiKey && keys.getGeminiKey();
+                    if (!gKey || typeof gKey !== 'string' || !gKey.trim()) throw new ProviderError('AI_OFF');
+                    body = vertexBody(request);
+                    url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(id) + ':generateContent';
+                    extraHeaders = {'Content-Type':'application/json','x-goog-api-key':gKey.trim()};
+                } else if (engine === 'vertex-api') {
+                    id = model.slice(11);
+                    const vKey = keys && keys.getVertexApiKey && keys.getVertexApiKey();
+                    if (!vKey || typeof vKey !== 'string' || !vKey.trim()) throw new ProviderError('AI_OFF');
+                    body = vertexBody(request);
+                    url = 'https://aiplatform.googleapis.com/v1/publishers/google/models/' + encodeURIComponent(id) + ':generateContent';
+                    extraHeaders = {'Content-Type':'application/json','x-goog-api-key':vKey.trim()};
                 } else if (engine === 'vertex') {
                     id = vertexModel();
+                    const loaded = keys && typeof keys.loadKeys === 'function' ? keys.loadKeys() : null;
+                    const gKey = keys && typeof keys.getGeminiKey === 'function' ? keys.getGeminiKey() : (loaded && loaded.gemini || '');
+                    const vKey = keys && typeof keys.getVertexApiKey === 'function' ? keys.getVertexApiKey() : (loaded && loaded.vertexApiKey || '');
                     const keyPath = w.__AHP_VERTEX_JSON && w.__AHP_VERTEX_JSON();
-                    if (!keyPath || typeof w._getVertexAccessToken !== 'function') throw new ProviderError('AI_OFF');
-                    body = vertexBody(request);
-                    const info = await w._getVertexAccessToken(keyPath);
-                    allowed(); // Credentials may have been refreshed while consent was revoked.
-                    if (!info || !info.projectId || !info.token || w._getActiveAnyheroesproProcessingEngine() !== engine ||
-                        vertexModel() !== id || w.__AHP_VERTEX_JSON() !== keyPath) throw new ProviderError('AI_OFF');
-                    url = 'https://us-central1-aiplatform.googleapis.com/v1/projects/' + encodeURIComponent(info.projectId) +
-                        '/locations/us-central1/publishers/google/models/' + id + ':generateContent';
-                    auth = 'Bearer ' + info.token;
+                    const hasVtx = !!(vKey && vKey.trim() || keyPath);
+                    const preferVertex = !!(hasVtx && ((loaded && loaded.geminiAuthMode === 'vertex') || !(gKey && gKey.trim())));
+                    if (!preferVertex && gKey && gKey.trim()) {
+                        body = vertexBody(request);
+                        url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(id) + ':generateContent';
+                        extraHeaders = {'Content-Type':'application/json','x-goog-api-key':gKey.trim()};
+                    } else if (vKey && vKey.trim()) {
+                        body = vertexBody(request);
+                        url = 'https://aiplatform.googleapis.com/v1/publishers/google/models/' + encodeURIComponent(id) + ':generateContent';
+                        extraHeaders = {'Content-Type':'application/json','x-goog-api-key':vKey.trim()};
+                    } else {
+                        if (!keyPath || typeof w._getVertexAccessToken !== 'function') throw new ProviderError('AI_OFF');
+                        body = vertexBody(request);
+                        const info = await w._getVertexAccessToken(keyPath);
+                        allowed(); // Credentials may have been refreshed while consent was revoked.
+                        if (!info || !info.projectId || !info.token || w._getActiveAnyheroesproProcessingEngine() !== engine ||
+                            vertexModel() !== id || w.__AHP_VERTEX_JSON() !== keyPath) throw new ProviderError('AI_OFF');
+                        url = 'https://us-central1-aiplatform.googleapis.com/v1/projects/' + encodeURIComponent(info.projectId) +
+                            '/locations/us-central1/publishers/google/models/' + id + ':generateContent';
+                        auth = 'Bearer ' + info.token;
+                    }
                 } else {
-                    throw new ProviderError('AI_OFF', lang === 'ar' ? 'اختر نموذج fal.ai أو Vertex AI لوكيل Chat Pro.' : 'Choose a fal.ai model or Vertex AI for the Chat Pro agent.');
+                    throw new ProviderError('AI_OFF', lang === 'ar' ? 'اختر نموذج Gemini أو Vertex AI أو fal.ai لوكيل Chat Pro.' : 'Choose a Gemini, Vertex AI or fal.ai model for the Chat Pro agent.');
                 }
+                const headers = extraHeaders || {'Content-Type':'application/json',Authorization:auth};
                 const response = await w.fetch(url, {method:'POST',signal,redirect:'error',credentials:'omit',
-                    headers:{'Content-Type':'application/json',Authorization:auth},body:JSON.stringify(body)});
+                    headers,body:JSON.stringify(body)});
                 if (!response.ok || (signal && signal.aborted)) throw new ProviderError();
                 const data = await response.json();
                 if (signal && signal.aborted) throw new ProviderError();
-                return validateCompletion(engine === 'vertex' ? vertexCompletion(data,id) : data);
+                return validateCompletion((engine === 'vertex' || engine === 'gemini-api' || engine === 'vertex-api') ? vertexCompletion(data,id) : data);
             } catch (error) {
                 // Never surface provider bodies, local paths or request headers.
                 throw error instanceof ProviderError ? error : new ProviderError();

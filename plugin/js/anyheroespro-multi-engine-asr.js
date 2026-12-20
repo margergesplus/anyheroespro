@@ -26,9 +26,6 @@
 
     function getRequiredFalKeyFromKeystore() {
         try {
-            if (typeof process !== 'undefined' && process.env && typeof process.env.FAL_KEY === 'string' && process.env.FAL_KEY.trim().indexOf(':') !== -1) {
-                return process.env.FAL_KEY.trim();
-            }
             if (typeof window !== 'undefined' && window.AnyheroesproKeystore && typeof window.AnyheroesproKeystore.requireFalKey === 'function') {
                 return window.AnyheroesproKeystore.requireFalKey();
             }
@@ -38,39 +35,29 @@
                     return lk.fal.trim();
                 }
             }
+            if (typeof process !== 'undefined' && process.env && typeof process.env.FAL_KEY === 'string' && process.env.FAL_KEY.trim()) {
+                return process.env.FAL_KEY.trim();
+            }
             var n = getNodeDeps();
             var crypto = (typeof window !== 'undefined' && window.require) ? window.require('crypto') : require('crypto');
             var home = n.os.homedir();
             var hostUser = n.os.hostname() + '_' + n.os.userInfo().username;
-            var candidates = [
-                { file: n.path.join(home, '.anyheroespro', 'keys.enc'), seed: 'Anyheroespro_v2_' + hostUser },
-                { file: n.path.join(home, '.anyheroespro', 'keys.enc'), seed: 'Anyheroespro_v2_' + hostUser }
-            ];
-            for (var i = 0; i < candidates.length; i++) {
-                var c = candidates[i];
-                if (n.fs.existsSync(c.file)) {
-                    var stored = JSON.parse(n.fs.readFileSync(c.file, 'utf8'));
-                    var derived = crypto.createHash('sha256').update(c.seed).digest();
-                    var decipher = crypto.createDecipheriv('aes-256-gcm', derived, Buffer.from(stored.iv, 'hex'));
-                    decipher.setAuthTag(Buffer.from(stored.tag, 'hex'));
-                    var dec = decipher.update(stored.data, 'hex', 'utf8') + decipher.final('utf8');
-                    var parsed = JSON.parse(dec);
-                    if (parsed && typeof parsed.fal === 'string' && parsed.fal.trim()) {
-                        return parsed.fal.trim();
-                    }
+            var cFile = n.path.join(home, '.anyheroespro', 'keys.enc');
+            if (n.fs.existsSync(cFile)) {
+                var stored = JSON.parse(n.fs.readFileSync(cFile, 'utf8'));
+                var derived = crypto.createHash('sha256').update('Anyheroespro_v2_' + hostUser).digest();
+                var decipher = crypto.createDecipheriv('aes-256-gcm', derived, Buffer.from(stored.iv, 'hex'));
+                decipher.setAuthTag(Buffer.from(stored.tag, 'hex'));
+                var dec = decipher.update(stored.data, 'hex', 'utf8') + decipher.final('utf8');
+                var parsed = JSON.parse(dec);
+                if (parsed && typeof parsed.fal === 'string' && parsed.fal.trim()) {
+                    return parsed.fal.trim();
                 }
-            }
-            var appData = (typeof process !== 'undefined' && process.env && process.env.APPDATA) || n.path.join(home, 'AppData', 'Roaming');
-            var cvpSettings = '';
-            if (n.fs.existsSync(cvpSettings)) {
-                var cvpObj = JSON.parse(n.fs.readFileSync(cvpSettings, 'utf8'));
-                var cvpK = String((cvpObj && (cvpObj.falApiKey || cvpObj.userFalApiKey || cvpObj.falKey)) || '').trim();
-                if (cvpK) return cvpK;
             }
         } catch (err) {
             if (err && err.message && err.message.indexOf('مفتاح fal.ai') !== -1) throw err;
         }
-        throw new Error('مفتاح fal.ai غير موجود في المخزن المشفر (Keystore). يرجى إدخال المفتاح في الإعدادات أولاً.');
+        throw new Error('مفتاح fal.ai غير موجود في المخزن المشفر (Keystore). يرجى إدخال المفتاح من 🔑 مفاتيح الربط أولاً.');
     }
 
     var ENGINE_CATALOG = Object.freeze({
@@ -1014,11 +1001,12 @@
         if (normEngine === 'super_intelligence') {
             if (onProgress) onProgress(32, 'جاري التفريغ الصوتي عبر Deepgram Nova-3 (Super Intelligence)...');
             var dgKey = opts.deepgramKey ||
+                (window.AnyheroesproKeystore && window.AnyheroesproKeystore.getDeepgramKey && window.AnyheroesproKeystore.getDeepgramKey()) ||
                 (window._anyheroesproGetDeepgramKey && window._anyheroesproGetDeepgramKey()) ||
                 (window.localStorage && window.localStorage.getItem('anyheroespro_deepgram_key')) || '';
             if (!dgKey && typeof document !== 'undefined') {
                 var dgInput = document.getElementById('deepgramKey');
-                if (dgInput && dgInput.value) dgKey = dgInput.value.trim();
+                if (dgInput && dgInput.value && dgInput.value.indexOf('•') === -1) dgKey = dgInput.value.trim();
             }
             if (dgKey && typeof window.transcribeAudio === 'function') {
                 var dgWords = await window.transcribeAudio(audioPath, dgKey);
@@ -1044,8 +1032,8 @@
         if (normEngine === 'fal_whisper_v3') {
             try {
                 var falKeyW = getRequiredFalKeyFromKeystore();
-                if (falKeyW.indexOf(':') === -1) {
-                    throw new Error('Fal Key ID only (missing :secret): ' + falKeyW.slice(0, 12));
+                if (falKeyW.indexOf(':') === -1 && !/^fal_sk_/i.test(falKeyW)) {
+                    throw new Error('صيغة مفتاح Fal غير صالحة (يجب أن تكون fal_sk_... أو key_id:secret)');
                 }
                 if (onProgress) onProgress(28, 'جاري رفع الصوت المشفر إلى سحابة Fal Whisper v3...');
                 var fileUrlW = await uploadFileToFalStorage(audioPath, 'audio/wav');
@@ -1089,8 +1077,8 @@
         if (normEngine === 'scribe_v2') {
             try {
                 var falKeyS = getRequiredFalKeyFromKeystore();
-                if (falKeyS.indexOf(':') === -1) {
-                    throw new Error('Fal Key ID only (missing :secret): ' + falKeyS.slice(0, 12));
+                if (falKeyS.indexOf(':') === -1 && !/^fal_sk_/i.test(falKeyS)) {
+                    throw new Error('صيغة مفتاح Fal غير صالحة (يجب أن تكون fal_sk_... أو key_id:secret)');
                 }
                 if (onProgress) onProgress(28, 'جاري رفع الصوت إلى سحابة ElevenLabs Scribe v2...');
                 var fileUrlS = await uploadFileToFalStorage(audioPath, 'audio/wav');

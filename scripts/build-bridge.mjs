@@ -142,8 +142,159 @@ export function integrateMaster(source){
   }
   if(!body.includes('var analysisClock = _sbTimerInterval;')||!body.includes('clearInterval(analysisClock);'))throw Error('Unexpected Super analysis lifecycle');
   source=source.slice(0,start)+body+source.slice(end);
-  // Mode 8 preset referenced a checkbox id that does not exist.
-  return source.replace("document.getElementById('superAnyheroesproAutoCutSilences')","document.getElementById('superAnyheroesproAutoCutSilencesCheck')");
+    // Mode 8 preset referenced a checkbox id that does not exist.
+    source = source.replace("document.getElementById('superAnyheroesproAutoCutSilences')","document.getElementById('superAnyheroesproAutoCutSilencesCheck')");
+
+    // BYOK Credential Resolution: separate Google Gemini (AI Studio: `AIza...`) from Google Vertex AI (`AQ....` or JSON).
+    const credFnPattern = /function _getGeminiCredentials\(\) \{[\s\S]*?\n\}/;
+    if (!credFnPattern.test(source)) throw Error('Missing _getGeminiCredentials in main.js');
+    source = source.replace(credFnPattern, () => `function _getGeminiCredentials() {
+    var ks = (typeof window !== 'undefined' && window.AnyheroesproKeystore) ? window.AnyheroesproKeystore : null;
+    var keys = (ks && typeof ks.loadKeys === 'function') ? ks.loadKeys() : ((typeof loadKeys === 'function') ? loadKeys() : {});
+    var authModeEl = document.getElementById('geminiAuthMode');
+    var authMode = (authModeEl && authModeEl.value) ? authModeEl.value : (keys.geminiAuthMode || 'api-key');
+    var plainKey = (_state && _state.geminiKey && _state.geminiKey.indexOf('•') === -1) ? _state.geminiKey : (keys.gemini || '');
+    var vApiKey = keys.vertexApiKey || '';
+    var pathEl = document.getElementById('vertexKeyPath');
+    var pathVal = (pathEl && pathEl.value && pathEl.value.trim()) ? pathEl.value.trim() : (keys.vertexKeyPath || ((typeof __AHP_VERTEX_JSON === 'function') ? __AHP_VERTEX_JSON() : ''));
+    var regionEl = document.getElementById('vertexRegion');
+    var regionVal = regionEl ? regionEl.value : (keys.vertexRegion || 'us-central1');
+    var hasVertexFile = false;
+    try { hasVertexFile = !!(pathVal && require('fs').existsSync(pathVal)); } catch (_) {}
+    if (authMode === 'vertex' && (vApiKey || hasVertexFile)) {
+        return { authMode: 'vertex', vertexApiKey: vApiKey, vertexKeyPath: pathVal, vertexRegion: regionVal };
+    }
+    if (plainKey) {
+        return plainKey;
+    }
+    if (vApiKey || hasVertexFile) {
+        return { authMode: 'vertex', vertexApiKey: vApiKey, vertexKeyPath: pathVal, vertexRegion: regionVal };
+    }
+    return '';
+}`);
+
+    // BYOK Multimodal STT: allow standard Gemini API Key (`AIza...`) in transcribeAudioWithVertexGemini when no Vertex JSON is present.
+    const vtxSttAuthBlock = `        var keyPath = (gmCreds && typeof gmCreds === 'object' && gmCreds.vertexKeyPath && fs.existsSync(gmCreds.vertexKeyPath))
+            ? gmCreds.vertexKeyPath
+            : ((typeof __AHP_VERTEX_JSON === 'function') ? __AHP_VERTEX_JSON() : '');
+        var keyData = JSON.parse(fs.readFileSync(keyPath, 'utf8'));
+        var now = Math.floor(Date.now() / 1000);
+        var b64u = function (str) {
+            return Buffer.from(str).toString('base64').replace(/=/g, '').replace(/\\+/g, '-').replace(/\\//g, '_');
+        };
+        var hdr = b64u(JSON.stringify({ alg: 'RS256', typ: 'JWT' }));
+        var clm = b64u(JSON.stringify({
+            iss: keyData.client_email,
+            scope: 'https://www.googleapis.com/auth/cloud-platform',
+            aud: keyData.token_uri || 'https://oauth2.googleapis.com/token',
+            iat: now - 60,
+            exp: now + 3500
+        }));
+        var signer = crypto.createSign('RSA-SHA256');
+        signer.update(hdr + '.' + clm);
+        var jwt = hdr + '.' + clm + '.' + signer.sign(keyData.private_key, 'base64').replace(/=/g, '').replace(/\\+/g, '-').replace(/\\//g, '_');
+
+        var tokResp = await _abortableFetch(keyData.token_uri || 'https://oauth2.googleapis.com/token', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: 'grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Ajwt-bearer&assertion=' + jwt
+        });
+        var tokJson = await tokResp.json();
+        if (!tokJson.access_token) {
+            throw new Error('فشل مصادقة Vertex AI: ' + JSON.stringify(tokJson));
+        }`;
+
+    const byokSttAuthBlock = `        var plainGeminiKeyStt = (typeof gmCreds === 'string' && gmCreds.trim() && gmCreds.indexOf('•') === -1 && !/^AQ\\./.test(gmCreds.trim()))
+            ? gmCreds.trim()
+            : ((typeof window !== 'undefined' && typeof window._readGeminiApiKeyUnified === 'function') ? window._readGeminiApiKeyUnified('') : '');
+        var vertexApiKeyStt = (typeof gmCreds === 'string' && /^AQ\\./.test(gmCreds.trim()))
+            ? gmCreds.trim()
+            : ((gmCreds && typeof gmCreds === 'object' && gmCreds.vertexApiKey) ? gmCreds.vertexApiKey : ((typeof window !== 'undefined' && typeof window._readVertexApiKeyUnified === 'function') ? window._readVertexApiKeyUnified('') : ''));
+        var keyPath = (gmCreds && typeof gmCreds === 'object' && gmCreds.vertexKeyPath && fs.existsSync(gmCreds.vertexKeyPath))
+            ? gmCreds.vertexKeyPath
+            : ((typeof __AHP_VERTEX_JSON === 'function') ? __AHP_VERTEX_JSON() : '');
+        var wantsVertexStt = !!(gmCreds && typeof gmCreds === 'object' && gmCreds.authMode === 'vertex');
+        var useVertexApiKeyStt = !!(vertexApiKeyStt && (wantsVertexStt || !plainGeminiKeyStt));
+        var usePlainGeminiApiStt = !!(!useVertexApiKeyStt && plainGeminiKeyStt && !(wantsVertexStt && keyPath && fs.existsSync(keyPath)));
+        var keyData = {};
+        var tokJson = {};
+        if (!usePlainGeminiApiStt && !useVertexApiKeyStt) {
+            if (!keyPath || !fs.existsSync(keyPath)) {
+                throw new Error('أضف مفتاح Deepgram أو Google Gemini أو Google Vertex AI كنص من 🔑 مفاتيح الربط لتفريغ الصوت.');
+            }
+            keyData = JSON.parse(fs.readFileSync(keyPath, 'utf8'));
+            var now = Math.floor(Date.now() / 1000);
+            var b64u = function (str) {
+                return Buffer.from(str).toString('base64').replace(/=/g, '').replace(/\\+/g, '-').replace(/\\//g, '_');
+            };
+            var hdr = b64u(JSON.stringify({ alg: 'RS256', typ: 'JWT' }));
+            var clm = b64u(JSON.stringify({
+                iss: keyData.client_email,
+                scope: 'https://www.googleapis.com/auth/cloud-platform',
+                aud: keyData.token_uri || 'https://oauth2.googleapis.com/token',
+                iat: now - 60,
+                exp: now + 3500
+            }));
+            var signer = crypto.createSign('RSA-SHA256');
+            signer.update(hdr + '.' + clm);
+            var jwt = hdr + '.' + clm + '.' + signer.sign(keyData.private_key, 'base64').replace(/=/g, '').replace(/\\+/g, '-').replace(/\\//g, '_');
+
+            var tokResp = await _abortableFetch(keyData.token_uri || 'https://oauth2.googleapis.com/token', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: 'grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Ajwt-bearer&assertion=' + jwt
+            });
+            tokJson = await tokResp.json();
+            if (!tokJson.access_token) {
+                throw new Error('فشل مصادقة Vertex AI: ' + JSON.stringify(tokJson));
+            }
+        }`;
+
+    const prevByokAuth = /var plainGeminiKeyStt =[\s\S]*?throw new Error\('فشل مصادقة Vertex AI: ' \+ JSON\.stringify\(tokJson\)\);\n            \}\n        \}/;
+    if (source.includes(vtxSttAuthBlock)) {
+        source = source.replace(vtxSttAuthBlock, () => byokSttAuthBlock);
+    } else if (prevByokAuth.test(source)) {
+        source = source.replace(prevByokAuth, () => byokSttAuthBlock.trimStart());
+    } else if (!source.includes('var useVertexApiKeyStt =')) {
+        throw Error('Missing Vertex STT auth block in main.js');
+    }
+
+    const vtxSttFetchBlock = `        var url = 'https://us-central1-aiplatform.googleapis.com/v1/projects/' + projectId + '/locations/us-central1/publishers/google/models/gemini-2.5-flash:generateContent';
+        var gResp = await _abortableFetch(url, {
+            method: 'POST',
+            headers: {
+                'Authorization': 'Bearer ' + tokJson.access_token,
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(requestBody)
+        });`;
+
+    const byokSttFetchBlock = `        var url = useVertexApiKeyStt
+            ? 'https://aiplatform.googleapis.com/v1/publishers/google/models/gemini-2.5-flash:generateContent'
+            : (usePlainGeminiApiStt
+                ? 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent'
+                : ('https://us-central1-aiplatform.googleapis.com/v1/projects/' + projectId + '/locations/us-central1/publishers/google/models/gemini-2.5-flash:generateContent'));
+        var sttHeaders = useVertexApiKeyStt
+            ? { 'x-goog-api-key': vertexApiKeyStt, 'Content-Type': 'application/json' }
+            : (usePlainGeminiApiStt
+                ? { 'x-goog-api-key': plainGeminiKeyStt, 'Content-Type': 'application/json' }
+                : { 'Authorization': 'Bearer ' + tokJson.access_token, 'Content-Type': 'application/json' });
+        var gResp = await _abortableFetch(url, {
+            method: 'POST',
+            headers: sttHeaders,
+            body: JSON.stringify(requestBody)
+        });`;
+
+    const prevByokFetch = /var url = use(?:PlainGeminiApi|VertexApiKey)Stt[\s\S]*?body: JSON\.stringify\(requestBody\)\n        \}\);/;
+    if (source.includes(vtxSttFetchBlock)) {
+        source = source.replace(vtxSttFetchBlock, () => byokSttFetchBlock);
+    } else if (prevByokFetch.test(source)) {
+        source = source.replace(prevByokFetch, () => byokSttFetchBlock.trimStart());
+    } else {
+        throw Error('Missing Vertex STT fetch block in main.js');
+    }
+
+    return source;
 }
 export function bridgeLabels(html){
   // Stale inline handlers from the ported caption pane referenced a test helper that no longer ships.
@@ -184,7 +335,7 @@ function syncShell(){
   const html=template.slice(0,template.indexOf(start))+old.slice(old.indexOf(start),old.indexOf(end))+template.slice(template.indexOf(end));
   const main=join(root,'plugin/js/main.js');const js=integrateMaster(read(main,'utf8'));
   copyFileSync(join(root,'plugin-src/manifest.xml'),join(root,'plugin/CSXS/manifest.xml'));
-  for(const name of ['js/anyheroes-chat-activity.js','js/brand-icons.js','js/panel-identity.js','css/web-identity.css','js/super-studio.js','css/super-studio.css','css/hero.css','js/hero.js','css/caption-studio.css','js/caption-studio.js','css/anyheroes-chat-pro.css','js/anyheroes-chat-service.js','js/anyheroes-chat-pro.js','css/bridge.css','js/bridge-center.js','js/anyheroespro-montage-memory.js','js/anyheroespro-color-unify.js'])copyFileSync(join(root,'plugin-src',name),join(root,'plugin',name));
+  for(const name of ['js/keystore.js','js/keys-center.js','js/engine-failover.js','js/anyheroes-chat-activity.js','js/brand-icons.js','js/panel-identity.js','css/web-identity.css','css/anyheroespro-theme.css','js/super-studio.js','css/super-studio.css','css/hero.css','js/hero.js','css/caption-studio.css','js/caption-studio.js','css/anyheroes-chat-pro.css','js/anyheroes-chat-service.js','js/anyheroes-chat-pro.js','css/bridge.css','js/bridge-center.js','js/anyheroespro-montage-memory.js','js/anyheroespro-color-unify.js'])copyFileSync(join(root,'plugin-src',name),join(root,'plugin',name));
   for(const item of approvedAssets.filter(x=>x.file==='anyheroespro-modes.png'||x.file==='anyheroespro-maker.png'||x.file.startsWith('anyheroespro-portrait.')||x.file.startsWith('anyheroespro-motion.'))){
     const folder=join(root,'plugin-src/assets');verifyAsset(folder,item);
     copyFileSync(join(folder,item.file),join(root,'plugin/assets',item.file));

@@ -1156,32 +1156,28 @@ function _saveApiKeys() {
 // ═══════════════════════════════════════════════════════════════
 
 function _getGeminiCredentials() {
+    var ks = (typeof window !== 'undefined' && window.AnyheroesproKeystore) ? window.AnyheroesproKeystore : null;
+    var keys = (ks && typeof ks.loadKeys === 'function') ? ks.loadKeys() : ((typeof loadKeys === 'function') ? loadKeys() : {});
     var authModeEl = document.getElementById('geminiAuthMode');
-    var authMode = authModeEl ? authModeEl.value : 'vertex';
-    if (authMode === 'vertex') {
-        var pathEl = document.getElementById('vertexKeyPath');
-        var pathVal = pathEl ? pathEl.value.trim() : '';
-        var regionEl = document.getElementById('vertexRegion');
-        var regionVal = regionEl ? regionEl.value : 'us-central1';
-        if (!pathVal) {
-            pathVal = ((typeof __AHP_VERTEX_JSON === 'function') ? __AHP_VERTEX_JSON() : '');
-        }
-        return {
-            authMode: 'vertex',
-            vertexKeyPath: pathVal,
-            vertexRegion: regionVal
-        };
-    } else {
-        if (!_state.geminiKey) {
-            // Auto fallback to Vertex key if API key is not entered
-            return {
-                authMode: 'vertex',
-                vertexKeyPath: ((typeof __AHP_VERTEX_JSON === 'function') ? __AHP_VERTEX_JSON() : ''),
-                vertexRegion: 'us-central1'
-            };
-        }
-        return _state.geminiKey;
+    var authMode = (authModeEl && authModeEl.value) ? authModeEl.value : (keys.geminiAuthMode || 'api-key');
+    var plainKey = (_state && _state.geminiKey && _state.geminiKey.indexOf('•') === -1) ? _state.geminiKey : (keys.gemini || '');
+    var vApiKey = keys.vertexApiKey || '';
+    var pathEl = document.getElementById('vertexKeyPath');
+    var pathVal = (pathEl && pathEl.value && pathEl.value.trim()) ? pathEl.value.trim() : (keys.vertexKeyPath || ((typeof __AHP_VERTEX_JSON === 'function') ? __AHP_VERTEX_JSON() : ''));
+    var regionEl = document.getElementById('vertexRegion');
+    var regionVal = regionEl ? regionEl.value : (keys.vertexRegion || 'us-central1');
+    var hasVertexFile = false;
+    try { hasVertexFile = !!(pathVal && require('fs').existsSync(pathVal)); } catch (_) {}
+    if (authMode === 'vertex' && (vApiKey || hasVertexFile)) {
+        return { authMode: 'vertex', vertexApiKey: vApiKey, vertexKeyPath: pathVal, vertexRegion: regionVal };
     }
+    if (plainKey) {
+        return plainKey;
+    }
+    if (vApiKey || hasVertexFile) {
+        return { authMode: 'vertex', vertexApiKey: vApiKey, vertexKeyPath: pathVal, vertexRegion: regionVal };
+    }
+    return '';
 }
 
 async function _testConnection() {
@@ -8647,34 +8643,50 @@ async function transcribeAudioWithVertexGemini(audioPath, gmCreds) {
     }
 
     try {
+        var plainGeminiKeyStt = (typeof gmCreds === 'string' && gmCreds.trim() && gmCreds.indexOf('•') === -1 && !/^AQ\./.test(gmCreds.trim()))
+            ? gmCreds.trim()
+            : ((typeof window !== 'undefined' && typeof window._readGeminiApiKeyUnified === 'function') ? window._readGeminiApiKeyUnified('') : '');
+        var vertexApiKeyStt = (typeof gmCreds === 'string' && /^AQ\./.test(gmCreds.trim()))
+            ? gmCreds.trim()
+            : ((gmCreds && typeof gmCreds === 'object' && gmCreds.vertexApiKey) ? gmCreds.vertexApiKey : ((typeof window !== 'undefined' && typeof window._readVertexApiKeyUnified === 'function') ? window._readVertexApiKeyUnified('') : ''));
         var keyPath = (gmCreds && typeof gmCreds === 'object' && gmCreds.vertexKeyPath && fs.existsSync(gmCreds.vertexKeyPath))
             ? gmCreds.vertexKeyPath
             : ((typeof __AHP_VERTEX_JSON === 'function') ? __AHP_VERTEX_JSON() : '');
-        var keyData = JSON.parse(fs.readFileSync(keyPath, 'utf8'));
-        var now = Math.floor(Date.now() / 1000);
-        var b64u = function (str) {
-            return Buffer.from(str).toString('base64').replace(/=/g, '').replace(/\+/g, '-').replace(/\//g, '_');
-        };
-        var hdr = b64u(JSON.stringify({ alg: 'RS256', typ: 'JWT' }));
-        var clm = b64u(JSON.stringify({
-            iss: keyData.client_email,
-            scope: 'https://www.googleapis.com/auth/cloud-platform',
-            aud: keyData.token_uri || 'https://oauth2.googleapis.com/token',
-            iat: now - 60,
-            exp: now + 3500
-        }));
-        var signer = crypto.createSign('RSA-SHA256');
-        signer.update(hdr + '.' + clm);
-        var jwt = hdr + '.' + clm + '.' + signer.sign(keyData.private_key, 'base64').replace(/=/g, '').replace(/\+/g, '-').replace(/\//g, '_');
+        var wantsVertexStt = !!(gmCreds && typeof gmCreds === 'object' && gmCreds.authMode === 'vertex');
+        var useVertexApiKeyStt = !!(vertexApiKeyStt && (wantsVertexStt || !plainGeminiKeyStt));
+        var usePlainGeminiApiStt = !!(!useVertexApiKeyStt && plainGeminiKeyStt && !(wantsVertexStt && keyPath && fs.existsSync(keyPath)));
+        var keyData = {};
+        var tokJson = {};
+        if (!usePlainGeminiApiStt && !useVertexApiKeyStt) {
+            if (!keyPath || !fs.existsSync(keyPath)) {
+                throw new Error('أضف مفتاح Deepgram أو Google Gemini أو Google Vertex AI كنص من 🔑 مفاتيح الربط لتفريغ الصوت.');
+            }
+            keyData = JSON.parse(fs.readFileSync(keyPath, 'utf8'));
+            var now = Math.floor(Date.now() / 1000);
+            var b64u = function (str) {
+                return Buffer.from(str).toString('base64').replace(/=/g, '').replace(/\+/g, '-').replace(/\//g, '_');
+            };
+            var hdr = b64u(JSON.stringify({ alg: 'RS256', typ: 'JWT' }));
+            var clm = b64u(JSON.stringify({
+                iss: keyData.client_email,
+                scope: 'https://www.googleapis.com/auth/cloud-platform',
+                aud: keyData.token_uri || 'https://oauth2.googleapis.com/token',
+                iat: now - 60,
+                exp: now + 3500
+            }));
+            var signer = crypto.createSign('RSA-SHA256');
+            signer.update(hdr + '.' + clm);
+            var jwt = hdr + '.' + clm + '.' + signer.sign(keyData.private_key, 'base64').replace(/=/g, '').replace(/\+/g, '-').replace(/\//g, '_');
 
-        var tokResp = await _abortableFetch(keyData.token_uri || 'https://oauth2.googleapis.com/token', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-            body: 'grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Ajwt-bearer&assertion=' + jwt
-        });
-        var tokJson = await tokResp.json();
-        if (!tokJson.access_token) {
-            throw new Error('فشل مصادقة Vertex AI: ' + JSON.stringify(tokJson));
+            var tokResp = await _abortableFetch(keyData.token_uri || 'https://oauth2.googleapis.com/token', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: 'grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Ajwt-bearer&assertion=' + jwt
+            });
+            tokJson = await tokResp.json();
+            if (!tokJson.access_token) {
+                throw new Error('فشل مصادقة Vertex AI: ' + JSON.stringify(tokJson));
+            }
         }
         if (window._anyheroesproAbortRequested) {
             var eMid = new Error('🛑 تم إيقاف المعالجة بواسطة المستخدم');
@@ -8768,13 +8780,19 @@ async function transcribeAudioWithVertexGemini(audioPath, gmCreds) {
             }
         };
 
-        var url = 'https://us-central1-aiplatform.googleapis.com/v1/projects/' + projectId + '/locations/us-central1/publishers/google/models/gemini-2.5-flash:generateContent';
+        var url = useVertexApiKeyStt
+            ? 'https://aiplatform.googleapis.com/v1/publishers/google/models/gemini-2.5-flash:generateContent'
+            : (usePlainGeminiApiStt
+                ? 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent'
+                : ('https://us-central1-aiplatform.googleapis.com/v1/projects/' + projectId + '/locations/us-central1/publishers/google/models/gemini-2.5-flash:generateContent'));
+        var sttHeaders = useVertexApiKeyStt
+            ? { 'x-goog-api-key': vertexApiKeyStt, 'Content-Type': 'application/json' }
+            : (usePlainGeminiApiStt
+                ? { 'x-goog-api-key': plainGeminiKeyStt, 'Content-Type': 'application/json' }
+                : { 'Authorization': 'Bearer ' + tokJson.access_token, 'Content-Type': 'application/json' });
         var gResp = await _abortableFetch(url, {
             method: 'POST',
-            headers: {
-                'Authorization': 'Bearer ' + tokJson.access_token,
-                'Content-Type': 'application/json'
-            },
+            headers: sttHeaders,
             body: JSON.stringify(requestBody)
         });
         var gJson = await gResp.json();

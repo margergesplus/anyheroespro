@@ -2,6 +2,15 @@
 
 [Download the latest panel](https://github.com/margergesplus/anyheroespro/releases/latest) · [Installation](README.md#install) · [Documentation](docs/README.md)
 
+## 1.6.0
+
+### Personal Direct-Text Encrypted Key Vault & Multi-Provider BYOK
+
+- **Direct-text key entry only:** Replaced folder-based key setup with a personal encrypted vault (`~/.anyheroespro/keys.enc`, AES-256-GCM bound to your device and OS user). Paste any key directly as text — it is masked immediately and never stored inside the plugin folder or repository.
+- **Distinct Google Gemini (AI Studio) vs Google Vertex AI Platform:** Added separate provider cards, routing, and live connection verifiers for personal **Google Gemini AI Studio** keys (`AIza...` using account tier limits on `generativelanguage.googleapis.com`) and **Google Cloud Vertex AI Platform** direct keys (`AQ....` on `aiplatform.googleapis.com`).
+- **Independent per-provider Test & Save:** Dedicated cards with white brand logos, **Test connection**, and **Save** buttons for **Google Gemini**, **Google Vertex AI**, **fal.ai**, **Anthropic Claude** (`sk-ant-...`), and **Deepgram Nova-3**.
+- **Chat Pro v2 agent & saved sessions:** Multi-round tool agent with persistent conversation history, rolling summaries, working-copy protection, and explicit Google Gemini / Vertex AI / fal.ai model choices.
+
 ## 1.5.0
 
 ### Editing and captions

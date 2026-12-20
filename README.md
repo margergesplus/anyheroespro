@@ -8,7 +8,7 @@
     <img src="media/release-151/hero.gif" width="100%" alt="anyheroespro — dialogue editing and bilingual captions in Adobe Premiere Pro">
   </picture>
 
-  <a href="https://github.com/margergesplus/anyheroespro/releases/latest"><img alt="Download v1.5.0" src="https://img.shields.io/badge/release-v1.5.0-4472d9?style=flat-square"></a>
+  <a href="https://github.com/margergesplus/anyheroespro/releases/latest"><img alt="Download v1.6.0" src="https://img.shields.io/badge/release-v1.6.0-4472d9?style=flat-square"></a>
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-b08d6a?style=flat-square"></a>
   <a href="#install"><img alt="Premiere Pro 2019+ · CEP 9+" src="https://img.shields.io/badge/Premiere_Pro-2019%2B_%C2%B7_CEP_9%2B-514e94?style=flat-square"></a>
   <a href="https://github.com/margergesplus/anyheroespro/actions/workflows/ci.yml"><img alt="Continuous integration status" src="https://img.shields.io/github/actions/workflow/status/margergesplus/anyheroespro/ci.yml?branch=main&amp;label=CI&amp;style=flat-square"></a>
@@ -17,7 +17,7 @@
   <p>Made by <a href="https://margergesplus.com">MarGerges Plus</a></p>
 
   <p><a href="docs/USER_GUIDE.md"><strong>EN</strong></a> | <a href="docs/USER_GUIDE.ar.md"><strong>العربية</strong></a></p>
-  <p><a href="https://github.com/margergesplus/anyheroespro/releases/latest"><strong>Download v1.5.0</strong></a> · <a href="#install">Install</a> · <a href="docs/README.md">Documentation</a> · <a href="CHANGELOG.md">What's new</a> · <a href="#about">About</a> · <a href="https://github.com/margergesplus/anyheroespro/issues/new/choose">Get help</a></p>
+  <p><a href="https://github.com/margergesplus/anyheroespro/releases/latest"><strong>Download v1.6.0</strong></a> · <a href="#install">Install</a> · <a href="docs/README.md">Documentation</a> · <a href="CHANGELOG.md">What's new</a> · <a href="#about">About</a> · <a href="https://github.com/margergesplus/anyheroespro/issues/new/choose">Get help</a></p>
 </div>
 
 ## Feature tour
@@ -61,7 +61,7 @@ Start with a sequence in Premiere. Review the transcript, compare takes and chec
 
 Use **Premiere Pro 2019 (v13) or later** with **CEP 9+** on Windows or macOS. Back up local panel changes first: the installers replace the installed panel and enable unsigned CEP extensions.
 
-1. **Download** [`anyheroespro-v1.5.0.zip`](https://github.com/margergesplus/anyheroespro/releases/latest) under **Assets**. Choose the panel ZIP, not the website or source archive.
+1. **Download** [`anyheroespro-v1.6.0.zip`](https://github.com/margergesplus/anyheroespro/releases/latest) under **Assets**. Choose the panel ZIP, not the website or source archive.
 2. **Close Premiere and extract the ZIP.** Review the installer, then run `install.ps1` with PowerShell on Windows or `bash install.sh` from the extracted folder on macOS.
 3. **Restart Premiere** and open **Window → Extensions → anyheroespro**. Follow the [English guide](docs/USER_GUIDE.md) or [دليل التثبيت](docs/USER_GUIDE.ar.md) to configure FFmpeg, companion engines and any providers you use.
 
@@ -80,14 +80,20 @@ The ZIP does not include provider credentials or companion engines. For a first 
 
 [Editing rules](docs/EDITING_DOCTRINE.md) · [Caption rules](docs/MASTER_CAPTION_RULESET.md) · [خريطة أدوات المونتاج](docs/MONTAGE_TOOL_MAP.ar.md) · [أوامر الشات](docs/CHAT_PRO.ar.md)
 
+## What's new in 1.6.0
+
+- **Personal Direct-Text Encrypted Key Vault (`🔑`):** Paste your personal provider key directly as text — no folders or file paths needed. Keys are encrypted locally with AES-256-GCM per device and OS user (`~/.anyheroespro/keys.enc`), masked immediately, and never shared between users or stored in the plugin directory.
+- **Separate Google Gemini (AI Studio) & Google Vertex AI Platform:** Dedicated cards, independent live connection testers, and distinct routing for personal **Google Gemini AI Studio** keys (`AIza...`, using your account's Free / Plus / Pro / Ultra tier limits) vs **Google Cloud Vertex AI Platform** direct keys (`AQ....`), alongside **fal.ai**, **Anthropic Claude** (`sk-ant-...`), and **Deepgram Nova-3**.
+- **Bebo-parity Chat Pro v2 Agent & Persistent Sessions:** Multi-round function-calling agent reaching the 464-tool catalog with working-copy protection, one-use destructive tickets, and saved encrypted-safe chat sessions.
+
 ## Providers and models
 
-Choose a provider for the task, not for the entire panel. Model availability and charges depend on your account.
+Choose a provider for the task, not for the entire panel. Each user pastes their own personal key as text in **Keys (`🔑`)** with a dedicated **Test connection** and **Save** button per service.
 
 | Workflow | Options |
 | --- | --- |
-| **Chat Pro** · optional text advice | Use your panel settings or choose a model through <picture><source media="(prefers-color-scheme: dark)" srcset="media/brand/fal-mono.svg"><img src="media/brand/fal.svg" width="16" height="16" alt=""></picture> fal.ai, such as <picture><source media="(prefers-color-scheme: dark)" srcset="media/brand/openai-mono.svg"><img src="media/brand/openai.svg" width="16" height="16" alt=""></picture> GPT-6.3 Astra or <picture><source media="(prefers-color-scheme: dark)" srcset="media/brand/gemini-mono.svg"><img src="media/brand/gemini.svg" width="16" height="16" alt=""></picture> Gemini 2.5 Flash. |
-| **Super** · editing analysis | Select <picture><source media="(prefers-color-scheme: dark)" srcset="media/brand/googlecloud-mono.svg"><img src="media/brand/googlecloud.svg" width="16" height="16" alt=""></picture> Vertex AI, <picture><source media="(prefers-color-scheme: dark)" srcset="media/brand/fal-mono.svg"><img src="media/brand/fal.svg" width="16" height="16" alt=""></picture> fal.ai or <picture><source media="(prefers-color-scheme: dark)" srcset="media/brand/claude-mono.svg"><img src="media/brand/claude.svg" width="16" height="16" alt=""></picture> Claude Code in the engine settings. |
+| **Chat Pro** · agent & planning | Choose <picture><source media="(prefers-color-scheme: dark)" srcset="media/brand/gemini-mono.svg"><img src="media/brand/gemini.svg" width="16" height="16" alt=""></picture> **Google Gemini (AI Studio)** (`AIza...`), <picture><source media="(prefers-color-scheme: dark)" srcset="media/brand/googlecloud-mono.svg"><img src="media/brand/googlecloud.svg" width="16" height="16" alt=""></picture> **Google Vertex AI** (`AQ....`), or <picture><source media="(prefers-color-scheme: dark)" srcset="media/brand/fal-mono.svg"><img src="media/brand/fal.svg" width="16" height="16" alt=""></picture> **fal.ai** (<picture><source media="(prefers-color-scheme: dark)" srcset="media/brand/openai-mono.svg"><img src="media/brand/openai.svg" width="16" height="16" alt=""></picture> GPT-6.3 Astra / Gemini 2.5). |
+| **Super** · editing analysis | Select <picture><source media="(prefers-color-scheme: dark)" srcset="media/brand/gemini-mono.svg"><img src="media/brand/gemini.svg" width="16" height="16" alt=""></picture> Google Gemini, <picture><source media="(prefers-color-scheme: dark)" srcset="media/brand/googlecloud-mono.svg"><img src="media/brand/googlecloud.svg" width="16" height="16" alt=""></picture> Google Vertex AI, <picture><source media="(prefers-color-scheme: dark)" srcset="media/brand/fal-mono.svg"><img src="media/brand/fal.svg" width="16" height="16" alt=""></picture> fal.ai or <picture><source media="(prefers-color-scheme: dark)" srcset="media/brand/claude-mono.svg"><img src="media/brand/claude.svg" width="16" height="16" alt=""></picture> Claude API (`sk-ant-...`). |
 | **Transcription** · speech to text | Options include <picture><source media="(prefers-color-scheme: dark)" srcset="media/brand/deepgram-mono.svg"><img src="media/brand/deepgram.svg" width="16" height="16" alt=""></picture> Deepgram and <picture><source media="(prefers-color-scheme: dark)" srcset="media/brand/elevenlabs-mono.svg"><img src="media/brand/elevenlabs.svg" width="16" height="16" alt=""></picture> ElevenLabs via <picture><source media="(prefers-color-scheme: dark)" srcset="media/brand/fal-mono.svg"><img src="media/brand/fal.svg" width="16" height="16" alt=""></picture> fal.ai. |
 
 ## Privacy and safety

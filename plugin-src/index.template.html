@@ -98,7 +98,7 @@
                 </button>
                 <button id="ahpLocale" type="button" class="ahp-icon-btn" title="English" aria-label="English">EN</button>
                 <button id="ahpAboutBtn" type="button" class="ahp-icon-btn" aria-controls="tabAbout" aria-pressed="false" title="من نحن" aria-label="من نحن"><svg class="ahp-icon"><use href="#ahp-i-info"/></svg></button>
-                <span class="version-badge ahp-version">v1.5</span>
+                <span class="version-badge ahp-version">v1.6</span>
             </div>
         </header>
 
@@ -152,7 +152,7 @@
                         <div class="card-header"><h3>الإصدار والترخيص</h3></div>
                         <div class="card-body">
                             <dl class="ahp-about__facts">
-                                <dt>الإصدار</dt><dd dir="ltr" translate="no">v1.5.0</dd>
+                                <dt>الإصدار</dt><dd dir="ltr" translate="no">v1.6.0</dd>
                                 <dt>الترخيص</dt><dd dir="ltr" translate="no">MIT</dd>
                                 <dt>المفاتيح</dt><dd>البلجن مفيهوش أي مفتاح. استخدم مفاتيحك الخاصة.</dd>
                             </dl>
@@ -169,37 +169,94 @@
         <header><h2 id="ahpLinksTitle">الروابط الرسمية</h2><button type="button" id="ahpLinksClose" aria-label="إغلاق">×</button></header>
         <div id="ahpNetworks"></div>
     </dialog>
-    <!-- Keys centre -->
+    <!-- Keys centre (Direct-Text Only Personal Encrypted Vault — per-provider card, test & save) -->
     <div class="ahp-modal" id="ahpKeysModal" role="dialog" aria-modal="true" aria-labelledby="ahpKeysTitle" hidden>
         <div class="ahp-modal__card">
             <div class="ahp-modal__head">
                 <h2 id="ahpKeysTitle"><svg class="ahp-icon"><use href="#ahp-i-key"/></svg> مفاتيح الربط</h2>
                 <button type="button" class="ahp-icon-btn" data-ahp-close aria-label="إغلاق"><svg class="ahp-icon"><use href="#ahp-i-x"/></svg></button>
             </div>
-            <p class="ahp-muted">anyheroespro لا يأتي بأي مفاتيح. أضف مفاتيحك بطريقة من اثنين — وتتفعّل فورًا بدون إعادة تشغيل.</p>
+            <p class="ahp-muted">الصق مفتاحك الشخصي كنص مباشرة — يُحفَظ مشفّراً (AES-256) على جهازك فقط، ولكل خدمة فحص اتصال مستقل.</p>
             <div class="ahp-keys-grid" id="ahpKeysStatus"></div>
 
-            <div class="ahp-section">
-                <h3>1 · من الفولدر</h3>
-                <p class="ahp-muted">ضع ملف <code>keys.txt</code> (سطور KEY=value) أو ملف Service Account بصيغة <code>.json</code> داخل فولدر المفاتيح.</p>
-                <div class="ahp-row">
-                    <button type="button" class="btn outline-btn" id="ahpOpenKeysFolder"><svg class="ahp-icon"><use href="#ahp-i-folder"/></svg> فتح فولدر المفاتيح</button>
-                    <button type="button" class="btn outline-btn" id="ahpImportJson">استيراد ملف JSON…</button>
-                    <input type="file" id="ahpImportJsonInput" accept=".json,.txt,.env" hidden>
+            <div class="ahp-vault-list" id="ahpVaultList">
+                <div class="ahp-vault-item" data-provider="gemini">
+                    <div class="ahp-vault-head">
+                        <strong class="ahp-vault-title" data-brand-mark="gemini" translate="no">Google Gemini (AI Studio)</strong>
+                        <span class="ahp-vault-badge" id="ahpMaskGemini" dir="ltr" translate="no">غير مضاف</span>
+                    </div>
+                    <p class="ahp-vault-hint">مفتاح حسابك في Google AI Studio (AIza...) — يعمل بحدود باقة حسابك (Free / Plus / Pro / Ultra).</p>
+                    <div class="ahp-vault-controls" dir="ltr">
+                        <input type="password" id="ahpInputGemini" autocomplete="off" spellcheck="false" placeholder="AIza... (نص مباشر مخفي)">
+                        <button type="button" class="btn outline-btn ahp-vault-btn" data-vault-test="gemini">اختبار الاتصال</button>
+                        <button type="button" class="btn primary-btn ahp-vault-btn" data-vault-save="gemini" data-web-primary>حفظ</button>
+                    </div>
+                    <p class="ahp-vault-result" id="ahpResultGemini" role="status"></p>
                 </div>
-                <code class="ahp-path" id="ahpKeysFolderPath"></code>
+
+                <div class="ahp-vault-item" data-provider="vertex">
+                    <div class="ahp-vault-head">
+                        <strong class="ahp-vault-title" data-brand-mark="googlecloud" translate="no">Google Vertex AI Platform</strong>
+                        <span class="ahp-vault-badge" id="ahpMaskVertex" dir="ltr" translate="no">غير مضاف</span>
+                    </div>
+                    <p class="ahp-vault-hint">مفتاح منصة Google Cloud Vertex AI النصي المباشر (AQ....) لمشروعك السحابي المستقل.</p>
+                    <div class="ahp-vault-controls" dir="ltr">
+                        <input type="password" id="ahpInputVertex" autocomplete="off" spellcheck="false" placeholder="AQ.... (نص مباشر مخفي)">
+                        <button type="button" class="btn outline-btn ahp-vault-btn" data-vault-test="vertex">اختبار الاتصال</button>
+                        <button type="button" class="btn primary-btn ahp-vault-btn" data-vault-save="vertex" data-web-primary>حفظ</button>
+                    </div>
+                    <p class="ahp-vault-result" id="ahpResultVertex" role="status"></p>
+                </div>
+
+                <div class="ahp-vault-item" data-provider="fal">
+                    <div class="ahp-vault-head">
+                        <strong class="ahp-vault-title" data-brand-mark="fal" translate="no">fal.ai Cloud</strong>
+                        <span class="ahp-vault-badge" id="ahpMaskFal" dir="ltr" translate="no">غير مضاف</span>
+                    </div>
+                    <p class="ahp-vault-hint">مفتاح fal.ai النصي المباشر — لموديلات GPT-6.3 Astra وScribe v2 وتنقية الصوت.</p>
+                    <div class="ahp-vault-controls" dir="ltr">
+                        <input type="password" id="ahpInputFal" autocomplete="off" spellcheck="false" placeholder="key_id:secret أو fal_sk_... (مخفي)">
+                        <button type="button" class="btn outline-btn ahp-vault-btn" data-vault-test="fal">اختبار الاتصال</button>
+                        <button type="button" class="btn primary-btn ahp-vault-btn" data-vault-save="fal" data-web-primary>حفظ</button>
+                    </div>
+                    <p class="ahp-vault-result" id="ahpResultFal" role="status"></p>
+                </div>
+
+                <div class="ahp-vault-item" data-provider="claude">
+                    <div class="ahp-vault-head">
+                        <strong class="ahp-vault-title" data-brand-mark="claude" translate="no">Anthropic Claude</strong>
+                        <span class="ahp-vault-badge" id="ahpMaskClaude" dir="ltr" translate="no">غير مضاف</span>
+                    </div>
+                    <p class="ahp-vault-hint">مفتاح Claude API النصي المباشر (sk-ant-...) للسرد التحريري.</p>
+                    <div class="ahp-vault-controls" dir="ltr">
+                        <input type="password" id="ahpInputClaude" autocomplete="off" spellcheck="false" placeholder="sk-ant-... (نص مباشر مخفي)">
+                        <button type="button" class="btn outline-btn ahp-vault-btn" data-vault-test="claude">اختبار الاتصال</button>
+                        <button type="button" class="btn primary-btn ahp-vault-btn" data-vault-save="claude" data-web-primary>حفظ</button>
+                    </div>
+                    <p class="ahp-vault-result" id="ahpResultClaude" role="status"></p>
+                </div>
+
+                <div class="ahp-vault-item" data-provider="deepgram">
+                    <div class="ahp-vault-head">
+                        <strong class="ahp-vault-title" data-brand-mark="deepgram" translate="no">Deepgram Nova-3</strong>
+                        <span class="ahp-vault-badge" id="ahpMaskDeepgram" dir="ltr" translate="no">غير مضاف</span>
+                    </div>
+                    <p class="ahp-vault-hint">مفتاح Deepgram النصي المباشر لتفريغ الصوت فائق السرعة كلمة بكلمة.</p>
+                    <div class="ahp-vault-controls" dir="ltr">
+                        <input type="password" id="ahpInputDeepgram" autocomplete="off" spellcheck="false" placeholder="Deepgram API Key (مخفي)">
+                        <button type="button" class="btn outline-btn ahp-vault-btn" data-vault-test="deepgram">اختبار الاتصال</button>
+                        <button type="button" class="btn primary-btn ahp-vault-btn" data-vault-save="deepgram" data-web-primary>حفظ</button>
+                    </div>
+                    <p class="ahp-vault-result" id="ahpResultDeepgram" role="status"></p>
+                </div>
             </div>
 
-            <div class="ahp-section">
-                <h3>2 · كتكست</h3>
-                <label for="ahpKeysText" class="ahp-muted">الصق سطر أو أكثر بصيغة KEY=value، أو الصق محتوى ملف Service Account كامل.</label>
-                <textarea id="ahpKeysText" dir="ltr" spellcheck="false" placeholder="GEMINI_API_KEY=...&#10;FAL_KEY=key_id:key_secret&#10;DEEPGRAM_API_KEY=...&#10;ANTHROPIC_API_KEY=..."></textarea>
-                <div class="ahp-row">
-                    <button type="button" class="btn primary-btn" id="ahpSaveKeysText">حفظ وتفعيل</button>
-                    <button type="button" class="btn outline-btn" id="ahpClearKeys">مسح المفاتيح المحفوظة</button>
-                </div>
-                <p class="ahp-feedback" id="ahpKeysFeedback" role="status"></p>
+            <div class="ahp-row ahp-vault-bulk">
+                <button type="button" class="btn primary-btn" id="ahpSaveAllVault" data-web-primary>حفظ وتفعيل كل المفاتيح</button>
+                <button type="button" class="btn outline-btn" id="ahpTestAllVault">اختبار كل المحفوظ</button>
+                <button type="button" class="btn outline-btn" id="ahpClearKeys">مسح المفاتيح المحفوظة</button>
             </div>
+            <p class="ahp-feedback" id="ahpKeysFeedback" role="status"></p>
         </div>
     </div>
 
