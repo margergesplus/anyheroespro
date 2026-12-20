@@ -14,7 +14,7 @@ const ids = attrs('id');
 
 test('static preview links to setup without advertising an unpublished download', () => {
   const schema = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]+?)<\/script>/)[1]);
-  assert.equal(schema.softwareVersion, '1.6.0');
+  assert.equal(schema.softwareVersion, '1.6.1');
   assert.equal(schema.downloadUrl, undefined);
   assert.ok(!attrs('href').some(href => href.includes('/releases/latest')));
   assert.equal(html.match(/id="downloadBtn" href="([^"]+)"/)[1], '#install');
@@ -178,7 +178,7 @@ async function loadSite({ reduce = false, release = null, saveData = false, oldE
   for (const id of ['explainer','explainCaption','explainImage','explainToggle','explainIndex','explainError']) nodes['#'+id] = new Element();
   const explain = attrs('data-explain').map((key,i) => Object.assign(new Element(), { dataset:{ explain:key, motionSrc:attrs('data-motion-src')[i], posterSrc:attrs('data-poster-src')[i] } }));
   const media = Object.assign(new EventTarget(), {matches:reduce});
-  nodes['#statVersion'].textContent = 'v1.6.0';
+  nodes['#statVersion'].textContent = 'v1.6.1';
   nodes['#downloadBtn'].href = html.match(/id="downloadBtn" href="([^"]+)"/)[1];
   for (const id of ['sceneCopy','downloadLabel','releaseStatus','explainCaption','explainToggle']) {
     const match = html.match(new RegExp(`id="${id}"[^>]*data-i18n="([^"]+)">([^<]+)`));
@@ -362,19 +362,19 @@ const download = tag => `https://github.com/margergesplus/anyheroespro/releases/
 const published = tag => ({ tag_name:tag, assets:[{ name:'app.zip', browser_download_url:download(tag) }] });
 
 test('404, stale, draft, incomplete and misdirected releases leave setup as the fallback', async () => {
-  const release = published('v1.6.0');
-  for (const result of [null, published('v1.5.0'), {...release,draft:true}, {...release,prerelease:true},
-    {...release,assets:[]}, {...release,assets:published('v1.5.0').assets},
-    {...release,assets:[{name:'app.zip',browser_download_url:download('v1.6.0').replace('app.zip','../other.zip')}] }]) {
+  const release = published('v1.6.1');
+  for (const result of [null, published('v1.6.0'), {...release,draft:true}, {...release,prerelease:true},
+    {...release,assets:[]}, {...release,assets:published('v1.6.0').assets},
+    {...release,assets:[{name:'app.zip',browser_download_url:download('v1.6.1').replace('app.zip','../other.zip')}] }]) {
     const { nodes } = await loadSite({ release:result });
     assert.equal(nodes['#downloadBtn'].href, '#install');
-    assert.equal(nodes['#statVersion'].textContent, 'v1.6.0');
+    assert.equal(nodes['#statVersion'].textContent, 'v1.6.1');
     assert.equal(nodes['#downloadLabel'].dataset.i18n, 'setup');
   }
 });
 
 test('only a published package at or above the preview version enables the localized download', async () => {
-  for (const tag of ['v1.6.0','v1.10.0']) {
+  for (const tag of ['v1.6.1','v1.10.0']) {
     const { nodes } = await loadSite({ release:published(tag) });
     assert.equal(nodes['#downloadBtn'].href, download(tag));
     assert.equal(nodes['#statVersion'].textContent, tag);
@@ -387,7 +387,7 @@ test('only a published package at or above the preview version enables the local
 
 test('title and motion state follow the chosen language and controls', async () => {
   const {nodes,document}=await loadSite({reduce:true});
-  assert.match(document.title,/anyheroespro v1\.6\.0/);
+  assert.match(document.title,/anyheroespro v1\.6\.1/);
   assert.equal(nodes['#toggleMotion'].getAttribute('aria-pressed'),'false');
   nodes['#langBtn'].click();assert.match(document.title,/مونتاج/);
   nodes['#toggleMotion'].click();assert.equal(nodes['#toggleMotion'].getAttribute('aria-pressed'),'true');

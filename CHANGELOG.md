@@ -2,6 +2,13 @@
 
 [Download the latest panel](https://github.com/margergesplus/anyheroespro/releases/latest) · [Installation](README.md#install) · [Documentation](docs/README.md)
 
+## 1.6.1
+
+### 18-Month Production R&D Heritage & Self-Learning Editorial Rules
+
+- **Engineering Evolution ([`docs/EVOLUTION.md`](docs/EVOLUTION.md)):** Added complete technical documentation of the six-phase, 18-month production journey across hundreds of commercial videos — from early **Google AI Studio** `.srt` pipelines (Gemini Flash → Pro → 2.5 Pro) and un-timed raw-waveform silence cutting, to spoken-script storyline editing, semantic word highlighting & blocklists, the **720 Visual Engine** across **10 Super montage styles** (photos, silent B-roll, and spoken dialogue), and the clean-slate `anyheroespro` re-architecture.
+- **Continuous Self-Learning (`Montage Memory`):** Highlighted and linked the persistent sequence-diff learning loop (`learnFromSequenceDiff` in `anyheroespro-montage-memory.js`) and daily-refined golden rules (`EDITING_DOCTRINE.md`, `MASTER_CAPTION_RULESET.md`) across GitHub, the website, and the panel About view.
+
 ## 1.6.0
 
 ### Personal Direct-Text Encrypted Key Vault & Multi-Provider BYOK

@@ -23,6 +23,7 @@ For a first check, open a test sequence and ask **Chat Pro** to `Summarize seque
 | Decide which pauses and retakes to keep | [Editing doctrine](EDITING_DOCTRINE.md) |
 | Check timing, line breaks and mixed-language captions | [Caption rules](MASTER_CAPTION_RULESET.md) |
 | Understand or pause the character animation | [حركة الشخصية](MOTION_IDENTITY.ar.md) |
+| Read the 18-month engineering evolution & self-learning Montage Memory | [18-month R&D evolution](EVOLUTION.md) |
 
 ## Maintain the project
 
