@@ -20,6 +20,9 @@ test('static preview links to setup without advertising an unpublished download'
   assert.doesNotMatch(md, /Download v1\.6\.3|anyheroespro-v1\.6\.3\.zip/);
   assert.match(md, /releases\/download\/v1\.6\.2\/anyheroespro-v1\.6\.2\.zip/);
   assert.equal(schema.downloadUrl, undefined);
+  const stableZip = 'https://github.com/margergesplus/anyheroespro/releases/download/v1.6.2/anyheroespro-v1.6.2.zip';
+  assert.ok(html.includes(`id="stableZip" href="${stableZip}"`));
+  assert.ok(fs.readFileSync(path.join(root,'squarespace/code-block.html'),'utf8').includes(`id="stableZip" href="${stableZip}"`));
   assert.ok(!attrs('href').some(href => href.includes('/releases/latest')));
   assert.equal(html.match(/id="downloadBtn" href="([^"]+)"/)[1], '#install');
   assert.ok(html.includes('v' + schema.softwareVersion));
@@ -105,7 +108,7 @@ test('both public channel lists remain visible and complete without JavaScript',
 });
 
 test('shared channel records cover all 19 project profiles, official emails, site and GitHub', () => {
-  const scripts = attrs('src').filter(src => src.endsWith('.js'));
+  const scripts = attrs('src').map(src => src.split('?')[0]).filter(src => src.endsWith('.js'));
   assert.ok(scripts.includes('assets/js/brand-links.js'), 'missing shared links');
   assert.ok(scripts.includes('assets/js/brand-icons.js'), 'missing icon library');
   assert.ok(scripts.indexOf('assets/js/brand-icons.js') < scripts.indexOf('assets/js/site.js'));
@@ -231,6 +234,8 @@ async function loadSite({ reduce = false, release = null, saveData = false, oldE
     return button;
   });
   const media = Object.assign(new EventTarget(), {matches:reduce});
+  nodes['#stableZip'] = new Element();
+  nodes['#packageBtn'] = new Element();
   nodes['#statVersion'].textContent = html.match(/id="statVersion">([^<]+)/)[1];
   nodes['.ahp-site'] = Object.assign(new Element(), {dataset:{edition:attrs('data-edition')[0], panelVersion:attrs('data-panel-version')[0]}});
   nodes['#downloadBtn'].href = html.match(/id="downloadBtn" href="([^"]+)"/)[1];
@@ -450,6 +455,7 @@ test('404, stale, draft, incomplete and misdirected releases leave setup as the 
     assert.equal(nodes['#downloadBtn'].href, '#install');
     assert.equal(nodes['#statVersion'].textContent, 'v1.6.2');
     assert.equal(nodes['#downloadLabel'].dataset.i18n, 'setup');
+    assert.notEqual(nodes['#stableZip'].hidden, true);
   }
 });
 
@@ -457,6 +463,7 @@ test('only a published package at or above the preview version enables the local
   for (const tag of ['v1.6.2','v1.6.3','v1.10.0']) {
     const { nodes } = await loadSite({ release:published(tag) });
     assert.equal(nodes['#downloadBtn'].href, download(tag));
+    assert.equal(nodes['#stableZip'].hidden,true);
     assert.equal(nodes['#statVersion'].textContent, tag);
     assert.match(nodes['#downloadLabel'].textContent, /Download/);
     nodes['#langBtn'].click();

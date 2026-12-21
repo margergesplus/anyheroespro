@@ -373,6 +373,7 @@
     const url = `https://github.com/${REPO}/releases/download/${tag}/${asset}`;
     if ($('#downloadBtn')) $('#downloadBtn').href = url;
     if ($('#packageBtn')) $('#packageBtn').href = url;
+    if ($('#stableZip') && $('#downloadBtn') && $('#packageBtn')) $('#stableZip').hidden = true;
     localize($('#downloadLabel'), 'download');
     localize($('#packageBtn'), 'download');
     localize($('#releaseStatus'), 'published');
