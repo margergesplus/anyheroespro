@@ -2,7 +2,7 @@
 
 [Download the latest panel](https://github.com/margergesplus/anyheroespro/releases/latest) · [Installation](README.md#install) · [Documentation](docs/README.md)
 
-## 1.6.3
+## 1.6.3 — website and source (panel package pending)
 
 - Restored the original website hero layout, Setup and FAQ styling. The ten reactions and six walkthroughs retain their original controls and order.
 - Added the earlier trailers, engine tour and caption demo in a separate collection on the website and GitHub, alongside both Paxel reports. Paxel reports describe the development process, not certification of the panel or caption accuracy.

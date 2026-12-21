@@ -8,7 +8,7 @@
     <img src="media/release-151/hero.gif" width="100%" alt="anyheroespro — dialogue editing and bilingual captions in Adobe Premiere Pro">
   </picture>
 
-  <a href="https://github.com/margergesplus/anyheroespro/releases/latest"><img alt="Download v1.6.3" src="https://img.shields.io/badge/release-v1.6.3-4472d9?style=flat-square"></a>
+  <a href="https://github.com/margergesplus/anyheroespro/releases/latest"><img alt="Latest panel release" src="https://img.shields.io/github/v/release/margergesplus/anyheroespro?style=flat-square&amp;color=4472d9"></a>
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-b08d6a?style=flat-square"></a>
   <a href="#install"><img alt="Premiere Pro 2019+ · CEP 9+" src="https://img.shields.io/badge/Premiere_Pro-2019%2B_%C2%B7_CEP_9%2B-514e94?style=flat-square"></a>
   <a href="https://github.com/margergesplus/anyheroespro/actions/workflows/ci.yml"><img alt="Continuous integration status" src="https://img.shields.io/github/actions/workflow/status/margergesplus/anyheroespro/ci.yml?branch=main&amp;label=CI&amp;style=flat-square"></a>
@@ -18,7 +18,7 @@
   <p>Made by <a href="https://margergesplus.com">MarGerges Plus</a></p>
 
   <p><a href="docs/USER_GUIDE.md"><strong>EN</strong></a> | <a href="docs/USER_GUIDE.ar.md"><strong>العربية</strong></a></p>
-  <p><a href="https://github.com/margergesplus/anyheroespro/releases/latest"><strong>Download v1.6.3</strong></a> · <a href="#install">Install</a> · <a href="#original-motion-series">Original motion series</a> · <a href="#paxel-builder-reports">YC Paxel Reports</a> · <a href="docs/README.md">Documentation</a> · <a href="docs/EVOLUTION.md">18-Month R&amp;D</a> · <a href="CHANGELOG.md">What's new</a> · <a href="#about">About</a> · <a href="https://github.com/margergesplus/anyheroespro/issues/new/choose">Get help</a></p>
+  <p><a href="https://github.com/margergesplus/anyheroespro/releases/latest"><strong>Download latest release</strong></a> · <a href="#install">Install</a> · <a href="#original-motion-series">Original motion series</a> · <a href="#paxel-builder-reports">YC Paxel Reports</a> · <a href="docs/README.md">Documentation</a> · <a href="docs/EVOLUTION.md">18-Month R&amp;D</a> · <a href="CHANGELOG.md">What's new</a> · <a href="#about">About</a> · <a href="https://github.com/margergesplus/anyheroespro/issues/new/choose">Get help</a></p>
 </div>
 
 ## Feature tour
@@ -62,7 +62,7 @@ Start with a sequence in Premiere. Review the transcript, compare takes and chec
 
 Use **Premiere Pro 2019 (v13) or later** with **CEP 9+** on Windows or macOS. Back up local panel changes first: the installers replace the installed panel and enable unsigned CEP extensions.
 
-1. **Download** [`anyheroespro-v1.6.3.zip`](https://github.com/margergesplus/anyheroespro/releases/latest) under **Assets**. Choose the panel ZIP, not the website or source archive.
+1. **Download** [the published panel ZIP (v1.6.2)](https://github.com/margergesplus/anyheroespro/releases/download/v1.6.2/anyheroespro-v1.6.2.zip) or check [the latest release](https://github.com/margergesplus/anyheroespro/releases/latest). Choose the panel ZIP, not the website or source archive.
 2. **Close Premiere and extract the ZIP.** Review the installer, then run `install.ps1` with PowerShell on Windows or `bash install.sh` from the extracted folder on macOS.
 3. **Restart Premiere** and open **Window → Extensions → anyheroespro**. Follow the [English guide](docs/USER_GUIDE.md) or [دليل التثبيت](docs/USER_GUIDE.ar.md) to configure FFmpeg, companion engines and any providers you use.
 
@@ -112,7 +112,7 @@ The animation illustrates the workflow. The reports describe development, not a 
 | **Report #1** · Product direction | *“You steer AI agents with sharp product direction, catch interface drift, and need firmer release checks before shipping.”* | [Read #1](https://paxel.ycombinator.com/results/bxgplxpl) |
 | **Report #2** · Real-machine testing | *“You test your Premiere Pro plugin on real machines, spot broken customer flows, and steer your AI agent toward fixes.”* | [Read #2](https://paxel.ycombinator.com/results/dyvbgk1l) |
 
-## What's new in 1.6.3
+## What's new in 1.6.3 (website and source)
 
 - Revisit the original motion series alongside the existing panel tour and both public reports. Each X account now has a single mark.
 

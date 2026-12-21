@@ -14,7 +14,11 @@ const ids = attrs('id');
 
 test('static preview links to setup without advertising an unpublished download', () => {
   const schema = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]+?)<\/script>/)[1]);
-  assert.equal(schema.softwareVersion, '1.6.3');
+  assert.equal(schema.softwareVersion, '1.6.2');
+  assert.deepEqual(attrs('data-panel-version'), [schema.softwareVersion]);
+  const md = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
+  assert.doesNotMatch(md, /Download v1\.6\.3|anyheroespro-v1\.6\.3\.zip/);
+  assert.match(md, /releases\/download\/v1\.6\.2\/anyheroespro-v1\.6\.2\.zip/);
   assert.equal(schema.downloadUrl, undefined);
   assert.ok(!attrs('href').some(href => href.includes('/releases/latest')));
   assert.equal(html.match(/id="downloadBtn" href="([^"]+)"/)[1], '#install');
@@ -227,7 +231,8 @@ async function loadSite({ reduce = false, release = null, saveData = false, oldE
     return button;
   });
   const media = Object.assign(new EventTarget(), {matches:reduce});
-  nodes['#statVersion'].textContent = 'v1.6.3';
+  nodes['#statVersion'].textContent = html.match(/id="statVersion">([^<]+)/)[1];
+  nodes['.ahp-site'] = Object.assign(new Element(), {dataset:{edition:attrs('data-edition')[0], panelVersion:attrs('data-panel-version')[0]}});
   nodes['#downloadBtn'].href = html.match(/id="downloadBtn" href="([^"]+)"/)[1];
   for (const id of ['sceneCopy','downloadLabel','releaseStatus','explainCaption','explainToggle']) {
     const match = html.match(new RegExp(`id="${id}"[^>]*data-i18n="([^"]+)">([^<]+)`));
@@ -438,18 +443,18 @@ const published = tag => ({ tag_name:tag, assets:[{ name:'app.zip', browser_down
 
 test('404, stale, draft, incomplete and misdirected releases leave setup as the fallback', async () => {
   const release = published('v1.6.3');
-  for (const result of [null, published('v1.6.2'), {...release,draft:true}, {...release,prerelease:true},
+  for (const result of [null, published('v1.6.1'), {...release,draft:true}, {...release,prerelease:true},
     {...release,assets:[]}, {...release,assets:published('v1.6.2').assets},
     {...release,assets:[{name:'app.zip',browser_download_url:download('v1.6.3').replace('app.zip','../other.zip')}] }]) {
     const { nodes } = await loadSite({ release:result });
     assert.equal(nodes['#downloadBtn'].href, '#install');
-    assert.equal(nodes['#statVersion'].textContent, 'v1.6.3');
+    assert.equal(nodes['#statVersion'].textContent, 'v1.6.2');
     assert.equal(nodes['#downloadLabel'].dataset.i18n, 'setup');
   }
 });
 
 test('only a published package at or above the preview version enables the localized download', async () => {
-  for (const tag of ['v1.6.3','v1.10.0']) {
+  for (const tag of ['v1.6.2','v1.6.3','v1.10.0']) {
     const { nodes } = await loadSite({ release:published(tag) });
     assert.equal(nodes['#downloadBtn'].href, download(tag));
     assert.equal(nodes['#statVersion'].textContent, tag);
@@ -466,7 +471,7 @@ test('title, YC Paxel motion showcase and motion state follow the chosen languag
   assert.ok(fs.existsSync(path.join(site, 'assets/img/paxel-certificate.webp')), 'Paxel animated WebP');
   assert.ok(fs.existsSync(path.join(site, 'assets/img/paxel-certificate.png')), 'Paxel poster PNG');
   const {nodes,document}=await loadSite({reduce:true});
-  assert.match(document.title,/anyheroespro v1\.6\.3/);
+  assert.match(document.title,/anyheroespro v1\.6\.2/);
   assert.equal(nodes['#paxelImage'].src, 'assets/img/paxel-certificate.png');
   nodes['#paxelToggle'].click();
   assert.equal(nodes['#paxelImage'].src, 'assets/img/paxel-certificate.webp');

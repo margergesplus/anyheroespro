@@ -95,7 +95,10 @@
   function setLanguage(next) {
     lang = next;
     root.lang = lang;
-    if (!embedded) document.title = lang === 'ar' ? 'anyheroespro v1.6.3 — مونتاج وشات وكابشن داخل Premiere Pro' : 'anyheroespro v1.6.3 — Editing, Chat Pro & captions for Premiere Pro';
+    if (!embedded) {
+      const version = $('#statVersion')?.textContent || 'v1.6.2';
+      document.title = `anyheroespro ${version} — ` + (lang === 'ar' ? 'مونتاج وشات وكابشن داخل Premiere Pro' : 'Editing, Chat Pro & captions for Premiere Pro');
+    }
     root.dir = lang === 'ar' ? 'rtl' : 'ltr';
     for (const el of $$('[data-i18n]')) el.textContent = t(el.dataset.i18n);
     for (const el of $$('[data-label]')) el.setAttribute('aria-label', t(el.dataset.label));
@@ -363,9 +366,10 @@
     if (count && stars > 0) { count.textContent = stars.toLocaleString(); count.hidden = false; }
     // The GitHub response and CDN may refresh at different times during a release.
     if (!/^v?\d+\.\d+\.\d+$/.test(tag) || !/^[\w.-]+\.(zip|zxp)$/i.test(asset)) return;
-    const current = $('.ahp-site')?.dataset.edition || '1.6.3';
+    const current = $('.ahp-site')?.dataset.panelVersion || '1.6.2';
     if (tag.replace(/^v/, '').localeCompare(current, 'en', { numeric:true }) < 0) return;
     if ($('#statVersion')) $('#statVersion').textContent = tag;
+    if (!embedded) document.title = document.title.replace(/^anyheroespro v?\d+\.\d+\.\d+ /, `anyheroespro ${tag} `);
     const url = `https://github.com/${REPO}/releases/download/${tag}/${asset}`;
     if ($('#downloadBtn')) $('#downloadBtn').href = url;
     if ($('#packageBtn')) $('#packageBtn').href = url;
