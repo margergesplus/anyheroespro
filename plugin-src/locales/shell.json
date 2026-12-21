@@ -63,5 +63,7 @@
 ["AQ.... (نص مباشر مخفي)","AQ.... (نص مباشر مخفي)","AQ.... (hidden direct text)"],
 ["key_id:secret أو fal_sk_... (مخفي)","key_id:secret أو fal_sk_... (مخفي)","key_id:secret or fal_sk_... (hidden)"],
 ["sk-ant-... (نص مباشر مخفي)","sk-ant-... (نص مباشر مخفي)","sk-ant-... (hidden direct text)"],
-["Deepgram API Key (مخفي)","Deepgram API Key (مخفي)","Deepgram API Key (hidden)"]
+["Deepgram API Key (مخفي)","Deepgram API Key (مخفي)","Deepgram API Key (hidden)"],
+["شهادة Y Combinator Paxel","شهادة Y Combinator Paxel","Y Combinator Paxel Verification"],
+["موثّق عبر منصة YC Paxel في 41 جلسة هندسية (100% Architect · Product Thinker · 162,314 سطراً · 689 ملفاً مفحوصاً على 14 محور جودة).","موثّق عبر منصة YC Paxel في 41 جلسة هندسية (100% Architect · Product Thinker · 162,314 سطراً · 689 ملفاً مفحوصاً على 14 محور جودة).","Verified on YC Paxel across 41 sessions (100% Architect · Product Thinker · 162,314 LOC · 689 files audited across 14 code-quality axes)."]
 ]

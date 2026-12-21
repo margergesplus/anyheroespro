@@ -2,7 +2,7 @@
 const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
 const test = require('node:test'), assert = require('node:assert/strict');
 const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
-const keys = 'openai gemini googlecloud anthropic claude fal deepgram elevenlabs facebook instagram x linkedin pinterest behance dribbble vimeo soundcloud tumblr youtube tiktok threads github email website'.split(' ');
+const keys = 'openai gemini googlecloud anthropic claude fal deepgram elevenlabs facebook instagram x linkedin pinterest behance dribbble vimeo soundcloud tumblr youtube tiktok threads github email website ycombinator'.split(' ');
 // Check command arity and finite coordinates without depending on a browser or npm.
 function validPath(d) {
   const arity = {M:2,L:2,H:1,V:1,C:6,S:4,Q:4,T:2,A:7,Z:0};
@@ -71,7 +71,7 @@ test('all social links, chat models and aliases resolve by identity, not gateway
     assert.equal(icons.forLabel(label),key,label);
     assert.equal(icons.forLabel(id),key,id);
   }
-  for (const [label,key] of Object.entries({'GPT-6.3 Astra':'openai',ChatGPT:'openai','Gemini 2.5 Pro':'gemini','Vertex AI':'googlecloud','fal.ai':'fal',Claude:'claude',Email:'email',Website:'website',GitHub:'github',unknown:null,constructor:null,'Example text':null})) assert.equal(icons.forLabel(label),key,label);
+  for (const [label,key] of Object.entries({'GPT-6.3 Astra':'openai',ChatGPT:'openai','Gemini 2.5 Pro':'gemini','Vertex AI':'googlecloud','fal.ai':'fal',Claude:'claude',Email:'email',Website:'website',GitHub:'github','Y Combinator':'ycombinator','YC Paxel':'ycombinator',unknown:null,constructor:null,'Example text':null})) assert.equal(icons.forLabel(label),key,label);
 });
 test('SVG titles remain plain text, decorative defaults are hidden, markup is size-safe', () => {
   const {icons,context} = load();

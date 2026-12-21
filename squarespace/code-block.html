@@ -3,7 +3,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@700;800;900&family=Cairo:wght@400;600;700;800;900&family=JetBrains+Mono:wght@500&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/margergesplus/anyheroespro@main/squarespace/ahp.css">
 <div class="ahp" id="ahp-root" lang="en" dir="ltr">
-<div class="ahp-site" data-edition="1.6.1">
+<div class="ahp-site" data-edition="1.6.2">
 <svg width="0" height="0" class="sprite" aria-hidden="true">
   <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></symbol>
   <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
@@ -27,7 +27,7 @@
     <a class="brand" href="#top" dir="ltr"><img src="https://cdn.jsdelivr.net/gh/margergesplus/anyheroespro@main/website/assets/img/anyheroes-64.webp" width="38" height="38" alt=""><span>anyheroes<b>pro</b></span></a>
     <button class="menu-btn js-only" aria-expanded="false" aria-controls="navlinks" aria-label="Menu" data-label="menu"><svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg></button>
     <div class="links" id="navlinks">
-      <a href="#engines" data-i18n="tools">Tools</a><a href="#chat">Chat Pro</a><a href="#bridge">Bridge</a><a href="#install" data-i18n="install">Install</a><a href="#contact" data-i18n="contact">Contact</a>
+      <a href="#engines" data-i18n="tools">Tools</a><a href="#chat">Chat Pro</a><a href="#bridge">Bridge</a><a href="#paxel" data-i18n="paxelNav">YC Paxel</a><a href="#install" data-i18n="install">Install</a><a href="#contact" data-i18n="contact">Contact</a>
     </div>
     <div class="nav-actions">
       <button class="js-only" id="langBtn"><svg class="icon" aria-hidden="true"><use href="#i-globe"/></svg><span lang="ar">العربية</span></button>
@@ -39,7 +39,7 @@
   <section id="top" class="hero">
     <div class="container hero-grid">
       <div class="intro">
-        <div class="eyebrow"><a href="#install" dir="ltr" id="statVersion">v1.6.1</a><span data-i18n="premiere">For Adobe Premiere Pro</span></div>
+        <div class="eyebrow"><a href="#install" dir="ltr" id="statVersion">v1.6.2</a><span data-i18n="premiere">For Adobe Premiere Pro</span><a href="#paxel" class="yc-badge-link"><img class="brand-icon" src="https://cdn.jsdelivr.net/gh/margergesplus/anyheroespro@main/website/assets/img/brand/ycombinator-mono.svg" alt="" width="16" height="16"><span data-i18n="ycHeroBadge">YC Paxel Verified</span></a></div>
         <h1><span data-i18n="headline">Cut the noise.</span> <em data-i18n="accent">Keep the story.</em></h1>
         <p data-i18n="intro">Start with a transcript. Cut retakes, review changes in Chat Pro and style Arabic and English captions without leaving Premiere Pro.</p>
         <div class="actions">
@@ -183,10 +183,85 @@
       <a class="text-link" href="https://github.com/margergesplus/anyheroespro/blob/main/docs/TOOL_AUDIT.ar.md" data-i18n="auditLink">Read the full audit (Arabic)</a>
     </div>
   </section>
-  <section id="install" class="band">
-    <div class="container section split">
+  <section id="paxel" class="band paxel-band" aria-labelledby="paxelHeading">
+    <div class="container section">
+      <div class="paxel-head">
+        <div>
+          <div class="kicker"><img class="brand-icon" src="https://cdn.jsdelivr.net/gh/margergesplus/anyheroespro@main/website/assets/img/brand/ycombinator-mono.svg" alt="" width="16" height="16"><span data-i18n="paxelKicker">05 / Y Combinator Paxel Certificate</span></div>
+          <h2 id="paxelHeading" data-i18n="paxelTitle">Verified architecture. Precision montage &amp; captions.</h2>
+          <p data-i18n="paxelLead">Independently analyzed by Y Combinator Paxel across 41 real coding sessions, 38 commits and 689 audited source files — certifying the engineering behind Super dialogue cutting, 50ms acoustic silence gates, and word-locked Arabic &amp; English captions inside Premiere Pro.</p>
+        </div>
+        <div class="paxel-pills" dir="ltr">
+          <span class="paxel-pill yc"><img class="brand-icon" src="https://cdn.jsdelivr.net/gh/margergesplus/anyheroespro@main/website/assets/img/brand/ycombinator-mono.svg" alt="" width="16" height="16">The Architect · 100%</span>
+          <span class="paxel-pill">Product Thinker · 100%</span>
+          <span class="paxel-pill">Dances with Robots · 11 evidence points</span>
+        </div>
+      </div>
+
+      <div class="paxel-grid">
+        <figure id="paxelStage" class="paxel-stage">
+          <div class="monitor tour-screen paxel-screen">
+            <div class="paxel-scan" aria-hidden="true"></div>
+            <img id="paxelImage" loading="lazy" width="960" height="540" src="https://cdn.jsdelivr.net/gh/margergesplus/anyheroespro@main/website/assets/img/paxel-certificate.png" data-paxel-motion="https://cdn.jsdelivr.net/gh/margergesplus/anyheroespro@main/website/assets/img/paxel-certificate.webp" data-paxel-poster="https://cdn.jsdelivr.net/gh/margergesplus/anyheroespro@main/website/assets/img/paxel-certificate.png" alt="" aria-describedby="paxelCaption">
+          </div>
+          <figcaption class="paxel-fig">
+            <span id="paxelCaption" aria-live="polite" data-i18n="paxelCaption">Live motion telemetry: 100% word-locked Arabic &amp; English captions, 50ms RMS waveform silence gate, and 14-dimension on-device code audit.</span>
+            <button class="js-only" id="paxelToggle" aria-controls="paxelImage" data-i18n="tour.animate">Play animation</button>
+          </figcaption>
+        </figure>
+
+        <div class="paxel-proof">
+          <div class="paxel-kpis">
+            <div class="paxel-kpi">
+              <small data-i18n="paxelKpi1Label">Builder Archetype</small>
+              <strong dir="ltr">100%</strong>
+              <span data-i18n="paxelKpi1Sub">Architecture &amp; product decisions across all 41 sessions</span>
+            </div>
+            <div class="paxel-kpi">
+              <small data-i18n="paxelKpi2Label">Shipped Codebase</small>
+              <strong dir="ltr">162,314</strong>
+              <span data-i18n="paxelKpi2Sub">Lines shipped across 38 commits · up to 11 parallel AI agents</span>
+            </div>
+            <div class="paxel-kpi">
+              <small data-i18n="paxelKpi3Label">On-Device Code Audit</small>
+              <strong dir="ltr">689 · 14/14</strong>
+              <span data-i18n="paxelKpi3Sub">Audited files across 14 quality axes · 373+ automated checks</span>
+            </div>
+            <div class="paxel-kpi">
+              <small data-i18n="paxelKpi4Label">Editorial &amp; Caption Lock</small>
+              <strong dir="ltr">16h · 0 Leaks</strong>
+              <span data-i18n="paxelKpi4Sub">Uninterrupted focus · zero-error word sync &amp; AES-256 key vault</span>
+            </div>
+          </div>
+
+          <div class="paxel-reports">
+            <article class="paxel-card">
+              <div class="paxel-card-head">
+                <span class="brand-name" dir="ltr"><img class="brand-icon" src="https://cdn.jsdelivr.net/gh/margergesplus/anyheroespro@main/website/assets/img/brand/ycombinator-mono.svg" alt="" width="16" height="16">Y Combinator</span>
+                <code dir="ltr">Report #1 · bxgplxpl</code>
+              </div>
+              <h3 data-i18n="paxelRep1Title">Product Direction &amp; Montage Workflows</h3>
+              <p data-i18n="paxelRep1Quote">“You steer AI agents with sharp product direction, catch interface drift, and protect familiar product details across Super montage, Add Captions, customer-owned keys and animated character reactions.”</p>
+              <a class="btn small btn--primary" href="https://paxel.ycombinator.com/results/bxgplxpl"><span data-i18n="paxelOpen1">Verify Report #1 on YC Paxel</span><svg class="icon arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+            </article>
+
+            <article class="paxel-card">
+              <div class="paxel-card-head">
+                <span class="brand-name" dir="ltr"><img class="brand-icon" src="https://cdn.jsdelivr.net/gh/margergesplus/anyheroespro@main/website/assets/img/brand/ycombinator-mono.svg" alt="" width="16" height="16">Y Combinator</span>
+                <code dir="ltr">Report #2 · dyvbgk1l</code>
+              </div>
+              <h3 data-i18n="paxelRep2Title">Real-Machine Testing &amp; 14-Axis Code Quality</h3>
+              <p data-i18n="paxelRep2Quote">“You test your Premiere Pro plugin on real machines, spot broken customer flows, steer your AI agent toward fixes, and draw a firm line around credentials.”</p>
+              <a class="btn small" href="https://paxel.ycombinator.com/results/dyvbgk1l"><span data-i18n="paxelOpen2">Verify Report #2 on YC Paxel</span><svg class="icon arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+            </article>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section id="install" class="container section split">
       <div>
-        <div class="kicker" data-i18n="start">05 / Setup</div>
+        <div class="kicker" data-i18n="start">06 / Setup</div>
         <h2 data-i18n="getStarted">Open your first edit.</h2>
         <p data-i18n="requirements">Windows or macOS · Premiere Pro 2019+ with CEP support. FFmpeg handles audio analysis. Voice cleanup needs Node.js 20+ and local Whisper needs Python 3.10+.</p>
         <a class="btn btn--primary" id="packageBtn" href="https://github.com/margergesplus/anyheroespro/releases"><span data-i18n="zip">Check releases on</span> <span class="brand-name" dir="ltr"><img class="brand-icon" src="https://cdn.jsdelivr.net/gh/margergesplus/anyheroespro@main/website/assets/img/brand/github-mono.svg" alt="" width="16" height="16">GitHub</span></a>
@@ -219,15 +294,16 @@ cd anyheroespro
 bash scripts/install.sh</pre><button class="js-only" data-copy="os-mac-code" data-i18n="copy">Copy</button></div>
         </details>
       </div>
-    </div>
   </section>
-  <section class="container section split" id="faq">
+  <section class="band" id="faq">
+    <div class="container section split">
     <h2 data-i18n="faq">Common questions.</h2>
     <div>
       <details><summary data-i18n="q1">Is the panel free?</summary><p data-i18n="a1">The panel is MIT licensed. Premiere Pro, third-party AI services and optional tools are separate.</p></details>
       <details><summary data-i18n="q2">Where does my footage go?</summary><p data-i18n="a2">Chat Pro reads the active sequence locally in Premiere. Cloud transcription sends audio to the provider you choose. Check your permissions before sharing any media.</p></details>
       <details><summary data-i18n="q3">Can I review before applying a change?</summary><p data-i18n="a3">Chat Pro changes require a review card. For montage, choose interactive review, work on a duplicate and check the marked decisions against your original.</p></details>
       <details><summary data-i18n="q4">Where can I find the full guide?</summary><div class="actions"><a class="text-link" href="https://github.com/margergesplus/anyheroespro/blob/main/docs/USER_GUIDE.md" lang="en">English</a><a class="text-link" href="https://github.com/margergesplus/anyheroespro/blob/main/docs/USER_GUIDE.ar.md" lang="ar">العربية</a></div></details>
+    </div>
     </div>
   </section>
   <section class="container section split" id="contact">
@@ -257,7 +333,7 @@ bash scripts/install.sh</pre><button class="js-only" data-copy="os-mac-code" dat
     <div><a class="brand" href="#top" dir="ltr"><img src="https://cdn.jsdelivr.net/gh/margergesplus/anyheroespro@main/website/assets/img/anyheroes-64.webp" width="38" height="38" alt=""><span>anyheroes<b>pro</b></span></a>
       <a class="maker" href="https://margergesplus.com" dir="ltr"><img src="https://cdn.jsdelivr.net/gh/margergesplus/anyheroespro@main/website/assets/img/margergesplus-64.webp" width="32" height="32" alt="" loading="lazy">MarGerges Plus</a><a href="mailto:margergesplus@gmail.com">margergesplus@gmail.com</a>
     </div>
-    <div><h3 data-i18n="product">Product</h3><a href="#explainer" data-i18n="tour">Panel tour</a><a href="#engines" data-i18n="tools">Tools</a><a href="#rules" data-i18n="readRules">Read the editing rules</a><a href="#captions" data-i18n="captions">Captions</a><a href="#install" data-i18n="install">Install</a><a href="#faq" data-i18n="faqLink">FAQ</a></div>
+    <div><h3 data-i18n="product">Product</h3><a href="#explainer" data-i18n="tour">Panel tour</a><a href="#engines" data-i18n="tools">Tools</a><a href="#rules" data-i18n="readRules">Read the editing rules</a><a href="#captions" data-i18n="captions">Captions</a><a href="#paxel" data-i18n="paxelNav">YC Paxel</a><a href="#install" data-i18n="install">Install</a><a href="#faq" data-i18n="faqLink">FAQ</a></div>
     <div><h3><span class="brand-name" dir="ltr"><img class="brand-icon" src="https://cdn.jsdelivr.net/gh/margergesplus/anyheroespro@main/website/assets/img/brand/github-mono.svg" alt="" width="16" height="16">GitHub</span></h3><a href="https://github.com/margergesplus/anyheroespro" data-i18n="repo">Repository</a><a href="https://github.com/margergesplus/anyheroespro/releases" data-i18n="releases">Releases</a><a href="https://github.com/margergesplus/anyheroespro/blob/main/CONTRIBUTING.md" data-i18n="contribute">Contributing</a><a href="https://github.com/margergesplus/anyheroespro/blob/main/LICENSE">MIT</a></div>
   </div>
   <div class="social">

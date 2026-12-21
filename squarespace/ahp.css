@@ -203,6 +203,47 @@
 .ahp .channel-row a:hover, .ahp .channel-row a:focus-visible{background:#203355; color:white; border-color:#637faa}
 .ahp[dir="rtl"] .channel-row h3, .ahp[dir="rtl"] .channel-row [data-brand-links]{justify-content:flex-end}
 .ahp .legal{display:flex; justify-content:space-between; gap:18px; padding-block:22px; border-top:1px solid var(--line); flex-wrap:wrap}
+.ahp .eyebrow a.yc-badge-link{display:inline-flex; gap:7px; border-color:#f265228c; background:linear-gradient(120deg,#2c160e,#1b2438); color:#ffd8c4; font-weight:600}
+.ahp .eyebrow a.yc-badge-link:hover{border-color:#ff9462; color:white}
+.ahp .paxel-band{position:relative; isolation:isolate; background:radial-gradient(ellipse 64% 85% at 84% 20%,#1b356e52,transparent 74%),radial-gradient(ellipse 46% 65% at 10% 88%,#f265221c,transparent 70%),#0e121c}
+.ahp .paxel-head{display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-end; gap:24px; margin-bottom:38px}
+.ahp .paxel-head h2{max-width:21ch; margin-bottom:14px}
+.ahp .paxel-head p{margin:0; max-width:64ch}
+.ahp .paxel-pills{display:flex; flex-wrap:wrap; gap:9px}
+.ahp .paxel-pill{display:inline-flex; align-items:center; gap:7px; padding:8px 14px; border-radius:999px; background:#141b2b; border:1px solid #334566; font:600 13px/1.3 var(--mono); color:#d3e2ff}
+.ahp .paxel-pill.yc{border-color:#f2652288; background:linear-gradient(120deg,#2b1610,#162036); color:#ffd7c2; box-shadow:0 6px 22px #f265221f}
+.ahp .paxel-grid{display:grid; grid-template-columns:1.08fr .92fr; gap:clamp(26px,3.6vw,48px); align-items:start}
+.ahp .paxel-stage{margin:0}
+.ahp .paxel-screen{position:relative; border:1px solid #415b8a; box-shadow:0 18px 64px #0716368c,inset 0 0 42px #417bda24}
+.ahp .paxel-scan{position:absolute; inset:0; z-index:2; pointer-events:none; background:linear-gradient(180deg,transparent 0%,#a9c7ff14 50%,transparent 100%); background-size:100% 36%; animation:ahp-paxel-scan 5.5s linear infinite}
+@keyframes ahp-paxel-scan{ from { transform:translateY(-100%) } to { transform:translateY(280%) } }
+.ahp .paxel-fig{display:grid; grid-template-columns:minmax(0,1fr) auto; gap:16px; align-items:center; margin-top:14px; font-size:14.5px; line-height:1.6; color:#ccd9ef}
+.ahp #paxelToggle{min-width:134px; padding:8px 16px; font:600 14px/1.5 var(--body); color:var(--ice); border:1px solid #496696; border-radius:8px; background:#10192c}
+.ahp #paxelToggle:hover{color:white; background:#24334e; border-color:#81aafa}
+.ahp .paxel-proof{display:grid; gap:18px}
+.ahp .paxel-kpis{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px}
+.ahp .paxel-kpi{position:relative; overflow:hidden; padding:16px 18px; border-radius:16px; background:linear-gradient(180deg,#151c2c,#101521); border:1px solid #2f3c56; transition:transform .2s cubic-bezier(.2,.8,.2,1),border-color .2s}
+.ahp .paxel-kpi::before{content:''; position:absolute; inset:0 0 auto; height:2px; background:linear-gradient(90deg,#f26522,#4975eb 55%,var(--bronze))}
+.ahp .paxel-kpi:hover{transform:translateY(-2px); border-color:#6889c8}
+.ahp .paxel-kpi small{display:block; font:600 11px/1.4 var(--mono); letter-spacing:.08em; text-transform:uppercase; color:var(--bronze)}
+.ahp[dir="rtl"] .paxel-kpi small{letter-spacing:0; font:700 12.5px/1.5 var(--body)}
+.ahp .paxel-kpi strong{display:block; margin:6px 0 4px; font:800 clamp(24px,2.3vw,33px)/1.08 var(--display); color:white; letter-spacing:-.03em}
+.ahp .paxel-kpi span{display:block; font-size:13.5px; line-height:1.45; color:var(--ahp-text-muted)}
+.ahp .paxel-reports{display:grid; gap:12px}
+.ahp .paxel-card{padding:18px 20px; border-radius:18px; background:linear-gradient(165deg,#131a29,#0d111b); border:1px solid #334361; transition:border-color .2s,box-shadow .2s}
+.ahp .paxel-card:hover{border-color:#7ea6f4; box-shadow:0 12px 34px #060b187a}
+.ahp .paxel-card-head{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px; font-size:13px; font-weight:700; color:#ffd7c2}
+.ahp .paxel-card-head code{font:600 12px/1.4 var(--mono); padding:3px 9px; border-radius:6px; background:#10251e; border:1px solid #28644f; color:#7ef0be}
+.ahp .paxel-card h3{font-size:clamp(18px,1.45vw,21px); margin-bottom:8px; color:white}
+.ahp .paxel-card p{margin:0 0 14px; font-size:14.5px; line-height:1.62; color:#c1cde3}
+@media(max-width:1050px){.ahp .paxel-grid{grid-template-columns:1fr}
+
+}
+@media(max-width:560px){.ahp .paxel-kpis{grid-template-columns:1fr}
+.ahp .paxel-fig{grid-template-columns:1fr}
+.ahp #paxelToggle{width:100%}
+
+}
 .ahp .hp{display:none}
 .ahp .nav__links{display:flex; flex-wrap:wrap; list-style:none; gap:12px}
 .ahp .reveal{opacity:1; transform:none}

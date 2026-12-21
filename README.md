@@ -8,16 +8,17 @@
     <img src="media/release-151/hero.gif" width="100%" alt="anyheroespro — dialogue editing and bilingual captions in Adobe Premiere Pro">
   </picture>
 
-  <a href="https://github.com/margergesplus/anyheroespro/releases/latest"><img alt="Download v1.6.1" src="https://img.shields.io/badge/release-v1.6.1-4472d9?style=flat-square"></a>
+  <a href="https://github.com/margergesplus/anyheroespro/releases/latest"><img alt="Download v1.6.2" src="https://img.shields.io/badge/release-v1.6.2-4472d9?style=flat-square"></a>
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-b08d6a?style=flat-square"></a>
   <a href="#install"><img alt="Premiere Pro 2019+ · CEP 9+" src="https://img.shields.io/badge/Premiere_Pro-2019%2B_%C2%B7_CEP_9%2B-514e94?style=flat-square"></a>
   <a href="https://github.com/margergesplus/anyheroespro/actions/workflows/ci.yml"><img alt="Continuous integration status" src="https://img.shields.io/github/actions/workflow/status/margergesplus/anyheroespro/ci.yml?branch=main&amp;label=CI&amp;style=flat-square"></a>
+  <a href="https://paxel.ycombinator.com/results/dyvbgk1l"><img alt="YC Paxel Verified · 41 sessions · 14/14 code axes" src="https://img.shields.io/badge/YC_Paxel-Verified_%C2%B7_41_sessions-f26522?style=flat-square"></a>
   <a href="https://www.facebook.com/margergesplus"><img src="website/assets/img/margergesplus-64.png" height="20" align="top" alt="MarGerges Plus on Facebook" title="MarGerges Plus on Facebook"></a>
 
   <p>Made by <a href="https://margergesplus.com">MarGerges Plus</a></p>
 
   <p><a href="docs/USER_GUIDE.md"><strong>EN</strong></a> | <a href="docs/USER_GUIDE.ar.md"><strong>العربية</strong></a></p>
-  <p><a href="https://github.com/margergesplus/anyheroespro/releases/latest"><strong>Download v1.6.1</strong></a> · <a href="#install">Install</a> · <a href="docs/README.md">Documentation</a> · <a href="docs/EVOLUTION.md">18-Month R&amp;D</a> · <a href="CHANGELOG.md">What's new</a> · <a href="#about">About</a> · <a href="https://github.com/margergesplus/anyheroespro/issues/new/choose">Get help</a></p>
+  <p><a href="https://github.com/margergesplus/anyheroespro/releases/latest"><strong>Download v1.6.2</strong></a> · <a href="#install">Install</a> · <a href="#yc-paxel-verified-builder-reports">YC Paxel Reports</a> · <a href="docs/README.md">Documentation</a> · <a href="docs/EVOLUTION.md">18-Month R&amp;D</a> · <a href="CHANGELOG.md">What's new</a> · <a href="#about">About</a> · <a href="https://github.com/margergesplus/anyheroespro/issues/new/choose">Get help</a></p>
 </div>
 
 ## Feature tour
@@ -61,7 +62,7 @@ Start with a sequence in Premiere. Review the transcript, compare takes and chec
 
 Use **Premiere Pro 2019 (v13) or later** with **CEP 9+** on Windows or macOS. Back up local panel changes first: the installers replace the installed panel and enable unsigned CEP extensions.
 
-1. **Download** [`anyheroespro-v1.6.1.zip`](https://github.com/margergesplus/anyheroespro/releases/latest) under **Assets**. Choose the panel ZIP, not the website or source archive.
+1. **Download** [`anyheroespro-v1.6.2.zip`](https://github.com/margergesplus/anyheroespro/releases/latest) under **Assets**. Choose the panel ZIP, not the website or source archive.
 2. **Close Premiere and extract the ZIP.** Review the installer, then run `install.ps1` with PowerShell on Windows or `bash install.sh` from the extracted folder on macOS.
 3. **Restart Premiere** and open **Window → Extensions → anyheroespro**. Follow the [English guide](docs/USER_GUIDE.md) or [دليل التثبيت](docs/USER_GUIDE.ar.md) to configure FFmpeg, companion engines and any providers you use.
 
@@ -80,8 +81,28 @@ The ZIP does not include provider credentials or companion engines. For a first 
 
 [Editing rules](docs/EDITING_DOCTRINE.md) · [Caption rules](docs/MASTER_CAPTION_RULESET.md) · [خريطة أدوات المونتاج](docs/MONTAGE_TOOL_MAP.ar.md) · [أوامر الشات](docs/CHAT_PRO.ar.md)
 
-## What's new in 1.6.1
+## YC Paxel Verified Builder Reports
 
+<div align="center">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="website/assets/img/paxel-certificate.png">
+    <img src="media/release-151/paxel-certificate.gif" width="100%" alt="Y Combinator Paxel Builder Verification — 41 sessions, 162,314 lines, 689 audited files across 14 code quality dimensions, precision montage and bilingual captions">
+  </picture>
+</div>
+
+Independently analyzed through **Y Combinator Paxel** across **41 coding sessions**, **38 commits** (`162,314` lines), and **689 source files audited across all 14 on-device code-quality dimensions** — documenting the real engineering behind **Super** transcript-first montage (`50ms` RMS acoustic silence gates, 10 editing modes), **Add Captions Pro** (word-locked Arabic & English captions with safe-area verification), **Chat Pro** review cards, and the **AES-256** personal key vault.
+
+| <picture><source media="(prefers-color-scheme: dark)" srcset="media/brand/ycombinator-mono.svg"><img src="media/brand/ycombinator.svg" width="16" height="16" alt=""></picture> YC Paxel Public Report | Verified Focus & Engineering Highlights | Direct Link |
+| --- | --- | --- |
+| **Report #1** · `Dec 20, 2026` | *“You steer AI agents with sharp product direction, catch interface drift, and protect familiar product details across customer-entered provider keys, montage audio, Add Captions, and animated character reactions.”* | [**paxel.ycombinator.com/results/bxgplxpl**](https://paxel.ycombinator.com/results/bxgplxpl) |
+| **Report #2** · `Dec 20, 2026` | *“You test your Premiere Pro plugin on real machines, spot broken customer flows, steer your AI agent toward fixes, and draw a firm line around credentials.”* (`689` files · `14/14` L1 code-quality axes) | [**paxel.ycombinator.com/results/dyvbgk1l**](https://paxel.ycombinator.com/results/dyvbgk1l) |
+
+- **Builder Archetype:** **The Architect** (`100%` of sessions include architecture discussions) · **Product Thinker** (`100%` of sessions reference product decisions) · **Dances with Robots** (`11` evidence points).
+- **Execution Telemetry:** `162,314` lines across `38` commits · up to `11` parallel AI agents · `16h 0m` deepest uninterrupted stretch · `123` prompts/session · `373+` automated tests · `0` credential leaks.
+
+## What's new in 1.6.2
+
+- **Y Combinator Paxel Builder Verification & Motion Showcase:** Published both public **YC Paxel** verification reports ([Report #1 `bxgplxpl`](https://paxel.ycombinator.com/results/bxgplxpl) & [Report #2 `dyvbgk1l`](https://paxel.ycombinator.com/results/dyvbgk1l)) with an interactive bilingual motion certificate across GitHub, the standalone website, Squarespace embed, and the Premiere Pro panel **About** view.
 - **18-Month Production R&D & Self-Learning Editorial Memory ([`docs/EVOLUTION.md`](docs/EVOLUTION.md)):** Documents the full six-generation engineering journey — from early **Google AI Studio** `.srt` experiments (Gemini Flash → Pro → 2.5 Pro) and un-timed raw-waveform silence cutting, to spoken-script storyline direction, semantic word highlighting/blocklists, the **720 Visual Engine** across **10 Super montage styles** (photos, silent B-roll, and spoken dialogue), and persistent **Montage Memory** (`learnFromSequenceDiff`) that learns daily from every human timeline adjustment.
 - **Personal Direct-Text Encrypted Key Vault (`🔑`):** Paste your personal provider key directly as text — no folders or file paths needed. Keys are encrypted locally with AES-256-GCM per device and OS user (`~/.anyheroespro/keys.enc`), masked immediately, and never shared between users or stored in the plugin directory.
 - **Separate Google Gemini (AI Studio) & Google Vertex AI Platform:** Dedicated cards, independent live connection testers, and distinct routing for personal **Google Gemini AI Studio** keys (`AIza...`, using your account's Free / Plus / Pro / Ultra tier limits) vs **Google Cloud Vertex AI Platform** direct keys (`AQ....`), alongside **fal.ai**, **Anthropic Claude** (`sk-ant-...`), and **Deepgram Nova-3**.

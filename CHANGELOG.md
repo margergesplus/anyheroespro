@@ -2,6 +2,13 @@
 
 [Download the latest panel](https://github.com/margergesplus/anyheroespro/releases/latest) · [Installation](README.md#install) · [Documentation](docs/README.md)
 
+## 1.6.2
+
+### Y Combinator Paxel Builder Verification & Motion Showcase
+
+- **Public YC Paxel Verification Reports:** Linked and documented both public **Y Combinator Paxel** builder reports for `anyheroespro` — [**Report #1 (`bxgplxpl`)**](https://paxel.ycombinator.com/results/bxgplxpl) and [**Report #2 (`dyvbgk1l`)**](https://paxel.ycombinator.com/results/dyvbgk1l) (`41` sessions, `100%` Architect & Product Thinker, `162,314` lines across `38` commits, `11` parallel agents, `16h` uninterrupted stretch, and `689` files audited across all `14` on-device L1 code-quality dimensions with zero credential leaks).
+- **Interactive Motion Showcase:** Added a deterministic 60-frame/sec HyperFrames motion showcase (`paxel-certificate.webp` / `.gif` + reduced-motion poster fallback) highlighting word-locked bilingual captions, `50ms` waveform silence gates, and verified reports across GitHub, the website (English & RTL Arabic), Squarespace embed, and the Premiere Pro panel **About** view.
+
 ## 1.6.1
 
 ### 18-Month Production R&D Heritage & Self-Learning Editorial Rules

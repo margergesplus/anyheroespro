@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1280, height=720" />
+<script src="assets/gsap.min.js"></script>
+<style>
+  @font-face { font-family: "Inter Tight"; src: url("assets/fonts/InterTight.ttf"); font-weight: 100 900; }
+  @font-face { font-family: "Cairo"; src: url("assets/fonts/Cairo-Bold.ttf"); font-weight: 700; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1280px; height: 720px; overflow: hidden; background: #0a0b0e; }
+  #root { position: relative; width: 1280px; height: 720px; font-family: "Inter Tight", sans-serif; color: #f5f7ff; overflow: hidden; }
+  .bg { position: absolute; inset: 0; background:
+    radial-gradient(62% 90% at 82% 16%, rgba(49,93,209,.44), transparent 64%),
+    radial-gradient(48% 72% at 10% 92%, rgba(242,101,34,.22), transparent 62%),
+    radial-gradient(40% 60% at 52% 52%, rgba(223,189,150,.11), transparent 70%),
+    linear-gradient(155deg, #0e121c 0%, #090c12 72%); }
+  .grid { position: absolute; inset: 0; opacity: .16;
+    background-image: linear-gradient(rgba(169,199,255,.16) 1px, transparent 1px), linear-gradient(90deg, rgba(169,199,255,.16) 1px, transparent 1px);
+    background-size: 44px 44px; }
+  .orbit-ring { position: absolute; right: -80px; top: -60px; width: 640px; height: 640px; border-radius: 50%;
+    border: 1px dashed rgba(169,199,255,.22); box-shadow: inset 0 0 90px rgba(38,86,215,.18); }
+
+  /* Left Authority Column */
+  .left { position: absolute; left: 56px; top: 38px; width: 580px; }
+  .yc-pill { display: inline-flex; align-items: center; gap: 12px; padding: 8px 16px 8px 10px;
+    border-radius: 999px; background: rgba(20,26,38,.92); border: 1px solid rgba(242,101,34,.55);
+    box-shadow: 0 8px 28px rgba(242,101,34,.18); }
+  .yc-box { width: 30px; height: 30px; border-radius: 7px; background: #f26522; color: #fff;
+    display: grid; place-items: center; font-weight: 900; font-size: 19px; letter-spacing: 0; }
+  .yc-pill b { font-size: 13px; letter-spacing: .09em; text-transform: uppercase; color: #ffd6c2; }
+  .yc-dot { width: 8px; height: 8px; border-radius: 50%; background: #22c58b; box-shadow: 0 0 10px #22c58b; }
+
+  .headline { margin-top: 16px; font-size: 51px; line-height: 1.03; font-weight: 900; letter-spacing: -.035em; }
+  .headline .accent { display: block; background: linear-gradient(102deg, #a9c7ff 0%, #5b8cff 44%, #dfbd96 96%);
+    -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .sub { margin-top: 11px; font-size: 17px; line-height: 1.46; color: #adb7cd; max-width: 545px; }
+
+  /* Bento KPI Grid */
+  .bento { margin-top: 16px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 11px; }
+  .tile { padding: 13px 16px; border-radius: 15px; background: linear-gradient(180deg, rgba(20,26,38,.94), rgba(14,18,27,.94));
+    border: 1px solid #2c3240; position: relative; overflow: hidden; }
+  .tile::before { content: ""; position: absolute; left: 0; top: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, #4975eb, #dfbd96); opacity: .75; }
+  .tile.yc::before { background: linear-gradient(90deg, #f26522, #dfbd96); }
+  .tile small { display: block; font-size: 11px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: #dfbd96; }
+  .tile strong { display: block; margin-top: 4px; font-size: 30px; font-weight: 900; letter-spacing: -.03em; color: #f5f7ff; }
+  .tile span { display: block; margin-top: 2px; font-size: 13px; color: #adb7cd; }
+
+  /* Verified Report Ribbons */
+  .reports { margin-top: 14px; display: flex; gap: 10px; }
+  .rep-chip { flex: 1; display: flex; align-items: center; justify-content: space-between; padding: 11px 14px;
+    border-radius: 12px; background: rgba(17,20,28,.95); border: 1px solid #384a6e; font-size: 13px; font-weight: 700; color: #cfe0ff; }
+  .rep-chip code { font-family: Consolas, monospace; font-size: 12px; color: #22c58b; background: rgba(34,197,139,.12);
+    padding: 3px 8px; border-radius: 6px; border: 1px solid rgba(34,197,139,.35); }
+
+  /* Right Studio Monitor: Live Montage + Bilingual Zero-Error Captions */
+  .studio { position: absolute; right: 52px; top: 48px; width: 584px; height: 624px; border-radius: 24px;
+    background: linear-gradient(180deg, #141a27 0%, #0c0f17 100%); border: 1px solid #364769;
+    box-shadow: 0 32px 84px rgba(0,0,0,.65), inset 0 1px 0 rgba(181,205,255,.22); overflow: hidden; }
+  .st-top { height: 54px; padding: 0 20px; display: flex; align-items: center; gap: 10px;
+    background: #0d111a; border-bottom: 1px solid #283246; }
+  .st-top img { width: 28px; height: 28px; border-radius: 8px; }
+  .st-top b { font-size: 16px; font-weight: 800; letter-spacing: -.02em; }
+  .st-top b em { color: #a9c7ff; font-style: normal; }
+  .st-badge { margin-left: auto; display: inline-flex; align-items: center; gap: 7px; padding: 5px 11px;
+    border-radius: 999px; background: rgba(34,197,139,.13); border: 1px solid rgba(34,197,139,.4);
+    font-size: 11px; font-weight: 800; letter-spacing: .06em; color: #7ef0be; text-transform: uppercase; }
+
+  /* Archetype Banner inside monitor */
+  .arch-bar { margin: 16px 18px 0; padding: 14px 16px; border-radius: 16px;
+    background: radial-gradient(90% 180% at 0% 0%, rgba(38,86,215,.36), rgba(18,24,38,.92));
+    border: 1px solid #415d96; display: flex; align-items: center; gap: 14px; }
+  .arch-portrait { width: 58px; height: 58px; border-radius: 14px; object-fit: contain;
+    background: radial-gradient(circle, rgba(91,151,255,.35), transparent 72%); border: 1px solid rgba(169,199,255,.35); }
+  .arch-meta small { display: block; font-size: 11px; font-weight: 800; letter-spacing: .08em; color: #dfbd96; text-transform: uppercase; }
+  .arch-meta strong { display: block; font-size: 20px; font-weight: 800; color: #fff; margin-top: 2px; }
+  .arch-meta span { display: block; font-size: 12.5px; color: #c3d4f5; margin-top: 2px; }
+
+  /* Creative Bilingual Caption Stage */
+  .cap-stage { margin: 14px 18px 0; height: 158px; border-radius: 18px; position: relative; overflow: hidden;
+    background: radial-gradient(ellipse at 22% 85%, rgba(223,189,150,.28), transparent 60%),
+                linear-gradient(125deg, #2b2342 0%, #192f5e 52%, #244b8a 100%);
+    border: 1px solid rgba(169,199,255,.38); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; }
+  .safe-zone { position: absolute; inset: 12px; border: 1px dashed rgba(226,237,255,.32); border-radius: 10px; pointer-events: none; }
+  .safe-tag { position: absolute; top: 18px; left: 22px; font-size: 10px; font-weight: 800; letter-spacing: .08em;
+    color: #ffe1a4; text-transform: uppercase; background: rgba(10,11,14,.55); padding: 3px 8px; border-radius: 5px; }
+  .ar-line { direction: rtl; font-family: "Cairo", sans-serif; font-size: 30px; font-weight: 700; color: #fff;
+    display: flex; gap: 9px; align-items: center; text-shadow: 0 4px 16px rgba(10,12,24,.7); }
+  .en-line { direction: ltr; font-size: 21px; font-weight: 800; color: #dbe8ff; display: flex; gap: 7px; align-items: center; }
+  .cw { display: inline-block; padding: 1px 7px; border-radius: 7px; }
+
+  /* Waveform + Multi-track Premiere Timeline */
+  .tl-box { margin: 14px 18px 0; padding: 14px 16px; border-radius: 16px; background: #0f131d; border: 1px solid #2a3346; position: relative; }
+  .tl-head { display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; letter-spacing: .07em; color: #a9c7ff; text-transform: uppercase; margin-bottom: 10px; }
+  .wave { height: 46px; display: flex; align-items: center; gap: 3px; margin-bottom: 10px; padding: 0 4px; }
+  .wave i { flex: 1; border-radius: 2px; background: linear-gradient(180deg, #6fa2ff, #2656d7); transform-origin: center; }
+  .wave i.silence { background: rgba(255,100,119,.45); }
+  .tracks { display: grid; gap: 5px; position: relative; }
+  .tr { display: flex; align-items: center; gap: 5px; height: 24px; }
+  .tr b { width: 34px; height: 100%; display: grid; place-items: center; background: #1d2638; border-radius: 5px; font-size: 11px; color: #cbd8f0; }
+  .seg { height: 100%; border-radius: 5px; transform-origin: left center; }
+  .seg.v3 { background: linear-gradient(90deg, #b08d6a, #dfbd96); flex: 1; }
+  .seg.v2 { background: linear-gradient(90deg, #5f55a9, #8278d9); flex: 1.4; }
+  .seg.v1 { background: linear-gradient(90deg, #2656d7, #4975eb); flex: 2.2; }
+  .playhead { position: absolute; top: 30px; bottom: 10px; left: 56px; width: 2px; background: #ff6378; box-shadow: 0 0 12px #ff6378; }
+
+  /* Verification Console Footer */
+  .audit-bar { margin: 14px 18px 0; padding: 12px 15px; border-radius: 14px; background: #090c12; border: 1px solid #283347;
+    display: flex; align-items: center; justify-content: space-between; font-size: 12.5px; color: #adb7cd; }
+  .audit-bar strong { color: #f5f7ff; }
+  .maker-tag { display: inline-flex; align-items: center; gap: 8px; color: #dfbd96; font-weight: 700; }
+  .maker-tag img { width: 22px; height: 22px; border-radius: 6px; }
+  .shine { position: absolute; top: 0; left: -220px; width: 170px; height: 100%;
+    background: linear-gradient(105deg, transparent, rgba(255,255,255,.08), transparent); pointer-events: none; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="6" data-width="1280" data-height="720" data-fps="30">
+  <div id="scene" class="clip" data-start="0" data-duration="6" data-track-index="0">
+    <div class="bg"></div>
+    <div class="grid" id="grid"></div>
+    <div class="orbit-ring" id="orbit"></div>
+
+    <div class="left">
+      <div class="yc-pill" id="ycPill">
+        <span class="yc-box">Y</span>
+        <b>YC Paxel Builder Verification · Dec 2026</b>
+        <span class="yc-dot"></span>
+      </div>
+
+      <h1 class="headline" id="hl">
+        <span id="hl1">Verified Architecture.</span>
+        <span class="accent" id="hl2">Precision Montage &amp; Captions.</span>
+      </h1>
+
+      <p class="sub" id="sub">Independent Y Combinator Paxel telemetry across 41 coding sessions &amp; 689 audited files — powering story-first cuts and bilingual captions inside Premiere Pro.</p>
+
+      <div class="bento" id="bento">
+        <div class="tile yc">
+          <small>Builder Archetype</small>
+          <strong>100% Architect</strong>
+          <span>100% Product Thinker · 41 sessions</span>
+        </div>
+        <div class="tile">
+          <small>Shipped Engineering</small>
+          <strong>162,314 LOC</strong>
+          <span>38 commits · 11 parallel AI agents</span>
+        </div>
+        <div class="tile">
+          <small>On-Device Code Audit</small>
+          <strong>689 Files · 14/14</strong>
+          <span>373+ automated checks · 0 leaks</span>
+        </div>
+        <div class="tile yc">
+          <small>Deep Focus &amp; Dialogue</small>
+          <strong>16h Uninterrupted</strong>
+          <span>Dances with Robots · 123 prompts/session</span>
+        </div>
+      </div>
+
+      <div class="reports" id="reports">
+        <div class="rep-chip"><span>Report #1 · Product &amp; Release</span><code>/results/bxgplxpl ✓</code></div>
+        <div class="rep-chip"><span>Report #2 · 14-Axis Code Audit</span><code>/results/dyvbgk1l ✓</code></div>
+      </div>
+    </div>
+
+    <div class="studio" id="studio">
+      <div class="st-top">
+        <img src="assets/anyheroes.png" alt="">
+        <b>anyheroes<em>pro</em> · Premiere CEP</b>
+        <span class="st-badge">100% Word-Sync Gate</span>
+      </div>
+
+      <div class="arch-bar" id="archBar">
+        <img class="arch-portrait" src="assets/portrait.png" alt="">
+        <div class="arch-meta">
+          <small>Super Montage + Add Captions Pro</small>
+          <strong>Zero-Silence Cut · Exact Bilingual Captions</strong>
+          <span>50ms RMS waveform gate · Safe-area verified · Review card protected</span>
+        </div>
+      </div>
+
+      <div class="cap-stage" id="capStage">
+        <div class="safe-zone"></div>
+        <span class="safe-tag">AR / EN Safe Zone · 99.9% Timing Lock</span>
+        <div class="ar-line">
+          <span class="cw" id="ar0">مونتاج</span>
+          <span class="cw" id="ar1">ذكي</span>
+          <span class="cw" id="ar2">وكابشن</span>
+          <span class="cw" id="ar3">دقيق</span>
+          <span class="cw" id="ar4">١٠٠٪</span>
+        </div>
+        <div class="en-line">
+          <span class="cw" id="en0">Cut</span>
+          <span class="cw" id="en1">the</span>
+          <span class="cw" id="en2">noise.</span>
+          <span class="cw" id="en3">Caption</span>
+          <span class="cw" id="en4">every</span>
+          <span class="cw" id="en5">kept</span>
+          <span class="cw" id="en6">word.</span>
+        </div>
+      </div>
+
+      <div class="tl-box" id="tlBox">
+        <div class="tl-head">
+          <span>Active Sequence · Working Copy</span>
+          <span>Silences &gt; 0.50s : 0 · 00:00:16:00</span>
+        </div>
+        <div class="wave" id="wave"></div>
+        <div class="tracks" id="tracks">
+          <div class="tr"><b>V3</b><span class="seg v3"></span><span class="seg v3"></span><span class="seg v3"></span></div>
+          <div class="tr"><b>V2</b><span class="seg v2"></span><span class="seg v2"></span></div>
+          <div class="tr"><b>V1</b><span class="seg v1"></span><span class="seg v1"></span><span class="seg v1"></span></div>
+        </div>
+        <div class="playhead" id="playhead"></div>
+      </div>
+
+      <div class="audit-bar" id="auditBar">
+        <span><strong>464</strong> catalog tools · <strong>AES-256</strong> personal key vault</span>
+        <span class="maker-tag"><img src="assets/margergesplus.png" alt="">MarGerges Plus</span>
+      </div>
+      <div class="shine" id="shine"></div>
+    </div>
+  </div>
+</div>
+<script>
+  var wave = document.getElementById('wave');
+  for (var i = 0; i < 48; i++) {
+    var bar = document.createElement('i');
+    var sil = (i >= 13 && i <= 16) || (i >= 32 && i <= 35);
+    if (sil) bar.className = 'silence';
+    bar.style.height = (sil ? 18 : 28 + Math.round(Math.abs(Math.sin(i * 1.45)) * 68)) + '%';
+    wave.appendChild(bar);
+  }
+  var bars = wave.querySelectorAll('i');
+  var arWords = ['#ar0','#ar1','#ar2','#ar3','#ar4'];
+  var enWords = ['#en0','#en1','#en2','#en3','#en4','#en5','#en6'];
+
+  var tl = gsap.timeline({ paused: true });
+  tl.from('#grid', { opacity: 0, duration: 0.7 }, 0)
+    .fromTo('#orbit', { rotate: 0, scale: 0.92 }, { rotate: 28, scale: 1, duration: 5.9, ease: 'none' }, 0)
+    .from('#ycPill', { y: -18, opacity: 0, duration: 0.55, ease: 'back.out(1.6)' }, 0.08)
+    .from('#hl1', { y: 28, opacity: 0, duration: 0.55, ease: 'power3.out' }, 0.2)
+    .from('#hl2', { y: 28, opacity: 0, duration: 0.55, ease: 'power3.out' }, 0.34)
+    .from('#sub', { y: 16, opacity: 0, duration: 0.5, ease: 'power2.out' }, 0.48)
+    .from('#bento .tile', { y: 20, opacity: 0, duration: 0.45, stagger: 0.09, ease: 'power3.out' }, 0.58)
+    .from('#reports .rep-chip', { y: 14, opacity: 0, duration: 0.4, stagger: 0.1, ease: 'power2.out' }, 0.95)
+    .from('#studio', { x: 64, opacity: 0, duration: 0.75, ease: 'power3.out' }, 0.28)
+    .from('#archBar', { y: 16, opacity: 0, duration: 0.45, ease: 'power2.out' }, 0.62)
+    .from('#capStage', { scale: 0.95, opacity: 0, duration: 0.5, ease: 'power2.out' }, 0.76)
+    .from('#tlBox', { y: 18, opacity: 0, duration: 0.45, ease: 'power2.out' }, 0.9)
+    .from('#tracks .seg', { scaleX: 0, duration: 0.45, stagger: 0.06, ease: 'power3.out' }, 1.05)
+    .from('#auditBar', { opacity: 0, y: 10, duration: 0.4 }, 1.15);
+
+  for (var j = 0; j < bars.length; j++) {
+    tl.fromTo(bars[j], { scaleY: 0.25 }, { scaleY: 1, duration: 0.35, ease: 'power2.out' }, 0.85 + j * 0.012);
+    tl.to(bars[j], { scaleY: 0.52 + ((j * 29) % 45) / 100, duration: 0.65, ease: 'sine.inOut', yoyo: true, repeat: 4 }, 1.35 + (j % 6) * 0.06);
+  }
+
+  tl.fromTo('#playhead', { x: 0 }, { x: 472, duration: 4.1, ease: 'none' }, 1.35);
+
+  arWords.forEach(function (sel, idx) {
+    var t = 1.45 + idx * 0.62;
+    tl.to(sel, { backgroundColor: '#ffe1a4', color: '#141c30', scale: 1.08, duration: 0.22, ease: 'back.out(2)' }, t)
+      .to(sel, { backgroundColor: 'rgba(255,225,164,0)', color: '#ffffff', scale: 1, duration: 0.24 }, t + 0.48);
+  });
+
+  enWords.forEach(function (sel, idx) {
+    var t = 1.45 + idx * 0.44;
+    tl.to(sel, { backgroundColor: 'rgba(169,199,255,0.28)', color: '#ffffff', scale: 1.06, duration: 0.2 }, t)
+      .to(sel, { backgroundColor: 'rgba(169,199,255,0)', color: '#dbe8ff', scale: 1, duration: 0.22 }, t + 0.36);
+  });
+
+  tl.fromTo('#shine', { x: 0 }, { x: 860, duration: 1.3, ease: 'power2.inOut' }, 4.35)
+    .to({}, { duration: 0.1 }, 5.9);
+
+  window.__timelines = window.__timelines || {};
+  window.__timelines['main'] = tl;
+</script>
+</body>
+</html>

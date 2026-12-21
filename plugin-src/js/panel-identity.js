@@ -71,6 +71,15 @@
             const brand=group.getAttribute('data-about-brand');
             for(const item of w.AnyheroesBrandLinks)if(item.brand===brand&&/^https:\/\/|^mailto:/i.test(item.url))group.appendChild(linkFor(item,brand));
         });
+        d.querySelectorAll('[data-cep-external]').forEach(a=>{
+            const mark=icons&&icons.svg('ycombinator',{size:16});
+            if(mark){mark.classList.add('ahp-brand-icon');a.insertBefore(mark,a.firstChild);}
+            a.addEventListener('click',event=>{
+                if(w.cep&&w.cep.util&&typeof w.cep.util.openURLInDefaultBrowser==='function'){
+                    event.preventDefault();w.cep.util.openURLInDefaultBrowser(a.href);
+                }
+            });
+        });
         for(const brand of ['ANYHEROES','MarGerges Plus']){
             const heading=d.createElement('h3');heading.textContent=brand;network.appendChild(heading);
             const group=d.createElement('nav');group.setAttribute('aria-label',brand);network.appendChild(group);

@@ -14,7 +14,7 @@ const ids = attrs('id');
 
 test('static preview links to setup without advertising an unpublished download', () => {
   const schema = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]+?)<\/script>/)[1]);
-  assert.equal(schema.softwareVersion, '1.6.1');
+  assert.equal(schema.softwareVersion, '1.6.2');
   assert.equal(schema.downloadUrl, undefined);
   assert.ok(!attrs('href').some(href => href.includes('/releases/latest')));
   assert.equal(html.match(/id="downloadBtn" href="([^"]+)"/)[1], '#install');
@@ -27,7 +27,7 @@ test('links, accessibility relationships and contact field names survive embeddi
   for (const id of [...refs, ...attrs('for'), ...attrs('aria-controls'), ...attrs('aria-labelledby'), ...attrs('aria-describedby')]) {
     for (const item of id.split(/\s+/)) assert.ok(ids.includes(item), `missing target ${item}`);
   }
-  for (const id of ['contactForm','formStatus','langBtn','navlinks','downloadBtn','engines','how','rules','captions','keys','stack','install','faq','contact','chat','bridge']) assert.ok(ids.includes(id), id);
+  for (const id of ['contactForm','formStatus','langBtn','navlinks','downloadBtn','engines','how','rules','captions','paxel','paxelStage','paxelImage','paxelToggle','keys','stack','install','faq','contact','chat','bridge']) assert.ok(ids.includes(id), id);
   for (const name of ['name','email','topic','message','website']) assert.ok(attrs('name').includes(name), name);
 });
 
@@ -127,7 +127,7 @@ test('dark website uses white monochrome artwork for every brand, including Link
 
 test('provider names keep decorative 16px icons outside translated text', () => {
   const body = html.split('<body>')[1];
-  const names = new Map([['GPT-6.3 Astra','openai'],['fal.ai','fal'],['GitHub','github'],['Vertex AI','googlecloud'],['OpenAI GPT-6.3 Astra','openai'],['Claude','claude'],['Gemini','gemini'],['Deepgram','deepgram'],['ElevenLabs','elevenlabs']]);
+  const names = new Map([['GPT-6.3 Astra','openai'],['fal.ai','fal'],['GitHub','github'],['Vertex AI','googlecloud'],['OpenAI GPT-6.3 Astra','openai'],['Claude','claude'],['Gemini','gemini'],['Deepgram','deepgram'],['ElevenLabs','elevenlabs'],['Y Combinator','ycombinator']]);
   for (const [label,key] of names) {
     const icon = `<img class="brand-icon" src="assets/img/brand/${key}-mono.svg" alt="" width="16" height="16">`;
     assert.ok(body.includes(icon + label), `missing ${label}`);
@@ -175,10 +175,16 @@ async function loadSite({ reduce = false, release = null, saveData = false, oldE
     click() { this.dispatchEvent(new Event('click')); }
   }
   const nodes = Object.fromEntries(['#showcase','video','#toggleMotion','use','.track span','#time','#motionError','#sceneIndex','#sceneCopy','#langBtn','#langBtn span','#statVersion','#downloadBtn','#downloadLabel','#releaseStatus'].map(key => [key, new Element()]));
-  for (const id of ['explainer','explainCaption','explainImage','explainToggle','explainIndex','explainError']) nodes['#'+id] = new Element();
+  for (const id of ['explainer','explainCaption','explainImage','explainToggle','explainIndex','explainError','paxel','paxelImage','paxelToggle','paxelCaption']) nodes['#'+id] = new Element();
+  const paxelImgMatch = html.match(/<img [^>]*id="paxelImage"[^>]*>/);
+  if (paxelImgMatch) {
+    nodes['#paxelImage'].dataset.paxelMotion = paxelImgMatch[0].match(/data-paxel-motion="([^"]+)"/)[1];
+    nodes['#paxelImage'].dataset.paxelPoster = paxelImgMatch[0].match(/data-paxel-poster="([^"]+)"/)[1];
+    nodes['#paxelImage'].src = nodes['#paxelImage'].dataset.paxelPoster;
+  }
   const explain = attrs('data-explain').map((key,i) => Object.assign(new Element(), { dataset:{ explain:key, motionSrc:attrs('data-motion-src')[i], posterSrc:attrs('data-poster-src')[i] } }));
   const media = Object.assign(new EventTarget(), {matches:reduce});
-  nodes['#statVersion'].textContent = 'v1.6.1';
+  nodes['#statVersion'].textContent = 'v1.6.2';
   nodes['#downloadBtn'].href = html.match(/id="downloadBtn" href="([^"]+)"/)[1];
   for (const id of ['sceneCopy','downloadLabel','releaseStatus','explainCaption','explainToggle']) {
     const match = html.match(new RegExp(`id="${id}"[^>]*data-i18n="([^"]+)">([^<]+)`));
@@ -362,19 +368,19 @@ const download = tag => `https://github.com/margergesplus/anyheroespro/releases/
 const published = tag => ({ tag_name:tag, assets:[{ name:'app.zip', browser_download_url:download(tag) }] });
 
 test('404, stale, draft, incomplete and misdirected releases leave setup as the fallback', async () => {
-  const release = published('v1.6.1');
-  for (const result of [null, published('v1.6.0'), {...release,draft:true}, {...release,prerelease:true},
-    {...release,assets:[]}, {...release,assets:published('v1.6.0').assets},
-    {...release,assets:[{name:'app.zip',browser_download_url:download('v1.6.1').replace('app.zip','../other.zip')}] }]) {
+  const release = published('v1.6.2');
+  for (const result of [null, published('v1.6.1'), {...release,draft:true}, {...release,prerelease:true},
+    {...release,assets:[]}, {...release,assets:published('v1.6.1').assets},
+    {...release,assets:[{name:'app.zip',browser_download_url:download('v1.6.2').replace('app.zip','../other.zip')}] }]) {
     const { nodes } = await loadSite({ release:result });
     assert.equal(nodes['#downloadBtn'].href, '#install');
-    assert.equal(nodes['#statVersion'].textContent, 'v1.6.1');
+    assert.equal(nodes['#statVersion'].textContent, 'v1.6.2');
     assert.equal(nodes['#downloadLabel'].dataset.i18n, 'setup');
   }
 });
 
 test('only a published package at or above the preview version enables the localized download', async () => {
-  for (const tag of ['v1.6.1','v1.10.0']) {
+  for (const tag of ['v1.6.2','v1.10.0']) {
     const { nodes } = await loadSite({ release:published(tag) });
     assert.equal(nodes['#downloadBtn'].href, download(tag));
     assert.equal(nodes['#statVersion'].textContent, tag);
@@ -385,9 +391,16 @@ test('only a published package at or above the preview version enables the local
   }
 });
 
-test('title and motion state follow the chosen language and controls', async () => {
+test('title, YC Paxel motion showcase and motion state follow the chosen language and controls', async () => {
+  assert.ok(html.includes('https://paxel.ycombinator.com/results/bxgplxpl'), 'Report #1 link');
+  assert.ok(html.includes('https://paxel.ycombinator.com/results/dyvbgk1l'), 'Report #2 link');
+  assert.ok(fs.existsSync(path.join(site, 'assets/img/paxel-certificate.webp')), 'Paxel animated WebP');
+  assert.ok(fs.existsSync(path.join(site, 'assets/img/paxel-certificate.png')), 'Paxel poster PNG');
   const {nodes,document}=await loadSite({reduce:true});
-  assert.match(document.title,/anyheroespro v1\.6\.1/);
+  assert.match(document.title,/anyheroespro v1\.6\.2/);
+  assert.equal(nodes['#paxelImage'].src, 'assets/img/paxel-certificate.png');
+  nodes['#paxelToggle'].click();
+  assert.equal(nodes['#paxelImage'].src, 'assets/img/paxel-certificate.webp');
   assert.equal(nodes['#toggleMotion'].getAttribute('aria-pressed'),'false');
   nodes['#langBtn'].click();assert.match(document.title,/مونتاج/);
   nodes['#toggleMotion'].click();assert.equal(nodes['#toggleMotion'].getAttribute('aria-pressed'),'true');
