@@ -208,9 +208,20 @@ img.brand-icon { display:inline-block; width:16px; height:16px; flex:none; verti
 .channel-row a:hover,.channel-row a:focus-visible { background:#203355; color:white; border-color:#637faa }
 html[dir="rtl"] .channel-row h3,html[dir="rtl"] .channel-row [data-brand-links] { justify-content:flex-end }
 .legal { display:flex; justify-content:space-between; gap:18px; padding-block:22px; border-top:1px solid var(--line); flex-wrap:wrap }
-.eyebrow a.yc-badge-link { display:inline-flex; gap:7px; border-color:#f265228c; background:linear-gradient(120deg,#2c160e,#1b2438); color:#ffd8c4; font-weight:600 }
-.eyebrow a.yc-badge-link:hover { border-color:#ff9462; color:white }
-/* YC Paxel Verification & Motion Certificate */
+/* Archive: original compositions, never cropped or substituted for the tour. */
+.channel-row a[href^="https://x.com/"] .brand-icon { width:22px; height:22px }
+.classic-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(18px,3vw,40px); margin-top:30px }
+.classic-grid figure { display:grid; grid-template-rows:1fr auto; min-width:0; background:var(--surface); border:1px solid #384d72; border-radius:18px; overflow:hidden }
+.classic-grid img { width:100%; height:100%; object-fit:contain; aspect-ratio:2; background:var(--ahp-bg) }
+.classic-grid figcaption { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; padding:12px 16px; border-top:1px solid var(--line) }
+.classic-grid button { color:var(--ice); font:600 14px/1.5 var(--body); padding:4px 10px; border:1px solid #496696; border-radius:8px }
+.classic-grid button:hover { background:#24334e; color:white }
+.classic-grid .icon { transition:transform .2s ease-out }
+.classic-grid button:hover .icon,.classic-grid button:focus-visible .icon { transform:scale(1.12) }
+.classic-grid button[aria-pressed="true"] .reel-play,.classic-grid button[aria-pressed="false"] .reel-stop { display:none }
+#classics h2 { max-width:none }
+@media(max-width:900px) { .classic-grid { grid-template-columns:1fr } }
+/* Paxel builder reports */
 .paxel-band { position:relative; isolation:isolate; background:radial-gradient(ellipse 64% 85% at 84% 20%,#1b356e52,transparent 74%),radial-gradient(ellipse 46% 65% at 10% 88%,#f265221c,transparent 70%),#0e121c }
 .paxel-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-end; gap:24px; margin-bottom:38px }
 .paxel-head h2 { max-width:21ch; margin-bottom:14px }
@@ -221,7 +232,7 @@ html[dir="rtl"] .channel-row h3,html[dir="rtl"] .channel-row [data-brand-links] 
 .paxel-grid { display:grid; grid-template-columns:1.08fr .92fr; gap:clamp(26px,3.6vw,48px); align-items:start }
 .paxel-stage { margin:0 }
 .paxel-screen { position:relative; border:1px solid #415b8a; box-shadow:0 18px 64px #0716368c,inset 0 0 42px #417bda24 }
-.paxel-scan { position:absolute; inset:0; z-index:2; pointer-events:none; background:linear-gradient(180deg,transparent 0%,#a9c7ff14 50%,transparent 100%); background-size:100% 36%; animation:ahp-paxel-scan 5.5s linear infinite }
+.paxel-moving .paxel-scan { position:absolute; inset:0; z-index:2; pointer-events:none; background:linear-gradient(180deg,transparent 0%,#a9c7ff14 50%,transparent 100%); background-size:100% 36%; animation:ahp-paxel-scan 5.5s linear infinite }
 @keyframes ahp-paxel-scan { from { transform:translateY(-100%) } to { transform:translateY(280%) } }
 .paxel-fig { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:16px; align-items:center; margin-top:14px; font-size:14.5px; line-height:1.6; color:#ccd9ef }
 #paxelToggle { min-width:134px; padding:8px 16px; font:600 14px/1.5 var(--body); color:var(--ice); border:1px solid #496696; border-radius:8px; background:#10192c }

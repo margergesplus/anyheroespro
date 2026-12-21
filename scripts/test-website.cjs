@@ -14,7 +14,7 @@ const ids = attrs('id');
 
 test('static preview links to setup without advertising an unpublished download', () => {
   const schema = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]+?)<\/script>/)[1]);
-  assert.equal(schema.softwareVersion, '1.6.2');
+  assert.equal(schema.softwareVersion, '1.6.3');
   assert.equal(schema.downloadUrl, undefined);
   assert.ok(!attrs('href').some(href => href.includes('/releases/latest')));
   assert.equal(html.match(/id="downloadBtn" href="([^"]+)"/)[1], '#install');
@@ -62,7 +62,7 @@ test('only the selected reaction is requested; all ten clips and the still ship 
 // Resolve official channels from the two columns in the project's support table, not from the UI.
 const brands = ['ANYHEROES', 'MarGerges Plus'];
 const support = fs.readFileSync(path.join(root,'README.md'), 'utf8').split(/\r?\n/)
-  .filter(line => /^\| (?:<picture>.*?<\/picture> )?(Email|Web|Facebook|Instagram|X|LinkedIn|Pinterest|YouTube|Behance|Vimeo)\b/.test(line));
+  .filter(line => /^\| (?:<picture>.*?<\/picture> )?(Email|Web|Facebook|Instagram|X|LinkedIn|Pinterest|YouTube|Behance|Vimeo)\b/.test(line) || line.includes('](https://x.com/'));
 function official(brand) {
   const urls = support.flatMap(row => [...row.split('|')[brands.indexOf(brand)+2].matchAll(/\]\(([^)]+)\)/g)].map(m => m[1]));
   urls.push('https://github.com/margergesplus' + (brand === 'ANYHEROES' ? '/anyheroespro' : ''));
@@ -80,10 +80,17 @@ test('both public channel lists remain visible and complete without JavaScript',
     const group = footer.match(new RegExp(`<nav data-brand-links="${brand}" aria-label="${brand} channels" dir="ltr">([\\s\\S]*?)</nav>`));
     assert.ok(group, brand);
     assert.deepEqual([...group[1].matchAll(/href="([^"]+)"/g)].map(m => m[1]).sort(), official(brand));
-    const links = [...group[1].matchAll(/<a\b([^>]*)>(<img [^>]+>)([^<]+)<\/a>/g)];
+    const links = [...group[1].matchAll(/<a\b([^>]*)>(<img [^>]+>)([^<]*)<\/a>/g)];
     assert.equal(links.length,official(brand).length);
-    assert.equal(links.find(([,attributes]) => attributes.includes('href="https://x.com/'))?.[3], 'X');
+    assert.equal(links.filter(([,attributes]) => attributes.includes('href="https://x.com/')).length, 1);
     for (const [,attributes,icon,platform] of links) {
+      if (attributes.includes('href="https://x.com/')) {
+        assert.equal(platform, '');
+        assert.ok(attributes.includes(`aria-label="X — ${brand}"`));
+        assert.ok(icon.includes(channelIcon('X')));
+        assert.match(icon, /width="22" height="22"/);
+        continue;
+      }
       assert.ok(attributes.includes(`aria-label="${platform} — ${brand}"`), `${platform} — ${brand}`);
       assert.doesNotMatch(attributes + icon, /aria-labelledby=|role=/);
       assert.ok(icon.includes(`src="${channelIcon(platform)}"`));
@@ -138,6 +145,31 @@ test('provider names keep decorative 16px icons outside translated text', () => 
 });
 
 const chapters = ['super','chat','bridge','captions','masters','language'];
+
+test('GitHub and both site builds keep one X per account and add classic reels outside the original tour', () => {
+  const md = fs.readFileSync(path.join(root,'README.md'),'utf8');
+  const row = md.split('\n').find(line => line.startsWith('| ') && line.includes('https://x.com/'));
+  assert.match(row, /x\.svg" width="22" height="22" alt="X"><\/picture> \|/);
+  assert.equal(row.match(/https:\/\/x\.com\//g).length, 2);
+  const embed = fs.readFileSync(path.join(root, 'squarespace/code-block.html'), 'utf8');
+  for (const file of ['hero','engines','captions','release-150/hero']) {
+    const original = `media/${file}.gif`;
+    const reel = `assets/img/classic-${file.replace('/hero','')}.gif`;
+    assert.ok(md.includes(`src="${original}"`), original);
+    assert.ok(html.includes(`data-reel-src="${reel}"`), reel);
+    assert.ok(embed.includes(`@main/website/${reel}"`));
+    assert.ok(fs.readFileSync(path.join(root,original)).equals(fs.readFileSync(path.join(site,reel))));
+  }
+  for (const key of ['hero', ...chapters.map(k => 'explain-'+k),'paxel-certificate']) assert.ok(md.includes(`media/release-151/${key}.gif`));
+  for (const page of [html,embed]) {
+    assert.equal((page.match(/x-mono\.svg" alt="" width="22" height="22"><\/a>/g)||[]).length,2);
+    const order = ['top','explainer','engines','chat','captions','bridge','install','faq','contact','classics','paxel'];
+    const offsets = order.map(id => page.indexOf(`id="${id}"`));
+    assert.ok(offsets.every((n,i) => n >= 0 && (!i || n > offsets[i-1])));
+    assert.match(page, /id="install" class="band"/);
+    assert.match(page, /class="container section split" id="faq"/);
+  }
+});
 const chapterPath = (key,ext) => `assets/img/explain-${key}.${ext}`;
 
 test('six explainer chapters expose CDN-rewritable images, with only the first still in HTML', () => {
@@ -157,13 +189,14 @@ test('six explainer chapters expose CDN-rewritable images, with only the first s
 async function loadSite({ reduce = false, release = null, saveData = false, oldEmbed = false } = {}) {
   class Element extends EventTarget {
     dataset = {}; style = {}; attrs = {}; classList = new Set();
-    constructor() { super(); this.classList.remove = this.classList.delete; }
+    constructor() { super(); this.classList.remove = this.classList.delete; this.classList.toggle = (name,on) => on ? this.classList.add(name) : this.classList.delete(name); }
     setAttribute(name, value) { this.attrs[name] = String(value); }
     getAttribute(name) { return this.attrs[name]; }
     querySelector(selector) { return nodes[selector] || null; }
     querySelectorAll(selector) {
       if (selector === '[data-scene]') return scenes;
       if (selector === '[data-explain]') return explain;
+      if (selector === '[data-reel-src]') return reels;
       if (selector === '[data-brand-links]') return channels;
       if (selector === '[data-i18n]') return [nodes['#sceneCopy'],nodes['#downloadLabel'],nodes['#releaseStatus'],nodes['#explainCaption'],nodes['#explainToggle'],nodes['#explainError']].filter(el => el.dataset.i18n);
       if (selector === '[data-label]') return nodes['#toggleMotion'].dataset.label ? [nodes['#toggleMotion']] : [];
@@ -183,8 +216,18 @@ async function loadSite({ reduce = false, release = null, saveData = false, oldE
     nodes['#paxelImage'].src = nodes['#paxelImage'].dataset.paxelPoster;
   }
   const explain = attrs('data-explain').map((key,i) => Object.assign(new Element(), { dataset:{ explain:key, motionSrc:attrs('data-motion-src')[i], posterSrc:attrs('data-poster-src')[i] } }));
+  const reels = attrs('data-reel-src').map((src, i) => {
+    const image = new Element(), button = new Element(), label = new Element();
+    nodes['#reel'+i] = image;
+    image.setAttribute('src',src.replace('.gif','.png'));
+    image.src = image.getAttribute('src');
+    button.setAttribute('aria-controls','reel'+i);
+    button.querySelector = key => key === 'span' ? label : null;
+    button.dataset.reelSrc = src;
+    return button;
+  });
   const media = Object.assign(new EventTarget(), {matches:reduce});
-  nodes['#statVersion'].textContent = 'v1.6.2';
+  nodes['#statVersion'].textContent = 'v1.6.3';
   nodes['#downloadBtn'].href = html.match(/id="downloadBtn" href="([^"]+)"/)[1];
   for (const id of ['sceneCopy','downloadLabel','releaseStatus','explainCaption','explainToggle']) {
     const match = html.match(new RegExp(`id="${id}"[^>]*data-i18n="([^"]+)">([^<]+)`));
@@ -220,7 +263,7 @@ async function loadSite({ reduce = false, release = null, saveData = false, oldE
   vm.runInContext(read('assets/js/i18n.js'), context);
   await vm.runInContext(read('assets/js/site.js'), context);
   await new Promise(resolve => setImmediate(resolve));
-  return { nodes, root, scenes, document, video, channels, explain, media };
+  return { nodes, root, scenes, document, video, channels, explain, media, reels };
 }
 
 test('both footer groups restore missing slots with descriptive working links even after a locale switch', async () => {
@@ -229,8 +272,16 @@ test('both footer groups restore missing slots with descriptive working links ev
   for (const group of channels) {
     const brand = group.dataset.brandLinks;
     assert.deepEqual(group.children.map(a => a.href).sort(), official(brand));
-    assert.equal(group.children.find(a => a.href.startsWith('https://x.com/')).textContent, 'X');
     for (const link of group.children) {
+      if (link.href.startsWith('https://x.com/')) {
+        assert.equal(link.textContent, '');
+        assert.equal(link.getAttribute('aria-label'), `X — ${brand}`);
+        assert.equal(link.children.length, 1);
+        assert.equal(link.children[0].src, channelIcon('X'));
+        assert.equal(link.children[0].width, 22);
+        assert.equal(link.children[0].height, 22);
+        continue;
+      }
       assert.ok(link.textContent);
       assert.equal(link.getAttribute('aria-label'),`${link.textContent} — ${brand}`);
       assert.equal(link.getAttribute('aria-labelledby'),undefined);
@@ -241,6 +292,24 @@ test('both footer groups restore missing slots with descriptive working links ev
       assert.equal(icon.width,16);
       assert.equal(icon.height,16);
     }
+  }
+});
+
+test('classic motion is opt-in and independent of both original players', async () => {
+  const {nodes,scenes,explain,reels,media,video} = await loadSite({saveData:true});
+  scenes[2].click(); explain[3].click();
+  const initial = [video.src, nodes['#explainImage'].src, nodes['#sceneIndex'].textContent];
+  assert.equal(reels.length,4);
+  for (const [i,button] of reels.entries()) {
+    const img = nodes['#reel'+i], poster = img.src;
+    assert.match(poster,/\.png$/);
+    button.click(); assert.equal(img.src,button.dataset.reelSrc);
+    assert.equal(button.querySelector('span').textContent,'Show still');
+    button.click(); assert.equal(img.src,poster);
+    button.click(); img.dispatchEvent(new Event('error')); assert.equal(img.src,poster);
+    button.click(); media.dispatchEvent(Object.assign(new Event('change'),{matches:true}));
+    assert.equal(img.src,poster);
+    assert.deepEqual([video.src,nodes['#explainImage'].src,nodes['#sceneIndex'].textContent],initial);
   }
 });
 
@@ -368,19 +437,19 @@ const download = tag => `https://github.com/margergesplus/anyheroespro/releases/
 const published = tag => ({ tag_name:tag, assets:[{ name:'app.zip', browser_download_url:download(tag) }] });
 
 test('404, stale, draft, incomplete and misdirected releases leave setup as the fallback', async () => {
-  const release = published('v1.6.2');
-  for (const result of [null, published('v1.6.1'), {...release,draft:true}, {...release,prerelease:true},
-    {...release,assets:[]}, {...release,assets:published('v1.6.1').assets},
-    {...release,assets:[{name:'app.zip',browser_download_url:download('v1.6.2').replace('app.zip','../other.zip')}] }]) {
+  const release = published('v1.6.3');
+  for (const result of [null, published('v1.6.2'), {...release,draft:true}, {...release,prerelease:true},
+    {...release,assets:[]}, {...release,assets:published('v1.6.2').assets},
+    {...release,assets:[{name:'app.zip',browser_download_url:download('v1.6.3').replace('app.zip','../other.zip')}] }]) {
     const { nodes } = await loadSite({ release:result });
     assert.equal(nodes['#downloadBtn'].href, '#install');
-    assert.equal(nodes['#statVersion'].textContent, 'v1.6.2');
+    assert.equal(nodes['#statVersion'].textContent, 'v1.6.3');
     assert.equal(nodes['#downloadLabel'].dataset.i18n, 'setup');
   }
 });
 
 test('only a published package at or above the preview version enables the localized download', async () => {
-  for (const tag of ['v1.6.2','v1.10.0']) {
+  for (const tag of ['v1.6.3','v1.10.0']) {
     const { nodes } = await loadSite({ release:published(tag) });
     assert.equal(nodes['#downloadBtn'].href, download(tag));
     assert.equal(nodes['#statVersion'].textContent, tag);
@@ -397,7 +466,7 @@ test('title, YC Paxel motion showcase and motion state follow the chosen languag
   assert.ok(fs.existsSync(path.join(site, 'assets/img/paxel-certificate.webp')), 'Paxel animated WebP');
   assert.ok(fs.existsSync(path.join(site, 'assets/img/paxel-certificate.png')), 'Paxel poster PNG');
   const {nodes,document}=await loadSite({reduce:true});
-  assert.match(document.title,/anyheroespro v1\.6\.2/);
+  assert.match(document.title,/anyheroespro v1\.6\.3/);
   assert.equal(nodes['#paxelImage'].src, 'assets/img/paxel-certificate.png');
   nodes['#paxelToggle'].click();
   assert.equal(nodes['#paxelImage'].src, 'assets/img/paxel-certificate.webp');

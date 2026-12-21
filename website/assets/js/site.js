@@ -10,7 +10,7 @@
   // A previously pasted Squarespace code block still references @main scripts.
   // Upgrade only that shell. Never import a remote script, a head tag or an event handler.
   async function upgradeEmbed() {
-    if (!embedded || ($('.ahp-site[data-edition="1.6.2"]') && $$('[data-scene]').length >= 10 && $$('[data-brand-links]').length === 2 && $$('[data-explain]').length === 6 && $('.brand-icon'))) return;
+    if (!embedded || ($('.ahp-site[data-edition="1.6.3"]') && $$('[data-scene]').length >= 10 && $$('[data-brand-links]').length === 2 && $$('[data-explain]').length === 6 && $('.brand-icon'))) return;
     const base = `https://cdn.jsdelivr.net/gh/${REPO}@main/website/`;
     if (document.currentScript?.src !== base + 'assets/js/site.js') return;
     const abort = new AbortController();
@@ -20,7 +20,7 @@
       if (!response.ok) return;
       const template = document.createElement('template');
       template.innerHTML = await response.text();
-      const site = template.content.querySelector('.ahp-site[data-edition="1.6.2"]');
+      const site = template.content.querySelector('.ahp-site[data-edition="1.6.3"]');
       if (!site || !site.querySelector('#contactForm') || !site.querySelector('#showcase') || site.querySelectorAll('[data-scene]').length !== 10) return;
       const tags = new Set('div svg symbol path circle rect use header nav a img span b button main section h1 h2 h3 em p figure video figcaption details summary i ul li mark ol dl dt dd pre form label input select option textarea footer br article small strong code'.split(' '));
       const allowed = /^(id|class|lang|dir|role|hidden|open|aria-[\w-]+|data-[\w-]+|width|height|viewBox|d|cx|cy|r|rx|x|y|stroke-width|fill|src|href|alt|loading|fetchpriority|muted|loop|playsinline|preload|novalidate|method|action|enctype|type|for|name|autocomplete|required|tabindex|value)$/;
@@ -28,6 +28,10 @@
         if (!tags.has(element.localName)) return;
         for (const { name, value } of [...element.attributes]) {
           if (!allowed.test(name)) return;
+          if (name === 'data-reel-src') {
+            if (!/^assets\/img\/classic-(hero|engines|captions|release-150)\.gif$/.test(value)) return;
+            element.setAttribute(name, base + value);
+          }
           if (['src','data-src','data-motion-src','data-poster-src','data-paxel-motion','data-paxel-poster'].includes(name)) {
             const icon = element.localName === 'img' && name === 'src' && /^assets\/img\/brand\/[a-z0-9]+-mono\.svg$/.test(value);
             if (!icon && !/^assets\/img\/[\w.-]+\.(png|webp|webm)$/.test(value)) return;
@@ -58,13 +62,14 @@
         const anchor = document.createElement('a');
         anchor.href = url;
         const display = window.AnyheroesBrandIcons?.displayLabel?.(label) || label;
-        anchor.textContent = display;
+        const isX = label === 'X';
+        anchor.textContent = isX ? '' : display;
         anchor.setAttribute('aria-label', `${display} — ${brand}`);
         const key = window.AnyheroesBrandIcons?.forLabel?.(label) || label.split(' ')[0].toLowerCase();
         if (/^[a-z0-9]+$/.test(key)) {
           const icon = document.createElement('img');
           icon.className = 'brand-icon';
-          icon.width = icon.height = 16;
+          icon.width = icon.height = isX ? 22 : 16;
           icon.alt = '';
           icon.src = `${iconPath}${key}-mono.svg`;
           anchor.prepend(icon);
@@ -90,7 +95,7 @@
   function setLanguage(next) {
     lang = next;
     root.lang = lang;
-    if (!embedded) document.title = lang === 'ar' ? 'anyheroespro v1.6.2 — مونتاج وشات وكابشن داخل Premiere Pro' : 'anyheroespro v1.6.2 — Editing, Chat Pro & captions for Premiere Pro';
+    if (!embedded) document.title = lang === 'ar' ? 'anyheroespro v1.6.3 — مونتاج وشات وكابشن داخل Premiere Pro' : 'anyheroespro v1.6.3 — Editing, Chat Pro & captions for Premiere Pro';
     root.dir = lang === 'ar' ? 'rtl' : 'ltr';
     for (const el of $$('[data-i18n]')) el.textContent = t(el.dataset.i18n);
     for (const el of $$('[data-label]')) el.setAttribute('aria-label', t(el.dataset.label));
@@ -251,6 +256,30 @@
   }
   if ($('#explainer')) initTour($('#explainer'));
 
+  // Each archival clip loads on request and leaves the main player and tour untouched.
+  for (const button of $$('[data-reel-src]')) {
+    const image = $('#' + button.getAttribute('aria-controls'));
+    if (!image) continue;
+    const poster = image.getAttribute('src');
+    const still = () => {
+      image.src = poster;
+      button.setAttribute('aria-pressed','false');
+      localize($('span', button), 'tour.animate');
+    };
+    button.addEventListener('click', () => {
+      if (button.getAttribute('aria-pressed') === 'true') return still();
+      image.src = button.dataset.reelSrc;
+      button.setAttribute('aria-pressed','true');
+      localize($('span', button), 'tour.still');
+    });
+    image.addEventListener('error', () => {
+      if (button.getAttribute('aria-pressed') === 'true') still();
+    });
+    window.matchMedia?.('(prefers-reduced-motion: reduce)')?.addEventListener?.('change', e => {
+      if (e.matches) still();
+    });
+  }
+
   function initPaxelMotion(section) {
     const image = $('#paxelImage', section);
     const toggle = $('#paxelToggle', section);
@@ -260,6 +289,7 @@
     function syncPaxel() {
       const motionSrc = image.dataset.paxelMotion;
       const posterSrc = image.dataset.paxelPoster;
+      section.classList.toggle('paxel-moving', animate);
       if (motionSrc && posterSrc) image.src = animate ? motionSrc : posterSrc;
       localize(toggle, animate ? 'tour.still' : 'tour.animate');
     }
@@ -333,7 +363,7 @@
     if (count && stars > 0) { count.textContent = stars.toLocaleString(); count.hidden = false; }
     // The GitHub response and CDN may refresh at different times during a release.
     if (!/^v?\d+\.\d+\.\d+$/.test(tag) || !/^[\w.-]+\.(zip|zxp)$/i.test(asset)) return;
-    const current = $('.ahp-site')?.dataset.edition || '1.6.2';
+    const current = $('.ahp-site')?.dataset.edition || '1.6.3';
     if (tag.replace(/^v/, '').localeCompare(current, 'en', { numeric:true }) < 0) return;
     if ($('#statVersion')) $('#statVersion').textContent = tag;
     const url = `https://github.com/${REPO}/releases/download/${tag}/${asset}`;

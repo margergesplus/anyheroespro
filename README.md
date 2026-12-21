@@ -8,17 +8,17 @@
     <img src="media/release-151/hero.gif" width="100%" alt="anyheroespro — dialogue editing and bilingual captions in Adobe Premiere Pro">
   </picture>
 
-  <a href="https://github.com/margergesplus/anyheroespro/releases/latest"><img alt="Download v1.6.2" src="https://img.shields.io/badge/release-v1.6.2-4472d9?style=flat-square"></a>
+  <a href="https://github.com/margergesplus/anyheroespro/releases/latest"><img alt="Download v1.6.3" src="https://img.shields.io/badge/release-v1.6.3-4472d9?style=flat-square"></a>
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-b08d6a?style=flat-square"></a>
   <a href="#install"><img alt="Premiere Pro 2019+ · CEP 9+" src="https://img.shields.io/badge/Premiere_Pro-2019%2B_%C2%B7_CEP_9%2B-514e94?style=flat-square"></a>
   <a href="https://github.com/margergesplus/anyheroespro/actions/workflows/ci.yml"><img alt="Continuous integration status" src="https://img.shields.io/github/actions/workflow/status/margergesplus/anyheroespro/ci.yml?branch=main&amp;label=CI&amp;style=flat-square"></a>
-  <a href="https://paxel.ycombinator.com/results/dyvbgk1l"><img alt="YC Paxel Verified · 41 sessions · 14/14 code axes" src="https://img.shields.io/badge/YC_Paxel-Verified_%C2%B7_41_sessions-f26522?style=flat-square"></a>
+  <a href="https://paxel.ycombinator.com/results/dyvbgk1l"><img alt="Paxel builder reports · 41 sessions" src="https://img.shields.io/badge/YC_Paxel-Reports_%C2%B7_41_sessions-f26522?style=flat-square"></a>
   <a href="https://www.facebook.com/margergesplus"><img src="website/assets/img/margergesplus-64.png" height="20" align="top" alt="MarGerges Plus on Facebook" title="MarGerges Plus on Facebook"></a>
 
   <p>Made by <a href="https://margergesplus.com">MarGerges Plus</a></p>
 
   <p><a href="docs/USER_GUIDE.md"><strong>EN</strong></a> | <a href="docs/USER_GUIDE.ar.md"><strong>العربية</strong></a></p>
-  <p><a href="https://github.com/margergesplus/anyheroespro/releases/latest"><strong>Download v1.6.2</strong></a> · <a href="#install">Install</a> · <a href="#yc-paxel-verified-builder-reports">YC Paxel Reports</a> · <a href="docs/README.md">Documentation</a> · <a href="docs/EVOLUTION.md">18-Month R&amp;D</a> · <a href="CHANGELOG.md">What's new</a> · <a href="#about">About</a> · <a href="https://github.com/margergesplus/anyheroespro/issues/new/choose">Get help</a></p>
+  <p><a href="https://github.com/margergesplus/anyheroespro/releases/latest"><strong>Download v1.6.3</strong></a> · <a href="#install">Install</a> · <a href="#original-motion-series">Original motion series</a> · <a href="#paxel-builder-reports">YC Paxel Reports</a> · <a href="docs/README.md">Documentation</a> · <a href="docs/EVOLUTION.md">18-Month R&amp;D</a> · <a href="CHANGELOG.md">What's new</a> · <a href="#about">About</a> · <a href="https://github.com/margergesplus/anyheroespro/issues/new/choose">Get help</a></p>
 </div>
 
 ## Feature tour
@@ -62,7 +62,7 @@ Start with a sequence in Premiere. Review the transcript, compare takes and chec
 
 Use **Premiere Pro 2019 (v13) or later** with **CEP 9+** on Windows or macOS. Back up local panel changes first: the installers replace the installed panel and enable unsigned CEP extensions.
 
-1. **Download** [`anyheroespro-v1.6.2.zip`](https://github.com/margergesplus/anyheroespro/releases/latest) under **Assets**. Choose the panel ZIP, not the website or source archive.
+1. **Download** [`anyheroespro-v1.6.3.zip`](https://github.com/margergesplus/anyheroespro/releases/latest) under **Assets**. Choose the panel ZIP, not the website or source archive.
 2. **Close Premiere and extract the ZIP.** Review the installer, then run `install.ps1` with PowerShell on Windows or `bash install.sh` from the extracted folder on macOS.
 3. **Restart Premiere** and open **Window → Extensions → anyheroespro**. Follow the [English guide](docs/USER_GUIDE.md) or [دليل التثبيت](docs/USER_GUIDE.ar.md) to configure FFmpeg, companion engines and any providers you use.
 
@@ -81,28 +81,44 @@ The ZIP does not include provider credentials or companion engines. For a first 
 
 [Editing rules](docs/EDITING_DOCTRINE.md) · [Caption rules](docs/MASTER_CAPTION_RULESET.md) · [خريطة أدوات المونتاج](docs/MONTAGE_TOOL_MAP.ar.md) · [أوامر الشات](docs/CHAT_PRO.ar.md)
 
-## YC Paxel Verified Builder Reports
+## Original motion series
 
-<div align="center">
-  <picture>
-    <source media="(prefers-reduced-motion: reduce)" srcset="website/assets/img/paxel-certificate.png">
-    <img src="media/release-151/paxel-certificate.gif" width="100%" alt="Y Combinator Paxel Builder Verification — 41 sessions, 162,314 lines, 689 audited files across 14 code quality dimensions, precision montage and bilingual captions">
-  </picture>
-</div>
+[Play the original demos on the website](https://margergesplus.com/#classics) · [Skip the animations](#paxel-builder-reports)
 
-Independently analyzed through **Y Combinator Paxel** across **41 coding sessions**, **38 commits** (`162,314` lines), and **689 source files audited across all 14 on-device code-quality dimensions** — documenting the real engineering behind **Super** transcript-first montage (`50ms` RMS acoustic silence gates, 10 editing modes), **Add Captions Pro** (word-locked Arabic & English captions with safe-area verification), **Chat Pro** review cards, and the **AES-256** personal key vault.
+<table>
+  <tr>
+    <td width="50%" valign="top"><picture><source media="(prefers-reduced-motion: reduce)" srcset="website/assets/img/classic-hero.png"><img src="media/hero.gif" width="100%" alt="The original trailer"></picture><br><strong>The original trailer</strong></td>
+    <td width="50%" valign="top"><picture><source media="(prefers-reduced-motion: reduce)" srcset="website/assets/img/classic-engines.png"><img src="media/engines.gif" width="100%" alt="Five editing tools"></picture><br><strong>Five editing tools</strong></td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><picture><source media="(prefers-reduced-motion: reduce)" srcset="website/assets/img/classic-captions.png"><img src="media/captions.gif" width="100%" alt="Arabic and English captions"></picture><br><strong>Arabic and English captions</strong></td>
+    <td width="50%" valign="top"><picture><source media="(prefers-reduced-motion: reduce)" srcset="website/assets/img/classic-release-150.png"><img src="media/release-150/hero.gif" width="100%" alt="The v1.5.0 premiere"></picture><br><strong>The v1.5.0 premiere</strong></td>
+  </tr>
+</table>
 
-| <picture><source media="(prefers-color-scheme: dark)" srcset="media/brand/ycombinator-mono.svg"><img src="media/brand/ycombinator.svg" width="16" height="16" alt=""></picture> YC Paxel Public Report | Verified Focus & Engineering Highlights | Direct Link |
+## Paxel builder reports
+
+Two public accounts of the **same 41 development sessions** on December 20, 2026. Paxel reports 38 commits and 162,314 lines. Its builder labels include *The Architect* and *Product Thinker*.
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="website/assets/img/paxel-certificate.png">
+  <img src="media/release-151/paxel-certificate.gif" width="100%" alt="Illustrative animation of the timeline and bilingual captions">
+</picture>
+
+The animation illustrates the workflow. The reports describe development, not a product certification or a caption accuracy benchmark.
+
+| <picture><source media="(prefers-color-scheme: dark)" srcset="media/brand/ycombinator-mono.svg"><img src="media/brand/ycombinator.svg" width="16" height="16" alt=""></picture> YC Paxel Public Report | Report excerpt | Direct link |
 | --- | --- | --- |
-| **Report #1** · `Dec 20, 2026` | *“You steer AI agents with sharp product direction, catch interface drift, and protect familiar product details across customer-entered provider keys, montage audio, Add Captions, and animated character reactions.”* | [**paxel.ycombinator.com/results/bxgplxpl**](https://paxel.ycombinator.com/results/bxgplxpl) |
-| **Report #2** · `Dec 20, 2026` | *“You test your Premiere Pro plugin on real machines, spot broken customer flows, steer your AI agent toward fixes, and draw a firm line around credentials.”* (`689` files · `14/14` L1 code-quality axes) | [**paxel.ycombinator.com/results/dyvbgk1l**](https://paxel.ycombinator.com/results/dyvbgk1l) |
+| **Report #1** · Product direction | *“You steer AI agents with sharp product direction, catch interface drift, and need firmer release checks before shipping.”* | [Read #1](https://paxel.ycombinator.com/results/bxgplxpl) |
+| **Report #2** · Real-machine testing | *“You test your Premiere Pro plugin on real machines, spot broken customer flows, and steer your AI agent toward fixes.”* | [Read #2](https://paxel.ycombinator.com/results/dyvbgk1l) |
 
-- **Builder Archetype:** **The Architect** (`100%` of sessions include architecture discussions) · **Product Thinker** (`100%` of sessions reference product decisions) · **Dances with Robots** (`11` evidence points).
-- **Execution Telemetry:** `162,314` lines across `38` commits · up to `11` parallel AI agents · `16h 0m` deepest uninterrupted stretch · `123` prompts/session · `373+` automated tests · `0` credential leaks.
+## What's new in 1.6.3
+
+- Revisit the original motion series alongside the existing panel tour and both public reports. Each X account now has a single mark.
 
 ## What's new in 1.6.2
 
-- **Y Combinator Paxel Builder Verification & Motion Showcase:** Published both public **YC Paxel** verification reports ([Report #1 `bxgplxpl`](https://paxel.ycombinator.com/results/bxgplxpl) & [Report #2 `dyvbgk1l`](https://paxel.ycombinator.com/results/dyvbgk1l)) with an interactive bilingual motion certificate across GitHub, the standalone website, Squarespace embed, and the Premiere Pro panel **About** view.
+- Added the Paxel builder reports to GitHub, the website and the panel’s About view.
 - **18-Month Production R&D & Self-Learning Editorial Memory ([`docs/EVOLUTION.md`](docs/EVOLUTION.md)):** Documents the full six-generation engineering journey — from early **Google AI Studio** `.srt` experiments (Gemini Flash → Pro → 2.5 Pro) and un-timed raw-waveform silence cutting, to spoken-script storyline direction, semantic word highlighting/blocklists, the **720 Visual Engine** across **10 Super montage styles** (photos, silent B-roll, and spoken dialogue), and persistent **Montage Memory** (`learnFromSequenceDiff`) that learns daily from every human timeline adjustment.
 - **Personal Direct-Text Encrypted Key Vault (`🔑`):** Paste your personal provider key directly as text — no folders or file paths needed. Keys are encrypted locally with AES-256-GCM per device and OS user (`~/.anyheroespro/keys.enc`), masked immediately, and never shared between users or stored in the plugin directory.
 - **Separate Google Gemini (AI Studio) & Google Vertex AI Platform:** Dedicated cards, independent live connection testers, and distinct routing for personal **Google Gemini AI Studio** keys (`AIza...`, using your account's Free / Plus / Pro / Ultra tier limits) vs **Google Cloud Vertex AI Platform** direct keys (`AQ....`), alongside **fal.ai**, **Anthropic Claude** (`sk-ant-...`), and **Deepgram Nova-3**.
@@ -148,7 +164,7 @@ The panel logo opens the same **25 official links** listed here.
 | <picture><source media="(prefers-color-scheme: dark)" srcset="media/brand/github-mono.svg"><img src="media/brand/github.svg" width="16" height="16" alt=""></picture> GitHub | [anyheroespro](https://github.com/margergesplus/anyheroespro) | [margergesplus](https://github.com/margergesplus) |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="media/brand/facebook-mono.svg"><img src="media/brand/facebook.svg" width="16" height="16" alt=""></picture> Facebook | [ANYHEROES](https://www.facebook.com/ANYHEROES) | [margergesplus](https://www.facebook.com/margergesplus) |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="media/brand/instagram-mono.svg"><img src="media/brand/instagram.svg" width="16" height="16" alt=""></picture> Instagram | [ANYHEROES](https://www.instagram.com/ANYHEROES) | [margergesplus](https://www.instagram.com/margergesplus) |
-| <picture><source media="(prefers-color-scheme: dark)" srcset="media/brand/x-mono.svg"><img src="media/brand/x.svg" width="16" height="16" alt=""></picture> X | [ANYHEROES](https://x.com/ANYHEROES) | [margergesplus](https://x.com/margergesplus) |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="media/brand/x-mono.svg"><img src="media/brand/x.svg" width="22" height="22" alt="X"></picture> | [ANYHEROES](https://x.com/ANYHEROES) | [margergesplus](https://x.com/margergesplus) |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="media/brand/linkedin-mono.svg"><img src="media/brand/linkedin.svg" width="16" height="16" alt=""></picture> LinkedIn | [ANYHEROES](https://www.linkedin.com/in/ANYHEROES) | [Profile](https://www.linkedin.com/in/margergesplus) · [Company](https://www.linkedin.com/company/margergesplus) |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="media/brand/pinterest-mono.svg"><img src="media/brand/pinterest.svg" width="16" height="16" alt=""></picture> Pinterest | [ANYHEROES](https://www.pinterest.com/ANYHEROES) | [margergesplus](https://www.pinterest.com/margergesplus) |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="media/brand/youtube-mono.svg"><img src="media/brand/youtube.svg" width="16" height="16" alt=""></picture> YouTube<br><picture><source media="(prefers-color-scheme: dark)" srcset="media/brand/tiktok-mono.svg"><img src="media/brand/tiktok.svg" width="16" height="16" alt=""></picture> TikTok<br><picture><source media="(prefers-color-scheme: dark)" srcset="media/brand/threads-mono.svg"><img src="media/brand/threads.svg" width="16" height="16" alt=""></picture> Threads | — | [@MarGergesPlus](https://www.youtube.com/@MarGergesPlus)<br>[@margergesplus](https://www.tiktok.com/@margergesplus)<br>[@margergesplus](https://www.threads.net/@margergesplus) |
