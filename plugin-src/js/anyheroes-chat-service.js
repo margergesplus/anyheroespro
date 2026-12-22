@@ -252,8 +252,15 @@
                     throw new ProviderError('AI_OFF', lang === 'ar' ? 'اختر نموذج Gemini أو Vertex AI أو fal.ai لوكيل Chat Pro.' : 'Choose a Gemini, Vertex AI or fal.ai model for the Chat Pro agent.');
                 }
                 const headers = extraHeaders || {'Content-Type':'application/json',Authorization:auth};
-                const response = await w.fetch(url, {method:'POST',signal,redirect:'error',credentials:'omit',
+                let response = await w.fetch(url, {method:'POST',signal,redirect:'error',credentials:'omit',
                     headers,body:JSON.stringify(body)});
+                if (response && response.status === 404 && id !== 'gemini-2.5-flash' &&
+                    (engine === 'gemini-api' || engine === 'vertex-api' || (engine === 'vertex' && extraHeaders))) {
+                    id = 'gemini-2.5-flash';
+                    url = url.replace(/\/models\/[^/:]+:generateContent$/, '/models/gemini-2.5-flash:generateContent');
+                    response = await w.fetch(url, {method:'POST',signal,redirect:'error',credentials:'omit',
+                        headers,body:JSON.stringify(body)});
+                }
                 if (!response.ok || (signal && signal.aborted)) throw new ProviderError();
                 const data = await response.json();
                 if (signal && signal.aborted) throw new ProviderError();

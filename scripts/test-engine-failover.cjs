@@ -21,7 +21,8 @@ function setup(opts) {
   ctx._getSelectedAnyheroesproVertexModel = () => 'gemini-4-argon';
   ctx._getSelectedAnyheroesproClaudeCodeModel = () => opts.ccModel || 'default';
   ctx._normalizeFalModelId = m => (m.includes('/') ? m : 'google/' + m);
-  ctx._readFalKeyUnified = () => (opts.falKey === false ? '' : 'id:secret');
+  ctx._readFalKeyUnified = () => (opts.falKey === false ? '' : (typeof opts.falKey === 'string' ? opts.falKey : 'id:secret'));
+  ctx._readGeminiApiKeyUnified = () => (opts.googleCreds ? 'AIzaSyFakeStudioKey0123456789ab' : '');
   ctx._isAnyheroesproAbortError = e => !!(e && e.isAnyheroesproAbort);
   ctx._callFalOpenRouterRaw = async (model, body) => {
     calls.push(['fal', model]);
@@ -29,12 +30,24 @@ function setup(opts) {
     if ((opts.falBlocked || []).includes(model)) throw Object.assign(new Error('Blocked by Google'), { statusCode: 403 });
     return 'FAL:' + model;
   };
-  ctx._callGeminiRaw = async (model) => { calls.push(['primary', model]); if (opts.primaryError) throw opts.primaryError; return 'PRIMARY:' + model; };
+  ctx._callGeminiRaw = async (model) => {
+    const active = ctx.window._anyheroesproForcedProcessingEngine || opts.engine;
+    calls.push(['primary', model, active]);
+    if (active === 'fal' && opts.falPrimaryError) throw opts.falPrimaryError;
+    if (active !== 'fal' && opts.primaryError && !(active === 'vertex' && opts.vertexRecoverable)) throw opts.primaryError;
+    return 'PRIMARY:' + active + ':' + model;
+  };
   // mimics gemini.js: Vertex model loop calls the (possibly wrapped) global _callGeminiRaw
   ctx._callGeminiWithFallback = async (body, key, preferred) => {
-    if (opts.engine === 'claude_code') { calls.push(['cc']); if (opts.primaryError) throw opts.primaryError; return 'CC'; }
+    const active = ctx.window._anyheroesproForcedProcessingEngine || opts.engine;
+    if (active === 'claude_code') { calls.push(['cc']); if (opts.primaryError) throw opts.primaryError; return 'CC'; }
+    if (active === 'fal') {
+      calls.push(['fal_primary', preferred || 'openai/gpt-6.3-astra']);
+      if (opts.falPrimaryError) throw opts.falPrimaryError;
+      return 'FAL_PRIMARY';
+    }
     let last;
-    for (const m of [preferred || 'gemini-4-argon', 'gemini-2.5-pro']) {
+    for (const m of [preferred && preferred.startsWith('gemini-') ? preferred : 'gemini-4-argon', 'gemini-2.5-pro']) {
       try { return await ctx.window._callGeminiRaw(m, body, key); } catch (e) { last = e; if (/PERMISSION_DENIED/.test(e.message)) throw e; }
     }
     throw last;
@@ -47,7 +60,7 @@ const body = { contents: [{ role: 'user', parts: [{ text: 'hi' }] }] };
 
 test('Vertex works → stays on Vertex, fal never called', async () => {
   const { w, calls } = setup({ engine: 'vertex' });
-  assert.strictEqual(await w._callGeminiWithFallback(body, null, 'gemini-4-argon'), 'PRIMARY:gemini-4-argon');
+  assert.strictEqual(await w._callGeminiWithFallback(body, null, 'gemini-4-argon'), 'PRIMARY:vertex:gemini-4-argon');
   assert.ok(!calls.some(c => c[0] === 'fal'));
 });
 
@@ -75,7 +88,7 @@ test('Claude Code logged out → fal anthropic model (sonnet choice kept)', asyn
 
 test('fal engine selected → wrapper is transparent', async () => {
   const { w, calls } = setup({ engine: 'fal' });
-  assert.strictEqual(await w._callGeminiRaw('openai/gpt-6.3-astra', body), 'PRIMARY:openai/gpt-6.3-astra');
+  assert.strictEqual(await w._callGeminiRaw('openai/gpt-6.3-astra', body), 'PRIMARY:fal:openai/gpt-6.3-astra');
   assert.ok(!calls.some(c => c[0] === 'fal'));
 });
 
@@ -111,4 +124,26 @@ test('failover is silent: no toast, no badge change, no status message', async (
 test('both providers down → combined error', async () => {
   const { w } = setup({ engine: 'vertex', falFails: true, primaryError: new Error('Error (403): billing') });
   await assert.rejects(w._callGeminiWithFallback(body, null, 'gemini-4-argon'), /fal\.ai: fal 500/);
+});
+
+test('reverse failover: fal 401 auth error automatically fails over to Google Gemini / Vertex AI when Google creds exist', async () => {
+  const authErr = Object.assign(new Error('Fal HTTP 401: Unauthorized (incomplete Key ID)'), { statusCode: 401, isAuthFatal: true });
+  const { w, calls } = setup({ engine: 'fal', googleCreds: true, falPrimaryError: authErr });
+  assert.strictEqual(await w._callGeminiWithFallback(body, null, 'openai/gpt-6.3-astra'), 'PRIMARY:vertex:gemini-4-argon');
+  assert.strictEqual(w._anyheroesproForcedProcessingEngine, undefined, 'forced engine flag cleaned up after failover');
+  assert.ok(w.AnyheroesproEngineFailover.status().down.fal, 'fal marked down for cooldown');
+  const falCallsBefore = calls.filter(c => c[0] === 'fal_primary').length;
+  assert.strictEqual(await w._callGeminiRaw('openai/gpt-6.3-astra', body), 'PRIMARY:vertex:openai/gpt-6.3-astra');
+  assert.strictEqual(calls.filter(c => c[0] === 'fal_primary').length, falCallsBefore, 'fal skipped during cooldown');
+});
+
+test('tri-engine failover: Claude Code logged out with no valid fal key falls over to Google Gemini / Vertex AI', async () => {
+  const { w } = setup({
+    engine: 'claude_code',
+    falKey: 'fal_sk_incompleteWithoutColon123456',
+    googleCreds: true,
+    vertexRecoverable: true,
+    primaryError: new Error('Claude Code CLI Error (1): Not logged in · Please run /login')
+  });
+  assert.strictEqual(await w._callGeminiWithFallback(body, null, null), 'PRIMARY:vertex:gemini-4-argon');
 });

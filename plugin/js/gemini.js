@@ -610,15 +610,56 @@ function _hydrateAnyheroesproEngineDomFromStorageOnce() {
     } catch (_) {}
 }
 
+var _cachedClaudeCodeCliPresent = null;
+function _hasLocalClaudeCodeCli() {
+    if (_cachedClaudeCodeCliPresent !== null) return _cachedClaudeCodeCliPresent;
+    try {
+        var nReq = (typeof window !== 'undefined' && window.require) ||
+            (typeof cep_node !== 'undefined' && cep_node.require) ||
+            (typeof require === 'function' ? require : null);
+        if (!nReq) {
+            _cachedClaudeCodeCliPresent = false;
+            return false;
+        }
+        var fsMod = nReq('fs');
+        var pathMod = nReq('path');
+        var osMod = nReq('os');
+        var isWin = (typeof process !== 'undefined' && process.platform === 'win32');
+        var home = osMod.homedir();
+        var appData = (typeof process !== 'undefined' && process.env && process.env.APPDATA) || pathMod.join(home, 'AppData', 'Roaming');
+        var localAppData = (typeof process !== 'undefined' && process.env && process.env.LOCALAPPDATA) || pathMod.join(home, 'AppData', 'Local');
+        var candidateBins = isWin ? [
+            pathMod.join(appData, 'npm', 'claude.cmd'),
+            pathMod.join(home, '.local', 'bin', 'claude.exe'),
+            pathMod.join(localAppData, 'Programs', 'claude-code', 'claude.exe')
+        ] : [
+            pathMod.join(home, '.local', 'bin', 'claude'),
+            '/opt/homebrew/bin/claude',
+            '/usr/local/bin/claude'
+        ];
+        for (var i = 0; i < candidateBins.length; i++) {
+            if (candidateBins[i] && fsMod.existsSync(candidateBins[i])) {
+                _cachedClaudeCodeCliPresent = true;
+                return true;
+            }
+        }
+    } catch (_) {}
+    _cachedClaudeCodeCliPresent = false;
+    return false;
+}
+
 function _getActiveAnyheroesproProcessingEngine() {
-    var hasUsableCreds = function (eng) {
-        if (eng === 'fal') return Boolean(_readFalKeyUnified());
+    var hasUsableCreds = function (eng, allowLocalCli) {
+        if (eng === 'fal') {
+            var fk = _readFalKeyUnified();
+            return Boolean(fk && fk.indexOf(':') !== -1);
+        }
         if (eng === 'vertex') {
             if (_readGeminiApiKeyUnified('') || _readVertexApiKeyUnified('')) return true;
             var vp = (typeof __AHP_VERTEX_JSON === 'function') ? __AHP_VERTEX_JSON() : '';
             return Boolean(vp && _fsGm && _fsGm.existsSync(vp));
         }
-        if (eng === 'claude_code') return Boolean(_readClaudeApiKeyUnified());
+        if (eng === 'claude_code') return Boolean(_readClaudeApiKeyUnified() || (allowLocalCli && _hasLocalClaudeCodeCli()));
         return false;
     };
     try {
@@ -631,18 +672,18 @@ function _getActiveAnyheroesproProcessingEngine() {
             savedEng = localStorage.getItem('anyheroespro_processing_engine') || localStorage.getItem('cvp_active_engine') || '';
         }
         if (savedEng === 'fal' || savedEng === 'vertex' || savedEng === 'claude_code') {
-            if (hasUsableCreds(savedEng)) return savedEng;
-            if (savedEng === 'claude_code' && !hasUsableCreds('fal') && !hasUsableCreds('vertex')) return 'claude_code';
+            if (hasUsableCreds(savedEng, true)) return savedEng;
+            if (savedEng === 'claude_code' && !hasUsableCreds('fal', false) && !hasUsableCreds('vertex', false)) return 'claude_code';
         }
         if (typeof document !== 'undefined') {
             var provEl = document.getElementById('superAnyheroesproProviderSelect');
             if (provEl && (provEl.value === 'fal' || provEl.value === 'vertex' || provEl.value === 'claude_code')) {
-                if (hasUsableCreds(provEl.value)) return provEl.value;
+                if (hasUsableCreds(provEl.value, true)) return provEl.value;
             }
         }
-        if (hasUsableCreds('vertex')) return 'vertex';
-        if (hasUsableCreds('fal')) return 'fal';
-        if (hasUsableCreds('claude_code')) return 'claude_code';
+        if (hasUsableCreds('vertex', false)) return 'vertex';
+        if (hasUsableCreds('fal', false)) return 'fal';
+        if (hasUsableCreds('claude_code', false)) return 'claude_code';
         if (savedEng === 'fal' || savedEng === 'vertex' || savedEng === 'claude_code') return savedEng;
     } catch (_) {}
     return 'vertex';
@@ -741,7 +782,8 @@ function _refreshSuperAnyheroesproEngineUiState() {
         var vModel = _getSelectedAnyheroesproVertexModel();
         var fModel = _getSelectedAnyheroesproFalModel();
         var ccModel = _getSelectedAnyheroesproClaudeCodeModel();
-        var hasFalKey = Boolean(_readFalKeyUnified());
+        var rawFalKeyUi = _readFalKeyUnified();
+        var hasFalKey = Boolean(rawFalKeyUi && rawFalKeyUi.indexOf(':') !== -1);
 
         var provSel = document.getElementById('superAnyheroesproProviderSelect');
         if (provSel && provSel.value !== eng) provSel.value = eng;
@@ -797,7 +839,7 @@ function _refreshSuperAnyheroesproEngineUiState() {
 
         var falKeyBadge = document.getElementById('sbFalKeyStatusBadge');
         if (falKeyBadge) {
-            falKeyBadge.textContent = hasFalKey ? '🔐 مفتاح Fal.ai متصل (Keystore)' : '⚠️ أدخل مفتاح Fal.ai';
+            falKeyBadge.textContent = hasFalKey ? '🔐 مفتاح Fal.ai متصل (Keystore)' : (rawFalKeyUi ? '⚠️ مفتاح Fal.ai ناقص (:secret)' : '⚠️ أدخل مفتاح Fal.ai');
             falKeyBadge.style.color = hasFalKey ? '#34d399' : '#fca5a5';
             falKeyBadge.style.borderColor = hasFalKey ? '#10b981' : '#ef4444';
         }
@@ -2103,10 +2145,18 @@ function _callClaudeCodeCliRaw(claudeModel, requestBody) {
     });
 }
 
-function _resolveUpstreamGeminiModelName(model) {
-    var cleanModel = String(model || _getSelectedAnyheroesproVertexModel() || 'gemini-2.5-pro').trim();
+function _resolveUpstreamGeminiModelName(model, forPlainAiStudioKey) {
+    var fallbackDefault = forPlainAiStudioKey ? 'gemini-2.5-flash' : 'gemini-2.5-pro';
+    var cleanModel = String(model || _getSelectedAnyheroesproVertexModel() || fallbackDefault).trim();
     if (cleanModel.indexOf('models/') === 0) cleanModel = cleanModel.substring(7);
-    if (cleanModel.indexOf('gemini') === -1) cleanModel = _getSelectedAnyheroesproVertexModel() || 'gemini-2.5-pro';
+    if (cleanModel.indexOf('gemini') === -1) cleanModel = _getSelectedAnyheroesproVertexModel() || fallbackDefault;
+    if (forPlainAiStudioKey) {
+        if (cleanModel === 'gemini-2.5-pro' || cleanModel === 'gemini-2.0-flash' || cleanModel === 'gemini-2.5-flash-lite' ||
+            cleanModel.indexOf('gemini-4-') === 0 || cleanModel.indexOf('gemini-3.1-pro') === 0 || cleanModel === 'gemini-omni-1.2-flash') {
+            return 'gemini-2.5-flash';
+        }
+        return cleanModel;
+    }
     if (cleanModel === 'gemini-4-argon' || cleanModel === 'gemini-4-neon' || cleanModel === 'gemini-4-hydrogen' || cleanModel === 'gemini-3.1-pro-preview' || cleanModel.indexOf('gemini-3.1-') === 0 || cleanModel.indexOf('gemini-3-') === 0) {
         return 'gemini-2.5-pro';
     }
@@ -2119,8 +2169,8 @@ function _resolveUpstreamGeminiModelName(model) {
 function _callGeminiApiKeyRaw(model, requestBody, plainApiKey) {
     return new Promise(function (resolve, reject) {
         if (!_httpsGm) return reject(new Error('Node.js https module not available'));
-        var cleanModel = model || _getSelectedAnyheroesproVertexModel() || 'gemini-2.5-pro';
-        var upstreamModel = _resolveUpstreamGeminiModelName(cleanModel);
+        var cleanModel = model || _getSelectedAnyheroesproVertexModel() || 'gemini-2.5-flash';
+        var upstreamModel = _resolveUpstreamGeminiModelName(cleanModel, true);
         var options = {
             hostname: 'generativelanguage.googleapis.com',
             path: '/v1beta/models/' + encodeURIComponent(upstreamModel) + ':generateContent',
@@ -2194,7 +2244,8 @@ function _callGeminiRaw(model, requestBody, apiKey) {
         return _callGeminiApiKeyRaw(model, requestBody, plainGeminiKey);
     }
     if (!hasValidVertexFile && !plainGeminiKey && !vertexApiKey) {
-        if (_readFalKeyUnified()) {
+        var autoFalKey = _readFalKeyUnified();
+        if (autoFalKey && autoFalKey.indexOf(':') !== -1) {
             var autoFalMdl = (model && String(model).indexOf('/') !== -1) ? model : _getSelectedAnyheroesproFalModel();
             return _callFalOpenRouterRaw(autoFalMdl, requestBody, true);
         }
@@ -2348,10 +2399,13 @@ async function _callGeminiWithFallback(requestBody, apiKey, preferredModel, stat
 
     // ── ROUTE 3: Google Cloud Vertex AI (your-gcp-project) ──
     var userVertexModel = _getSelectedAnyheroesproVertexModel();
-    var firstVertexModel = userVertexModel || preferredModel || 'gemini-4-argon';
+    var validPrefGemini = (preferredModel && String(preferredModel).indexOf('gemini') !== -1 && String(preferredModel).indexOf('/') === -1)
+        ? preferredModel
+        : '';
+    var firstVertexModel = userVertexModel || validPrefGemini || 'gemini-4-argon';
     var modelsToTry = [firstVertexModel];
-    if (preferredModel && modelsToTry.indexOf(preferredModel) === -1) {
-        modelsToTry.push(preferredModel);
+    if (validPrefGemini && modelsToTry.indexOf(validPrefGemini) === -1) {
+        modelsToTry.push(validPrefGemini);
     }
     for (var j = 0; j < GEMINI_MODELS.length; j++) {
         if (modelsToTry.indexOf(GEMINI_MODELS[j]) === -1) {

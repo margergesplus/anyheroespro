@@ -168,11 +168,12 @@
         if (!inp) return '';
         var raw = String(inp.value || '').trim();
         if (!raw || raw.indexOf('•') !== -1) return '';
-        var envMatch = raw.match(/^[A-Za-z0-9_]+\s*[=:]\s*(.+)$/);
-        if (envMatch && /^(?:GEMINI|GOOGLE|VERTEX|FAL|DEEPGRAM|ANTHROPIC|CLAUDE)/i.test(raw)) {
-            raw = envMatch[1].trim().replace(/^['"]|['"]$/g, '');
+        // Only strip explicit ENV_VAR= or ENV_VAR: prefixes — NEVER strip `fal_sk_<id>:<secret>`!
+        var envMatch = raw.match(/^(?:export\s+)?(GEMINI_API_KEY|GOOGLE_AI_STUDIO_KEY|GOOGLE_API_KEY|GEMINI_KEY|GEMINI|VERTEX_API_KEY|GOOGLE_VERTEX_API_KEY|VERTEX_KEY|VERTEX|FAL_API_KEY|FAL_KEY|FAL|DEEPGRAM_API_KEY|DEEPGRAM_KEY|DEEPGRAM|ANTHROPIC_API_KEY|CLAUDE_API_KEY|CLAUDE)\s*[=:]\s*(.+)$/i);
+        if (envMatch) {
+            raw = envMatch[2].trim().replace(/^['"]|['"]$/g, '');
         }
-        return raw;
+        return raw.replace(/^['"]|['"]$/g, '');
     }
 
     function buildSavePayload(provider, val) {
@@ -204,6 +205,14 @@
                 return true;
             }
             setProviderResult(provider, tr('الصق المفتاح كنص أولاً لحفظه.', 'Paste key text first.'), 'bad');
+            return false;
+        }
+        if (provider === 'fal' && val.indexOf(':') === -1) {
+            setProviderResult('fal', tr(
+                '⚠️ هذا معرّف المفتاح (Key ID فقط بدون :secret). في صفحة fal.ai/dashboard/keys اضغط زر + Create لإنشاء مفتاح جديد وانسخ النص الكامل المحتوي على نقطتين (key_id:key_secret).',
+                '⚠️ This is only a Key ID (missing :secret). In fal.ai/dashboard/keys click + Create and copy the full key_id:key_secret shown once.'
+            ), 'bad');
+            feedback(tr('⚠️ مفتاح fal.ai ناقص الجزء السري (:secret) — أنشئ مفتاحاً جديداً من + Create.', '⚠️ fal.ai key is missing :secret — create a new key via + Create.'), false);
             return false;
         }
         // Guard cross-pasting between Google AI Studio (`AIza...`) and Google Vertex AI (`AQ....`)
@@ -266,10 +275,18 @@
     }
 
     function saveAllTyped() {
-        var upd = {}, count = 0;
+        var upd = {}, count = 0, blockedFal = false;
         Object.keys(INPUTS).forEach(function (provider) {
             var v = readCandidateFromInput(provider);
             if (v) {
+                if (provider === 'fal' && v.indexOf(':') === -1) {
+                    blockedFal = true;
+                    setProviderResult('fal', tr(
+                        '⚠️ هذا معرّف المفتاح (Key ID فقط بدون :secret). في صفحة fal.ai/dashboard/keys اضغط زر + Create لإنشاء مفتاح جديد وانسخ النص الكامل المحتوي على نقطتين (key_id:key_secret).',
+                        '⚠️ This is only a Key ID (missing :secret). In fal.ai/dashboard/keys click + Create and copy the full key_id:key_secret shown once.'
+                    ), 'bad');
+                    return;
+                }
                 Object.assign(upd, buildSavePayload(provider, v));
                 count++;
                 var inp = $(INPUTS[provider]);
@@ -279,6 +296,9 @@
         });
         if (!count) {
             render();
+            if (blockedFal) {
+                return feedback(tr('⚠️ مفتاح fal.ai ناقص الجزء السري (:secret) — أنشئ مفتاحاً جديداً من + Create.', '⚠️ fal.ai key is missing :secret — create a new key via + Create.'), false);
+            }
             return feedback(tr('المفاتيح الحالية محفوظة ومخفية بالفعل. الصق نصاً جديداً في أي خانة للتحديث.', 'Keys are already saved & hidden. Paste new key text in any box to update.'), true);
         }
         KS.saveKeys(upd);

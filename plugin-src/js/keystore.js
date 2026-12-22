@@ -26,11 +26,12 @@ var _KEYSTORE_DIR = (typeof process !== 'undefined' && process.env && process.en
     ? _path.resolve(process.env.ANYHEROESPRO_HOME_OVERRIDE)
     : _path.join(_os.homedir(), '.anyheroespro');
 var _KEY_FILE = _path.join(_KEYSTORE_DIR, 'keys.enc');
+var _VERTEX_SA_FILE = _path.join(_KEYSTORE_DIR, 'vertex-sa.local.json');
 var _ALGORITHM = 'aes-256-gcm';
 
 var _ENV_MAP = {
     DEEPGRAM_API_KEY: 'deepgram', DEEPGRAM_KEY: 'deepgram', DEEPGRAM: 'deepgram',
-    GEMINI_API_KEY: 'gemini', GOOGLE_AI_STUDIO_KEY: 'gemini', GEMINI_KEY: 'gemini', GEMINI: 'gemini',
+    GEMINI_API_KEY: 'gemini', GOOGLE_AI_STUDIO_KEY: 'gemini', GOOGLE_API_KEY: 'gemini', GEMINI_KEY: 'gemini', GEMINI: 'gemini',
     VERTEX_API_KEY: 'vertexApiKey', GOOGLE_VERTEX_API_KEY: 'vertexApiKey', VERTEX_KEY: 'vertexApiKey', VERTEX: 'vertexApiKey',
     FAL_KEY: 'fal', FAL_API_KEY: 'fal', FAL: 'fal',
     ANTHROPIC_API_KEY: 'claude', CLAUDE_API_KEY: 'claude', CLAUDE: 'claude',
@@ -44,12 +45,16 @@ var _PROCESS_ENV = {
     claude: 'ANTHROPIC_API_KEY'
 };
 
+function isIncompleteFalKeyId(val) {
+    var s = String(val || '').trim();
+    return /^fal_sk_[A-Za-z0-9_\-]{16,}$/i.test(s) && s.indexOf(':') === -1;
+}
+
 function isValidFalKeyShape(val) {
     var s = String(val || '').trim();
     if (!s || s.indexOf('•') !== -1 || /\s/.test(s)) return false;
-    if (/^fal_sk_[A-Za-z0-9_\-]{16,}$/.test(s)) return true;
-    if (/^[A-Za-z0-9_\-]{8,}:[A-Za-z0-9_\-]{12,}$/.test(s)) return true;
-    return s.length >= 20;
+    if (isIncompleteFalKeyId(s)) return false;
+    return /^[A-Za-z0-9_\-]{6,}:[A-Za-z0-9_\-]{10,}$/.test(s);
 }
 
 function maskKey(val) {
@@ -139,8 +144,19 @@ function loadKeys() {
     if (merged.vertexKeyPath && !_fs.existsSync(merged.vertexKeyPath)) {
         merged.vertexKeyPath = '';
     }
+    if (merged.vertexJsonText && (!merged.vertexKeyPath || merged.vertexKeyPath === _VERTEX_SA_FILE)) {
+        try {
+            var parsedSa = JSON.parse(merged.vertexJsonText);
+            if (parsedSa && parsedSa.type === 'service_account' && parsedSa.private_key && parsedSa.client_email) {
+                _ensureDir(_KEYSTORE_DIR);
+                _fs.writeFileSync(_VERTEX_SA_FILE, merged.vertexJsonText, { encoding: 'utf8', mode: 0o600 });
+                merged.vertexKeyPath = _VERTEX_SA_FILE;
+            }
+        } catch (_) {}
+    }
 
     var hasVertex = !!(merged.vertexApiKey || merged.vertexJsonText || merged.vertexKeyPath);
+    var hasValidFal = !!(merged.fal && String(merged.fal).indexOf(':') !== -1);
     if (merged.geminiAuthMode === 'vertex' && !hasVertex && merged.gemini) {
         merged.geminiAuthMode = 'api-key';
     } else if (merged.geminiAuthMode === 'api-key' && !merged.gemini && hasVertex) {
@@ -151,7 +167,7 @@ function loadKeys() {
 
     var sources = {};
     ['deepgram', 'gemini', 'vertexApiKey', 'fal', 'claude'].forEach(function (k) {
-        var active = k === 'vertexApiKey' ? hasVertex : !!merged[k];
+        var active = k === 'vertexApiKey' ? hasVertex : (k === 'fal' ? hasValidFal : !!merged[k]);
         sources[k] = active ? 'vault' : '';
     });
     sources.vertex = sources.vertexApiKey;
@@ -168,10 +184,11 @@ function keySources() { return Object.assign({}, _lastSources); }
 function maskedStatus() {
     var k = loadKeys();
     var vRaw = k.vertexApiKey || k.vertexJsonText || (k.vertexKeyPath ? _path.basename(k.vertexKeyPath) : '');
+    var falValid = Boolean(k.fal && String(k.fal).indexOf(':') !== -1);
     return {
         gemini: { configured: !!k.gemini, mask: maskKey(k.gemini), source: k.gemini ? 'vault' : '' },
         vertex: { configured: !!vRaw, mask: maskKey(vRaw), source: vRaw ? 'vault' : '', kind: k.vertexApiKey ? 'api-key' : (k.vertexJsonText || k.vertexKeyPath ? 'service-account' : '') },
-        fal: { configured: !!k.fal, mask: maskKey(k.fal), source: k.fal ? 'vault' : '' },
+        fal: { configured: falValid, mask: falValid ? maskKey(k.fal) : '', source: falValid ? 'vault' : '' },
         deepgram: { configured: !!k.deepgram, mask: maskKey(k.deepgram), source: k.deepgram ? 'vault' : '' },
         claude: { configured: !!k.claude, mask: maskKey(k.claude), source: k.claude ? 'vault' : '' },
         geminiAuthMode: k.geminiAuthMode
@@ -195,6 +212,7 @@ function _normalizeIncomingKeys(keys) {
             if (target === 'vertexApiKey' && trimmed.charAt(0) === '{') {
                 out.vertexJsonText = trimmed;
                 out.vertexApiKey = '';
+                out.vertexKeyPath = '';
                 return;
             }
             out[target] = trimmed;
@@ -215,6 +233,7 @@ function saveKeys(keys) {
                 // Direct text Vertex API key replaces old JSON text/path
                 merged.vertexJsonText = '';
                 merged.vertexKeyPath = '';
+                try { if (_fs.existsSync(_VERTEX_SA_FILE)) _fs.unlinkSync(_VERTEX_SA_FILE); } catch (_) {}
             }
         });
         _writeStored(merged);
@@ -232,6 +251,7 @@ function removeKey(provider) {
         delete cur.vertexApiKey;
         delete cur.vertexJsonText;
         delete cur.vertexKeyPath;
+        try { if (_fs.existsSync(_VERTEX_SA_FILE)) _fs.unlinkSync(_VERTEX_SA_FILE); } catch (_) {}
     } else {
         delete cur[provider];
     }
@@ -242,6 +262,7 @@ function removeKey(provider) {
 
 function clearSavedKeys() {
     try { if (_fs.existsSync(_KEY_FILE)) _fs.unlinkSync(_KEY_FILE); } catch (_) {}
+    try { if (_fs.existsSync(_VERTEX_SA_FILE)) _fs.unlinkSync(_VERTEX_SA_FILE); } catch (_) {}
     loadKeys();
     _notifyChanged('clear');
 }
@@ -272,7 +293,7 @@ function hasKeys() {
         geminiApiKey: !!k.gemini,
         vertex: hasVtx,
         vertexApiKey: !!k.vertexApiKey,
-        fal: !!k.fal,
+        fal: Boolean(k.fal && String(k.fal).indexOf(':') !== -1),
         claude: !!k.claude
     };
 }
@@ -423,6 +444,14 @@ async function verifyProviderKey(provider, candidateKey) {
 
         // 3) fal.ai Cloud
         if (normProvider === 'fal') {
+            if (isIncompleteFalKeyId(key) || key.indexOf(':') === -1) {
+                return {
+                    ok: false,
+                    provider: 'fal',
+                    ms: 0,
+                    error: 'هذا معرّف المفتاح (Key ID فقط بدون الجزء السري :secret). افتح fal.ai/dashboard/keys واضغط + Create لإنشاء مفتاح جديد وانسخ النص الكامل بصيغة key_id:key_secret فور ظهوره.'
+                };
+            }
             var falModel = 'openai/gpt-4.1-mini';
             var fr = await _httpsJson({
                 hostname: 'fal.run',
@@ -466,26 +495,32 @@ async function verifyProviderKey(provider, candidateKey) {
 
         // 5) Anthropic Claude
         if (normProvider === 'claude') {
-            var clModel = 'claude-3-5-haiku-latest';
-            var cr = await _httpsJson({
-                hostname: 'api.anthropic.com',
-                path: '/v1/messages',
-                method: 'POST',
-                headers: {
-                    'x-api-key': key,
-                    'anthropic-version': '2023-06-01'
-                }
-            }, {
-                model: clModel,
-                max_tokens: 16,
-                messages: [{ role: 'user', content: 'Reply with one word: OK' }]
-            }, 20000);
+            var clModels = ['claude-sonnet-4-5', 'claude-3-5-haiku-latest'];
+            var cr = null;
+            var clModel = clModels[0];
+            for (var cmi = 0; cmi < clModels.length; cmi++) {
+                clModel = clModels[cmi];
+                cr = await _httpsJson({
+                    hostname: 'api.anthropic.com',
+                    path: '/v1/messages',
+                    method: 'POST',
+                    headers: {
+                        'x-api-key': key,
+                        'anthropic-version': '2023-06-01'
+                    }
+                }, {
+                    model: clModel,
+                    max_tokens: 16,
+                    messages: [{ role: 'user', content: 'Reply with one word: OK' }]
+                }, 20000);
+                if (cr.ok || (cr.status !== 404 && cr.status !== 400)) break;
+            }
             var dtCl = Date.now() - t0;
-            if (cr.ok) {
+            if (cr && cr.ok) {
                 var cTxt = (((cr.json && cr.json.content && cr.json.content[0]) || {}).text) || 'OK';
                 return { ok: true, provider: 'claude', ms: dtCl, model: (cr.json && cr.json.model) || clModel, detail: String(cTxt).trim().slice(0, 40) };
             }
-            var clErr = (cr.json && cr.json.error && cr.json.error.message) || ('HTTP ' + cr.status);
+            var clErr = (cr && cr.json && cr.json.error && cr.json.error.message) || ('HTTP ' + (cr ? cr.status : 0));
             return { ok: false, provider: 'claude', ms: dtCl, error: String(clErr).slice(0, 180) };
         }
 
@@ -519,7 +554,7 @@ try {
             maskedStatus: maskedStatus, maskKey: maskKey, removeKey: removeKey,
             getFalKey: getFalKey, getGeminiKey: getGeminiKey, getVertexApiKey: getVertexApiKey,
             getVertexJsonText: getVertexJsonText, getDeepgramKey: getDeepgramKey, getClaudeKey: getClaudeKey,
-            requireFalKey: requireFalKey, saveFalKey: saveFalKey, isValidFalKeyShape: isValidFalKeyShape,
+            requireFalKey: requireFalKey, saveFalKey: saveFalKey, isIncompleteFalKeyId: isIncompleteFalKeyId, isValidFalKeyShape: isValidFalKeyShape,
             verifyProviderKey: verifyProviderKey, recommendedEngine: recommendedEngine,
             clearSavedKeys: clearSavedKeys, keysFolders: keysFolders,
             reload: function () { _notifyChanged('manual'); }
@@ -532,7 +567,7 @@ try {
             maskedStatus: maskedStatus, maskKey: maskKey, removeKey: removeKey,
             getFalKey: getFalKey, getGeminiKey: getGeminiKey, getVertexApiKey: getVertexApiKey,
             getVertexJsonText: getVertexJsonText, getDeepgramKey: getDeepgramKey, getClaudeKey: getClaudeKey,
-            requireFalKey: requireFalKey, saveFalKey: saveFalKey, isValidFalKeyShape: isValidFalKeyShape,
+            requireFalKey: requireFalKey, saveFalKey: saveFalKey, isIncompleteFalKeyId: isIncompleteFalKeyId, isValidFalKeyShape: isValidFalKeyShape,
             verifyProviderKey: verifyProviderKey, recommendedEngine: recommendedEngine,
             clearSavedKeys: clearSavedKeys, keysFolders: keysFolders
         };

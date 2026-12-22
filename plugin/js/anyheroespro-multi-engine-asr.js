@@ -735,6 +735,9 @@
         var cType = mimeType || 'audio/wav';
 
         var falKey = getRequiredFalKeyFromKeystore();
+        if (falKey.indexOf(':') === -1) {
+            throw new Error('صيغة مفتاح Fal ناقصة الجزء السري (:secret) — مفتاح Key ID وحده لا يكفي؛ جارٍ التحويل لمحرك التفريغ البديل');
+        }
         var initRes = await nodeHttpJsonRequest('https://rest.alpha.fal.ai/storage/upload/initiate?storage_type=fal-cdn-v3', {
             method: 'POST',
             headers: {
@@ -1032,8 +1035,8 @@
         if (normEngine === 'fal_whisper_v3') {
             try {
                 var falKeyW = getRequiredFalKeyFromKeystore();
-                if (falKeyW.indexOf(':') === -1 && !/^fal_sk_/i.test(falKeyW)) {
-                    throw new Error('صيغة مفتاح Fal غير صالحة (يجب أن تكون fal_sk_... أو key_id:secret)');
+                if (falKeyW.indexOf(':') === -1) {
+                    throw new Error('صيغة مفتاح Fal ناقصة الجزء السري (:secret) — مفتاح Key ID وحده لا يكفي؛ جارٍ التحويل لمحرك التفريغ البديل');
                 }
                 if (onProgress) onProgress(28, 'جاري رفع الصوت المشفر إلى سحابة Fal Whisper v3...');
                 var fileUrlW = await uploadFileToFalStorage(audioPath, 'audio/wav');
@@ -1065,7 +1068,7 @@
                 var wErrMsg = String((falWhisperErr && falWhisperErr.message) || 'خطأ اتصال مؤقت');
                 console.warn('[AnyheroesproMultiEngineAsr] Fal Whisper v3 failed (' + wErrMsg + '), auto-falling back to Super Intelligence (Deepgram Nova-3 / Vertex AI)...');
                 if (onProgress) {
-                    var isKeySecretErrW = wErrMsg.indexOf('missing :secret') !== -1;
+                    var isKeySecretErrW = wErrMsg.indexOf(':secret') !== -1;
                     onProgress(32, isKeySecretErrW
                         ? '⚠️ مفتاح Fal بصيغة Key ID فقط بدون Secret — جاري التفريغ تلقائياً عبر محرك Super Intelligence / Vertex AI...'
                         : ('⚠️ تعذر اتصال Fal Whisper v3 (' + wErrMsg.slice(0, 90) + ') — جاري التفريغ تلقائياً عبر المحرك المساند...'));
@@ -1077,8 +1080,8 @@
         if (normEngine === 'scribe_v2') {
             try {
                 var falKeyS = getRequiredFalKeyFromKeystore();
-                if (falKeyS.indexOf(':') === -1 && !/^fal_sk_/i.test(falKeyS)) {
-                    throw new Error('صيغة مفتاح Fal غير صالحة (يجب أن تكون fal_sk_... أو key_id:secret)');
+                if (falKeyS.indexOf(':') === -1) {
+                    throw new Error('صيغة مفتاح Fal ناقصة الجزء السري (:secret) — مفتاح Key ID وحده لا يكفي؛ جارٍ التحويل لمحرك التفريغ البديل');
                 }
                 if (onProgress) onProgress(28, 'جاري رفع الصوت إلى سحابة ElevenLabs Scribe v2...');
                 var fileUrlS = await uploadFileToFalStorage(audioPath, 'audio/wav');
@@ -1114,7 +1117,7 @@
                 var sErrMsg = String((falScribeErr && falScribeErr.message) || 'خطأ اتصال مؤقت');
                 console.warn('[AnyheroesproMultiEngineAsr] Fal Scribe v2 failed (' + sErrMsg + '), auto-falling back to Super Intelligence (Deepgram Nova-3 / Vertex AI)...');
                 if (onProgress) {
-                    var isKeySecretErrS = sErrMsg.indexOf('missing :secret') !== -1;
+                    var isKeySecretErrS = sErrMsg.indexOf(':secret') !== -1;
                     onProgress(32, isKeySecretErrS
                         ? '⚠️ مفتاح Fal بصيغة Key ID فقط بدون Secret — جاري التفريغ تلقائياً عبر محرك Super Intelligence / Vertex AI...'
                         : ('⚠️ تعذر اتصال Scribe v2 (' + sErrMsg.slice(0, 90) + ') — جاري التفريغ تلقائياً عبر المحرك المساند...'));

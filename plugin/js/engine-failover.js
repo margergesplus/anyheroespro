@@ -26,7 +26,7 @@
     var origWithFallback = window._callGeminiWithFallback;
     var down = {};          // engine -> { until, reason }
     var noticed = {};       // engine -> true once the user has been told this session
-    var stats = { vertex: 0, claude_code: 0 };
+    var stats = { vertex: 0, claude_code: 0, fal: 0 };
 
     function activeEngine() {
         try { return (typeof _getActiveAnyheroesproProcessingEngine === 'function') ? _getActiveAnyheroesproProcessingEngine() : 'vertex'; }
@@ -38,7 +38,22 @@
     }
     function isSpendCap(err) { return /🛑/.test(String(err && err.message || '')) && !isAbort(err); }
     function hasFalKey() {
-        try { return !!(typeof _readFalKeyUnified === 'function' && _readFalKeyUnified()); } catch (_) { return false; }
+        try {
+            var fk = (typeof _readFalKeyUnified === 'function') ? _readFalKeyUnified() : '';
+            return Boolean(fk && String(fk).indexOf(':') !== -1);
+        } catch (_) { return false; }
+    }
+    function hasGoogleCreds() {
+        try {
+            if (typeof _readGeminiApiKeyUnified === 'function' && _readGeminiApiKeyUnified('')) return true;
+            if (typeof _readVertexApiKeyUnified === 'function' && _readVertexApiKeyUnified('')) return true;
+            if (typeof window !== 'undefined' && window.AnyheroesproKeystore && typeof window.AnyheroesproKeystore.hasKeys === 'function') {
+                var h = window.AnyheroesproKeystore.hasKeys();
+                if (h && (h.gemini || h.geminiApiKey || h.vertex || h.vertexApiKey)) return true;
+            }
+            if (typeof __AHP_VERTEX_JSON === 'function' && __AHP_VERTEX_JSON()) return true;
+        } catch (_) {}
+        return false;
     }
 
     // Errors that mean "this provider cannot serve requests right now" (not a per-model problem).
@@ -86,14 +101,34 @@
         return out;
     }
 
-    function engineLabel(eng) { return eng === 'claude_code' ? 'Claude Code' : 'Google Vertex AI (Gemini)'; }
+    function engineLabel(eng) {
+        if (eng === 'claude_code') return 'Claude Code';
+        if (eng === 'fal') return 'fal.ai';
+        return 'Google Vertex AI (Gemini)';
+    }
 
     // Silent by design: the switch happens in the background. No toast, no status line, no badge change.
     // A single console line per session keeps it traceable in DevTools (port 8098).
-    function notify(eng, falModel, err) {
+    function notify(eng, targetLabel, err) {
         if (noticed[eng]) return;
         noticed[eng] = true;
-        console.info('[anyheroespro failover] ' + engineLabel(eng) + ' → fal.ai (' + falModel + '):', err && err.message);
+        var dest = targetLabel === 'Google Gemini / Vertex AI' ? targetLabel : ('fal.ai (' + targetLabel + ')');
+        console.info('[anyheroespro failover] ' + engineLabel(eng) + ' → ' + dest + ':', err && err.message);
+    }
+
+    async function viaVertexFromFal(sourceEng, ctxThis, fn, args, originalErr) {
+        if (!hasGoogleCreds()) throw originalErr;
+        var engKey = sourceEng || 'fal';
+        notify(engKey, 'Google Gemini / Vertex AI', originalErr);
+        stats[engKey] = (stats[engKey] || 0) + 1;
+        var prevForced = window._anyheroesproForcedProcessingEngine;
+        window._anyheroesproForcedProcessingEngine = 'vertex';
+        try {
+            return await fn.apply(ctxThis, args);
+        } finally {
+            if (prevForced === undefined) delete window._anyheroesproForcedProcessingEngine;
+            else window._anyheroesproForcedProcessingEngine = prevForced;
+        }
     }
 
     async function viaFal(eng, model, requestBody, originalErr, statusCallback) {
@@ -132,8 +167,36 @@
     // Low-level single-model call (used directly by many caption / vision / ASR helpers).
     async function rawWithFailover(model, requestBody, apiKey) {
         var eng = activeEngine();
+        if (eng === 'fal') {
+            if (isDown('fal') && hasGoogleCreds() && !isDown('vertex')) {
+                return viaVertexFromFal('fal', this, origRaw, arguments, down.fal.reason);
+            }
+            try {
+                return await origRaw.apply(this, arguments);
+            } catch (falErr) {
+                if (isAbort(falErr) || isSpendCap(falErr)) throw falErr;
+                if (((falErr && falErr.isAuthFatal) || providerDown(falErr)) && hasGoogleCreds() && !isDown('vertex')) {
+                    markDown('fal', falErr);
+                    return viaVertexFromFal('fal', this, origRaw, arguments, falErr);
+                }
+                throw falErr;
+            }
+        }
         if (!wantsFailover(eng)) return origRaw.apply(this, arguments);
-        if (isDown(eng) && hasFalKey()) return viaFal(eng, model, requestBody, down[eng].reason, null);
+        if (isDown(eng)) {
+            if (hasFalKey() && !isDown('fal')) {
+                try { return await viaFal(eng, model, requestBody, down[eng].reason, null); }
+                catch (vfErr) {
+                    if (eng === 'claude_code' && !isAbort(vfErr) && hasGoogleCreds() && !isDown('vertex')) {
+                        return viaVertexFromFal('claude_code', this, origRaw, arguments, down[eng].reason);
+                    }
+                    throw vfErr;
+                }
+            }
+            if (eng === 'claude_code' && hasGoogleCreds() && !isDown('vertex')) {
+                return viaVertexFromFal('claude_code', this, origRaw, arguments, down[eng].reason);
+            }
+        }
         try {
             return await origRaw.apply(this, arguments);
         } catch (err) {
@@ -141,23 +204,71 @@
             // Claude Code has no per-model fallback of its own; any failure means the CLI can't serve.
             if (eng === 'claude_code' || providerDown(err)) {
                 markDown(eng, err);
-                return viaFal(eng, model, requestBody, err, null);
+                if (eng === 'claude_code' && (!hasFalKey() || isDown('fal')) && hasGoogleCreds() && !isDown('vertex')) {
+                    return viaVertexFromFal('claude_code', this, origRaw, arguments, err);
+                }
+                try {
+                    return await viaFal(eng, model, requestBody, err, null);
+                } catch (falFallbackErr) {
+                    if (eng === 'claude_code' && !isAbort(falFallbackErr) && hasGoogleCreds() && !isDown('vertex')) {
+                        return viaVertexFromFal('claude_code', this, origRaw, arguments, err);
+                    }
+                    throw falFallbackErr;
+                }
             }
             throw err; // per-model problem: let the Vertex model loop try the next Gemini model
         }
     }
 
-    // High-level call (Vertex model loop / Claude Code retry). Falls to fal once the engine is exhausted.
+    // High-level call (Vertex model loop / Claude Code retry / Fal router). Falls over cleanly across providers.
     async function withFallbackFailover(requestBody, apiKey, preferredModel, statusCallback) {
         var eng = activeEngine();
+        if (eng === 'fal') {
+            if (isDown('fal') && hasGoogleCreds() && !isDown('vertex')) {
+                return viaVertexFromFal('fal', this, origWithFallback, arguments, down.fal.reason);
+            }
+            try {
+                return await origWithFallback.apply(this, arguments);
+            } catch (falErr) {
+                if (isAbort(falErr) || isSpendCap(falErr)) throw falErr;
+                if ((falErr && falErr.isAuthFatal) || providerDown(falErr)) markDown('fal', falErr);
+                if (hasGoogleCreds() && !isDown('vertex')) {
+                    return viaVertexFromFal('fal', this, origWithFallback, arguments, falErr);
+                }
+                throw falErr;
+            }
+        }
         if (!wantsFailover(eng)) return origWithFallback.apply(this, arguments);
-        if (isDown(eng) && hasFalKey()) return viaFal(eng, preferredModel, requestBody, down[eng].reason, statusCallback);
+        if (isDown(eng)) {
+            if (hasFalKey() && !isDown('fal')) {
+                try { return await viaFal(eng, preferredModel, requestBody, down[eng].reason, statusCallback); }
+                catch (vfErr) {
+                    if (eng === 'claude_code' && !isAbort(vfErr) && hasGoogleCreds() && !isDown('vertex')) {
+                        return viaVertexFromFal('claude_code', this, origWithFallback, arguments, down[eng].reason);
+                    }
+                    throw vfErr;
+                }
+            }
+            if (eng === 'claude_code' && hasGoogleCreds() && !isDown('vertex')) {
+                return viaVertexFromFal('claude_code', this, origWithFallback, arguments, down[eng].reason);
+            }
+        }
         try {
             return await origWithFallback.apply(this, arguments);
         } catch (err) {
             if (isAbort(err) || isSpendCap(err)) throw err;
             if (providerDown(err) || eng === 'claude_code') markDown(eng, err);
-            return viaFal(eng, preferredModel, requestBody, err, statusCallback);
+            if (eng === 'claude_code' && (!hasFalKey() || isDown('fal')) && hasGoogleCreds() && !isDown('vertex')) {
+                return viaVertexFromFal('claude_code', this, origWithFallback, arguments, err);
+            }
+            try {
+                return await viaFal(eng, preferredModel, requestBody, err, statusCallback);
+            } catch (falFallbackErr) {
+                if (eng === 'claude_code' && !isAbort(falFallbackErr) && hasGoogleCreds() && !isDown('vertex')) {
+                    return viaVertexFromFal('claude_code', this, origWithFallback, arguments, err);
+                }
+                throw falFallbackErr;
+            }
         }
     }
 
