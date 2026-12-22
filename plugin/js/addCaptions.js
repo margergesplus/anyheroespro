@@ -65,12 +65,111 @@
 
     window.g_caption_render_params = {};
     window.caption_pickrs = {};
+    var _activeCaptionPresetName = 'anyheroespro Smart Box 👑 (Golden Standard)';
+    var _isApplyingPresetBatch = false;
+
+    var PRESET_BASELINE_DEFAULTS = {
+        '#select-captions-display-mode': 'plain',
+        '#select-captions-shape-style': 'rounded',
+        '#range-captions-graphics-horizontal-position': '50',
+        '#range-captions-graphics-vertical-position': '68',
+        '#select-captions-arabic-font': 'Cairo',
+        '#select-captions-english-font': 'Montserrat',
+        '#select-captions-graphics-font-family': 'Montserrat',
+        '#range-captions-graphics-font-size': '64',
+        '#range-captions-graphics-font-weight': '800',
+        '#checkbox-captions-text-style-italic': false,
+        '#caption-text-style-underline': false,
+        '#range-captions-graphics-font-letter-spacing': '0',
+        '#range-captions-graphics-font-word-spacing': '0',
+        '#range-captions-graphics-font-line-spacing': '0',
+        '#captions-graphics-font-fill-type': 'solid',
+        'colour_captions_graphics_font_colour': '#FFFFFF',
+        'colour_captions_graphics_font_gradient_colour_1': '#FFFFFF',
+        'colour_captions_graphics_font_gradient_colour_2': '#FD7D00',
+        '#range-captions-graphics-font-gradient-angle': '0',
+        '#input-captions-normal-box-colour': '#0E6640',
+        '#input-captions-normal-font-colour': '#FFFFFF',
+        '#input-captions-keyword-box-colour': '#FD7D00',
+        '#input-captions-keyword-font-colour': '#FFFFFF',
+        '#radio-captions-keyword-orange': false,
+        '#radio-captions-keyword-green': true,
+        '#checkbox-captions-graphics-emphasize': false,
+        '#edit-transcript-emphasize-words': false,
+        '#checkbox-captions-graphics-outline': false,
+        '#range-captions-graphics-outline-width': '4',
+        'colour_captions_graphics_outline_colour': '#000000',
+        '#ah-cs-outline-color': '#000000',
+        '#checkbox-captions-graphics-box': false,
+        '#range-captions-graphics-box-size': '20',
+        '#range-captions-graphics-box-size-y': '14',
+        '#range-captions-graphics-box-position-y-offset': '0',
+        '#range-captions-graphics-box-corner-radius': '16',
+        '#range-captions-graphics-box-opacity': '95',
+        '#captions-graphics-box-fill-type': 'solid',
+        'colour_captions_graphics_box_colour': '#0E6640',
+        'colour_captions_graphics_box_gradient_colour_1': '#0E6640',
+        'colour_captions_graphics_box_gradient_colour_2': '#053320',
+        '#range-captions-graphics-box-gradient-angle': '90',
+        '#checkbox-captions-graphics-shadow': false,
+        '#range-captions-graphics-shadow-opacity': '80',
+        '#range-captions-graphics-shadow-offset': '4',
+        '#range-captions-graphics-shadow-blur': '10',
+        '#range-captions-graphics-shadow-spread': '0',
+        '#range-captions-graphics-shadow-direction': '135',
+        'colour_captions_graphics_shadow_colour': '#000000',
+        '#ah-cs-shadow-color': '#000000',
+        '#checkbox-captions-graphics-wiggle': false,
+        '#range-captions-graphics-wiggle-frequency': '4',
+        '#range-captions-graphics-wiggle-amplitude': '8',
+        '#checkbox-captions-graphics-tilt': false,
+        '#range-captions-graphics-tilt': '0',
+        '#checkbox-captions-graphics-animation': false,
+        '#checkbox-captions-graphics-animation-pop': false,
+        '#checkbox-captions-graphics-animation-reveal': false,
+        '#range-captions-graphics-animation-reveal-initial-opacity': '30',
+        '#checkbox-captions-graphics-animation-reveal-show-outline': false,
+        '#range-captions-graphics-animation-reveal-outline-width': '5',
+        '#checkbox-captions-graphics-animation-reveal-fade': false,
+        '#checkbox-captions-graphics-animation-grow': false,
+        '#checkbox-captions-graphics-animation-bold': false,
+        '#checkbox-captions-graphics-animation-highlight': false,
+        'colour_captions_graphics_animation_highlight_colour_1': '#FFD600',
+        '#checkbox-captions-graphics-animation-glow': false,
+        'colour_captions_graphics_animation_glow_colour': '#00E5FF',
+        '#checkbox-captions-graphics-animation-stroke-highlight': false,
+        'colour_captions_graphics_animation_stroke_highlight_colour': '#000000',
+        '#checkbox-captions-graphics-animation-underline': false,
+        'colour_captions_graphics_animation_underline_colour': '#FD7D00',
+        '#range-captions-graphics-animation-underline-thickness': '4',
+        '#range-captions-graphics-animation-underline-offset': '0',
+        '#checkbox-captions-graphics-animation-box': false,
+        '#checkbox-captions-graphics-animation-box-pop': false,
+        'colour_captions_graphics_animation_box_colour': '#8B5CF6',
+        '#range-captions-graphics-animation-box-size': '16',
+        '#range-captions-graphics-animation-box-size-y': '30',
+        '#range-captions-graphics-animation-box-position-y-offset': '0',
+        '#range-captions-graphics-animation-box-corner-radius': '14',
+        '#range-captions-graphics-animation-box-opacity': '95',
+        '#checkbox-captions-animation-blur': false,
+        '#checkbox-captions-graphics-animation-fade-with-audio': false,
+        '#checkbox-captions-graphics-animation-fade-in': false,
+        '#checkbox-captions-graphics-animation-fade-out': false,
+        '#checkbox-captions-keyword-glow': false,
+        '#ah-cs-text-motion': 'elastic-3d-pop',
+        '#ah-cs-keyword-motion': 'steady',
+        '#checkbox-captions-graphics-multiline': false,
+        '#checkbox-captions-graphics-line-breaks': true,
+        '#range-captions-graphics-max-words-per-line': '3',
+        '#range-captions-graphics-max-characters-per-line': '30'
+    };
 
     var DEFAULT_PRESETS = [
         {
             name: 'anyheroespro Smart Box 👑 (Golden Standard)',
             settings: {
                 '#select-captions-display-mode': 'karaoke-box',
+                '#select-captions-shape-style': '3d-glassy',
                 '#range-captions-graphics-horizontal-position': '50',
                 '#range-captions-graphics-vertical-position': '66',
                 '#select-captions-graphics-font-family': 'Montserrat',
@@ -78,12 +177,16 @@
                 '#range-captions-graphics-font-weight': '800',
                 '#checkbox-captions-graphics-box': true,
                 '#range-captions-graphics-box-size': '25',
+                '#range-captions-graphics-box-size-y': '14',
                 '#range-captions-graphics-box-corner-radius': '16',
                 '#range-captions-graphics-box-opacity': '95',
                 '#input-captions-normal-box-colour': '#0E6640',
                 '#input-captions-normal-font-colour': '#FFFFFF',
                 '#input-captions-keyword-box-colour': '#FD7D00',
                 '#input-captions-keyword-font-colour': '#FFFFFF',
+                'colour_captions_graphics_box_colour': '#0E6640',
+                'colour_captions_graphics_font_colour': '#FFFFFF',
+                '#radio-captions-keyword-orange': true,
                 '#checkbox-captions-graphics-outline': true,
                 '#range-captions-graphics-outline-width': '4',
                 'colour_captions_graphics_outline_colour': '#000000',
@@ -91,18 +194,21 @@
                 '#range-captions-graphics-shadow-opacity': '80',
                 '#range-captions-graphics-shadow-blur': '10',
                 '#range-captions-graphics-max-words-per-line': '3',
-                '#value-captions-graphics-max-words-per-line': '3',
+                '#range-captions-graphics-max-characters-per-line': '30',
                 '#checkbox-captions-graphics-line-breaks': true,
                 '#checkbox-captions-graphics-animation': true,
                 '#checkbox-captions-graphics-animation-pop': true,
                 '#checkbox-captions-graphics-animation-box-pop': true,
-                '#checkbox-captions-keyword-glow': true
+                '#checkbox-captions-keyword-glow': true,
+                '#ah-cs-text-motion': 'elastic-3d-pop',
+                '#ah-cs-keyword-motion': 'volumetric-shimmer'
             }
         },
         {
             name: 'anyheroespro Royal Sapphire 💎 (Website Brand)',
             settings: {
                 '#select-captions-display-mode': 'karaoke-box',
+                '#select-captions-shape-style': '3d-glassy',
                 '#range-captions-graphics-horizontal-position': '50',
                 '#range-captions-graphics-vertical-position': '68',
                 '#select-captions-graphics-font-family': 'Montserrat',
@@ -110,12 +216,16 @@
                 '#range-captions-graphics-font-weight': '800',
                 '#checkbox-captions-graphics-box': true,
                 '#range-captions-graphics-box-size': '25',
+                '#range-captions-graphics-box-size-y': '14',
                 '#range-captions-graphics-box-corner-radius': '16',
                 '#range-captions-graphics-box-opacity': '95',
                 '#input-captions-normal-box-colour': '#1D49C6',
                 '#input-captions-normal-font-colour': '#F5F7FF',
                 '#input-captions-keyword-box-colour': '#D97706',
                 '#input-captions-keyword-font-colour': '#FFFFFF',
+                'colour_captions_graphics_box_colour': '#1D49C6',
+                'colour_captions_graphics_font_colour': '#F5F7FF',
+                '#radio-captions-keyword-orange': true,
                 '#checkbox-captions-graphics-outline': true,
                 '#range-captions-graphics-outline-width': '4',
                 'colour_captions_graphics_outline_colour': '#000000',
@@ -123,18 +233,21 @@
                 '#range-captions-graphics-shadow-opacity': '80',
                 '#range-captions-graphics-shadow-blur': '10',
                 '#range-captions-graphics-max-words-per-line': '3',
-                '#value-captions-graphics-max-words-per-line': '3',
+                '#range-captions-graphics-max-characters-per-line': '30',
                 '#checkbox-captions-graphics-line-breaks': true,
                 '#checkbox-captions-graphics-animation': true,
                 '#checkbox-captions-graphics-animation-pop': true,
                 '#checkbox-captions-graphics-animation-box-pop': true,
-                '#checkbox-captions-keyword-glow': true
+                '#checkbox-captions-keyword-glow': true,
+                '#ah-cs-text-motion': 'sapphire-glide',
+                '#ah-cs-keyword-motion': 'volumetric-shimmer'
             }
         },
         {
             name: 'anyheroespro Bronze Prestige 🏅',
             settings: {
                 '#select-captions-display-mode': 'karaoke-box',
+                '#select-captions-shape-style': '3d-glassy',
                 '#range-captions-graphics-horizontal-position': '50',
                 '#range-captions-graphics-vertical-position': '68',
                 '#select-captions-graphics-font-family': 'Montserrat',
@@ -142,12 +255,16 @@
                 '#range-captions-graphics-font-weight': '800',
                 '#checkbox-captions-graphics-box': true,
                 '#range-captions-graphics-box-size': '24',
+                '#range-captions-graphics-box-size-y': '14',
                 '#range-captions-graphics-box-corner-radius': '18',
                 '#range-captions-graphics-box-opacity': '95',
                 '#input-captions-normal-box-colour': '#171F30',
                 '#input-captions-normal-font-colour': '#F5F7FF',
                 '#input-captions-keyword-box-colour': '#B45309',
                 '#input-captions-keyword-font-colour': '#FFFFFF',
+                'colour_captions_graphics_box_colour': '#171F30',
+                'colour_captions_graphics_font_colour': '#F5F7FF',
+                '#radio-captions-keyword-orange': true,
                 '#checkbox-captions-graphics-outline': true,
                 '#range-captions-graphics-outline-width': '4',
                 'colour_captions_graphics_outline_colour': '#000000',
@@ -155,17 +272,21 @@
                 '#range-captions-graphics-shadow-opacity': '85',
                 '#range-captions-graphics-shadow-blur': '12',
                 '#range-captions-graphics-max-words-per-line': '3',
+                '#range-captions-graphics-max-characters-per-line': '30',
                 '#checkbox-captions-graphics-line-breaks': true,
                 '#checkbox-captions-graphics-animation': true,
                 '#checkbox-captions-graphics-animation-pop': true,
                 '#checkbox-captions-graphics-animation-box-pop': true,
-                '#checkbox-captions-keyword-glow': true
+                '#checkbox-captions-keyword-glow': true,
+                '#ah-cs-text-motion': 'elastic-3d-pop',
+                '#ah-cs-keyword-motion': 'golden-sweep'
             }
         },
         {
             name: 'anyheroespro Ruby Cinema 🎬',
             settings: {
                 '#select-captions-display-mode': 'karaoke-box',
+                '#select-captions-shape-style': '3d-glassy',
                 '#range-captions-graphics-horizontal-position': '50',
                 '#range-captions-graphics-vertical-position': '70',
                 '#select-captions-graphics-font-family': 'Montserrat',
@@ -173,12 +294,16 @@
                 '#range-captions-graphics-font-weight': '900',
                 '#checkbox-captions-graphics-box': true,
                 '#range-captions-graphics-box-size': '25',
+                '#range-captions-graphics-box-size-y': '14',
                 '#range-captions-graphics-box-corner-radius': '15',
                 '#range-captions-graphics-box-opacity': '95',
                 '#input-captions-normal-box-colour': '#141A26',
                 '#input-captions-normal-font-colour': '#F5F7FF',
                 '#input-captions-keyword-box-colour': '#FA263E',
                 '#input-captions-keyword-font-colour': '#FFFFFF',
+                'colour_captions_graphics_box_colour': '#141A26',
+                'colour_captions_graphics_font_colour': '#F5F7FF',
+                '#radio-captions-keyword-orange': true,
                 '#checkbox-captions-graphics-outline': true,
                 '#range-captions-graphics-outline-width': '4',
                 'colour_captions_graphics_outline_colour': '#000000',
@@ -186,17 +311,21 @@
                 '#range-captions-graphics-shadow-opacity': '85',
                 '#range-captions-graphics-shadow-blur': '12',
                 '#range-captions-graphics-max-words-per-line': '3',
+                '#range-captions-graphics-max-characters-per-line': '30',
                 '#checkbox-captions-graphics-line-breaks': true,
                 '#checkbox-captions-graphics-animation': true,
                 '#checkbox-captions-graphics-animation-pop': true,
                 '#checkbox-captions-graphics-animation-box-pop': true,
-                '#checkbox-captions-keyword-glow': true
+                '#checkbox-captions-keyword-glow': true,
+                '#ah-cs-text-motion': 'magnetic-slam',
+                '#ah-cs-keyword-motion': 'heartbeat-punch'
             }
         },
         {
             name: 'anyheroespro Midnight Ice ❄️',
             settings: {
                 '#select-captions-display-mode': 'karaoke-box',
+                '#select-captions-shape-style': '3d-glassy',
                 '#range-captions-graphics-horizontal-position': '50',
                 '#range-captions-graphics-vertical-position': '68',
                 '#select-captions-graphics-font-family': 'Montserrat',
@@ -204,12 +333,16 @@
                 '#range-captions-graphics-font-weight': '800',
                 '#checkbox-captions-graphics-box': true,
                 '#range-captions-graphics-box-size': '24',
+                '#range-captions-graphics-box-size-y': '14',
                 '#range-captions-graphics-box-corner-radius': '16',
                 '#range-captions-graphics-box-opacity': '95',
                 '#input-captions-normal-box-colour': '#0F172A',
                 '#input-captions-normal-font-colour': '#FFFFFF',
                 '#input-captions-keyword-box-colour': '#0284C7',
                 '#input-captions-keyword-font-colour': '#FFFFFF',
+                'colour_captions_graphics_box_colour': '#0F172A',
+                'colour_captions_graphics_font_colour': '#FFFFFF',
+                '#radio-captions-keyword-orange': true,
                 '#checkbox-captions-graphics-outline': true,
                 '#range-captions-graphics-outline-width': '4',
                 'colour_captions_graphics_outline_colour': '#000000',
@@ -217,16 +350,21 @@
                 '#range-captions-graphics-shadow-opacity': '80',
                 '#range-captions-graphics-shadow-blur': '10',
                 '#range-captions-graphics-max-words-per-line': '3',
+                '#range-captions-graphics-max-characters-per-line': '30',
                 '#checkbox-captions-graphics-line-breaks': true,
                 '#checkbox-captions-graphics-animation': true,
                 '#checkbox-captions-graphics-animation-pop': true,
                 '#checkbox-captions-graphics-animation-box-pop': true,
-                '#checkbox-captions-keyword-glow': true
+                '#checkbox-captions-keyword-glow': true,
+                '#ah-cs-text-motion': 'kinetic-whip',
+                '#ah-cs-keyword-motion': 'neon-pulse'
             }
         },
         {
             name: 'Hormozi',
             settings: {
+                '#select-captions-display-mode': 'plain',
+                '#select-captions-shape-style': 'rounded',
                 '#range-captions-graphics-horizontal-position': '50',
                 '#range-captions-graphics-vertical-position': '66',
                 '#select-captions-graphics-font-family': 'Montserrat',
@@ -236,9 +374,10 @@
                 '#range-captions-graphics-outline-width': '6',
                 'colour_captions_graphics_outline_colour': '#000000',
                 'colour_captions_graphics_font_colour': '#FFFFFF',
+                '#input-captions-normal-font-colour': '#FFFFFF',
+                '#input-captions-keyword-font-colour': '#FFD600',
+                '#radio-captions-keyword-green': true,
                 '#checkbox-captions-graphics-box': false,
-                '#range-captions-graphics-box-size': '25',
-                '#range-captions-graphics-box-corner-radius': '20',
                 '#checkbox-captions-graphics-shadow': true,
                 '#range-captions-graphics-shadow-opacity': '100',
                 '#range-captions-graphics-shadow-offset': '4',
@@ -250,6 +389,9 @@
                 '#checkbox-captions-graphics-animation-pop': true,
                 '#checkbox-captions-graphics-animation-highlight': true,
                 'colour_captions_graphics_animation_highlight_colour_1': '#FFD600',
+                '#checkbox-captions-keyword-glow': false,
+                '#ah-cs-text-motion': 'elastic-3d-pop',
+                '#ah-cs-keyword-motion': 'steady',
                 '#range-captions-graphics-max-words-per-line': '3',
                 '#range-captions-graphics-max-characters-per-line': '25',
                 '#checkbox-captions-graphics-line-breaks': true
@@ -258,6 +400,8 @@
         {
             name: 'Reveal on black',
             settings: {
+                '#select-captions-display-mode': 'plain',
+                '#select-captions-shape-style': 'rounded',
                 '#range-captions-graphics-horizontal-position': '50',
                 '#range-captions-graphics-vertical-position': '72',
                 '#select-captions-graphics-font-family': 'Montserrat',
@@ -265,17 +409,25 @@
                 '#range-captions-graphics-font-weight': '700',
                 '#checkbox-captions-graphics-outline': false,
                 'colour_captions_graphics_font_colour': '#FFFFFF',
+                '#input-captions-normal-font-colour': '#FFFFFF',
+                '#input-captions-keyword-font-colour': '#FFFFFF',
                 '#checkbox-captions-graphics-box': true,
                 '#range-captions-graphics-box-size': '20',
                 '#range-captions-graphics-box-size-y': '12',
                 '#range-captions-graphics-box-corner-radius': '14',
                 '#range-captions-graphics-box-opacity': '90',
                 'colour_captions_graphics_box_colour': '#000000',
+                '#input-captions-normal-box-colour': '#000000',
+                '#input-captions-keyword-box-colour': '#000000',
+                '#radio-captions-keyword-green': true,
                 '#checkbox-captions-graphics-shadow': false,
                 '#checkbox-captions-graphics-animation': true,
                 '#checkbox-captions-graphics-animation-reveal': true,
                 '#range-captions-graphics-animation-reveal-initial-opacity': '30',
                 '#checkbox-captions-graphics-animation-reveal-fade': true,
+                '#checkbox-captions-keyword-glow': false,
+                '#ah-cs-text-motion': 'broadcast-fade',
+                '#ah-cs-keyword-motion': 'steady',
                 '#range-captions-graphics-max-words-per-line': '4',
                 '#range-captions-graphics-max-characters-per-line': '30',
                 '#checkbox-captions-graphics-line-breaks': true
@@ -284,6 +436,8 @@
         {
             name: 'Outline',
             settings: {
+                '#select-captions-display-mode': 'plain',
+                '#select-captions-shape-style': 'rounded',
                 '#range-captions-graphics-horizontal-position': '50',
                 '#range-captions-graphics-vertical-position': '68',
                 '#select-captions-graphics-font-family': 'Montserrat',
@@ -293,12 +447,18 @@
                 '#range-captions-graphics-outline-width': '8',
                 'colour_captions_graphics_outline_colour': '#000000',
                 'colour_captions_graphics_font_colour': '#00E5FF',
+                '#input-captions-normal-font-colour': '#00E5FF',
+                '#input-captions-keyword-font-colour': '#00E5FF',
+                '#radio-captions-keyword-green': true,
                 '#checkbox-captions-graphics-box': false,
                 '#checkbox-captions-graphics-shadow': true,
                 '#range-captions-graphics-shadow-opacity': '80',
                 '#range-captions-graphics-shadow-blur': '10',
                 '#checkbox-captions-graphics-animation': true,
                 '#checkbox-captions-graphics-animation-pop': true,
+                '#checkbox-captions-keyword-glow': false,
+                '#ah-cs-text-motion': 'elastic-3d-pop',
+                '#ah-cs-keyword-motion': 'steady',
                 '#range-captions-graphics-max-words-per-line': '2',
                 '#range-captions-graphics-max-characters-per-line': '18',
                 '#checkbox-captions-graphics-line-breaks': true
@@ -307,6 +467,8 @@
         {
             name: 'Box follow',
             settings: {
+                '#select-captions-display-mode': 'karaoke-box',
+                '#select-captions-shape-style': 'rounded',
                 '#range-captions-graphics-horizontal-position': '50',
                 '#range-captions-graphics-vertical-position': '70',
                 '#select-captions-graphics-font-family': 'Montserrat',
@@ -314,6 +476,11 @@
                 '#range-captions-graphics-font-weight': '800',
                 '#checkbox-captions-graphics-outline': false,
                 'colour_captions_graphics_font_colour': '#FFFFFF',
+                '#input-captions-normal-font-colour': '#FFFFFF',
+                '#input-captions-keyword-font-colour': '#FFFFFF',
+                '#input-captions-normal-box-colour': '#8B5CF6',
+                '#input-captions-keyword-box-colour': '#8B5CF6',
+                '#radio-captions-keyword-green': true,
                 '#checkbox-captions-graphics-box': false,
                 '#checkbox-captions-graphics-shadow': true,
                 '#range-captions-graphics-shadow-opacity': '70',
@@ -324,6 +491,9 @@
                 '#range-captions-graphics-animation-box-size': '16',
                 '#range-captions-graphics-animation-box-corner-radius': '10',
                 '#range-captions-graphics-animation-box-opacity': '95',
+                '#checkbox-captions-keyword-glow': false,
+                '#ah-cs-text-motion': 'sapphire-glide',
+                '#ah-cs-keyword-motion': 'steady',
                 '#range-captions-graphics-max-words-per-line': '3',
                 '#range-captions-graphics-max-characters-per-line': '24',
                 '#checkbox-captions-graphics-line-breaks': true
@@ -332,6 +502,8 @@
         {
             name: 'Small text',
             settings: {
+                '#select-captions-display-mode': 'plain',
+                '#select-captions-shape-style': 'rounded',
                 '#range-captions-graphics-horizontal-position': '50',
                 '#range-captions-graphics-vertical-position': '82',
                 '#select-captions-graphics-font-family': 'Inter',
@@ -341,14 +513,22 @@
                 '#range-captions-graphics-outline-width': '3',
                 'colour_captions_graphics_outline_colour': '#000000',
                 'colour_captions_graphics_font_colour': '#FFFFFF',
+                '#input-captions-normal-font-colour': '#FFFFFF',
+                '#input-captions-keyword-font-colour': '#FFFFFF',
                 '#checkbox-captions-graphics-box': true,
                 '#range-captions-graphics-box-size': '16',
                 '#range-captions-graphics-box-size-y': '8',
                 '#range-captions-graphics-box-corner-radius': '8',
                 '#range-captions-graphics-box-opacity': '75',
                 'colour_captions_graphics_box_colour': '#111827',
+                '#input-captions-normal-box-colour': '#111827',
+                '#input-captions-keyword-box-colour': '#111827',
+                '#radio-captions-keyword-green': true,
                 '#checkbox-captions-graphics-shadow': false,
                 '#checkbox-captions-graphics-animation': false,
+                '#checkbox-captions-keyword-glow': false,
+                '#ah-cs-text-motion': 'none',
+                '#ah-cs-keyword-motion': 'steady',
                 '#range-captions-graphics-max-words-per-line': '6',
                 '#range-captions-graphics-max-characters-per-line': '45',
                 '#checkbox-captions-graphics-line-breaks': true
@@ -357,6 +537,8 @@
         {
             name: 'One word',
             settings: {
+                '#select-captions-display-mode': 'word-by-word',
+                '#select-captions-shape-style': 'rounded',
                 '#range-captions-graphics-horizontal-position': '50',
                 '#range-captions-graphics-vertical-position': '60',
                 '#select-captions-graphics-font-family': 'Montserrat',
@@ -366,14 +548,20 @@
                 '#range-captions-graphics-outline-width': '7',
                 'colour_captions_graphics_outline_colour': '#000000',
                 'colour_captions_graphics_font_colour': '#FFB800',
+                '#input-captions-normal-font-colour': '#FFB800',
+                '#input-captions-keyword-font-colour': '#FFB800',
+                '#radio-captions-keyword-green': true,
                 '#checkbox-captions-graphics-box': false,
                 '#checkbox-captions-graphics-shadow': true,
                 '#range-captions-graphics-shadow-opacity': '90',
                 '#range-captions-graphics-shadow-blur': '16',
                 '#checkbox-captions-graphics-animation': true,
                 '#checkbox-captions-graphics-animation-pop': true,
+                '#checkbox-captions-keyword-glow': false,
+                '#ah-cs-text-motion': 'magnetic-slam',
+                '#ah-cs-keyword-motion': 'steady',
                 '#range-captions-graphics-max-words-per-line': '1',
-                '#range-captions-graphics-max-characters-per-line': '12',
+                '#range-captions-graphics-max-characters-per-line': '18',
                 '#checkbox-captions-graphics-line-breaks': true
             }
         }
@@ -1440,7 +1628,7 @@
         var maxChars = params.max_chars_per_line || 30;
         if (maxWords <= 0) maxWords = 3;
         if (maxChars <= 0) maxChars = 30;
-        var safeMaxChars = Math.min(maxChars, 28);
+        var safeMaxChars = maxWords > 3 ? maxChars : Math.min(maxChars, 28);
 
         function getRealWordCount(str) {
             if (!str) return 0;
@@ -1467,7 +1655,9 @@
                 var matchedCompoundImp = false;
 
                 // Sliding lookahead (up to 5 tokens) to weld split greetings/compounds from plain SRTs (e.g. "السلام" + "عليكم" + "ورحمة" + "الله" + "وبركاته" or "القدم" + "السكري")
-                var maxSpan = Math.min(5, weldedNorm.length - idx);
+                // Skip compound promotion when user explicitly selected 1-word solo mode (maxWords === 1) or uniform subtitle mode (is_all_green && maxWords >= 5)
+                var allowCompoundPromotion = (maxWords > 1) && !(params.is_all_green && maxWords >= 5);
+                var maxSpan = allowCompoundPromotion ? Math.min(5, weldedNorm.length - idx) : 0;
                 for (var spanLen = maxSpan; spanLen >= 2; spanLen--) {
                     var canJoin = true;
                     for (var g = 0; g < spanLen - 1; g++) {
@@ -1510,7 +1700,7 @@
                 }
 
                 var tk = weldedNorm[idx];
-                var tkIsTrueComp = isTrueAtomicCompoundText(tk.text);
+                var tkIsTrueComp = allowCompoundPromotion && isTrueAtomicCompoundText(tk.text);
                 var tkIsImp = !params.is_all_green && (
                     isChoreographyManagedStream
                         ? Boolean(tk.important)
@@ -1855,7 +2045,8 @@
     function getEffectiveDisplayMode(params) {
         if (!params) return 'karaoke-box';
         if (params.display_mode === 'word-by-word') return 'word-by-word';
-        if (params.display_mode === 'karaoke-box' || params.animation_box) return 'karaoke-box';
+        if (params.animation_box) return 'karaoke-box';
+        if (params.display_mode === 'karaoke-box' && params.box) return 'karaoke-box';
         return 'plain';
     }
 
@@ -2407,29 +2598,31 @@
             ctx.scale(shapeAnimA.chunkScale * shapeAnimA.boxScaleX, shapeAnimA.chunkScale * shapeAnimA.boxScaleY);
             ctx.translate(-aCenterX, -aCenterY);
 
-            // Active Word / Keyword Highlight Box
-            ctx.save();
-            ctx.globalAlpha *= (params.box_opacity || 0.95);
+            // Active Word / Keyword Highlight Box (draw ONLY when box or animation_box is active)
+            if (params.box || params.animation_box) {
+                ctx.save();
+                ctx.globalAlpha *= (params.box ? (params.box_opacity || 0.95) : (params.animation_box_opacity || 0.95));
 
-            if (shapeStyle === '3d-glassy') {
-                draw3DGlassyBox(ctx, bX, bY, bW, bH, bRadius, isKeyword, {
-                    isAnimated: isKeyword && params.keyword_glow,
-                    glowEnabled: params.keyword_glow,
-                    glowPulse: shapeAnimA.glowPulse,
-                    sweepProgress: shapeAnimA.sweepProgress,
-                    baseColor: params.animation_box ? params.animation_box_colour : params.normal_box_colour,
-                    keywordColor: params.keyword_box_colour || '#FD7D00'
-                });
-            } else {
-                var boxCol = isKeyword ? (params.keyword_box_colour || '#FD7D00') : (params.animation_box ? (params.animation_box_colour || '#8B5CF6') : (params.normal_box_colour || params.box_colour || '#0E6640'));
-                if (isKeyword && params.keyword_glow) {
-                    ctx.shadowColor = 'rgba(253, 125, 0, ' + (0.65 + shapeAnimA.glowPulse * 0.25).toFixed(2) + ')';
-                    ctx.shadowBlur = 24 + shapeAnimA.glowPulse * 14;
+                if (shapeStyle === '3d-glassy') {
+                    draw3DGlassyBox(ctx, bX, bY, bW, bH, bRadius, isKeyword, {
+                        isAnimated: isKeyword && params.keyword_glow,
+                        glowEnabled: params.keyword_glow,
+                        glowPulse: shapeAnimA.glowPulse,
+                        sweepProgress: shapeAnimA.sweepProgress,
+                        baseColor: params.animation_box ? params.animation_box_colour : params.normal_box_colour,
+                        keywordColor: params.keyword_box_colour || '#FD7D00'
+                    });
+                } else {
+                    var boxCol = isKeyword ? (params.keyword_box_colour || '#FD7D00') : (params.animation_box ? (params.animation_box_colour || '#8B5CF6') : (params.normal_box_colour || params.box_colour || '#0E6640'));
+                    if (isKeyword && params.keyword_glow) {
+                        ctx.shadowColor = 'rgba(253, 125, 0, ' + (0.65 + shapeAnimA.glowPulse * 0.25).toFixed(2) + ')';
+                        ctx.shadowBlur = 24 + shapeAnimA.glowPulse * 14;
+                    }
+                    ctx.fillStyle = boxCol;
+                    roundedRect(ctx, bX, bY, bW, bH, bRadius, true, false);
                 }
-                ctx.fillStyle = boxCol;
-                roundedRect(ctx, bX, bY, bW, bH, bRadius, true, false);
+                ctx.restore();
             }
-            ctx.restore();
 
             // Word / Keyword Text (100% white, centered, crisp shadow)
             ctx.save();
@@ -2861,17 +3054,17 @@
             ctx.font = fontStyle + currentWeight + fontSize + 'px "' + pw.font + '", sans-serif';
 
             // Text Color - crisp contrast
-            var textColor = params.font_colour || '#FFFFFF';
+            var textColor = params.normal_font_colour || params.font_colour || '#FFFFFF';
             if (params.box) {
-                textColor = (pw.important && !params.is_all_green) ? (params.keyword_font_colour || '#FFFFFF') : (params.normal_font_colour || '#FFFFFF');
+                textColor = (pw.important && !params.is_all_green) ? (params.keyword_font_colour || '#FFFFFF') : (params.normal_font_colour || params.font_colour || '#FFFFFF');
             } else if (effectiveMode === 'karaoke-box' && isWordInActiveGroup) {
-                textColor = (pw.important && !params.is_all_green) ? (params.keyword_font_colour || '#FFFFFF') : (params.normal_font_colour || '#FFFFFF');
+                textColor = (pw.important && !params.is_all_green) ? (params.keyword_font_colour || '#FFFFFF') : (params.normal_font_colour || params.font_colour || '#FFFFFF');
             } else {
                 if (isWordInActiveGroup) {
                     if (params.animation && params.animation_highlight && params.animation_highlight_colour) {
                         textColor = params.animation_highlight_colour;
                     } else {
-                        textColor = (pw.important && !params.is_all_green) ? (params.keyword_font_colour || '#FD7D00') : (params.normal_font_colour || '#FFFFFF');
+                        textColor = (pw.important && !params.is_all_green) ? (params.keyword_font_colour || '#FD7D00') : (params.normal_font_colour || params.font_colour || '#FFFFFF');
                     }
                 } else if (pw.important && !params.is_all_green) {
                     textColor = params.keyword_font_colour || '#FD7D00';
@@ -3207,41 +3400,208 @@
         });
     }
 
-    // ── 7. Preset System ──
+    // ── 7. Preset System (100% Isolated Atomic Reset + Cohesive Sync) ──
+    var PICKR_KEY_MAP = {
+        'colour_captions_graphics_font_colour': 'font_colour',
+        'colour_captions_graphics_font_gradient_colour_1': 'font_gradient_1',
+        'colour_captions_graphics_font_gradient_colour_2': 'font_gradient_2',
+        'colour_captions_graphics_outline_colour': 'outline_colour',
+        'colour_captions_graphics_box_colour': 'box_colour',
+        'colour_captions_graphics_box_gradient_colour_1': 'box_gradient_1',
+        'colour_captions_graphics_box_gradient_colour_2': 'box_gradient_2',
+        'colour_captions_graphics_shadow_colour': 'shadow_colour',
+        'colour_captions_graphics_animation_highlight_colour_1': 'anim_highlight',
+        'colour_captions_graphics_animation_box_colour': 'anim_box',
+        'colour_captions_graphics_animation_glow_colour': 'anim_glow',
+        'colour_captions_graphics_animation_stroke_highlight_colour': 'anim_stroke_highlight',
+        'colour_captions_graphics_animation_underline_colour': 'anim_underline'
+    };
+
+    var FEATURE_ACCORDION_PANELS = {
+        '#checkbox-captions-graphics-profanity': '#graphics-profanity-advanced',
+        '#checkbox-captions-graphics-outline': '#outline-advanced',
+        '#checkbox-captions-graphics-box': '#box-advanced',
+        '#checkbox-captions-graphics-shadow': '#shadow-advanced',
+        '#checkbox-captions-graphics-emojis': '#emojis-advanced',
+        '#checkbox-captions-graphics-wiggle': '#captions-graphics-wiggle-advanced',
+        '#checkbox-captions-graphics-tilt': '#captions-graphics-tilt-advanced',
+        '#checkbox-captions-graphics-animation': '#animation-advanced',
+        '#checkbox-captions-graphics-multiline': '#multiline-advanced',
+        '#checkbox-captions-graphics-line-breaks': '#line-breaks-advanced',
+        '#checkbox-captions-graphics-timing': '#timing-advanced',
+        '#checkbox-captions-graphics-formatting': '#formatting-advanced',
+        '#checkbox-captions-graphics-animation-reveal': '#animation-reveal-advanced',
+        '#checkbox-captions-graphics-animation-highlight': '#animation-highlight-advanced',
+        '#checkbox-captions-graphics-animation-glow': '#animation-glow-advanced',
+        '#checkbox-captions-graphics-animation-stroke-highlight': '#animation-highlight-stroke-advanced',
+        '#checkbox-captions-graphics-animation-underline': '#animation-underline-advanced',
+        '#checkbox-captions-graphics-animation-box': '#animation-box-advanced',
+        '#checkbox-captions-graphics-animation-fade-with-audio': '#animation-fade-with-audio-advanced'
+    };
+
+    function syncAllCaptionAccordionPanels() {
+        Object.keys(FEATURE_ACCORDION_PANELS).forEach(function (cbSel) {
+            var panelSel = FEATURE_ACCORDION_PANELS[cbSel];
+            $(panelSel).toggleClass('hidden', !$(cbSel).is(':checked'));
+        });
+        var isOrangeMode = $('#radio-captions-keyword-orange').is(':checked');
+        $('#edit-transcript-emphasize-words, #checkbox-captions-graphics-emphasize').prop('checked', isOrangeMode);
+        $('#edit-transcript-emphasize-words-advanced, #emphasize-advanced').toggleClass('hidden', !isOrangeMode);
+        if (!isOrangeMode) {
+            $('#container-keyword-box-styling').css({ opacity: '0.45', pointerEvents: 'none' });
+        } else {
+            $('#container-keyword-box-styling').css({ opacity: '1.0', pointerEvents: 'auto' });
+        }
+    }
+
+    function applySinglePresetEntrySilent(key, val) {
+        if (PICKR_KEY_MAP.hasOwnProperty(key)) {
+            var pk = PICKR_KEY_MAP[key];
+            if (window.caption_pickrs && window.caption_pickrs[pk] && typeof window.caption_pickrs[pk].setColor === 'function') {
+                window.caption_pickrs[pk].setColor(val, true);
+            }
+            if (key === 'colour_captions_graphics_outline_colour') {
+                $('#ah-cs-outline-color').val(val);
+            } else if (key === 'colour_captions_graphics_shadow_colour') {
+                $('#ah-cs-shadow-color').val(val);
+            }
+            return;
+        }
+        var $elem = $(key);
+        if ($elem.length === 0) return;
+        var rawEl = $elem[0];
+        var inputType = String((rawEl && rawEl.type) || '').toLowerCase();
+        if (inputType === 'checkbox' || inputType === 'radio' || $elem.is(':checkbox')) {
+            if (inputType === 'radio' && !val) {
+                $elem.prop('checked', false);
+            } else {
+                $elem.prop('checked', !!val);
+            }
+        } else {
+            $elem.val(val);
+            if (key.indexOf('#range-') === 0) {
+                var lblSel = key.replace('#range-', '#value-');
+                $(lblSel).val(val).text(val);
+            }
+        }
+    }
+
+    function buildCurrentPresetSettingsSnapshot() {
+        var snap = {};
+        Object.keys(PRESET_BASELINE_DEFAULTS).forEach(function (key) {
+            if (PICKR_KEY_MAP.hasOwnProperty(key)) {
+                var pk = PICKR_KEY_MAP[key];
+                if (window.caption_pickrs && window.caption_pickrs[pk]) {
+                    try {
+                        snap[key] = window.caption_pickrs[pk].getColor().toHEXA().toString();
+                    } catch (_) {
+                        snap[key] = PRESET_BASELINE_DEFAULTS[key];
+                    }
+                } else {
+                    snap[key] = PRESET_BASELINE_DEFAULTS[key];
+                }
+                return;
+            }
+            var $elem = $(key);
+            if ($elem.length === 0) return;
+            var rawEl = $elem[0];
+            var inputType = String((rawEl && rawEl.type) || '').toLowerCase();
+            if (inputType === 'checkbox' || inputType === 'radio' || $elem.is(':checkbox')) {
+                snap[key] = !!$elem.prop('checked');
+            } else {
+                snap[key] = $elem.val();
+            }
+        });
+        return snap;
+    }
+
+    function syncActivePresetButtonsUI(activeName) {
+        _activeCaptionPresetName = activeName || '';
+        var container = document.getElementById('container-caption-graphics-presets');
+        if (!container) return;
+        var buttons = container.querySelectorAll ? container.querySelectorAll('.caption-preset-btn') : [];
+        for (var i = 0; i < buttons.length; i++) {
+            var btn = buttons[i];
+            var isMatch = Boolean(activeName) && btn.getAttribute('data-preset') === activeName;
+            btn.setAttribute('aria-pressed', isMatch ? 'true' : 'false');
+            if (btn.classList) btn.classList.toggle('is-active-preset', isMatch);
+        }
+    }
+
     function applyCaptionPreset(presetName) {
         var preset = window.caption_presets.find(function (p) { return p.name === presetName; });
         if (!preset || !preset.settings) return;
 
+        var prevParams = getCaptionRenderParams();
+        var merged = {};
+        Object.keys(PRESET_BASELINE_DEFAULTS).forEach(function (k) {
+            merged[k] = PRESET_BASELINE_DEFAULTS[k];
+        });
         var s = preset.settings;
         for (var key in s) {
             if (s.hasOwnProperty(key)) {
-                var val = s[key];
-                var $elem = $(key);
-                if ($elem.length > 0) {
-                    if ($elem.is(':checkbox')) {
-                        $elem.prop('checked', !!val).trigger('change');
-                    } else {
-                        $elem.val(val).trigger('input').trigger('change');
-                    }
-                }
-                // Handle Pickr Colors
-                if (key === 'colour_captions_graphics_font_colour' && window.caption_pickrs.font_colour) {
-                    window.caption_pickrs.font_colour.setColor(val);
-                } else if (key === 'colour_captions_graphics_outline_colour' && window.caption_pickrs.outline_colour) {
-                    window.caption_pickrs.outline_colour.setColor(val);
-                } else if (key === 'colour_captions_graphics_box_colour' && window.caption_pickrs.box_colour) {
-                    window.caption_pickrs.box_colour.setColor(val);
-                } else if (key === 'colour_captions_graphics_shadow_colour' && window.caption_pickrs.shadow_colour) {
-                    window.caption_pickrs.shadow_colour.setColor(val);
-                } else if (key === 'colour_captions_graphics_animation_highlight_colour_1' && window.caption_pickrs.anim_highlight) {
-                    window.caption_pickrs.anim_highlight.setColor(val);
-                } else if (key === 'colour_captions_graphics_animation_box_colour' && window.caption_pickrs.anim_box) {
-                    window.caption_pickrs.anim_box.setColor(val);
-                }
+                merged[key] = s[key];
             }
         }
 
-        renderCaptionsPreview();
+        // Guarantee 100% color & radio harmony even for partial or custom presets
+        if (s.hasOwnProperty('colour_captions_graphics_font_colour') && !s.hasOwnProperty('#input-captions-normal-font-colour')) {
+            merged['#input-captions-normal-font-colour'] = s['colour_captions_graphics_font_colour'];
+        }
+        if (s.hasOwnProperty('#input-captions-normal-font-colour') && !s.hasOwnProperty('colour_captions_graphics_font_colour')) {
+            merged['colour_captions_graphics_font_colour'] = s['#input-captions-normal-font-colour'];
+        }
+        if (s.hasOwnProperty('colour_captions_graphics_box_colour') && !s.hasOwnProperty('#input-captions-normal-box-colour')) {
+            merged['#input-captions-normal-box-colour'] = s['colour_captions_graphics_box_colour'];
+        }
+        if (s.hasOwnProperty('#input-captions-normal-box-colour') && !s.hasOwnProperty('colour_captions_graphics_box_colour')) {
+            merged['colour_captions_graphics_box_colour'] = s['#input-captions-normal-box-colour'];
+        }
+        if (s.hasOwnProperty('colour_captions_graphics_outline_colour') && !s.hasOwnProperty('#ah-cs-outline-color')) {
+            merged['#ah-cs-outline-color'] = s['colour_captions_graphics_outline_colour'];
+        }
+        if (s.hasOwnProperty('colour_captions_graphics_shadow_colour') && !s.hasOwnProperty('#ah-cs-shadow-color')) {
+            merged['#ah-cs-shadow-color'] = s['colour_captions_graphics_shadow_colour'];
+        }
+        if (merged['#radio-captions-keyword-orange']) {
+            merged['#radio-captions-keyword-green'] = false;
+        } else {
+            merged['#radio-captions-keyword-orange'] = false;
+            merged['#radio-captions-keyword-green'] = true;
+        }
+
+        _isApplyingPresetBatch = true;
+        try {
+            Object.keys(merged).forEach(function (mKey) {
+                applySinglePresetEntrySilent(mKey, merged[mKey]);
+            });
+            syncAllCaptionAccordionPanels();
+            syncActivePresetButtonsUI(presetName);
+        } finally {
+            _isApplyingPresetBatch = false;
+        }
+
+        var nextParams = getCaptionRenderParams();
+        var needsRepartition = (
+            prevParams.max_words_per_line !== nextParams.max_words_per_line ||
+            prevParams.max_chars_per_line !== nextParams.max_chars_per_line ||
+            prevParams.is_all_green !== nextParams.is_all_green ||
+            prevParams.line_breaks !== nextParams.line_breaks
+        );
+
+        if (needsRepartition && window.g_captions_styled && window.g_captions_styled.editedCaptions && Array.isArray(window.g_captions_styled.editedCaptions.chunks) && window.g_captions_styled.editedCaptions.chunks.length > 0) {
+            repartitionEditedChunks(nextParams);
+        } else {
+            renderCaptionsPreview();
+        }
+        scheduleSaveAddCaptionsSettings();
+
+        try {
+            document.dispatchEvent(new CustomEvent('anyheroes:preset-applied', {
+                detail: { presetName: presetName, params: nextParams }
+            }));
+        } catch (_) {}
+
         console.log('[Preset Applied]', presetName);
     }
 
@@ -3251,7 +3611,8 @@
 
         var html = '';
         window.caption_presets.forEach(function (p) {
-            html += '<button class="caption-preset-btn bg-shorts-500 hover:bg-shorts-400 active:bg-shorts-600 border-shorts-400 border rounded-lg px-3 py-1.5 text-xs text-white font-medium mr-2 mb-2 transition-all flex items-center gap-1.5" data-preset="' + escapeHtml(p.name) + '">';
+            var isActive = Boolean(_activeCaptionPresetName) && p.name === _activeCaptionPresetName;
+            html += '<button type="button" aria-pressed="' + (isActive ? 'true' : 'false') + '" class="caption-preset-btn' + (isActive ? ' is-active-preset' : '') + ' bg-shorts-500 hover:bg-shorts-400 active:bg-shorts-600 border-shorts-400 border rounded-lg px-3 py-1.5 text-xs text-white font-medium mr-2 mb-2 transition-all flex items-center gap-1.5" data-preset="' + escapeHtml(p.name) + '">';
             html += '<span>🎨</span> <span>' + escapeHtml(p.name) + '</span>';
             html += '</button>';
         });
@@ -4493,7 +4854,7 @@
     var ADD_CAPTIONS_SETTINGS_KEY = 'anyheroespro_add_captions_settings_v1';
     var _saveSettingsTimer = null;
     function snapshotAddCaptionsSettings() {
-        var snap = { v: 1, savedAt: Date.now(), fields: {} };
+        var snap = { v: 1, savedAt: Date.now(), activePreset: _activeCaptionPresetName || '', fields: {} };
         try {
             $('#tabAddCaptions').find('input, select').each(function () {
                 var id = this.id;
@@ -4551,6 +4912,15 @@
                     try { if (window.caption_pickrs[pk]) window.caption_pickrs[pk].setColor(snap.pickrs[pk], true); } catch (_) {}
                 });
             }
+            if (typeof snap.activePreset === 'string') {
+                syncActivePresetButtonsUI(snap.activePreset);
+            }
+            syncAllCaptionAccordionPanels();
+            try {
+                document.dispatchEvent(new CustomEvent('anyheroes:preset-applied', {
+                    detail: { presetName: snap.activePreset || '', params: getCaptionRenderParams() }
+                }));
+            } catch (_) {}
         } finally {
             if (window.g_captions_styled) window.g_captions_styled._isRestoringSettings = false;
         }
@@ -5097,6 +5467,9 @@
             window.g_captions_styled.splitCaptionsToChunks = splitCaptionsToChunks;
             window.g_captions_styled.getCaptionRenderParams = getCaptionRenderParams;
             window.g_captions_styled.getEffectiveDisplayMode = getEffectiveDisplayMode;
+            window.g_captions_styled.applyCaptionPreset = applyCaptionPreset;
+            window.g_captions_styled.syncActivePresetButtonsUI = syncActivePresetButtonsUI;
+            window.g_captions_styled.buildCurrentPresetSettingsSnapshot = buildCurrentPresetSettingsSnapshot;
             window.g_captions_styled.buildChunkHighlightSteps = buildChunkHighlightSteps;
             window.g_captions_styled.resolveChunkStepAtTime = resolveChunkStepAtTime;
             window.g_captions_styled.computeShapeAnimTransform = computeShapeAnimTransform;
@@ -5117,6 +5490,7 @@
         // Range & Checkbox Inputs: Live re-render + persist the user's Add Captions settings (so SUPER anyheroespro / ANY HEROES
         // and every future session render with exactly what the user configured: font, size 70, weight, spacing, shadow...)
         $('#tabAddCaptions input, #tabAddCaptions select').on('input change', function () {
+            if (_isApplyingPresetBatch) return;
             renderCaptionsPreview();
             scheduleSaveAddCaptionsSettings();
         });
@@ -5185,21 +5559,107 @@
             renderCaptionsPreview();
         });
 
-        // Save Preset Button
-        $('#tabAddCaptions .menu-open[target-menu="captions-result-graphics-add-preset"]').on('click', function () {
+        // Custom User Presets Persistence
+        var CUSTOM_PRESETS_KEY = 'anyheroespro_custom_caption_presets_v1';
+        var defaultPresetNames = DEFAULT_PRESETS.map(function (dp) { return dp.name; });
+        function loadSavedCustomPresets() {
+            try {
+                var raw = localStorage.getItem(CUSTOM_PRESETS_KEY);
+                if (!raw) return;
+                var list = JSON.parse(raw);
+                if (!Array.isArray(list)) return;
+                list.forEach(function (cp) {
+                    if (!cp || !cp.name || !cp.settings || typeof cp.settings !== 'object') return;
+                    var idx = window.caption_presets.findIndex(function (p) { return p.name === cp.name; });
+                    if (idx >= 0) window.caption_presets[idx].settings = cp.settings;
+                    else window.caption_presets.push({ name: cp.name, settings: cp.settings, custom: true });
+                });
+            } catch (_) {}
+        }
+        function saveCustomPresetsToStorage() {
+            try {
+                var customs = window.caption_presets.filter(function (p) {
+                    return p && p.name && defaultPresetNames.indexOf(p.name) === -1;
+                }).map(function (p) {
+                    return { name: p.name, settings: p.settings, custom: true };
+                });
+                localStorage.setItem(CUSTOM_PRESETS_KEY, JSON.stringify(customs));
+            } catch (_) {}
+        }
+        function renderEditPresetsList() {
+            var listEl = document.getElementById('captions-edit-list');
+            if (!listEl) return;
+            var customs = window.caption_presets.filter(function (p) {
+                return p && p.name && defaultPresetNames.indexOf(p.name) === -1;
+            });
+            if (customs.length === 0) {
+                listEl.innerHTML = '<div class="text-xs text-shorts-200 py-3 text-center">لا توجد قوالب مخصصة محفوظة بعد. اضغط (+) لحفظ تنسيقك الحالي كقالب مستقل.</div>';
+                return;
+            }
+            var html = '<div class="flex flex-col gap-2 py-2">';
+            customs.forEach(function (cp) {
+                html += '<div class="flex items-center justify-between rounded-lg border border-shorts-500 bg-shorts-600 px-3 py-2">';
+                html += '<span class="text-xs font-semibold text-white">' + escapeHtml(cp.name) + '</span>';
+                html += '<div class="flex items-center gap-2">';
+                html += '<button type="button" class="btn-apply-custom-preset rounded-md bg-shorts-500 px-2.5 py-1 text-xs text-white hover:bg-shorts-400" data-preset="' + escapeHtml(cp.name) + '">تطبيق</button>';
+                html += '<button type="button" class="btn-delete-custom-preset rounded-md bg-red-800/80 px-2.5 py-1 text-xs text-white hover:bg-red-700" data-preset="' + escapeHtml(cp.name) + '">حذف</button>';
+                html += '</div></div>';
+            });
+            html += '</div>';
+            listEl.innerHTML = html;
+
+            $(listEl).find('.btn-apply-custom-preset').off('click').on('click', function () {
+                var targetName = $(this).data('preset');
+                applyCaptionPreset(targetName);
+                $('[menu-name="captions-result-graphics-edit-presets"]').addClass('hidden');
+                $('[menu-name="captions-result-graphics"]').removeClass('hidden');
+            });
+            $(listEl).find('.btn-delete-custom-preset').off('click').on('click', function () {
+                var delName = $(this).data('preset');
+                window.caption_presets = window.caption_presets.filter(function (p) { return p.name !== delName; });
+                if (_activeCaptionPresetName === delName) {
+                    _activeCaptionPresetName = DEFAULT_PRESETS[0].name;
+                }
+                saveCustomPresetsToStorage();
+                renderPresetButtons();
+                renderEditPresetsList();
+            });
+        }
+        loadSavedCustomPresets();
+        renderPresetButtons();
+
+        // Save & Edit Preset Menu Openers
+        $('#tabAddCaptions .menu-open[target-menu="captions-result-graphics-add-preset"]').off('click').on('click', function () {
             $('[menu-name="captions-result-graphics"]').addClass('hidden');
+            $('[menu-name="captions-result-graphics-edit-presets"]').addClass('hidden');
             $('[menu-name="captions-result-graphics-add-preset"]').removeClass('hidden');
         });
 
-        $('#button-new-graphics-captions-preset-save').on('click', function () {
-            var name = $('#new-graphics-captions-preset-name').val().trim();
+        $('#tabAddCaptions .menu-open[target-menu="captions-result-graphics-edit-presets"]').off('click').on('click', function () {
+            renderEditPresetsList();
+            $('[menu-name="captions-result-graphics"]').addClass('hidden');
+            $('[menu-name="captions-result-graphics-add-preset"]').addClass('hidden');
+            $('[menu-name="captions-result-graphics-edit-presets"]').removeClass('hidden');
+        });
+
+        $('#button-new-graphics-captions-preset-save').off('click').on('click', function () {
+            var name = ($('#new-graphics-captions-preset-name').val() || '').trim();
             if (!name) return alert('أدخل اسماً للقالب');
-            var params = getCaptionRenderParams();
-            window.caption_presets.push({
-                name: name,
-                settings: params
-            });
+            var snapshot = buildCurrentPresetSettingsSnapshot();
+            var existingIdx = window.caption_presets.findIndex(function (p) { return p.name === name; });
+            if (existingIdx >= 0) {
+                window.caption_presets[existingIdx].settings = snapshot;
+            } else {
+                window.caption_presets.push({
+                    name: name,
+                    settings: snapshot,
+                    custom: true
+                });
+            }
+            _activeCaptionPresetName = name;
+            saveCustomPresetsToStorage();
             renderPresetButtons();
+            $('#new-graphics-captions-preset-name').val('');
             $('[menu-name="captions-result-graphics-add-preset"]').addClass('hidden');
             $('[menu-name="captions-result-graphics"]').removeClass('hidden');
             alert('✅ تم حفظ القالب "' + name + '" بنجاح!');

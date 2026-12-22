@@ -265,6 +265,9 @@
 
             nativeX.addEventListener('input', function () { applyPosition(nativeX.value || '50', nativeY.value || '85', false); });
             nativeY.addEventListener('input', function () { applyPosition(nativeX.value || '50', nativeY.value || '85', false); });
+            document.addEventListener('anyheroes:preset-applied', function () {
+                applyPosition(nativeX.value || '50', nativeY.value || '68', false);
+            });
 
             posLayout.appendChild(slidersCol);
             posLayout.appendChild(anchorGrid);
@@ -298,7 +301,49 @@
                 var lbl = get(id);
                 if (lbl) lbl.textContent = hex.toUpperCase();
             }
+            function syncPaletteButtonsFromDom() {
+                var boxChk = get('checkbox-captions-graphics-box');
+                var animBoxChk = get('checkbox-captions-graphics-animation-box');
+                var animHighChk = get('checkbox-captions-graphics-animation-highlight');
+                var animRevChk = get('checkbox-captions-graphics-animation-reveal');
+                var boxActive = Boolean(boxChk && boxChk.checked) && !(animBoxChk && animBoxChk.checked) && !(animHighChk && animHighChk.checked) && !(animRevChk && animRevChk.checked);
+                var nb = String(normalBoxInput.value || '').toUpperCase();
+                var nf = String(normalFontInput.value || '').toUpperCase();
+                var kb = String(kwBoxInput.value || '').toUpperCase();
+                setHexLabel('hex-captions-normal-box-colour', nb || '#0E6640');
+                setHexLabel('hex-captions-normal-font-colour', nf || '#FFFFFF');
+                setHexLabel('hex-captions-keyword-box-colour', kb || '#FD7D00');
+                setHexLabel('hex-captions-keyword-font-colour', String(kwFontInput.value || '#FFFFFF'));
+                paletteButtons.forEach(function (b, idx) {
+                    var def = paletteDefs[idx];
+                    var matched = boxActive &&
+                        nb === def[1].toUpperCase() &&
+                        kb === def[3].toUpperCase();
+                    b.setAttribute('aria-pressed', matched ? 'true' : 'false');
+                });
+            }
             function applyPalette(def, activeBtn) {
+                var boxChk = get('checkbox-captions-graphics-box');
+                var boxAdv = get('box-advanced');
+                var dispSel = get('select-captions-display-mode');
+                var shapeSel = get('select-captions-shape-style');
+                var kwOrange = get('radio-captions-keyword-orange');
+                var kwGreen = get('radio-captions-keyword-green');
+                var animHighChk = get('checkbox-captions-graphics-animation-highlight');
+                var animBoxChk = get('checkbox-captions-graphics-animation-box');
+                var animRevChk = get('checkbox-captions-graphics-animation-reveal');
+                var kwGlowChk = get('checkbox-captions-keyword-glow');
+
+                if (boxChk) { boxChk.checked = true; setHiddenClass(boxAdv, false); }
+                if (dispSel && dispSel.value !== 'word-by-word') dispSel.value = 'karaoke-box';
+                if (shapeSel) shapeSel.value = '3d-glassy';
+                if (kwOrange) kwOrange.checked = true;
+                if (kwGreen) kwGreen.checked = false;
+                if (animHighChk) { animHighChk.checked = false; setHiddenClass(get('animation-highlight-advanced'), true); }
+                if (animBoxChk) { animBoxChk.checked = false; setHiddenClass(get('animation-box-advanced'), true); }
+                if (animRevChk) { animRevChk.checked = false; setHiddenClass(get('animation-reveal-advanced'), true); }
+                if (kwGlowChk) kwGlowChk.checked = true;
+
                 normalBoxInput.value = def[1];
                 normalFontInput.value = def[2];
                 kwBoxInput.value = def[3];
@@ -308,10 +353,22 @@
                 setHexLabel('hex-captions-keyword-box-colour', def[3]);
                 setHexLabel('hex-captions-keyword-font-colour', def[4]);
                 if (window.caption_pickrs) {
-                    if (window.caption_pickrs.box_colour && window.caption_pickrs.box_colour.setColor) window.caption_pickrs.box_colour.setColor(def[1]);
-                    if (window.caption_pickrs.font_colour && window.caption_pickrs.font_colour.setColor) window.caption_pickrs.font_colour.setColor(def[2]);
+                    if (window.caption_pickrs.box_colour && window.caption_pickrs.box_colour.setColor) window.caption_pickrs.box_colour.setColor(def[1], true);
+                    if (window.caption_pickrs.font_colour && window.caption_pickrs.font_colour.setColor) window.caption_pickrs.font_colour.setColor(def[2], true);
                 }
                 paletteButtons.forEach(function (b) { b.setAttribute('aria-pressed', String(b === activeBtn)); });
+
+                var presetMatchMap = {
+                    'classic-emerald': 'anyheroespro Smart Box 👑 (Golden Standard)',
+                    'royal-sapphire': 'anyheroespro Royal Sapphire 💎 (Website Brand)',
+                    'ruby-hero': 'anyheroespro Ruby Cinema 🎬',
+                    'midnight-ice': 'anyheroespro Midnight Ice ❄️',
+                    'bronze-prestige': 'anyheroespro Bronze Prestige 🏅'
+                };
+                if (window.g_captions_styled && typeof window.g_captions_styled.syncActivePresetButtonsUI === 'function') {
+                    window.g_captions_styled.syncActivePresetButtonsUI(presetMatchMap[def[0]] || '');
+                }
+
                 normalBoxInput.dispatchEvent(new Event('change', {bubbles:true}));
                 kwBoxInput.dispatchEvent(new Event('change', {bubbles:true}));
                 triggerPreview(true);
@@ -371,6 +428,9 @@
 
             var colorHostCard = childOf(settings, normalBoxInput);
             if (colorHostCard) colorHostCard.appendChild(paletteCard);
+            document.addEventListener('anyheroes:preset-applied', function () {
+                syncPaletteButtonsFromDom();
+            });
         }
 
         // ── 3. Text & Keyword Motion Effects Studio Card ──

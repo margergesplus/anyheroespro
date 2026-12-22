@@ -255,7 +255,12 @@
     background:var(--cs-tile); border:1px solid transparent;
 }
 #tabAddCaptions.ah-cs #container-caption-graphics-presets button:hover { color:white; background:var(--cs-hover); }
-#tabAddCaptions.ah-cs #container-caption-graphics-presets button:active { color:white; border-color:var(--cs-ring); background:var(--cs-selected); }
+#tabAddCaptions.ah-cs #container-caption-graphics-presets button:active,
+#tabAddCaptions.ah-cs #container-caption-graphics-presets button[aria-pressed='true'],
+#tabAddCaptions.ah-cs #container-caption-graphics-presets button.is-active-preset {
+    color:white; border-color:var(--cs-bronze); background:var(--cs-selected);
+    box-shadow:inset 0 0 0 1px rgba(223,189,150,.38), 0 4px 14px rgba(23,54,124,.35);
+}
 #tabAddCaptions.ah-cs .caption-preset-btn > span:first-child { display:none; }
 #tabAddCaptions.ah-cs .caption-preset-btn > span:last-child { overflow-wrap:anywhere; direction:ltr; }
 #tabAddCaptions.ah-cs .caption-preset-btn::before {

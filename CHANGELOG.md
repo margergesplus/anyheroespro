@@ -2,6 +2,13 @@
 
 [Download the latest panel](https://github.com/margergesplus/anyheroespro/releases/latest) · [Installation](README.md#install) · [Documentation](docs/README.md)
 
+## 1.6.8
+
+### `Add Captions Pro` 100% Isolated Atomic Preset & Style Engine
+
+- **Zero Cross-Preset Bleed (`plugin/js/addCaptions.js`, `plugin-src/js/caption-studio.js`, `plugin-src/css/caption-studio.css`):** Rebuilt `applyCaptionPreset` onto an atomic `PRESET_BASELINE_DEFAULTS` reset so switching across any preset (`Smart Box`, `Royal Sapphire`, `Bronze Prestige`, `Ruby Cinema`, `Midnight Ice`, `Hormozi`, `Reveal on black`, `Outline`, `Box follow`, `Small text`, `One word`, or user-saved custom presets) applies a 100% self-contained look with zero leftover karaoke boxes, purple active-word pills, yellow text highlights, 30% reveal opacity dimming, or color overrides from previous presets.
+- **Cohesive Palette, Motion, Word-Grouping & Custom Preset Sync:** Synchronized active preset card state (`aria-pressed="true"`), branded color palette buttons, X/Y screen position anchors, outline/shadow color chips, 60fps text/keyword motion selectors, automatic word-per-line chunk re-partitioning (`1 → 3 → 6` words), and full-state custom preset saving & editing.
+
 ## 1.6.7
 
 ### Full-Stack 22-Tool `anyheroes Studio`, 3D Nano Banana 3 + Seedance 2.5 Artwork & 36 Bundled MOGRTs
