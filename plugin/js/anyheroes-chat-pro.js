@@ -38,7 +38,11 @@
             cancelled: 'تم إلغاء الطلب.', working: 'جارٍ العمل…', loading: 'جارٍ قراءة السيكونس…',
             unavailable: 'تعذّرت قراءة Premiere', NO_SEQUENCE: 'لا يوجد سيكونس نشط', NO_PROJECT: 'لا يوجد مشروع مفتوح',
             CEP_TIMEOUT: 'Premiere لا يردّ', stale: 'تغيّر الهدف أو تعذّرت قراءته. اطلب معاينة جديدة.', error: 'تعذّر إكمال الطلب. حاول مرة أخرى.',
-            clips: 'مقاطع', tab: 'افتح اللوحة', failed: 'تعذّر التنفيذ'
+            clips: 'مقاطع', tab: 'افتح اللوحة', failed: 'تعذّر التنفيذ',
+            ModeChat: 'المحادثة', ModeStudio: 'الاستوديو · 22',
+            DeptAll: 'كل الأقسام (22)', DeptProd: 'الإنتاج (8)', DeptPost: 'ما بعد الإنتاج (8)', DeptAudio: 'الهندسة الصوتية (6)',
+            StudioBackText: 'كل الأدوات', StudioAspectLabel: 'الأبعاد', StudioRun: 'تشغيل الأداة',
+            studioTag: 'استوديو anyheroespro المتكامل · 3D'
         },
         en: {
             Kicker: 'Editorial assistant', thinking: 'Thinking…',
@@ -71,7 +75,11 @@
             cancelled: 'Request cancelled.', working: 'Working…', loading: 'Reading sequence…',
             unavailable: 'Premiere unavailable', NO_SEQUENCE: 'No active sequence', NO_PROJECT: 'No project open',
             CEP_TIMEOUT: 'Premiere not responding', stale: 'Target changed or could not be verified. Request a new preview.', error: 'Could not complete your request. Try again.',
-            clips: 'clips', tab: 'Open panel', failed: 'Request failed'
+            clips: 'clips', tab: 'Open panel', failed: 'Request failed',
+            ModeChat: 'Chat', ModeStudio: 'Studio · 22',
+            DeptAll: 'All Tools (22)', DeptProd: 'Production (8)', DeptPost: 'Post-Production (8)', DeptAudio: 'Audio (6)',
+            StudioBackText: 'All tools', StudioAspectLabel: 'Aspect', StudioRun: 'Run Studio Tool',
+            studioTag: 'anyheroespro 3D Studio Suite'
         }
     };
     let lang = /^en(?:-|$)/i.test(document.documentElement && document.documentElement.lang) ? 'en' : 'ar';
@@ -89,6 +97,144 @@
     const translatedLabels = new Map();
     let actionsLocked = false;
     let background = false, watcher = null, status = '', diagnostic = '';
+    let studioView = false, studioDept = 'all', activeStudioTool = null, studioBusy = false;
+    const FALLBACK_DEPTS = [
+        {id:'production',titleAr:'قسم الإنتاج السينمائي',titleEn:'Production Department',subtitleAr:'إخراج المشاهد، الكاميرات، الكابشن، والموشن جرافيك',subtitleEn:'Scene direction, multi-cam, captions, and motion graphics'},
+        {id:'post',titleAr:'قسم ما بعد الإنتاج والمؤثرات',titleEn:'Post-Production Department',subtitleAr:'عزل العناصر، المسح، رفع الدقة 4K، الإضاءة، والتأطير',subtitleEn:'Rotoscope, clean-plate, 4K upscale, relighting, and reframe'},
+        {id:'audio',titleAr:'قسم الهندسة الصوتية والدبلجة',titleEn:'Audio Department',subtitleAr:'السيناريو، التعليق الصوتي، المؤثرات، الموسيقى، وفصل المسارات',subtitleEn:'Story script, voiceover, SFX, music score, and stem mastering'}
+    ];
+    function getStudioCatalog() {
+        const chat = service();
+        try {
+            if (chat && typeof chat.studioCatalog === 'function') {
+                const cat = chat.studioCatalog();
+                if (cat && Array.isArray(cat.tools) && cat.tools.length) return cat;
+            }
+        } catch (_) {}
+        return {departments: FALLBACK_DEPTS, tools: []};
+    }
+    function syncStudioBanners() {
+        if (!$('StudioHub')) return;
+        const cat = getStudioCatalog();
+        const depts = cat.departments || FALLBACK_DEPTS;
+        const map = [['production','Prod'],['post','Post'],['audio','Audio']];
+        map.forEach(([id, key]) => {
+            const d = depts.find(x => x.id === id) || FALLBACK_DEPTS[0];
+            if ($('Banner' + key + 'Tag')) $('Banner' + key + 'Tag').textContent = text('studioTag');
+            if ($('Banner' + key + 'Title')) $('Banner' + key + 'Title').textContent = lang === 'en' ? d.titleEn : d.titleAr;
+            if ($('Banner' + key + 'Sub')) $('Banner' + key + 'Sub').textContent = lang === 'en' ? d.subtitleEn : d.subtitleAr;
+        });
+        const shown = studioDept === 'post' ? 'Post' : (studioDept === 'audio' ? 'Audio' : 'Prod');
+        ['Prod','Post','Audio'].forEach(k => {
+            if ($('Banner' + k)) $('Banner' + k).hidden = k !== shown;
+        });
+        [['all','DeptAll'],['production','DeptProd'],['post','DeptPost'],['audio','DeptAudio']].forEach(([d, k]) => {
+            if ($(k)) $(k).setAttribute('aria-pressed', String(studioDept === d));
+        });
+    }
+    function openStudioWorkspace(tool) {
+        activeStudioTool = tool;
+        if (!$('StudioWork')) return;
+        $('StudioGrid').hidden = !!tool;
+        $('StudioWork').hidden = !tool;
+        if (!tool) return;
+        $('StudioWorkTitle').textContent = lang === 'en' ? tool.titleEn : tool.titleAr;
+        $('StudioWorkEngine').textContent = tool.engine || '';
+        $('StudioWorkDesc').textContent = lang === 'en' ? tool.descEn : tool.descAr;
+        $('StudioPrompt').placeholder = (lang === 'en' ? tool.placeholderEn : tool.placeholderAr) || '';
+        $('StudioOutput').textContent = '';
+        $('StudioOutput').setAttribute('data-kind', '');
+        $('StudioPrompt').focus();
+    }
+    function renderStudioGrid() {
+        if (!$('StudioGrid')) return;
+        syncStudioBanners();
+        const cat = getStudioCatalog();
+        const list = $('StudioGrid');
+        list.textContent = '';
+        const filtered = (cat.tools || []).filter(t => studioDept === 'all' || t.department === studioDept);
+        filtered.forEach(tool => {
+            const card = make(list, 'button', 'ahc-studio-card');
+            card.type = 'button';
+            card.setAttribute('data-tool', tool.id);
+            card.setAttribute('data-dept', tool.department);
+            card.setAttribute('data-mode', tool.mode || 'local');
+            const top = make(card, 'div', 'ahc-card-top');
+            make(top, 'strong', 'ahc-card-title', lang === 'en' ? tool.titleEn : tool.titleAr).dir = 'auto';
+            make(top, 'span', 'ahc-card-badge', lang === 'en' ? (tool.badgeEn || tool.mode) : (tool.badgeAr || tool.mode));
+            make(card, 'p', 'ahc-card-desc', lang === 'en' ? tool.descEn : tool.descAr).dir = 'auto';
+            make(card, 'span', 'ahc-card-engine', tool.engine || '').dir = 'ltr';
+            card.addEventListener('click', () => { if (!busy && !studioBusy) openStudioWorkspace(tool); });
+        });
+        if (activeStudioTool) {
+            $('StudioWorkTitle').textContent = lang === 'en' ? activeStudioTool.titleEn : activeStudioTool.titleAr;
+            $('StudioWorkEngine').textContent = activeStudioTool.engine || '';
+            $('StudioWorkDesc').textContent = lang === 'en' ? activeStudioTool.descEn : activeStudioTool.descAr;
+            $('StudioPrompt').placeholder = (lang === 'en' ? activeStudioTool.placeholderEn : activeStudioTool.placeholderAr) || '';
+        }
+    }
+    function setStudioView(openStudio) {
+        if (busy || plan || studioBusy) return;
+        if (openStudio && drawer) showDrawer('');
+        studioView = !!openStudio;
+        dialog.setAttribute('data-view', studioView ? 'studio' : 'chat');
+        if ($('ModeChat')) $('ModeChat').setAttribute('aria-pressed', String(!studioView));
+        if ($('ModeStudio')) $('ModeStudio').setAttribute('aria-pressed', String(studioView));
+        if ($('StudioHub')) $('StudioHub').hidden = !studioView;
+        thread.hidden = studioView || !!drawer;
+        if (studioView) {
+            renderStudioGrid();
+            if (activeStudioTool) $('StudioPrompt').focus();
+            else if ($('StudioGrid').children[0]) $('StudioGrid').children[0].focus();
+        } else if (!drawer) {
+            input.focus();
+        }
+    }
+    async function runStudioActiveTool() {
+        if (!activeStudioTool || busy || studioBusy || plan) return;
+        const chat = service();
+        if (!chat || typeof chat.studioRun !== 'function') return;
+        studioBusy = true;
+        $('StudioRun').disabled = true;
+        $('Progress').hidden = false;
+        $('Progress').textContent = text('working');
+        const out = $('StudioOutput');
+        out.textContent = '';
+        out.setAttribute('data-kind', '');
+        try {
+            const res = await chat.studioRun(activeStudioTool.id, {
+                prompt: $('StudioPrompt').value.trim(),
+                aspectRatio: $('StudioAspect') ? $('StudioAspect').value : '16:9'
+            }, lang);
+            const body = (res && (res.reply || res.text)) || text('error');
+            const isErr = !res || res.kind === 'error';
+            out.setAttribute('data-kind', isErr ? 'error' : 'result');
+            renderText(out, body, false);
+            if (!isErr && Array.isArray(res.tools)) {
+                res.tools.forEach(name => {
+                    const chip = make(out, 'button', 'ahc-link', name);
+                    chip.type = 'button';
+                    chip.dir = 'ltr';
+                    chip.addEventListener('click', () => { setStudioView(false); selectTool(name); });
+                });
+            }
+            if (!isErr && res.tab) {
+                const jump = make(out, 'button', 'ahc-link', res.tabLabel || text('tab'));
+                jump.type = 'button';
+                jump.dir = 'auto';
+                jump.addEventListener('click', () => {
+                    if (typeof window.switchTab === 'function') { close(); window.switchTab(res.tab); }
+                });
+            }
+        } catch (_) {
+            out.setAttribute('data-kind', 'error');
+            out.textContent = text('error');
+        } finally {
+            studioBusy = false;
+            $('StudioRun').disabled = false;
+            if (!busy && !refreshing) $('Progress').hidden = true;
+        }
+    }
     const text = key => copy[lang][key];
     function label(key, value) {
         $(key).title = value;
@@ -478,13 +624,20 @@
         }
     }
     function showDrawer(next, historyAction = 'list') {
+        if (next && studioView) {
+            studioView = false;
+            dialog.setAttribute('data-view', 'chat');
+            if ($('ModeChat')) $('ModeChat').setAttribute('aria-pressed', 'true');
+            if ($('ModeStudio')) $('ModeStudio').setAttribute('aria-pressed', 'false');
+            if ($('StudioHub')) $('StudioHub').hidden = true;
+        }
         if (drawer === 'Sessions' && next !== drawer) {
             ++historyVersion; historyLock(false); historyEditor(null);
         }
         drawer = next;
         dialog.setAttribute('data-drawer', drawer);
         $('Drawer').hidden = !drawer;
-        thread.hidden = !!drawer;
+        thread.hidden = !!drawer || studioView;
         $('Search').hidden = drawer !== 'Tools';
         $('Media').hidden = drawer !== 'Add';
         $('History').hidden = drawer !== 'Sessions';
@@ -507,6 +660,9 @@
         $('Sessions').hidden = !(service() && service().chats);
         ['Lang','Kicker','Heading','Intro','ToolsText','AIText','PlanLabel','Confirm','Cancel','MediaNote','ModelLabel','AdvancedText','AdvancedHint','NewChat','SessionDismiss']
             .concat(prompts.concat(media).map(k => k + 'Text'), prompts.map(k => k + 'Hint')).forEach(k => { $(k).textContent = text(k); });
+        ['ModeChat','ModeStudio','DeptAll','DeptProd','DeptPost','DeptAudio','StudioBackText','StudioAspectLabel','StudioRun'].forEach(k => {
+            if ($(k)) $(k).textContent = text(k);
+        });
         ['Close','Reset','Refresh','Thread','Back','Add','Stop','Send','Input','Query','Pager','Prev','Next','Sessions','Activity'].forEach(k => label(k, text(k)));
         if (plan && plan.ticket) $('PlanLabel').textContent = text('risk');
         label('Lang', text('language'));
@@ -516,6 +672,7 @@
         translatedLabels.forEach((key, node) => { node.textContent = text(key); });
         if (busy && progressKey) $('Progress').textContent = text(progressKey);
         setAI(ai); sequence();
+        renderStudioGrid();
         if (drawer) showDrawer(drawer);
     }
     function changeLanguage(next, notify) {
@@ -710,9 +867,19 @@
     }
     function open(name) {
         if (!dialog.open) {
+            studioView = false; activeStudioTool = null; studioDept = 'all';
+            dialog.setAttribute('data-view', 'chat');
+            if ($('ModeChat')) $('ModeChat').setAttribute('aria-pressed', 'true');
+            if ($('ModeStudio')) $('ModeStudio').setAttribute('aria-pressed', 'false');
+            if ($('StudioHub')) $('StudioHub').hidden = true;
+            if ($('StudioWork')) $('StudioWork').hidden = true;
+            if ($('StudioGrid')) $('StudioGrid').hidden = false;
+            thread.hidden = false;
             applyContext(null); language(); dialog.showModal(); resize(); input.focus();
             if (!name) refresh(true);
             if (service() && service().readContext && window.setInterval && watcher === null) watcher = window.setInterval(autoRefresh, 5000);
+        } else if (name && studioView) {
+            setStudioView(false);
         }
         if (name) return selectTool(name);
     }
@@ -802,10 +969,23 @@
         cancel(); message(text('cancelled'), 'reply'); input.focus();
     });
     ['Add','Tools','Sessions'].forEach(k => $(k).addEventListener('click', () => showDrawer(drawer === k ? '' : k)));
+    if ($('ModeChat')) $('ModeChat').addEventListener('click', () => setStudioView(false));
+    if ($('ModeStudio')) $('ModeStudio').addEventListener('click', () => setStudioView(true));
+    [['all','DeptAll'],['production','DeptProd'],['post','DeptPost'],['audio','DeptAudio']].forEach(([dept, key]) => {
+        if ($(key)) $(key).addEventListener('click', () => {
+            studioDept = dept;
+            activeStudioTool = null;
+            if ($('StudioWork')) $('StudioWork').hidden = true;
+            if ($('StudioGrid')) $('StudioGrid').hidden = false;
+            renderStudioGrid();
+        });
+    });
+    if ($('StudioBack')) $('StudioBack').addEventListener('click', () => openStudioWorkspace(null));
+    if ($('StudioRun')) $('StudioRun').addEventListener('click', runStudioActiveTool);
     media.forEach(k => $(k).addEventListener('click', () => runMedia(k)));
     prompts.forEach(k => $(k).addEventListener('click', () => {
         const prompt = text(k + 'Command');
         sendText(prompt,false);
     }));
-    window.AnyheroesChatPro = {open};
+    window.AnyheroesChatPro = {open, openStudio: () => { open(); setStudioView(true); }};
 })();

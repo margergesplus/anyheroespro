@@ -65,9 +65,9 @@ test('all social links, chat models and aliases resolve by identity, not gateway
     assert.equal(icons.forLabel(label),label.toLowerCase().replace(' company',''),label);
   }
   const models = require('../plugin-src/bridge/chat-director.cjs').models();
-  assert.equal(models.length,10);
+  assert.equal(models.length,17);
   for (const {id,label} of models) {
-    const key = id === 'panel' ? null : id.startsWith('openai/') ? 'openai' : id.startsWith('vertex-api/') ? 'googlecloud' : 'gemini';
+    const key = id === 'panel' ? null : id.startsWith('openai/') ? 'openai' : id.startsWith('vertex-api/') ? 'googlecloud' : id.startsWith('anthropic/') ? 'claude' : id.startsWith('x-ai/') ? 'x' : 'gemini';
     assert.equal(icons.forLabel(label),key,label);
     assert.equal(icons.forLabel(id),key,id);
   }

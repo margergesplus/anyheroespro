@@ -7,6 +7,10 @@
     </svg>
     <div class="ahc-top">
         <h1 id="ahpChatTitle" dir="ltr"><svg aria-hidden="true"><use href="#ahc-mark"/></svg>anyheroes <span>Chat Pro</span></h1>
+        <div class="ahc-modes" role="group" id="ahpChatModes">
+            <button type="button" id="ahpChatModeChat" aria-pressed="true"></button>
+            <button type="button" id="ahpChatModeStudio" aria-pressed="false"></button>
+        </div>
         <button type="button" id="ahpChatLang" dir="auto">EN</button>
         <button type="button" id="ahpChatSessions" aria-expanded="false" aria-controls="ahpChatHistory" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5v5h5M3 10a9 9 0 1 1 2 8M12 7v5l3 2"/></svg></button>
         <button type="button" id="ahpChatReset"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-6M10 14l1-4 7-7 3 3-7 7z"/></svg></button>
@@ -55,6 +59,64 @@
             <strong id="ahpChatPlanLabel"></strong><h3 id="ahpChatAction" dir="auto"></h3>
             <p id="ahpChatDetail" dir="auto"></p><code id="ahpChatToolName" dir="ltr"></code>
             <div class="ahc-choices"><button type="button" id="ahpChatCancel"></button><button type="button" id="ahpChatConfirm"></button></div>
+        </div>
+    </div>
+    <div id="ahpChatStudioHub" role="region" tabindex="0" hidden>
+        <div id="ahpChatStudioHero" class="ahc-studio-hero">
+            <div id="ahpChatBannerProd" class="ahc-dept-banner">
+                <video class="ahc-dept-video" src="assets/anyheroespro-studio-production.webm" poster="assets/anyheroespro-studio-production.png" autoplay loop muted playsinline preload="metadata"></video>
+                <div class="ahc-dept-overlay">
+                    <span id="ahpChatBannerProdTag" class="ahc-dept-tag"></span>
+                    <h3 id="ahpChatBannerProdTitle"></h3>
+                    <p id="ahpChatBannerProdSub"></p>
+                </div>
+            </div>
+            <div id="ahpChatBannerPost" class="ahc-dept-banner" hidden>
+                <video class="ahc-dept-video" src="assets/anyheroespro-studio-post.webm" poster="assets/anyheroespro-studio-post.png" autoplay loop muted playsinline preload="metadata"></video>
+                <div class="ahc-dept-overlay">
+                    <span id="ahpChatBannerPostTag" class="ahc-dept-tag"></span>
+                    <h3 id="ahpChatBannerPostTitle"></h3>
+                    <p id="ahpChatBannerPostSub"></p>
+                </div>
+            </div>
+            <div id="ahpChatBannerAudio" class="ahc-dept-banner" hidden>
+                <video class="ahc-dept-video" src="assets/anyheroespro-studio-audio.webm" poster="assets/anyheroespro-studio-audio.png" autoplay loop muted playsinline preload="metadata"></video>
+                <div class="ahc-dept-overlay">
+                    <span id="ahpChatBannerAudioTag" class="ahc-dept-tag"></span>
+                    <h3 id="ahpChatBannerAudioTitle"></h3>
+                    <p id="ahpChatBannerAudioSub"></p>
+                </div>
+            </div>
+        </div>
+        <div class="ahc-dept-tabs" role="group" id="ahpChatDeptNav">
+            <button type="button" id="ahpChatDeptAll" aria-pressed="true"></button>
+            <button type="button" id="ahpChatDeptProd" aria-pressed="false"></button>
+            <button type="button" id="ahpChatDeptPost" aria-pressed="false"></button>
+            <button type="button" id="ahpChatDeptAudio" aria-pressed="false"></button>
+        </div>
+        <div id="ahpChatStudioGrid" class="ahc-studio-grid"></div>
+        <div id="ahpChatStudioWork" class="ahc-studio-work" hidden>
+            <div class="ahc-studio-work-head">
+                <button type="button" id="ahpChatStudioBack"><svg class="ahc-go" aria-hidden="true"><use href="#ahc-arrow"/></svg><span id="ahpChatStudioBackText"></span></button>
+                <div class="ahc-studio-work-titles">
+                    <h3 id="ahpChatStudioWorkTitle"></h3>
+                    <span id="ahpChatStudioWorkEngine" dir="ltr"></span>
+                </div>
+            </div>
+            <p id="ahpChatStudioWorkDesc"></p>
+            <div class="ahc-studio-controls">
+                <textarea id="ahpChatStudioPrompt" rows="3" maxlength="2000" dir="auto" spellcheck="false"></textarea>
+                <div class="ahc-studio-row">
+                    <label id="ahpChatStudioAspectLabel" for="ahpChatStudioAspect"></label>
+                    <select id="ahpChatStudioAspect" dir="ltr">
+                        <option value="16:9">16:9</option>
+                        <option value="9:16">9:16</option>
+                        <option value="1:1">1:1</option>
+                    </select>
+                    <button type="button" id="ahpChatStudioRun"></button>
+                </div>
+            </div>
+            <div id="ahpChatStudioOutput" role="status" aria-live="polite"></div>
         </div>
     </div>
     <div id="ahpChatDrawer" hidden>

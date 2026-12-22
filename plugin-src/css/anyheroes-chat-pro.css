@@ -285,3 +285,114 @@
 
 #ahpChat .ahc-sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
 #ahpChatThread, #ahpChatLog { cursor:default; }
+
+/* anyheroes Studio Hub & 22-Tool Workspace (v1.6.4) */
+#ahpChat .ahc-modes {
+    display: inline-flex; align-items: center; gap: 4px; padding: 3px;
+    margin-inline-start: 10px; border-radius: 12px; background: #111622; border: 1px solid #2c3548;
+}
+#ahpChat .ahc-modes button {
+    min-height: 32px; min-width: 0; padding: 4px 12px; border-radius: 9px;
+    font: 700 12.5px/1.35 var(--body); color: #b8c5dd; background: transparent; border: 1px solid transparent;
+}
+#ahpChat .ahc-modes button[aria-pressed="true"] {
+    color: #ffffff; background: linear-gradient(115deg,#2656d7,#1d49c6);
+    border-color: #638ef2; box-shadow: inset 0 1px #b5cdff44, 0 4px 14px #142f7255;
+}
+#ahpChat[data-view="studio"] .ahc-composer,
+#ahpChat[data-view="studio"] #ahpChatModelRow,
+#ahpChat[data-view="studio"] #ahpChatAIHint,
+#ahpChat[data-view="studio"] #ahpChatAgentSettings,
+#ahpChat[data-view="studio"] #ahpChatPrivacy { display: none; }
+#ahpChat[data-view="studio"] .ahc-bottom { padding-block: 0; }
+#ahpChatStudioHub {
+    flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain;
+    padding: 14px var(--gap) 24px; display: flex; flex-direction: column; gap: 14px;
+}
+#ahpChat .ahc-studio-hero { position: relative; border-radius: 18px; overflow: hidden; border: 1px solid #32415c; background: #0c1018; flex: none; }
+#ahpChat .ahc-dept-banner { position: relative; display: grid; grid-template-columns: minmax(0,1fr); min-height: 158px; overflow: hidden; }
+#ahpChat .ahc-dept-video {
+    width: 100%; height: 186px; object-fit: cover; object-position: center 22%; display: block;
+    filter: saturate(1.06) contrast(1.03);
+}
+#ahpChat .ahc-dept-overlay {
+    position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: 4px;
+    padding: 14px 18px;
+    background: linear-gradient(180deg, rgba(10,11,14,0.12) 0%, rgba(10,11,14,0.72) 56%, rgba(10,11,14,0.94) 100%);
+}
+#ahpChat .ahc-dept-tag {
+    width: fit-content; padding: 2px 9px; border-radius: 999px; font: 700 11px/1.4 var(--mono);
+    color: var(--bronze); background: rgba(23,31,48,0.88); border: 1px solid rgba(223,189,150,0.45);
+}
+#ahpChat .ahc-dept-overlay h3 { font: 800 clamp(17px,3.6vw,22px)/1.3 var(--display); color: #ffffff; }
+#ahpChat .ahc-dept-overlay p { font: 500 12.5px/1.55 var(--body); color: #d0dcf2; max-width: 58ch; }
+#ahpChat .ahc-dept-tabs { display: flex; flex-wrap: wrap; gap: 7px; flex: none; }
+#ahpChat .ahc-dept-tabs button {
+    min-height: 36px; min-width: 0; padding: 6px 13px; border-radius: 10px;
+    font: 650 12.5px/1.4 var(--body); background: #141b29; border-color: #2f3b52; color: #c4d1e8;
+}
+#ahpChat .ahc-dept-tabs button[aria-pressed="true"] {
+    background: #224493; border-color: #7ea3f8; color: #ffffff;
+}
+#ahpChat .ahc-studio-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(205px, 1fr)); gap: 10px; align-content: start;
+}
+#ahpChat .ahc-studio-card {
+    display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 8px;
+    width: 100%; min-height: 132px; padding: 13px 14px; border-radius: 14px;
+    background: linear-gradient(160deg, #151d2e 0%, #101521 100%);
+    border: 1px solid #2e3a52; color: var(--ink); text-align: start; white-space: normal;
+}
+#ahpChat .ahc-studio-card[data-dept="production"] { border-top: 2px solid #3b6ff5; }
+#ahpChat .ahc-studio-card[data-dept="post"] { border-top: 2px solid #dfbd96; }
+#ahpChat .ahc-studio-card[data-dept="audio"] { border-top: 2px solid #34d399; }
+#ahpChat .ahc-studio-card:hover:not(:disabled) {
+    background: linear-gradient(160deg, #1c2840 0%, #131b2b 100%);
+    border-color: var(--ice); box-shadow: 0 8px 22px rgba(10,16,32,0.5);
+}
+#ahpChat .ahc-card-top { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+#ahpChat .ahc-card-badge {
+    padding: 2px 8px; border-radius: 6px; font: 600 11px/1.4 var(--body);
+    background: #1b2944; color: var(--ice); border: 1px solid #354c78;
+}
+#ahpChat .ahc-studio-card[data-mode="cloud"] .ahc-card-badge { color: var(--bronze); border-color: #6b5740; background: #261f1a; }
+#ahpChat .ahc-card-title { font: 700 15px/1.4 var(--display); color: #ffffff; }
+#ahpChat .ahc-card-desc {
+    font: 400 12.5px/1.55 var(--body); color: var(--ahp-text-muted);
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+}
+#ahpChat .ahc-card-engine { font: 500 11px/1.4 var(--mono); color: #9ab2d8; margin-top: auto; }
+#ahpChat .ahc-studio-work {
+    display: flex; flex-direction: column; gap: 12px; padding: 16px;
+    border-radius: 16px; background: var(--surface); border: 1px solid #35435d;
+}
+#ahpChat .ahc-studio-work-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+#ahpChat #ahpChatStudioBack { min-height: 36px; padding: 6px 11px; font-size: 12.5px; }
+#ahpChat[dir="ltr"] #ahpChatStudioBack .ahc-go { transform: scaleX(-1); }
+#ahpChat .ahc-studio-work-titles { display: flex; flex-direction: column; gap: 2px; flex: 1; }
+#ahpChat #ahpChatStudioWorkTitle { font: 800 18px/1.35 var(--display); color: #ffffff; }
+#ahpChat #ahpChatStudioWorkEngine { font: 500 11.5px/1.4 var(--mono); color: var(--bronze); }
+#ahpChat #ahpChatStudioWorkDesc { font: 400 13.5px/1.65 var(--body); color: #ccd7ec; }
+#ahpChat .ahc-studio-controls { display: flex; flex-direction: column; gap: 10px; }
+#ahpChat #ahpChatStudioPrompt {
+    width: 100%; min-height: 76px; padding: 10px 12px; border-radius: 12px;
+    border: 1px solid #44516a; background: #0c0f17; color: var(--ink);
+    font: 400 13.5px/1.6 var(--body); resize: vertical; outline: none;
+}
+#ahpChat #ahpChatStudioPrompt:focus { border-color: var(--ice); }
+#ahpChat .ahc-studio-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+#ahpChat #ahpChatStudioAspectLabel { font: 600 12.5px/1.4 var(--body); color: var(--ice); }
+#ahpChat #ahpChatStudioAspect {
+    min-height: 38px; padding: 6px 10px; border-radius: 10px; border: 1px solid #44516a;
+    background: #141a26; color: var(--ink); font: 600 13px/1.4 var(--mono);
+}
+#ahpChat #ahpChatStudioRun {
+    margin-inline-start: auto; min-height: 40px; padding: 8px 18px;
+    background: linear-gradient(115deg,#2656d7,#315dd1); border-color: #4975eb; color: #ffffff;
+    box-shadow: inset 0 1px #b5cdff55, 0 6px 20px #17367c47;
+}
+#ahpChat #ahpChatStudioOutput:not(:empty) {
+    padding: 12px 14px; border-radius: 12px; background: #0d121c; border: 1px solid #2e3b54;
+    font: 400 13.5px/1.65 var(--body); color: #dce6f8; white-space: pre-wrap; overflow-wrap: anywhere;
+}
+#ahpChat #ahpChatStudioOutput[data-kind="error"] { border-color: #7c3040; color: var(--error); }

@@ -325,7 +325,21 @@ function createService(deps){
   if(['probe','silence','reference'].includes(action)){input=await deps.pick(action,l);if(!input||ticket.cancelled)return info(pickLang(l,'لم يتم اختيار ملف.','No file selected.'));}
   return deps.media.run(action,action==='pipeline'?'':input,l||'ar');
  },false,true);}
- const api={provider,ask,confirm,cancel,media,search,list,models:director.models,resetConversation,refresh:l=>job(l,()=>read('get_timeline_summary',l)),tool:(n,l)=>job(l,()=>named(n,l))};
+ const studioSuite=require('./chat-studio.cjs').createStudioRunner({
+  allowCredits:()=>permission('allowPaidExternalCredits'),
+  getFalKey:deps.getFalKey,
+  falQueue:deps.falQueue,
+  media:deps.media,
+  runLocalMedia:async(act,l)=>{
+   const picked=await deps.pick?.(act,l);
+   if(!picked)return info(pickLang(l,'لم يتم اختيار ملف.','No file selected.'));
+   return deps.media.run(act,picked,l||'ar');
+  }
+ });
+ function studioRun(toolId,params,l){
+  return job(l||('ar'),()=>studioSuite.run(toolId,params,l||'ar'));
+ }
+ const api={provider,ask,confirm,cancel,media,search,list,models:director.models,studioCatalog:studioSuite.catalog,studioRun,resetConversation,refresh:l=>job(l,()=>read('get_timeline_summary',l)),tool:(n,l)=>job(l,()=>named(n,l))};
  return deps.store&&deps.complete?withAgent(api,deps):api;
 }
 // v2 sessions retain the local command path when AI is off. Core and Studio
@@ -424,6 +438,7 @@ function withAgent(local,deps){
  }
  return {...local,ask,confirm,cancel,chats,tool:(n,l)=>{if(active)return Promise.resolve(error('BUSY',l,active.chatId));cancel();return local.tool(n,l);},
   refresh:l=>active?Promise.resolve(error('BUSY',l,active.chatId)):local.refresh(l),
-  media:(...params)=>active?Promise.resolve(error('BUSY',active.lang,active.chatId)):local.media(...params)};
+  media:(...params)=>active?Promise.resolve(error('BUSY',active.lang,active.chatId)):local.media(...params),
+  studioRun:(...params)=>active?Promise.resolve(error('BUSY',active.lang,active.chatId)):local.studioRun(...params)};
 }
 module.exports={createService};

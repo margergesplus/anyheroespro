@@ -378,8 +378,43 @@
             return transport.call(name,args);
         }, now: Date.now});
         const storeModule = moduleFor('store');
+        const getFalKey = () => (w.AnyheroesproKeystore && typeof w.AnyheroesproKeystore.getFalKey === 'function') ? w.AnyheroesproKeystore.getFalKey() : '';
+        async function falQueue(endpoint, payload) {
+            const key = String(getFalKey() || '').trim();
+            if (!key || typeof w.fetch !== 'function') throw Object.assign(new Error('AI_OFF'), {code:'AI_OFF'});
+            if (w.AnyheroesproCostGuard && w.AnyheroesproCostGuard.checkSpendCapOrThrow) w.AnyheroesproCostGuard.checkSpendCapOrThrow();
+            const headers = {'Content-Type':'application/json','Accept':'application/json','Authorization':'Key ' + key};
+            const subRes = await w.fetch('https://queue.fal.run/' + endpoint, {
+                method:'POST', redirect:'error', credentials:'omit', headers, body:JSON.stringify(payload || {})
+            });
+            if (!subRes.ok) throw Object.assign(new Error('AI_ERROR'), {code:'AI_ERROR'});
+            const sub = await subRes.json();
+            if (sub && (sub.images || sub.video || sub.audio || sub.audio_file)) return sub;
+            const reqId = sub && (sub.request_id || sub.requestId);
+            if (!reqId) throw Object.assign(new Error('AI_ERROR'), {code:'AI_ERROR'});
+            const statusUrl = sub.status_url || ('https://queue.fal.run/' + endpoint + '/requests/' + reqId + '/status');
+            const responseUrl = sub.response_url || ('https://queue.fal.run/' + endpoint + '/requests/' + reqId);
+            for (let i = 0; i < 120; i++) {
+                await new Promise(r => w.setTimeout(r, 2500));
+                const stRes = await w.fetch(statusUrl, {method:'GET', credentials:'omit', headers});
+                if (!stRes.ok) throw Object.assign(new Error('AI_ERROR'), {code:'AI_ERROR'});
+                const st = await stRes.json();
+                const status = String(st && st.status || '').toUpperCase();
+                if (status === 'COMPLETED') {
+                    const outRes = await w.fetch(responseUrl, {method:'GET', credentials:'omit', headers});
+                    if (!outRes.ok) throw Object.assign(new Error('AI_ERROR'), {code:'AI_ERROR'});
+                    const out = await outRes.json();
+                    return (out && out.data) ? out.data : out;
+                }
+                if (status === 'FAILED' || status === 'ERROR' || status === 'CANCELLED') {
+                    throw Object.assign(new Error('AI_ERROR'), {code:'AI_ERROR'});
+                }
+            }
+            throw Object.assign(new Error('CHAT_TIMEOUT'), {code:'CHAT_TIMEOUT'});
+        }
         const service = moduleFor('service').createService({
             actions, media, policy: moduleFor('policy'), studio: transport.call, snapshot, provider, ai: advice, pick,
+            getFalKey, falQueue,
             complete:createCompletion(snapshot, moduleFor('director')), transport,
             get shared() { return w.AnyheroesproSharedState; },
             activity:w.AnyheroesChatActivity,

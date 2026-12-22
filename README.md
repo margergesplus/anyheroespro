@@ -112,6 +112,11 @@ The animation illustrates the workflow. The reports describe development, not a 
 | **Report #1** · Product direction | *“You steer AI agents with sharp product direction, catch interface drift, and need firmer release checks before shipping.”* | [Read #1](https://paxel.ycombinator.com/results/bxgplxpl) |
 | **Report #2** · Real-machine testing | *“You test your Premiere Pro plugin on real machines, spot broken customer flows, and steer your AI agent toward fixes.”* | [Read #2](https://paxel.ycombinator.com/results/dyvbgk1l) |
 
+## What's new in 1.6.4
+
+- **Native 22-Tool `anyheroes Studio` inside Chat Pro:** Full 3-department creative & editorial studio (**Production** · 8 tools, **Post-Production** · 8 tools, **Audio** · 6 tools) styled in official `anyheroespro` tokens with custom 3D hero department scenes (`Nano Banana 3` + `Seedance 2.5`), 17 provider-verified 2026 AI models, BYOK credit/privacy guards, and local `HyperFrames` / `FFmpeg` / `OpenMontage` / `Earshot` execution.
+- **Add Captions Pro (`#tabAddCaptions`) Upgrade:** Website-inspired **Royal Sapphire & Bronze-Gold** brand palette alongside the locked **Classic Emerald & Vibrant Orange** signature default, full on-video **X/Y screen position controls** (`5–95%` sliders, numeric inputs & 9-zone screen anchors), selectable **60fps text & keyword motion effects**, inline AI caption translation, interactive emphasis paint mode, contextual emoji detection, and clean vertical transcript review layout.
+
 ## What's new in 1.6.3 (website and source)
 
 - Revisit the original motion series alongside the existing panel tour and both public reports. Each X account now has a single mark.

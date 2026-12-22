@@ -5,7 +5,7 @@ import {fileURLToPath,pathToFileURL} from 'node:url';
 import {approvedAssets,verifyAsset} from './panel-assets.mjs';
 const root=dirname(dirname(fileURLToPath(import.meta.url)));
 const src=join(root,'plugin-src','bridge');
-const files=['chat-tools.cjs','chat-agent.cjs','chat-store.cjs','chat-director.cjs','chat-service.cjs','chat-actions.cjs','chat-transport.cjs','chat-policy.cjs','chat-media.cjs','view.cjs','controller.cjs','connector.cjs','engines.cjs','verified.json','montage-map.json','transport.cjs','bridge-directory-security.cjs','extension-actions.cjs','panel-commands.cjs','catalog.json','LICENSE'];
+const files=['chat-tools.cjs','chat-studio.cjs','chat-agent.cjs','chat-store.cjs','chat-director.cjs','chat-service.cjs','chat-actions.cjs','chat-transport.cjs','chat-policy.cjs','chat-media.cjs','view.cjs','controller.cjs','connector.cjs','engines.cjs','verified.json','montage-map.json','transport.cjs','bridge-directory-security.cjs','extension-actions.cjs','panel-commands.cjs','catalog.json','LICENSE'];
 const groups=[
  ['captions',/caption|transcri|subtitle|scribe|filler_word|retake|dialogue|quote_paper|word_mute/],
  ['audio',/audio|music|ducking|volume|pan$|silence|loudness|beat|sound/],
@@ -336,7 +336,7 @@ function syncShell(){
   const main=join(root,'plugin/js/main.js');const js=integrateMaster(read(main,'utf8'));
   copyFileSync(join(root,'plugin-src/manifest.xml'),join(root,'plugin/CSXS/manifest.xml'));
   for(const name of ['js/keystore.js','js/keys-center.js','js/engine-failover.js','js/anyheroes-chat-activity.js','js/brand-icons.js','js/panel-identity.js','css/web-identity.css','css/anyheroespro-theme.css','js/super-studio.js','css/super-studio.css','css/hero.css','js/hero.js','css/caption-studio.css','js/caption-studio.js','css/anyheroes-chat-pro.css','js/anyheroes-chat-service.js','js/anyheroes-chat-pro.js','css/bridge.css','js/bridge-center.js','js/anyheroespro-montage-memory.js','js/anyheroespro-color-unify.js'])copyFileSync(join(root,'plugin-src',name),join(root,'plugin',name));
-  for(const item of approvedAssets.filter(x=>x.file==='anyheroespro-modes.png'||x.file==='anyheroespro-maker.png'||x.file.startsWith('anyheroespro-portrait.')||x.file.startsWith('anyheroespro-motion.'))){
+  for(const item of approvedAssets.filter(x=>x.file==='anyheroespro-modes.png'||x.file==='anyheroespro-maker.png'||x.file.startsWith('anyheroespro-portrait.')||x.file.startsWith('anyheroespro-motion.')||x.file.startsWith('anyheroespro-studio-'))){
     const folder=join(root,'plugin-src/assets');verifyAsset(folder,item);
     copyFileSync(join(folder,item.file),join(root,'plugin/assets',item.file));
   }

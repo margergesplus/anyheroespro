@@ -60,6 +60,30 @@
     "sha256": "9028ab4868c1d3180e8a937e2f2cd779b62b959ce55d646afa6d3a7462d1f307"
   },
   {
+    "file": "anyheroespro-studio-audio.png",
+    "sha256": "f513c3f9367cbcbdcefb5122b33b18f7a3d7fc22efd54eece4fe5e3dae67c45c"
+  },
+  {
+    "file": "anyheroespro-studio-audio.webm",
+    "sha256": "d55ca6fe0f41f3ad9f6d4205029973a26f6f108bc3f82929db337a3301fd8d5a"
+  },
+  {
+    "file": "anyheroespro-studio-post.png",
+    "sha256": "57c13d4d40255d5345439a1a483b689ee3600d8a5ea30e2350fa18fb206a899b"
+  },
+  {
+    "file": "anyheroespro-studio-post.webm",
+    "sha256": "97e05e6f20d9d5e9bb861dca404fc1fc9dada5f06105d48422162f7db4fced8f"
+  },
+  {
+    "file": "anyheroespro-studio-production.png",
+    "sha256": "b94a4d6f4eaaf6cbd9b439183b7bc1b129cd158d50e34957e6fd7193a1073498"
+  },
+  {
+    "file": "anyheroespro-studio-production.webm",
+    "sha256": "391492e3c78cd12b992128f573928ef7acf2e7f34f3cfe2a7cb99a36abbb6bca"
+  },
+  {
     "file": "earshot/CREDITS.md",
     "sha256": "27148e3fb3239a02c8f187472b8f207d1e1c236ee9023872034494d63192c5d2"
   },

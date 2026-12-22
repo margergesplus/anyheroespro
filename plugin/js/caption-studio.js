@@ -40,6 +40,7 @@
         review.setAttribute('data-cs-part','review');
         library.setAttribute('data-cs-part','presets');
         settings.classList.add('cs-settings');
+
         var routes = [
             ['review', 'المراجعة', 'Review', 'M4 5h16v14H4z M7 9h10M7 13h6'],
             ['presets', 'القوالب', 'Presets', 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z'],
@@ -52,9 +53,16 @@
         var translations = [];
         function make(tag, cls, ar, en) {
             var node = document.createElement(tag);
-            node.className = cls;
+            if (cls) node.className = cls;
             if (ar) translations.push({node:node, ar:ar, en:en});
             return node;
+        }
+        function makeOption(val, ar, en) {
+            var opt = document.createElement('option');
+            opt.setAttribute('value', val);
+            opt.value = val;
+            translations.push({node:opt, ar:ar, en:en});
+            return opt;
         }
         // Only local, fixed SVG paths pass here. Caption text and names stay in native nodes.
         function icon(path) {
@@ -92,8 +100,327 @@
         label('btn-style-generator-open','توليد عشوائي','Randomize style');
         label('clear-captions-style','إعادة الضبط','Reset style');
 
-        // These editor rows have no matching action in the bundled caption engine.
-        // Leave native word detection, clearing and panel visibility untouched.
+        function triggerPreview(withPulse) {
+            var eng = window.g_captions_styled;
+            if (!eng) return;
+            if (withPulse && typeof eng.triggerPreviewShapePulse === 'function') {
+                eng.triggerPreviewShapePulse();
+            } else if (typeof eng.renderCaptionsPreview === 'function') {
+                eng.renderCaptionsPreview();
+            }
+        }
+        function refreshTranscript() {
+            var eng = window.g_captions_styled;
+            if (eng && typeof eng.renderTranscriptEditor === 'function') eng.renderTranscriptEditor();
+        }
+
+        // ── 1. On-Video X/Y Screen Position Studio Card (5%–95% + 9-Zone Anchors) ──
+        var nativeX = get('range-captions-graphics-horizontal-position');
+        var nativeY = get('range-captions-graphics-vertical-position');
+        if (nativeX && nativeY) {
+            var initX = String(nativeX.getAttribute('value') || nativeX.value || '50');
+            var initY = String(nativeY.getAttribute('value') || nativeY.value || '85');
+
+            var posCard = make('div','ah-cs-card');
+            posCard.setAttribute('id','ah-cs-position-card');
+            posCard.setAttribute('data-cs-part','type');
+
+            var posHead = make('div','ah-cs-card-head');
+            posHead.appendChild(make('span','ah-cs-card-title','موضع الكابشن على الشاشة (X / Y)','Screen Position (X / Y)'));
+            var posBadge = make('span','ah-cs-card-badge');
+            posBadge.textContent = 'X ' + initX + '% · Y ' + initY + '%';
+            posHead.appendChild(posBadge);
+            posCard.appendChild(posHead);
+
+            var posLayout = make('div','ah-cs-pos-layout');
+            var slidersCol = make('div','ah-cs-pos-sliders');
+
+            var rowX = make('div','ah-cs-axis-row');
+            rowX.appendChild(make('span','ah-cs-axis-label','أفقي X','Horiz X'));
+            var xRange = make('input','');
+            xRange.setAttribute('id','ah-cs-pos-x-range');
+            xRange.setAttribute('type','range');
+            xRange.setAttribute('min','5');
+            xRange.setAttribute('max','95');
+            xRange.setAttribute('value',initX);
+            translations.push({node:xRange, aria:true, ar:'الموضع الأفقي X', en:'Horizontal X position'});
+            var xNum = make('input','ah-cs-axis-num');
+            xNum.setAttribute('id','ah-cs-pos-x-num');
+            xNum.setAttribute('type','number');
+            xNum.setAttribute('min','5');
+            xNum.setAttribute('max','95');
+            xNum.setAttribute('value',initX);
+            translations.push({node:xNum, aria:true, ar:'قيمة الموضع الأفقي X', en:'Horizontal X value'});
+            rowX.appendChild(xRange);
+            rowX.appendChild(xNum);
+            slidersCol.appendChild(rowX);
+
+            var rowY = make('div','ah-cs-axis-row');
+            rowY.appendChild(make('span','ah-cs-axis-label','رأسي Y','Vert Y'));
+            var yRange = make('input','');
+            yRange.setAttribute('id','ah-cs-pos-y-range');
+            yRange.setAttribute('type','range');
+            yRange.setAttribute('min','5');
+            yRange.setAttribute('max','95');
+            yRange.setAttribute('value',initY);
+            translations.push({node:yRange, aria:true, ar:'الموضع الرأسي Y', en:'Vertical Y position'});
+            var yNum = make('input','ah-cs-axis-num');
+            yNum.setAttribute('id','ah-cs-pos-y-num');
+            yNum.setAttribute('type','number');
+            yNum.setAttribute('min','5');
+            yNum.setAttribute('max','95');
+            yNum.setAttribute('value',initY);
+            translations.push({node:yNum, aria:true, ar:'قيمة الموضع الرأسي Y', en:'Vertical Y value'});
+            rowY.appendChild(yRange);
+            rowY.appendChild(yNum);
+            slidersCol.appendChild(rowY);
+
+            var anchorGrid = make('div','ah-cs-anchor-grid');
+            var anchorDefs = [
+                ['top-left', 18, 16, 'أعلى يسار', 'Top left'],
+                ['top-center', 50, 16, 'أعلى وسط', 'Top center'],
+                ['top-right', 82, 16, 'أعلى يمين', 'Top right'],
+                ['mid-left', 18, 50, 'وسط يسار', 'Middle left'],
+                ['mid-center', 50, 50, 'منتصف الشاشة', 'Center'],
+                ['mid-right', 82, 50, 'وسط يمين', 'Middle right'],
+                ['bot-left', 18, 82, 'أسفل يسار', 'Bottom left'],
+                ['bot-center', 50, 82, 'أسفل وسط', 'Bottom center'],
+                ['bot-right', 82, 82, 'أسفل يمين', 'Bottom right']
+            ];
+            var anchorButtons = [];
+            function clampAxis(v, fallback) {
+                var n = Math.round(Number(v));
+                if (!Number.isFinite(n)) n = fallback;
+                return Math.max(5, Math.min(95, n));
+            }
+            function syncAnchorHighlight(cx, cy) {
+                anchorButtons.forEach(function (item) {
+                    var match = Math.abs(item.x - cx) <= 3 && Math.abs(item.y - cy) <= 4;
+                    item.btn.setAttribute('aria-pressed', String(match));
+                });
+                posBadge.textContent = 'X ' + cx + '% · Y ' + cy + '%';
+            }
+            function applyPosition(nextX, nextY, writeNative) {
+                var cx = clampAxis(nextX, 50);
+                var cy = clampAxis(nextY, 85);
+                xRange.value = String(cx);
+                xNum.value = String(cx);
+                yRange.value = String(cy);
+                yNum.value = String(cy);
+                syncAnchorHighlight(cx, cy);
+                if (writeNative) {
+                    nativeX.value = String(cx);
+                    nativeY.value = String(cy);
+                    nativeX.dispatchEvent(new Event('input', {bubbles:true}));
+                    nativeY.dispatchEvent(new Event('input', {bubbles:true}));
+                    triggerPreview(false);
+                }
+            }
+            anchorDefs.forEach(function (def) {
+                var btn = make('button','ah-cs-anchor-btn');
+                btn.type = 'button';
+                btn.setAttribute('id','ah-cs-anchor-' + def[0]);
+                btn.setAttribute('aria-pressed','false');
+                translations.push({node:btn, aria:true, ar:def[3], en:def[4]});
+                btn.addEventListener('click', function () {
+                    applyPosition(def[1], def[2], true);
+                });
+                anchorButtons.push({btn:btn, x:def[1], y:def[2]});
+                anchorGrid.appendChild(btn);
+            });
+            syncAnchorHighlight(clampAxis(initX, 50), clampAxis(initY, 85));
+
+            xRange.addEventListener('input', function () { applyPosition(xRange.value, yRange.value, true); });
+            yRange.addEventListener('input', function () { applyPosition(xRange.value, yRange.value, true); });
+            xNum.addEventListener('change', function () { applyPosition(xNum.value, yNum.value, true); });
+            xNum.addEventListener('input', function () { applyPosition(xNum.value, yNum.value, true); });
+            yNum.addEventListener('change', function () { applyPosition(xNum.value, yNum.value, true); });
+            yNum.addEventListener('input', function () { applyPosition(xNum.value, yNum.value, true); });
+
+            nativeX.addEventListener('input', function () { applyPosition(nativeX.value || '50', nativeY.value || '85', false); });
+            nativeY.addEventListener('input', function () { applyPosition(nativeX.value || '50', nativeY.value || '85', false); });
+
+            posLayout.appendChild(slidersCol);
+            posLayout.appendChild(anchorGrid);
+            posCard.appendChild(posLayout);
+            settings.insertBefore(posCard, settings.firstElementChild);
+        }
+
+        // ── 2. Branded Color Palettes + Direct Outline & Shadow Pickers ──
+        var normalBoxInput = get('input-captions-normal-box-colour');
+        var normalFontInput = get('input-captions-normal-font-colour');
+        var kwBoxInput = get('input-captions-keyword-box-colour');
+        var kwFontInput = get('input-captions-keyword-font-colour');
+        if (normalBoxInput && normalFontInput && kwBoxInput && kwFontInput) {
+            var paletteDefs = [
+                ['classic-emerald', '#0E6640', '#FFFFFF', '#FD7D00', '#FFFFFF', 'الأخضر والأورنج (الأساسي)', 'Classic Emerald & Orange'],
+                ['royal-sapphire', '#1D49C6', '#F5F7FF', '#D97706', '#FFFFFF', 'هوية الموقع (سافير وبرونز)', 'Website Royal Sapphire'],
+                ['ruby-hero', '#141A26', '#F5F7FF', '#FA263E', '#FFFFFF', 'روبي هيرو سينمائي', 'Ruby Hero Cinema'],
+                ['midnight-ice', '#0F172A', '#FFFFFF', '#0284C7', '#FFFFFF', 'ميدنايت آيس تك', 'Midnight Ice Tech'],
+                ['bronze-prestige', '#171F30', '#F5F7FF', '#B45309', '#FFFFFF', 'برونز مارجرجس بلس', 'Bronze Prestige']
+            ];
+            var paletteCard = make('div','ah-cs-card');
+            paletteCard.setAttribute('id','ah-cs-palette-bar');
+            var pHead = make('div','ah-cs-card-head');
+            pHead.appendChild(make('span','ah-cs-card-title','باليتات ألوان anyheroespro المتوازنة','Harmonized Brand Palettes'));
+            paletteCard.appendChild(pHead);
+
+            var pGrid = make('div','ah-cs-palette-grid');
+            var paletteButtons = [];
+
+            function setHexLabel(id, hex) {
+                var lbl = get(id);
+                if (lbl) lbl.textContent = hex.toUpperCase();
+            }
+            function applyPalette(def, activeBtn) {
+                normalBoxInput.value = def[1];
+                normalFontInput.value = def[2];
+                kwBoxInput.value = def[3];
+                kwFontInput.value = def[4];
+                setHexLabel('hex-captions-normal-box-colour', def[1]);
+                setHexLabel('hex-captions-normal-font-colour', def[2]);
+                setHexLabel('hex-captions-keyword-box-colour', def[3]);
+                setHexLabel('hex-captions-keyword-font-colour', def[4]);
+                if (window.caption_pickrs) {
+                    if (window.caption_pickrs.box_colour && window.caption_pickrs.box_colour.setColor) window.caption_pickrs.box_colour.setColor(def[1]);
+                    if (window.caption_pickrs.font_colour && window.caption_pickrs.font_colour.setColor) window.caption_pickrs.font_colour.setColor(def[2]);
+                }
+                paletteButtons.forEach(function (b) { b.setAttribute('aria-pressed', String(b === activeBtn)); });
+                normalBoxInput.dispatchEvent(new Event('change', {bubbles:true}));
+                kwBoxInput.dispatchEvent(new Event('change', {bubbles:true}));
+                triggerPreview(true);
+            }
+
+            paletteDefs.forEach(function (def, idx) {
+                var btn = make('button','ah-cs-palette-btn');
+                btn.type = 'button';
+                btn.setAttribute('id','ah-cs-palette-' + def[0]);
+                btn.setAttribute('aria-pressed', idx === 0 ? 'true' : 'false');
+                var swatches = make('span','ah-cs-swatches');
+                [def[1], def[2], def[3]].forEach(function (hex) {
+                    var sw = make('span','ah-cs-swatch');
+                    sw.style.backgroundColor = hex;
+                    swatches.appendChild(sw);
+                });
+                btn.appendChild(swatches);
+                btn.appendChild(make('span','',def[5],def[6]));
+                btn.addEventListener('click', function () { applyPalette(def, btn); });
+                paletteButtons.push(btn);
+                pGrid.appendChild(btn);
+            });
+            paletteCard.appendChild(pGrid);
+
+            var pairRow = make('div','ah-cs-color-pair');
+            var outChip = make('label','ah-cs-color-chip');
+            outChip.appendChild(make('span','','لون الحدود (Outline)','Outline color'));
+            var outColor = make('input','');
+            outColor.setAttribute('id','ah-cs-outline-color');
+            outColor.setAttribute('type','color');
+            outColor.setAttribute('value','#000000');
+            outColor.addEventListener('input', function () {
+                if (window.caption_pickrs && window.caption_pickrs.outline_colour && window.caption_pickrs.outline_colour.setColor) {
+                    window.caption_pickrs.outline_colour.setColor(outColor.value);
+                }
+                triggerPreview(false);
+            });
+            outChip.appendChild(outColor);
+
+            var shChip = make('label','ah-cs-color-chip');
+            shChip.appendChild(make('span','','لون الظل (Shadow)','Shadow color'));
+            var shColor = make('input','');
+            shColor.setAttribute('id','ah-cs-shadow-color');
+            shColor.setAttribute('type','color');
+            shColor.setAttribute('value','#000000');
+            shColor.addEventListener('input', function () {
+                if (window.caption_pickrs && window.caption_pickrs.shadow_colour && window.caption_pickrs.shadow_colour.setColor) {
+                    window.caption_pickrs.shadow_colour.setColor(shColor.value);
+                }
+                triggerPreview(false);
+            });
+            shChip.appendChild(shColor);
+
+            pairRow.appendChild(outChip);
+            pairRow.appendChild(shChip);
+            paletteCard.appendChild(pairRow);
+
+            var colorHostCard = childOf(settings, normalBoxInput);
+            if (colorHostCard) colorHostCard.appendChild(paletteCard);
+        }
+
+        // ── 3. Text & Keyword Motion Effects Studio Card ──
+        if (motion[0]) {
+            var motionCard = make('div','ah-cs-card');
+            motionCard.setAttribute('id','ah-cs-motion-card');
+            motionCard.setAttribute('data-cs-part','motion');
+
+            var mHead = make('div','ah-cs-card-head');
+            mHead.appendChild(make('span','ah-cs-card-title','تأثيرات حركة النص والكلمات المفتاحية','Text & Keyword Motion Studio'));
+            var mBadge = make('span','ah-cs-card-badge');
+            mBadge.textContent = '60 FPS';
+            mHead.appendChild(mBadge);
+            motionCard.appendChild(mHead);
+
+            var tmRow = make('div','ah-cs-motion-row');
+            var tmLabel = make('label','','حركة دخول النص والشيب','Caption & Shape Motion');
+            tmLabel.setAttribute('for','ah-cs-text-motion');
+            var textMotion = make('select','');
+            textMotion.setAttribute('id','ah-cs-text-motion');
+            [
+                ['elastic-3d-pop', 'انبثاق ثلاثي الأبعاد مرن (3D Elastic Pop)', '3D Elastic Spring Pop'],
+                ['sapphire-glide', 'انزلاق سافير سينمائي (Sapphire Glide)', 'Sapphire Smooth Glide'],
+                ['kinetic-whip', 'خطف حركي سريع (Kinetic Whip)', 'Kinetic Whip Overshoot'],
+                ['cinema-grow', 'تكبير سينمائي متدرج (Cinema Grow)', 'Cinema Slow Zoom'],
+                ['broadcast-fade', 'ظهور وتلاشي احترافي (Broadcast Fade)', 'Broadcast Clean Dissolve'],
+                ['none', 'ثابت بدون حركة دخول (Static Clean)', 'Static Clean (No Entry Motion)']
+            ].forEach(function (opt) {
+                textMotion.appendChild(makeOption(opt[0], opt[1], opt[2]));
+            });
+            textMotion.value = 'elastic-3d-pop';
+            tmRow.appendChild(tmLabel);
+            tmRow.appendChild(textMotion);
+            motionCard.appendChild(tmRow);
+
+            var kmRow = make('div','ah-cs-motion-row');
+            var kmLabel = make('label','','حركة وتوهج الكلمات المفتاحية ⭐','Keyword Emphasis Motion ⭐');
+            kmLabel.setAttribute('for','ah-cs-keyword-motion');
+            var kwMotion = make('select','');
+            kwMotion.setAttribute('id','ah-cs-keyword-motion');
+            [
+                ['volumetric-shimmer', 'لمعان ثلاثي الأبعاد + اهتزازة الشيب (الافتراضي)', '3D Volumetric Shimmer & Impact'],
+                ['neon-pulse', 'نبض هالة ضوئية (Halo Pulse)', 'Luminous Halo Pulse'],
+                ['impact-shake', 'اهتزازة تركيز ديناميكية (Impact Shake)', 'Dynamic Impact Shake'],
+                ['golden-sweep', 'مسحة ضوئية برونزية (Bronze Light Sweep)', 'Bronze-Gold Light Sweep'],
+                ['steady', 'تمييز لوني ثابت بدون نبض (Steady)', 'Steady Color Highlight']
+            ].forEach(function (opt) {
+                kwMotion.appendChild(makeOption(opt[0], opt[1], opt[2]));
+            });
+            kwMotion.value = 'volumetric-shimmer';
+            kmRow.appendChild(kmLabel);
+            kmRow.appendChild(kwMotion);
+            motionCard.appendChild(kmRow);
+
+            function syncMotionControls() {
+                var tm = textMotion.value;
+                var km = kwMotion.value;
+                var animChk = get('checkbox-captions-graphics-animation');
+                var popChk = get('checkbox-captions-graphics-animation-pop');
+                var growChk = get('checkbox-captions-graphics-animation-grow');
+                var fadeChk = get('checkbox-captions-graphics-animation-fade-with-audio');
+                var kwGlowChk = get('checkbox-captions-keyword-glow');
+                if (animChk) animChk.checked = (tm !== 'none');
+                if (popChk) popChk.checked = (tm === 'elastic-3d-pop' || tm === 'kinetic-whip');
+                if (growChk) growChk.checked = (tm === 'cinema-grow');
+                if (fadeChk) fadeChk.checked = (tm === 'broadcast-fade');
+                if (kwGlowChk) kwGlowChk.checked = (km !== 'steady');
+                triggerPreview(true);
+            }
+            textMotion.addEventListener('change', syncMotionControls);
+            kwMotion.addEventListener('change', syncMotionControls);
+
+            settings.insertBefore(motionCard, motion[0]);
+        }
+
+        // ── 4. Enable & Wire Previously Unimplemented Editor Actions ──
         [
             'button-captions-graphics-translate-open', 'button-captions-graphics-translate-reset',
             'button-captions-graphics-translate-last-used', 'edit-transcript-emphasize-words-settings',
@@ -101,11 +428,260 @@
             'captions-graphics-editor-emojis-detect-button', 'captions-graphics-emojis-detect-button',
             'captions-graphics-profanity-bleep-play', 'text-captions-graphics-remove-punctuation-characters-reset'
         ].forEach(function (id) {
-            var button = get(id);
-            if (!button || !controls.contains(button)) return;
-            button.disabled = true;
-            button.title = 'Not available in this version / غير متاح في هذا الإصدار';
+            var btn = get(id);
+            if (!btn) return;
+            btn.disabled = false;
+            if (typeof btn.removeAttribute === 'function') btn.removeAttribute('disabled');
         });
+
+        // 4a. Inline AI Caption Translation Drawer (Translate / Reset / Last Used)
+        var translateOpen = get('button-captions-graphics-translate-open');
+        var translateReset = get('button-captions-graphics-translate-reset');
+        var translateLast = get('button-captions-graphics-translate-last-used');
+        var translateLastLbl = get('button-captions-graphics-translate-last-used-label');
+        var preTranslateSnapshot = null;
+        var lastTranslateLang = null;
+
+        if (translateOpen && translateOpen.parentElement && translateOpen.parentElement.parentElement) {
+            var translateRow = translateOpen.parentElement.parentElement;
+            var tDrawer = make('div','ah-cs-translate-drawer');
+            tDrawer.setAttribute('id','ah-cs-translate-drawer');
+            tDrawer.hidden = true;
+
+            var tSelect = make('select','');
+            tSelect.setAttribute('id','ah-cs-translate-target');
+            var langChoices = [
+                ['en', 'English (الإنجليزية)', 'English'],
+                ['ar', 'العربية (Arabic)', 'Arabic'],
+                ['fr', 'Français (الفرنسية)', 'French'],
+                ['de', 'Deutsch (الألمانية)', 'German'],
+                ['es', 'Español (الإسبانية)', 'Spanish'],
+                ['tr', 'Türkçe (التركية)', 'Turkish']
+            ];
+            langChoices.forEach(function (lc) {
+                tSelect.appendChild(makeOption(lc[0], lc[1], lc[2]));
+            });
+            tSelect.value = 'en';
+
+            var tApply = make('button','ah-cs-btn-primary','ترجمة الكابشن الآن','Translate captions');
+            tApply.type = 'button';
+            tApply.setAttribute('id','ah-cs-translate-apply');
+            var tStatus = make('div','ah-cs-status-note');
+            tDrawer.appendChild(tSelect);
+            tDrawer.appendChild(tApply);
+            tDrawer.appendChild(tStatus);
+            translateRow.appendChild(tDrawer);
+
+            function runCaptionTranslation(targetCode, targetName) {
+                var eng = window.g_captions_styled;
+                var chunks = eng && eng.editedCaptions && eng.editedCaptions.chunks;
+                if (!Array.isArray(chunks) || !chunks.length) {
+                    tStatus.textContent = pane.getAttribute('data-cs-lang') === 'en' ? 'Sync captions first to translate.' : 'زامن النص أولاً لترجمته.';
+                    return;
+                }
+                var callAi = (typeof window._callGeminiRaw === 'function' && window._callGeminiRaw) ||
+                    (typeof window._callFalOpenRouterRaw === 'function' && window._callFalOpenRouterRaw);
+                if (!callAi) {
+                    tStatus.textContent = pane.getAttribute('data-cs-lang') === 'en'
+                        ? 'Configure Gemini or fal.ai key in Settings to run AI translation.'
+                        : 'فعّل مفتاح Gemini أو fal.ai من الإعدادات لتشغيل الترجمة الذكية.';
+                    return;
+                }
+                if (!preTranslateSnapshot) {
+                    preTranslateSnapshot = JSON.parse(JSON.stringify(chunks));
+                }
+                tApply.disabled = true;
+                tStatus.textContent = pane.getAttribute('data-cs-lang') === 'en' ? 'Translating captions...' : 'جارٍ ترجمة الكابشن بدقة التوقيت...';
+                var linesPayload = chunks.map(function (c, idx) { return idx + ': ' + c.text; }).join('\n');
+                var prompt = 'Translate each numbered caption line below to ' + targetName + ' (' + targetCode + '). Return ONLY a JSON array of translated strings in the exact same order and count (' + chunks.length + ' items), concise for video subtitles:\n' + linesPayload;
+                Promise.resolve(callAi(prompt)).then(function (raw) {
+                    var txt = String((raw && (raw.text || raw.content || raw)) || '');
+                    var m = txt.match(/\[[\s\S]*\]/);
+                    var arr = m ? JSON.parse(m[0]) : null;
+                    if (!Array.isArray(arr) || !arr.length) throw new Error('Invalid translation response');
+                    chunks.forEach(function (c, idx) {
+                        var tr = String(arr[idx] != null ? arr[idx] : c.text).trim();
+                        if (!tr) return;
+                        c.text = tr;
+                        var parts = tr.split(/\s+/).filter(Boolean);
+                        var span = Math.max(0.08, (Number(c.end) || 0.5) - (Number(c.start) || 0));
+                        var step = span / Math.max(1, parts.length);
+                        var hadKw = Boolean(c.important || (c.words || []).some(function (w) { return !!w.important; }));
+                        c.words = parts.map(function (p, wi) {
+                            return {
+                                text: p,
+                                start: (Number(c.start) || 0) + wi * step,
+                                end: (Number(c.start) || 0) + (wi + 1) * step,
+                                important: hadKw && wi === parts.length - 1
+                            };
+                        });
+                    });
+                    if (typeof eng.pushHistory === 'function') eng.pushHistory();
+                    lastTranslateLang = {code: targetCode, name: targetName};
+                    if (translateReset) translateReset.classList.remove('hidden');
+                    if (translateLast && translateLastLbl) {
+                        translateLastLbl.textContent = targetCode.toUpperCase();
+                        translateLast.classList.remove('hidden');
+                    }
+                    tStatus.textContent = pane.getAttribute('data-cs-lang') === 'en' ? 'Translated cleanly.' : 'تمت الترجمة بنجاح مع حفظ التوقيت.';
+                    refreshTranscript();
+                    triggerPreview(true);
+                }).catch(function () {
+                    tStatus.textContent = pane.getAttribute('data-cs-lang') === 'en'
+                        ? 'Translation unavailable — check your active provider connection.'
+                        : 'تعذرت الترجمة حالياً — تأكد من اتصال مفتاح الذكاء الاصطناعي.';
+                }).finally(function () {
+                    tApply.disabled = false;
+                });
+            }
+
+            translateOpen.addEventListener('click', function () {
+                tDrawer.hidden = !tDrawer.hidden;
+            });
+            tApply.addEventListener('click', function () {
+                var code = tSelect.value || 'en';
+                runCaptionTranslation(code, code);
+            });
+            if (translateReset) {
+                translateReset.addEventListener('click', function () {
+                    var eng = window.g_captions_styled;
+                    if (!preTranslateSnapshot || !eng || !eng.editedCaptions) return;
+                    eng.editedCaptions.chunks = JSON.parse(JSON.stringify(preTranslateSnapshot));
+                    preTranslateSnapshot = null;
+                    if (typeof eng.pushHistory === 'function') eng.pushHistory();
+                    translateReset.classList.add('hidden');
+                    refreshTranscript();
+                    triggerPreview(false);
+                });
+            }
+            if (translateLast) {
+                translateLast.addEventListener('click', function () {
+                    if (lastTranslateLang) runCaptionTranslation(lastTranslateLang.code, lastTranslateLang.name);
+                });
+            }
+        }
+
+        // 4b. Emphasis Settings & Interactive Paint Mode
+        var empSettings = get('edit-transcript-emphasize-words-settings');
+        var empAdd = get('emphasis-styles-add');
+        var empDone = get('emphasis-paint-mode-done');
+        var empPopup = get('emphasis-paint-mode-popup');
+        var paintMode = false;
+
+        if (empSettings) {
+            empSettings.addEventListener('click', function () {
+                select('type');
+                if (kwBoxInput) kwBoxInput.focus();
+            });
+        }
+        function setPaintMode(active) {
+            paintMode = !!active;
+            pane.classList.toggle('ah-cs-paint-active', paintMode);
+            if (empPopup) empPopup.classList.toggle('hidden', !paintMode);
+        }
+        if (empAdd) {
+            empAdd.addEventListener('click', function () {
+                select('review');
+                setPaintMode(!paintMode);
+            });
+        }
+        if (empDone) {
+            empDone.addEventListener('click', function () { setPaintMode(false); });
+        }
+        transcript.addEventListener('click', function (ev) {
+            if (!paintMode) return;
+            var target = ev.target;
+            if (!target || !target.classList || !target.classList.contains('caption-word-badge')) return;
+            var cIdx = Number(target.getAttribute('data-chunk-index'));
+            var wIdx = Number(target.getAttribute('data-word-index'));
+            var eng = window.g_captions_styled;
+            var ch = eng && eng.editedCaptions && eng.editedCaptions.chunks && eng.editedCaptions.chunks[cIdx];
+            if (ch && ch.words && ch.words[wIdx]) {
+                ch.words[wIdx].important = !ch.words[wIdx].important;
+                ch.important = ch.words.some(function (w) { return !!w.important; });
+                if (typeof eng.pushHistory === 'function') eng.pushHistory();
+                refreshTranscript();
+                triggerPreview(true);
+            }
+        }, true);
+
+        // 4c. Smart Contextual Emoji Detection
+        function detectContextualEmojis() {
+            var eng = window.g_captions_styled;
+            var chunks = eng && eng.editedCaptions && eng.editedCaptions.chunks;
+            if (!Array.isArray(chunks) || !chunks.length) return;
+            var rules = [
+                [/(?:قلب|صحة|علاج|طبيب|دكتور|مستشف|عياد|دواء|health|doctor|clinic|medical|heart)/i, '🩺'],
+                [/(?:نجاح|ممتاز|أفضل|قمة|بطل|فوز|حلم|best|win|top|pro|hero|crown)/i, '👑'],
+                [/(?:سرعة|سريع|طاقة|قوة|نار|حماس|انطلاق|fast|power|fire|boost|energy)/i, '⚡'],
+                [/(?:فكرة|ذكاء|نصيحة|سر|معلومة|خطة|ai|smart|idea|secret|tip)/i, '💡'],
+                [/(?:فلوس|سعر|دولار|جنيه|خصم|ربح|مال|\$|%|price|money|offer|growth)/i, '💎'],
+                [/(?:وقت|ساعة|يوم|ثانية|توقيت|time|hour|day|minute)/i, '⏱️'],
+                [/(?:تحذير|خطر|انتبه|مشكلة|غلط|warning|stop|error|risk)/i, '⚠️'],
+                [/(?:فيديو|كاميرا|تصوير|مونتاج|صوت|video|camera|edit|audio|studio)/i, '🎬']
+            ];
+            var changed = false;
+            chunks.forEach(function (c) {
+                if (!c || !c.text || /[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/u.test(c.text)) return;
+                for (var i = 0; i < rules.length; i++) {
+                    if (rules[i][0].test(c.text)) {
+                        var em = rules[i][1];
+                        c.text = c.text + ' ' + em;
+                        if (Array.isArray(c.words) && c.words.length) {
+                            c.words[c.words.length - 1].text = c.words[c.words.length - 1].text + ' ' + em;
+                        }
+                        changed = true;
+                        break;
+                    }
+                }
+            });
+            if (changed) {
+                if (typeof eng.pushHistory === 'function') eng.pushHistory();
+                refreshTranscript();
+                triggerPreview(true);
+            }
+        }
+        ['captions-graphics-editor-emojis-detect-button', 'captions-graphics-emojis-detect-button'].forEach(function (id) {
+            var eb = get(id);
+            if (eb) eb.addEventListener('click', detectContextualEmojis);
+        });
+
+        // 4d. Punctuation Reset & Bleep Sound Audition
+        var punctReset = get('text-captions-graphics-remove-punctuation-characters-reset');
+        var punctInput = get('text-captions-graphics-remove-punctuation-characters');
+        if (punctReset && punctInput) {
+            punctReset.addEventListener('click', function () {
+                punctInput.value = '.,،؛;!?؟"«»';
+                punctInput.dispatchEvent(new Event('input', {bubbles:true}));
+                triggerPreview(false);
+            });
+        }
+        var bleepPlay = get('captions-graphics-profanity-bleep-play');
+        var bleepSelect = get('select-captions-graphics-profanity-bleep-sample');
+        if (bleepPlay) {
+            bleepPlay.addEventListener('click', function () {
+                var AC = window.AudioContext || window.webkitAudioContext;
+                if (!AC) return;
+                try {
+                    var ctx = new AC();
+                    var osc = ctx.createOscillator();
+                    var gain = ctx.createGain();
+                    var kind = (bleepSelect && bleepSelect.value) || 'beep';
+                    osc.type = kind === 'quack' ? 'sawtooth' : (kind === 'ahooga' ? 'triangle' : 'sine');
+                    var f0 = kind === 'dolphin' ? 1450 : (kind === 'quack' ? 320 : (kind === 'ahooga' ? 440 : 1000));
+                    osc.frequency.setValueAtTime(f0, ctx.currentTime);
+                    if (kind === 'dolphin') osc.frequency.exponentialRampToValueAtTime(2200, ctx.currentTime + 0.18);
+                    if (kind === 'ahooga') osc.frequency.exponentialRampToValueAtTime(290, ctx.currentTime + 0.24);
+                    gain.gain.setValueAtTime(0.14, ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.25);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start();
+                    osc.stop(ctx.currentTime + 0.26);
+                    setTimeout(function () { if (ctx.close) ctx.close(); }, 350);
+                } catch (_) {}
+            });
+        }
 
         // Preview-only controls. Never draw platform guides into exported frames.
         var zoneButton = get('button-captions-graphics-safe-zone');
@@ -174,8 +750,9 @@
         if (resetStyle) resetStyle.addEventListener('click',function () { choosePreset(false); });
 
         // This placeholder never draws onto the export canvas or intercepts loaded media.
+        var empty = null;
         if (window.MutationObserver) {
-            var empty = make('div','cs-empty');
+            empty = make('div','cs-empty');
             var graphic = make('div','cs-empty-art');
             graphic.innerHTML = icon('M2 8V4h5M17 4h5v4M2 16v4h5M17 20h5v-4M5 12h.1M8 10v4M11 7v10M14 9v6M17 11v2M20 12h.1');
             empty.appendChild(graphic);

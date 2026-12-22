@@ -2,7 +2,11 @@
 // Text inference is an untrusted planner, never the tool dispatcher. Map only typed,
 // human-reviewable actions. All IDs, session guards and approvals stay host-side.
 const choices=[
- ['openai/gpt-6.3-astra','fal.ai · GPT-6.3 Astra'],['openai/gpt-4.1-mini','fal.ai · GPT-4.1 mini'],
+ ['openai/gpt-6.3-astra','fal.ai · GPT-6.3 Astra'],['google/gemini-4-neon','fal.ai · Gemini 4 Neon'],
+ ['google/gemini-4-carbon','fal.ai · Gemini 4 Carbon'],['google/gemini-omni-1.2-flash','fal.ai · Gemini Omni 1.2 Flash'],
+ ['google/gemini-nano-banana-3','fal.ai · Gemini Nano Banana 3'],['anthropic/claude-opus-5.5','fal.ai · Claude Opus 5.5'],
+ ['anthropic/claude-fable-5.2','fal.ai · Claude Fable 5.2'],['x-ai/grok-4.7','fal.ai · xAI Grok 4.7'],
+ ['openai/gpt-4.1-mini','fal.ai · GPT-4.1 mini'],
  ['openai/gpt-4.1','fal.ai · GPT-4.1'],['google/gemini-2.5-flash','fal.ai · Gemini 2.5 Flash'],
  ['google/gemini-2.5-pro','fal.ai · Gemini 2.5 Pro'],['gemini-api/gemini-2.5-pro','Google Gemini · Gemini 2.5 Pro'],
  ['gemini-api/gemini-2.5-flash','Google Gemini · Gemini 2.5 Flash'],['vertex-api/gemini-2.5-pro','Vertex AI · Gemini 2.5 Pro'],

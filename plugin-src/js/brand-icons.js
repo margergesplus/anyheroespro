@@ -43,6 +43,7 @@
     if (/\b(?:chat\s*gpt|open\s*ai|gpt)(?:\b|\d)/.test(label)) return 'openai';
     if (/\bgemini(?:\b|\d)/.test(label)) return 'gemini';
     if (/\bclaude\b/.test(label)) return 'claude';
+    if (/\b(?:xai|x-ai|grok)\b/.test(label)) return 'x';
     if (/\b(?:vertex\s*ai|google\s*cloud)\b/.test(label)) return 'googlecloud';
     if (/\b(?:fal\.ai|fal)\b/.test(label)) return 'fal';
     if (/^linkedin(?: company)?$/.test(label)) return 'linkedin';

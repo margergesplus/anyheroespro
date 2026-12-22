@@ -2,6 +2,13 @@
 
 [Download the latest panel](https://github.com/margergesplus/anyheroespro/releases/latest) · [Installation](README.md#install) · [Documentation](docs/README.md)
 
+## 1.6.4
+
+### Native 22-Tool `anyheroes Studio` & Add Captions Pro Motion/Palette Upgrade
+
+- **Native 22-Tool `anyheroes Studio` inside Chat Pro:** Added a 3-department creative & editorial workspace (**Production** · 8 tools, **Post-Production** · 8 tools, **Audio** · 6 tools) styled in `anyheroespro` design tokens with custom 3D hero department animations (`Nano Banana 3` + `Seedance 2.5`), 17 identity-verified 2026 AI models, strict BYOK credit/privacy gates, and offline local execution via `HyperFrames`, `FFmpeg`, `OpenMontage`, `Earshot`, and the 464-tool Premiere Bridge.
+- **Add Captions Pro (`#tabAddCaptions`):** Fixed empty preview broken-image icon and horizontal column wrapping in Transcript Review; added full on-video **X/Y screen position controls** (`5–95%` sliders, numeric inputs, 9-zone anchors & live canvas drag sync); added 5 harmonized brand palettes keeping **Classic Emerald (`#0E6640`) + White (`#FFFFFF`) + Orange (`#FD7D00`)** locked as default alongside **Website Royal Sapphire (`#1D49C6`) + Bronze-Gold (`#D97706`)**; added selectable **60fps text & keyword motion effects**, inline AI caption translation, interactive emphasis paint mode, contextual emoji detection, punctuation reset, and bleep audio audition.
+
 ## 1.6.3 — website and source (panel package pending)
 
 - Restored the original website hero layout, Setup and FAQ styling. The ten reactions and six walkthroughs retain their original controls and order.
