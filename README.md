@@ -62,7 +62,7 @@ Start with a sequence in Premiere. Review the transcript, compare takes and chec
 
 Use **Premiere Pro 2019 (v13) or later** with **CEP 9+** on Windows or macOS. Back up local panel changes first: the installers replace the installed panel and enable unsigned CEP extensions.
 
-1. **Download** [the latest release (v1.6.9)](https://github.com/margergesplus/anyheroespro/releases/latest) or the pinned [v1.6.2 panel ZIP](https://github.com/margergesplus/anyheroespro/releases/download/v1.6.2/anyheroespro-v1.6.2.zip). Choose the panel ZIP, not the website or source archive.
+1. **Download** [the latest release (v1.7.0)](https://github.com/margergesplus/anyheroespro/releases/latest) or the pinned [v1.6.2 panel ZIP](https://github.com/margergesplus/anyheroespro/releases/download/v1.6.2/anyheroespro-v1.6.2.zip). Choose the panel ZIP, not the website or source archive.
 2. **Close Premiere and extract the ZIP.** Review the installer, then run `install.ps1` with PowerShell on Windows or `bash install.sh` from the extracted folder on macOS.
 3. **Restart Premiere** and open **Window → Extensions → anyheroespro**. Follow the [English guide](docs/USER_GUIDE.md) or [دليل التثبيت](docs/USER_GUIDE.ar.md) to configure FFmpeg, companion engines and any providers you use.
 
@@ -141,6 +141,11 @@ The animation illustrates the workflow. The reports describe development, not a 
     </td>
   </tr>
 </table>
+
+## What's new in 1.7.0
+
+- **Symmetric Moving-Pill `Add Captions Pro` Presets (Zero Full-Line Background Box + Exact Brand Colors):** Fixed `Smart Box`, `Royal Sapphire`, `Bronze Prestige`, `Ruby Cinema`, `Midnight Ice`, and all branded palettes so captions render **crisp `#FFFFFF` white words with ONLY the single moving 3D pill on the spoken word and the accent pill on highlighted keywords** (zero full-phrase background bar behind the line), while re-calibrating `draw3DGlassyBox` for 100% symmetric true-color fidelity (`#1D49C6` Royal Sapphire + `#D97706` Bronze-Amber, `#0E6640` Classic Emerald + `#FD7D00` Vibrant Orange) with zero glare wash-out or green bleed.
+- **Unified 6-Stage Master Production HUD Across All 5 Processing Tabs:** Extended the Master 1 & Master 2 live 6-stage progress cockpit — featuring the docked animated hero character, live `%` counter, `Elapsed` clock, dynamic `ETA` countdown, background task breakdown, and `✓` completed-stage checkmarks — across **Add Captions Pro**, **Super Intelligence**, and **Super anyheroespro**.
 
 ## What's new in 1.6.9
 

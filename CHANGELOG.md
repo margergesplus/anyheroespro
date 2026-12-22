@@ -2,6 +2,13 @@
 
 [Download the latest panel](https://github.com/margergesplus/anyheroespro/releases/latest) · [Installation](README.md#install) · [Documentation](docs/README.md)
 
+## 1.7.0
+
+### Symmetric Moving-Pill `Add Captions Pro` Presets & Unified 6-Stage Master Production HUD Across All 5 Tabs
+
+- **Moving Active-Word Pill Only + Symmetric True-Color 3D Shader (`plugin/js/addCaptions.js`, `plugin-src/js/caption-studio.js`):** Fixed `anyheroespro Smart Box`, `anyheroespro Royal Sapphire`, `Bronze Prestige`, `Ruby Cinema`, `Midnight Ice`, and branded palette switches so they render **pure crisp `#FFFFFF` white text with ONLY the single moving 3D pill on the spoken word and the accent pill on important keywords — zero full-phrase background bar behind the line** (`#checkbox-captions-graphics-box: false`, `display_mode: 'karaoke-box'`), including automatic self-healing of previously saved settings. Re-calibrated `draw3DGlassyBox` top gloss and gradient stops so `Royal Sapphire (#1D49C6)` + `Bronze-Amber (#D97706)` and `Classic Emerald (#0E6640)` + `Vibrant Orange (#FD7D00)` render with 100% symmetric true-color fidelity and zero color wash-out or cross-color bleed.
+- **Unified 6-Stage Master Production Cockpit Across All 5 Tabs (`plugin-src/js/master-progress.js`, `plugin-src/css/master-progress.css`, `addCaptions.js`, `caption-studio.js`):** Extended the 6-stage Master 1 / Master 2 live progress cockpit (docked animated loading character, live `%` counter, `Elapsed` clock, dynamic remaining-time `ETA` countdown, active background step explanation, and `✓` stage checkmarks) across **Add Captions Pro** (parallel alpha rendering, SRT track creation, MOGRT application, and AI timed translation), **Super Intelligence** (timeline audio extraction, `-16 LUFS` voice cleaning, word-level ASR, and AI refinement), and **Super anyheroespro** (timeline pipeline + standalone voice/marketing tasks).
+
 ## 1.6.9
 
 ### Brand-Unified 22-Tool `anyheroes Studio` Cards, Responsive Header Layout & 3D Studio Marketing Showcase

@@ -175,7 +175,7 @@
                 '#select-captions-graphics-font-family': 'Montserrat',
                 '#range-captions-graphics-font-size': '64',
                 '#range-captions-graphics-font-weight': '800',
-                '#checkbox-captions-graphics-box': true,
+                '#checkbox-captions-graphics-box': false,
                 '#range-captions-graphics-box-size': '25',
                 '#range-captions-graphics-box-size-y': '14',
                 '#range-captions-graphics-box-corner-radius': '16',
@@ -214,17 +214,17 @@
                 '#select-captions-graphics-font-family': 'Montserrat',
                 '#range-captions-graphics-font-size': '64',
                 '#range-captions-graphics-font-weight': '800',
-                '#checkbox-captions-graphics-box': true,
+                '#checkbox-captions-graphics-box': false,
                 '#range-captions-graphics-box-size': '25',
                 '#range-captions-graphics-box-size-y': '14',
                 '#range-captions-graphics-box-corner-radius': '16',
                 '#range-captions-graphics-box-opacity': '95',
                 '#input-captions-normal-box-colour': '#1D49C6',
-                '#input-captions-normal-font-colour': '#F5F7FF',
+                '#input-captions-normal-font-colour': '#FFFFFF',
                 '#input-captions-keyword-box-colour': '#D97706',
                 '#input-captions-keyword-font-colour': '#FFFFFF',
                 'colour_captions_graphics_box_colour': '#1D49C6',
-                'colour_captions_graphics_font_colour': '#F5F7FF',
+                'colour_captions_graphics_font_colour': '#FFFFFF',
                 '#radio-captions-keyword-orange': true,
                 '#checkbox-captions-graphics-outline': true,
                 '#range-captions-graphics-outline-width': '4',
@@ -253,17 +253,17 @@
                 '#select-captions-graphics-font-family': 'Montserrat',
                 '#range-captions-graphics-font-size': '66',
                 '#range-captions-graphics-font-weight': '800',
-                '#checkbox-captions-graphics-box': true,
+                '#checkbox-captions-graphics-box': false,
                 '#range-captions-graphics-box-size': '24',
                 '#range-captions-graphics-box-size-y': '14',
                 '#range-captions-graphics-box-corner-radius': '18',
                 '#range-captions-graphics-box-opacity': '95',
                 '#input-captions-normal-box-colour': '#171F30',
-                '#input-captions-normal-font-colour': '#F5F7FF',
+                '#input-captions-normal-font-colour': '#FFFFFF',
                 '#input-captions-keyword-box-colour': '#B45309',
                 '#input-captions-keyword-font-colour': '#FFFFFF',
                 'colour_captions_graphics_box_colour': '#171F30',
-                'colour_captions_graphics_font_colour': '#F5F7FF',
+                'colour_captions_graphics_font_colour': '#FFFFFF',
                 '#radio-captions-keyword-orange': true,
                 '#checkbox-captions-graphics-outline': true,
                 '#range-captions-graphics-outline-width': '4',
@@ -292,17 +292,17 @@
                 '#select-captions-graphics-font-family': 'Montserrat',
                 '#range-captions-graphics-font-size': '66',
                 '#range-captions-graphics-font-weight': '900',
-                '#checkbox-captions-graphics-box': true,
+                '#checkbox-captions-graphics-box': false,
                 '#range-captions-graphics-box-size': '25',
                 '#range-captions-graphics-box-size-y': '14',
                 '#range-captions-graphics-box-corner-radius': '15',
                 '#range-captions-graphics-box-opacity': '95',
                 '#input-captions-normal-box-colour': '#141A26',
-                '#input-captions-normal-font-colour': '#F5F7FF',
+                '#input-captions-normal-font-colour': '#FFFFFF',
                 '#input-captions-keyword-box-colour': '#FA263E',
                 '#input-captions-keyword-font-colour': '#FFFFFF',
                 'colour_captions_graphics_box_colour': '#141A26',
-                'colour_captions_graphics_font_colour': '#F5F7FF',
+                'colour_captions_graphics_font_colour': '#FFFFFF',
                 '#radio-captions-keyword-orange': true,
                 '#checkbox-captions-graphics-outline': true,
                 '#range-captions-graphics-outline-width': '4',
@@ -331,7 +331,7 @@
                 '#select-captions-graphics-font-family': 'Montserrat',
                 '#range-captions-graphics-font-size': '64',
                 '#range-captions-graphics-font-weight': '800',
-                '#checkbox-captions-graphics-box': true,
+                '#checkbox-captions-graphics-box': false,
                 '#range-captions-graphics-box-size': '24',
                 '#range-captions-graphics-box-size-y': '14',
                 '#range-captions-graphics-box-corner-radius': '16',
@@ -664,64 +664,63 @@
         roundedRect(ctx, x, y, width, height, radius, true, false);
         ctx.restore();
 
-        // 2. Base 3D Volumetric Glass Body (Rich multi-stop vertical gradient)
+        // 2. Base 3D Volumetric Body (Exact True-Color Symmetric Shading — zero washed-out glare)
         ctx.save();
         var bodyGrad = ctx.createLinearGradient(x, y, x, y + height);
         if (isKeyword && !isCustomKw) {
-            bodyGrad.addColorStop(0.00, glowEnabled ? '#ffc46b' : '#ffa94d');
-            bodyGrad.addColorStop(0.18, glowEnabled ? '#ff8c1a' : '#ff7b00');
+            bodyGrad.addColorStop(0.00, '#ff9824');
+            bodyGrad.addColorStop(0.22, '#fe8608');
             bodyGrad.addColorStop(0.55, '#FD7D00');
-            bodyGrad.addColorStop(0.85, '#d34300');
-            bodyGrad.addColorStop(1.00, '#751f00');
+            bodyGrad.addColorStop(0.86, '#d95800');
+            bodyGrad.addColorStop(1.00, '#8f3300');
         } else if (isKeyword && isCustomKw) {
-            bodyGrad.addColorStop(0.00, liftRgb(kwRgb, glowEnabled ? 0.42 : 0.30));
-            bodyGrad.addColorStop(0.18, liftRgb(kwRgb, 0.16));
+            bodyGrad.addColorStop(0.00, liftRgb(kwRgb, 0.18));
+            bodyGrad.addColorStop(0.22, liftRgb(kwRgb, 0.07));
             bodyGrad.addColorStop(0.55, kwHex);
-            bodyGrad.addColorStop(0.85, shadeRgb(kwRgb, 0.68));
-            bodyGrad.addColorStop(1.00, shadeRgb(kwRgb, 0.34));
-        } else if (customColor) {
+            bodyGrad.addColorStop(0.86, shadeRgb(kwRgb, 0.78));
+            bodyGrad.addColorStop(1.00, shadeRgb(kwRgb, 0.48));
+        } else if (customColor && String(customColor).trim().toUpperCase() !== '#0E6640') {
             var baseRgb = hexToRgbTuple(customColor, '#0E6640');
-            bodyGrad.addColorStop(0.00, liftRgb(baseRgb, 0.36));
-            bodyGrad.addColorStop(0.20, liftRgb(baseRgb, 0.14));
+            bodyGrad.addColorStop(0.00, liftRgb(baseRgb, 0.16));
+            bodyGrad.addColorStop(0.22, liftRgb(baseRgb, 0.06));
             bodyGrad.addColorStop(0.55, customColor);
-            bodyGrad.addColorStop(0.85, shadeRgb(baseRgb, 0.68));
-            bodyGrad.addColorStop(1.00, shadeRgb(baseRgb, 0.35));
+            bodyGrad.addColorStop(0.86, shadeRgb(baseRgb, 0.78));
+            bodyGrad.addColorStop(1.00, shadeRgb(baseRgb, 0.50));
         } else {
-            bodyGrad.addColorStop(0.00, '#27c880');
-            bodyGrad.addColorStop(0.18, '#149159');
+            bodyGrad.addColorStop(0.00, '#168755');
+            bodyGrad.addColorStop(0.22, '#117549');
             bodyGrad.addColorStop(0.55, '#0E6640');
-            bodyGrad.addColorStop(0.85, '#084b2c');
-            bodyGrad.addColorStop(1.00, '#022313');
+            bodyGrad.addColorStop(0.86, '#094d30');
+            bodyGrad.addColorStop(1.00, '#042b1a');
         }
         ctx.fillStyle = bodyGrad;
         roundedRect(ctx, x, y, width, height, radius, true, false);
         ctx.restore();
 
-        // 3. Specular Curved Glass Dome Sheen (Top 44% Gloss Glare)
+        // 3. Subtle Balanced 3D Top Rim Gloss (Preserves 100% True Chosen Color Fidelity)
         ctx.save();
-        var sheenH = Math.round(height * 0.44);
+        var sheenH = Math.round(height * 0.36);
         var sheenR = Math.max(4, radius - 2);
         roundedRect(ctx, x + 1.5, y + 1.5, width - 3, sheenH, sheenR, false, false);
         ctx.clip();
         var sheenGrad = ctx.createLinearGradient(x, y + 1.5, x, y + 1.5 + sheenH);
-        sheenGrad.addColorStop(0.00, 'rgba(255, 255, 255, 0.72)');
-        sheenGrad.addColorStop(0.35, 'rgba(255, 255, 255, 0.30)');
-        sheenGrad.addColorStop(0.80, 'rgba(255, 255, 255, 0.08)');
+        sheenGrad.addColorStop(0.00, 'rgba(255, 255, 255, 0.28)');
+        sheenGrad.addColorStop(0.42, 'rgba(255, 255, 255, 0.10)');
         sheenGrad.addColorStop(1.00, 'rgba(255, 255, 255, 0.00)');
         ctx.fillStyle = sheenGrad;
         ctx.fillRect(x + 1.5, y + 1.5, width - 3, sheenH);
         ctx.restore();
 
-        // 4. Polished 3D Beveled Rim Light (Chamfered glass edges + fiery amber keyword rim)
+        // 4. Symmetric 3D Beveled Rim Border
         ctx.save();
         roundedRect(ctx, x + 0.75, y + 0.75, width - 1.5, height - 1.5, radius, false, false);
         var rimGrad = ctx.createLinearGradient(x, y, x, y + height);
-        rimGrad.addColorStop(0.00, (isKeyword && glowEnabled) ? ('rgba(255, 240, 190, ' + (0.78 + glowPulse * 0.22).toFixed(2) + ')') : 'rgba(255, 255, 255, 0.85)');
-        rimGrad.addColorStop(0.30, (isKeyword && glowEnabled) ? 'rgba(255, 200, 110, 0.45)' : 'rgba(255, 255, 255, 0.35)');
-        rimGrad.addColorStop(0.70, 'rgba(0, 0, 0, 0.25)');
-        rimGrad.addColorStop(1.00, 'rgba(0, 0, 0, 0.65)');
+        rimGrad.addColorStop(0.00, (isKeyword && glowEnabled) ? ('rgba(255, 236, 190, ' + (0.58 + glowPulse * 0.18).toFixed(2) + ')') : 'rgba(255, 255, 255, 0.42)');
+        rimGrad.addColorStop(0.40, 'rgba(255, 255, 255, 0.14)');
+        rimGrad.addColorStop(0.75, 'rgba(0, 0, 0, 0.22)');
+        rimGrad.addColorStop(1.00, 'rgba(0, 0, 0, 0.50)');
         ctx.strokeStyle = rimGrad;
-        ctx.lineWidth = (isKeyword && glowEnabled) ? 2.0 : 1.5;
+        ctx.lineWidth = 1.4;
         ctx.stroke();
         ctx.restore();
 
@@ -2045,8 +2044,7 @@
     function getEffectiveDisplayMode(params) {
         if (!params) return 'karaoke-box';
         if (params.display_mode === 'word-by-word') return 'word-by-word';
-        if (params.animation_box) return 'karaoke-box';
-        if (params.display_mode === 'karaoke-box' && params.box) return 'karaoke-box';
+        if (params.display_mode === 'karaoke-box' || params.animation_box) return 'karaoke-box';
         return 'plain';
     }
 
@@ -2985,7 +2983,7 @@
             }
 
             var normPillHex = String(params.normal_box_colour || params.box_colour || '#0E6640').trim();
-            var liftedPillCol = normPillHex.toUpperCase() === '#0E6640' ? '#16A368' : liftRgb(hexToRgbTuple(normPillHex, '#0E6640'), 0.18);
+            var liftedPillCol = normPillHex.toUpperCase() === '#0E6640' ? '#16A368' : liftRgb(hexToRgbTuple(normPillHex, '#0E6640'), 0.14);
             var activeNormalColor = useCustomAnimBox
                 ? (params.animation_box_colour || '#8B5CF6')
                 : (params.box ? liftedPillCol : normPillHex);
@@ -3053,12 +3051,16 @@
             var currentWeight = (isWordInActiveGroup && (effectiveMode === 'karaoke-box' || (params.animation && params.animation_bold))) ? '900 ' : (fontWeight + ' ');
             ctx.font = fontStyle + currentWeight + fontSize + 'px "' + pw.font + '", sans-serif';
 
-            // Text Color - crisp contrast
+            // Text Color - crisp white contrast in moving karaoke-box mode so inactive words stay pure white over video
             var textColor = params.normal_font_colour || params.font_colour || '#FFFFFF';
             if (params.box) {
                 textColor = (pw.important && !params.is_all_green) ? (params.keyword_font_colour || '#FFFFFF') : (params.normal_font_colour || params.font_colour || '#FFFFFF');
-            } else if (effectiveMode === 'karaoke-box' && isWordInActiveGroup) {
-                textColor = (pw.important && !params.is_all_green) ? (params.keyword_font_colour || '#FFFFFF') : (params.normal_font_colour || params.font_colour || '#FFFFFF');
+            } else if (effectiveMode === 'karaoke-box') {
+                if (isWordInActiveGroup) {
+                    textColor = (pw.important && !params.is_all_green) ? (params.keyword_font_colour || '#FFFFFF') : (params.normal_font_colour || params.font_colour || '#FFFFFF');
+                } else {
+                    textColor = params.normal_font_colour || params.font_colour || '#FFFFFF';
+                }
             } else {
                 if (isWordInActiveGroup) {
                     if (params.animation && params.animation_highlight && params.animation_highlight_colour) {
@@ -5004,9 +5006,21 @@
             return;
         }
 
+        var hud = (typeof window !== 'undefined' && window.AnyheroesMasterProgress) ? window.AnyheroesMasterProgress : null;
         var $btn = $('#button-add-captions-graphics-go');
         var originalText = $btn.text();
         $btn.text('🎯 مطابقة الكابشن مع التايم لاين بعد تعديلاتك...').prop('disabled', true);
+        if (hud) {
+            hud.start('captions', 'full', {
+                initialPercent: 8,
+                stage: 1,
+                expectedTotalSec: Math.max(5, Math.min(45, Math.round(chunks.length * 0.45) + 4)),
+                headlineAr: 'مطابقة توقيت الكابشن مع تعديلات التايم لاين...',
+                headlineEn: 'Aligning caption cues to edited Premiere timeline...',
+                detailAr: 'فحص المقاطع المحذوفة أو المقصوصة لضمان تزامن 100% (' + chunks.length + ' جملة)',
+                detailEn: 'Syncing ' + chunks.length + ' caption cues against active sequence cuts'
+            });
+        }
         var realignManual = await _realignChunksToEditedTimelineBeforeRender('');
         if (realignManual && realignManual.success && realignManual.changed) {
             console.log('[AddCaptions] realigned to edited timeline:', realignManual.stats && realignManual.stats.segments, 'dropped', (realignManual.dropped || []).length);
@@ -5023,6 +5037,17 @@
             var exportDir = path.join(os.tmpdir(), 'anyheroespro_captions_' + Date.now());
             if (!fs.existsSync(exportDir)) {
                 fs.mkdirSync(exportDir, { recursive: true });
+            }
+
+            if (hud) {
+                hud.update('captions', {
+                    percent: 18,
+                    stage: 2,
+                    headlineAr: 'فحص أبعاد السيكونس ومعدل الإطارات (FPS)...',
+                    headlineEn: 'Probing active Premiere sequence resolution & frame rate...',
+                    detailAr: 'تجهيز كانفس الرندر عالي الدقة ومسارات التشفير المتوازية',
+                    detailEn: 'Preparing offscreen render canvas and parallel alpha encoders'
+                });
             }
 
             var seqMeta = { w: 1080, h: 1920, fps: 30 };
@@ -5075,17 +5100,48 @@
             var tRenderStart = Date.now();
             var built = await exportStyledCaptionsParallelStreaming(chunks, renderParams, offCtx, offscreenCanvas, exportDir, ffmpegPath, function (stage, done, total, workersUsed, prepDone) {
                 if (total > 0) {
-                    var pct = Math.min(99, Math.round((done / total) * 100));
+                    var ratio = Math.max(0, Math.min(1, done / total));
+                    var pct = Math.min(99, Math.round(ratio * 100));
                     if (stage === 'stream') {
                         $btn.text('⚡ تصدير بالتوازي (' + done + '/' + total + ' | ' + pct + '% | ' + workersUsed + ' عملية متوازية)...');
+                        if (hud) {
+                            hud.update('captions', {
+                                percent: Math.min(84, 52 + Math.round(ratio * 32)),
+                                stage: 4,
+                                headlineAr: 'ضغط وتصدير مقاطع الشفافية بالتوازي (' + done + ' / ' + total + ')...',
+                                headlineEn: 'Encoding transparent alpha clips in parallel (' + done + ' / ' + total + ')...',
+                                detailAr: 'المحركات المتوازية النشطة: ' + (workersUsed || 1) + 'x FFmpeg · دقة ' + seqMeta.w + '×' + seqMeta.h + ' @ ' + seqMeta.fps + 'fps',
+                                detailEn: 'Active workers: ' + (workersUsed || 1) + 'x FFmpeg · ' + seqMeta.w + '×' + seqMeta.h + ' @ ' + seqMeta.fps + 'fps'
+                            });
+                        }
                     } else {
                         $btn.text('⚡ تجهيز وبث الإطارات (' + done + '/' + total + ' | منجز ' + (prepDone || 0) + ' | ' + workersUsed + 'x)...');
+                        if (hud) {
+                            hud.update('captions', {
+                                percent: Math.min(54, 24 + Math.round(ratio * 30)),
+                                stage: 3,
+                                headlineAr: 'رندر الشيب المتحرك والنص (' + done + ' / ' + total + ')...',
+                                headlineEn: 'Rendering 3D moving pills & text frames (' + done + ' / ' + total + ')...',
+                                detailAr: 'تم تجهيز ' + done + ' جملة | منجز التشفير: ' + (prepDone || 0) + ' | التوازي: ' + (workersUsed || 1) + 'x',
+                                detailEn: 'Prepared ' + done + ' cues | encoded: ' + (prepDone || 0) + ' | concurrency: ' + (workersUsed || 1) + 'x'
+                            });
+                        }
                     }
                 }
             }, { fps: seqMeta.fps });
 
             console.log('[AddCaptions Parallel Export] Done in ' + (Date.now() - tRenderStart) + 'ms | clips=' + built.clipsData.length + ' | workers=' + built.concurrencyUsed + ' | words=' + built.totalWords);
             $btn.text('⏳ جاري تركيب الكابشن على تايم لاين Premiere (' + built.clipsData.length + ' كليب)...');
+            if (hud) {
+                hud.update('captions', {
+                    percent: 91,
+                    stage: 5,
+                    headlineAr: 'جاري استيراد وتركيب الكابشن على تايم لاين Premiere...',
+                    headlineEn: 'Importing & placing styled captions onto Premiere timeline...',
+                    detailAr: 'إدراج ' + built.clipsData.length + ' مقطع شفاف بتزامن صوتي بالمللي ثانية',
+                    detailEn: 'Placing ' + built.clipsData.length + ' alpha caption clips onto active sequence'
+                });
+            }
 
             var clipsData = built.clipsData;
 
@@ -5097,12 +5153,21 @@
             csInterface.evalScript(evalScriptStr, function (res) {
                 console.log('[ExtendScript Insert Result]', res);
                 $btn.text('✅ تم تطبيق الكابشن المتحرك على التايم لاين بنجاح!').prop('disabled', false);
+                if (hud) {
+                    hud.complete('captions', {
+                        headlineAr: 'اكتمل تطبيق الكابشن المتحرك على التايم لاين بنجاح 100% ✓',
+                        headlineEn: 'Animated captions placed onto Premiere timeline 100% ✓',
+                        detailAr: 'تم تركيب ' + clipsData.length + ' مقطع كابشن (' + built.totalWords + ' كلمة) في ' + ((Date.now() - tRenderStart) / 1000).toFixed(1) + ' ثانية',
+                        detailEn: 'Placed ' + clipsData.length + ' caption clips (' + built.totalWords + ' words) in ' + ((Date.now() - tRenderStart) / 1000).toFixed(1) + 's'
+                    });
+                }
                 setTimeout(function () { $btn.text(originalText); }, 3500);
                 updateCaptionsTempSizeUI();
             });
 
         } catch (err) {
             console.error('[Add Styled Captions Error]', err);
+            if (hud) hud.fail('captions', err && err.message ? err.message : String(err));
             alert('حدث خطأ أثناء تطبيق الكابشن: ' + err.message);
             $btn.text(originalText).prop('disabled', false);
         }
@@ -5115,7 +5180,19 @@
             return;
         }
 
+        var hud = (typeof window !== 'undefined' && window.AnyheroesMasterProgress) ? window.AnyheroesMasterProgress : null;
         try {
+            if (hud) {
+                hud.start('captions', 'subtitles', {
+                    initialPercent: 20,
+                    stage: 2,
+                    expectedTotalSec: 4,
+                    headlineAr: 'جاري تجهيز ملف SRT وإنشاء تراك الكابشن النصي...',
+                    headlineEn: 'Building SRT and creating Premiere caption track...',
+                    detailAr: 'تجهيز ' + chunks.length + ' سطر ترجمة متزامن مع السيكونس',
+                    detailEn: 'Formatting ' + chunks.length + ' timed subtitle lines'
+                });
+            }
             var params = getCaptionRenderParams();
             var srtContent = generateSrtFromChunks(chunks, params);
             var fs = require('fs');
@@ -5124,14 +5201,29 @@
 
             var srtPath = path.join(os.tmpdir(), 'anyheroespro_track_' + Date.now() + '.srt');
             fs.writeFileSync(srtPath, srtContent, 'utf8');
+            if (hud) {
+                hud.update('captions', {
+                    percent: 78,
+                    stage: 5,
+                    headlineAr: 'جاري إدراج تراك الكابشن داخل السيكونس النشط...',
+                    headlineEn: 'Inserting caption track into active sequence...'
+                });
+            }
 
             var csInterface = new CSInterface();
             csInterface.evalScript('createCaptionTrack("' + srtPath.replace(/\\/g, '/') + '")', function (res) {
+                if (hud) {
+                    hud.complete('captions', {
+                        headlineAr: 'تم إنشاء تراك الكابشن في السيكونس بنجاح 100% ✓',
+                        headlineEn: 'Caption track created in active sequence 100% ✓'
+                    });
+                }
                 alert('✅ تم إنشاء تراك الكابشن في السيكونس بنجاح!');
                 updateCaptionsTempSizeUI();
             });
         } catch (e) {
             console.error('[Add Captions Track Error]', e);
+            if (hud) hud.fail('captions', e && e.message ? e.message : String(e));
             alert('خطأ: ' + e.message);
         }
     }
@@ -6215,6 +6307,16 @@
         try {
             if (restoreAddCaptionsSettings()) {
                 console.log('[anyheroespro Add Captions] Restored saved user settings');
+                // Self-heal v1.6.8/v1.6.9 moving-pill presets that accidentally persisted #checkbox-captions-graphics-box = true
+                if (_activeCaptionPresetName && /^anyheroespro\s+(Smart Box|Royal Sapphire|Bronze Prestige|Ruby Cinema|Midnight Ice)/i.test(_activeCaptionPresetName)) {
+                    var $boxCb = $('#checkbox-captions-graphics-box');
+                    var $dispSel = $('#select-captions-display-mode');
+                    if ($boxCb.is(':checked') && $dispSel.val() === 'karaoke-box') {
+                        $boxCb.prop('checked', false);
+                        syncAllCaptionAccordionPanels();
+                        scheduleSaveAddCaptionsSettings();
+                    }
+                }
                 try { renderCaptionsPreview(); } catch (_) {}
             }
         } catch (eRestore) { console.warn('[anyheroespro Add Captions] settings restore skipped:', eRestore); }

@@ -198,10 +198,10 @@ test('Branded color palettes keep Classic Emerald (#0E6640/#FFFFFF/#FD7D00) as l
   const pRuby = byId('ah-cs-palette-ruby-hero');
   assert.ok(pClassic && pSapphire && pRuby, 'Branded palette buttons exist');
 
-  // Switch to Palette 2: Official Website Royal Sapphire + Bronze-Gold
+  // Switch to Palette 2: Official Website Royal Sapphire + Bronze-Gold (with pure crisp #FFFFFF white text)
   pSapphire.click();
   assert.equal(normalBox.value.toUpperCase(), '#1D49C6');
-  assert.equal(normalFont.value.toUpperCase(), '#F5F7FF');
+  assert.equal(normalFont.value.toUpperCase(), '#FFFFFF');
   assert.equal(kwBox.value.toUpperCase(), '#D97706');
   assert.equal(kwFont.value.toUpperCase(), '#FFFFFF');
 

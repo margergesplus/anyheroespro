@@ -283,10 +283,10 @@
         if (normalBoxInput && normalFontInput && kwBoxInput && kwFontInput) {
             var paletteDefs = [
                 ['classic-emerald', '#0E6640', '#FFFFFF', '#FD7D00', '#FFFFFF', 'الأخضر والأورنج (الأساسي)', 'Classic Emerald & Orange'],
-                ['royal-sapphire', '#1D49C6', '#F5F7FF', '#D97706', '#FFFFFF', 'هوية الموقع (سافير وبرونز)', 'Website Royal Sapphire'],
-                ['ruby-hero', '#141A26', '#F5F7FF', '#FA263E', '#FFFFFF', 'روبي هيرو سينمائي', 'Ruby Hero Cinema'],
+                ['royal-sapphire', '#1D49C6', '#FFFFFF', '#D97706', '#FFFFFF', 'هوية الموقع (سافير وبرونز)', 'Website Royal Sapphire'],
+                ['ruby-hero', '#141A26', '#FFFFFF', '#FA263E', '#FFFFFF', 'روبي هيرو سينمائي', 'Ruby Hero Cinema'],
                 ['midnight-ice', '#0F172A', '#FFFFFF', '#0284C7', '#FFFFFF', 'ميدنايت آيس تك', 'Midnight Ice Tech'],
-                ['bronze-prestige', '#171F30', '#F5F7FF', '#B45309', '#FFFFFF', 'برونز مارجرجس بلس', 'Bronze Prestige']
+                ['bronze-prestige', '#171F30', '#FFFFFF', '#B45309', '#FFFFFF', 'برونز مارجرجس بلس', 'Bronze Prestige']
             ];
             var paletteCard = make('div','ah-cs-card');
             paletteCard.setAttribute('id','ah-cs-palette-bar');
@@ -303,10 +303,12 @@
             }
             function syncPaletteButtonsFromDom() {
                 var boxChk = get('checkbox-captions-graphics-box');
+                var dispSel = get('select-captions-display-mode');
                 var animBoxChk = get('checkbox-captions-graphics-animation-box');
                 var animHighChk = get('checkbox-captions-graphics-animation-highlight');
                 var animRevChk = get('checkbox-captions-graphics-animation-reveal');
-                var boxActive = Boolean(boxChk && boxChk.checked) && !(animBoxChk && animBoxChk.checked) && !(animHighChk && animHighChk.checked) && !(animRevChk && animRevChk.checked);
+                var isKaraokeOrBox = Boolean((dispSel && dispSel.value === 'karaoke-box') || (boxChk && boxChk.checked));
+                var pillActive = isKaraokeOrBox && !(animBoxChk && animBoxChk.checked) && !(animHighChk && animHighChk.checked) && !(animRevChk && animRevChk.checked);
                 var nb = String(normalBoxInput.value || '').toUpperCase();
                 var nf = String(normalFontInput.value || '').toUpperCase();
                 var kb = String(kwBoxInput.value || '').toUpperCase();
@@ -316,7 +318,7 @@
                 setHexLabel('hex-captions-keyword-font-colour', String(kwFontInput.value || '#FFFFFF'));
                 paletteButtons.forEach(function (b, idx) {
                     var def = paletteDefs[idx];
-                    var matched = boxActive &&
+                    var matched = pillActive &&
                         nb === def[1].toUpperCase() &&
                         kb === def[3].toUpperCase();
                     b.setAttribute('aria-pressed', matched ? 'true' : 'false');
@@ -334,7 +336,8 @@
                 var animRevChk = get('checkbox-captions-graphics-animation-reveal');
                 var kwGlowChk = get('checkbox-captions-keyword-glow');
 
-                if (boxChk) { boxChk.checked = true; setHiddenClass(boxAdv, false); }
+                // Moving-pill Smart Box mode: white text + moving active-word pill ONLY (no full-phrase background bar!)
+                if (boxChk) { boxChk.checked = false; setHiddenClass(boxAdv, true); }
                 if (dispSel && dispSel.value !== 'word-by-word') dispSel.value = 'karaoke-box';
                 if (shapeSel) shapeSel.value = '3d-glassy';
                 if (kwOrange) kwOrange.checked = true;
@@ -602,11 +605,34 @@
             mgApply.addEventListener('click', function () {
                 if (legacyMogrtAspect) legacyMogrtAspect.value = mgAspect.value;
                 if (legacyMogrtSelect && mgTemplate.value) legacyMogrtSelect.value = mgTemplate.value;
+                var hud = window.AnyheroesMasterProgress;
+                if (hud) {
+                    hud.start('captions', 'subtitles', {
+                        initialPercent: 22,
+                        stage: 3,
+                        expectedTotalSec: 8,
+                        headlineAr: 'جاري تجهيز وتطبيق قالب MOGRT المتحرك (' + (mgTemplate.value || 'MOGRT') + ')...',
+                        headlineEn: 'Applying animated Premiere MOGRT template (' + (mgTemplate.value || 'MOGRT') + ')...',
+                        detailAr: 'إرسال النصوص والتوقيتات مباشرة لتراك الجرافيك في Premiere Pro',
+                        detailEn: 'Dispatching timed captions and style properties to Premiere Graphics track'
+                    });
+                }
                 if (typeof window._applyWithMogrt === 'function') {
                     window._applyWithMogrt();
                     mgStatus.textContent = pane.getAttribute('data-cs-lang') === 'en'
                         ? 'Dispatched MOGRT template to active Premiere sequence.'
                         : 'تم إرسال قالب الـ MOGRT للتطبيق على السيكونس النشط.';
+                    if (hud) {
+                        setTimeout(function () {
+                            var st = hud.getState('captions');
+                            if (st && st.running) {
+                                hud.complete('captions', {
+                                    headlineAr: 'تم إرسال وتطبيق قالب الـ MOGRT على السيكونس النشط ✓',
+                                    headlineEn: 'MOGRT template dispatched to active sequence ✓'
+                                });
+                            }
+                        }, 1600);
+                    }
                 } else if (legacyMogrtApply) {
                     legacyMogrtApply.click();
                     mgStatus.textContent = pane.getAttribute('data-cs-lang') === 'en'
@@ -777,6 +803,17 @@
                 }
                 tApply.disabled = true;
                 tStatus.textContent = pane.getAttribute('data-cs-lang') === 'en' ? 'Translating captions...' : 'جارٍ ترجمة الكابشن بدقة التوقيت...';
+                if (window.AnyheroesMasterProgress) {
+                    window.AnyheroesMasterProgress.start('captions', 'scan', {
+                        initialPercent: 18,
+                        stage: 3,
+                        expectedTotalSec: 7,
+                        headlineAr: 'جاري ترجمة الكابشن بالذكاء الاصطناعي إلى (' + targetCode.toUpperCase() + ')...',
+                        headlineEn: 'Translating captions with locked timings to (' + targetCode.toUpperCase() + ')...',
+                        detailAr: 'ترجمة ' + chunks.length + ' جملة مع الحفاظ على التوقيت بالمللي ثانية',
+                        detailEn: 'Translating ' + chunks.length + ' cues while preserving exact word timestamps'
+                    });
+                }
                 var linesPayload = chunks.map(function (c, idx) { return idx + ': ' + c.text; }).join('\n');
                 var prompt = 'Translate each numbered caption line below to ' + targetName + ' (' + targetCode + '). Return ONLY a JSON array of translated strings in the exact same order and count (' + chunks.length + ' items), concise for video subtitles:\n' + linesPayload;
                 Promise.resolve(callAi(prompt)).then(function (raw) {
@@ -809,12 +846,21 @@
                         translateLast.classList.remove('hidden');
                     }
                     tStatus.textContent = pane.getAttribute('data-cs-lang') === 'en' ? 'Translated cleanly.' : 'تمت الترجمة بنجاح مع حفظ التوقيت.';
+                    if (window.AnyheroesMasterProgress) {
+                        window.AnyheroesMasterProgress.complete('captions', {
+                            headlineAr: 'اكتملت ترجمة الكابشن إلى (' + targetCode.toUpperCase() + ') مع حفظ التوقيت 100% ✓',
+                            headlineEn: 'Translated ' + chunks.length + ' cues to (' + targetCode.toUpperCase() + ') with locked timings ✓'
+                        });
+                    }
                     refreshTranscript();
                     triggerPreview(true);
                 }).catch(function () {
                     tStatus.textContent = pane.getAttribute('data-cs-lang') === 'en'
                         ? 'Translation unavailable — check your active provider connection.'
                         : 'تعذرت الترجمة حالياً — تأكد من اتصال مفتاح الذكاء الاصطناعي.';
+                    if (window.AnyheroesMasterProgress) {
+                        window.AnyheroesMasterProgress.fail('captions', tStatus.textContent);
+                    }
                 }).finally(function () {
                     tApply.disabled = false;
                 });

@@ -377,7 +377,7 @@
     color: #7ef0be;
 }
 
-@media (max-width: 430px) {
+    @media (max-width: 430px) {
     .ahm-top {
         grid-template-columns: 86px minmax(0, 1fr);
         gap: 9px;
@@ -396,6 +396,134 @@
     .ahm-stages-grid {
         grid-template-columns: minmax(0, 1fr);
     }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   Unified Master-Style Cockpit Restyling for Super anyheroespro & Bridged SI
+   ═══════════════════════════════════════════════════════════════════════════ */
+#progressContainer.ahm-bridged-source {
+    display: none !important;
+}
+
+.ahm-hud #aiGenerateCancelWrap {
+    margin-top: 10px !important;
+}
+
+.ahm-hud #aiGenerateCancelBtn {
+    width: 100%;
+    min-height: 38px;
+    padding: 7px 12px;
+    border-radius: 10px;
+    border: 1px solid #f08093;
+    background: #4a2030;
+    color: #fff1f4;
+    font: 700 12px/1.4 var(--ahm-font);
+    cursor: pointer;
+}
+
+.ahm-hud #aiGenerateCancelBtn:hover {
+    background: #6e263d;
+}
+
+#superAnyheroespro3dProgressContainer {
+    border-radius: 18px !important;
+    border: 1px solid #354c7c !important;
+    padding: 13px !important;
+    background:
+        radial-gradient(ellipse 90% 140% at 88% 0%, rgba(38, 86, 215, 0.22), transparent 72%),
+        linear-gradient(165deg, #121826 0%, #0d111a 100%) !important;
+    box-shadow: inset 0 1px rgba(181, 205, 255, 0.12), 0 12px 32px rgba(4, 7, 16, 0.52) !important;
+}
+
+#superAnyheroespro3dProgressContainer .sb-3d-gyro-wrap {
+    width: 108px !important;
+    min-height: 108px !important;
+    border-radius: 14px !important;
+    border: 1px solid #2f436e !important;
+    background: radial-gradient(circle at 50% 45%, rgba(73, 117, 235, 0.25), rgba(10, 11, 14, 0.92) 76%) !important;
+    padding: 4px !important;
+}
+
+#superAnyheroespro3dProgressContainer .sb-3d-percent-row {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    margin-bottom: 4px !important;
+}
+
+#superAnyheroespro3dProgressContainer .ahm-super-native-clocks {
+    margin-inline-start: auto;
+}
+
+#superAnyheroespro3dProgressContainer .sb-3d-bar-track {
+    height: 7px !important;
+    border-radius: 999px !important;
+    background: #1a2438 !important;
+    border: 1px solid #2b3a57 !important;
+}
+
+#superAnyheroespro3dProgressContainer .sb-3d-bar-fill {
+    background: linear-gradient(115deg, #2656d7 0%, #4975eb 60%, #a9c7ff 100%) !important;
+    box-shadow: 0 0 12px rgba(73, 117, 235, 0.55) !important;
+}
+
+#superAnyheroespro3dProgressContainer .sb-3d-stages-matrix {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+}
+
+#superAnyheroespro3dProgressContainer .sb-stage-node {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 7px !important;
+    padding: 7px 9px !important;
+    border-radius: 10px !important;
+    border: 1px solid #263249 !important;
+    background: #121826 !important;
+    color: #adb7cd !important;
+}
+
+#superAnyheroespro3dProgressContainer .sb-stage-badge {
+    display: inline-flex !important;
+    font: 700 10px/1.2 'JetBrains Mono', Consolas, 'Cairo', monospace !important;
+    padding: 2px 6px !important;
+    border-radius: 999px !important;
+    background: #182134 !important;
+    border: 1px solid #2d3c59 !important;
+    color: #adb7cd !important;
+    white-space: nowrap !important;
+}
+
+#superAnyheroespro3dProgressContainer .sb-stage-node.active {
+    background: linear-gradient(135deg, rgba(38, 86, 215, 0.24) 0%, rgba(23, 31, 48, 0.96) 100%) !important;
+    border-color: #4975eb !important;
+    color: #ffffff !important;
+}
+
+#superAnyheroespro3dProgressContainer .sb-stage-node.active .sb-stage-badge {
+    background: rgba(38, 86, 215, 0.35) !important;
+    border-color: #7399f0 !important;
+    color: #a9c7ff !important;
+}
+
+#superAnyheroespro3dProgressContainer .sb-stage-node.done {
+    background: rgba(14, 102, 64, 0.22) !important;
+    border-color: #2e6b56 !important;
+    color: #d7fbe8 !important;
+}
+
+#superAnyheroespro3dProgressContainer .sb-stage-node.done::after {
+    content: none !important;
+}
+
+#superAnyheroespro3dProgressContainer .sb-stage-node.done .sb-stage-badge {
+    background: rgba(16, 185, 129, 0.22) !important;
+    border-color: rgba(52, 211, 153, 0.55) !important;
+    color: #7ef0be !important;
 }
 
 @media (prefers-reduced-motion: reduce) {

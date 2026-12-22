@@ -616,14 +616,14 @@ function mountFullAddCaptionsHarness(lang = 'ar') {
 test('Switching from Smart Box / Box follow to Hormozi or Outline leaves ZERO background box or karaoke pill bleed', () => {
   const { window, clickPreset, renderSampleFrame } = mountFullAddCaptionsHarness('ar');
 
-  // 1. Activate Smart Box (karaoke-box + 3D emerald/orange boxes)
+  // 1. Activate Smart Box (moving karaoke-box pill + white text, NO full-phrase background box!)
   clickPreset('anyheroespro Smart Box');
   const smartFrame = renderSampleFrame(0, 0);
-  assert.equal(smartFrame.params.box, true);
+  assert.equal(smartFrame.params.box, false, 'Smart Box keeps full-phrase background box OFF so only the moving pill renders');
   assert.equal(smartFrame.params.display_mode, 'karaoke-box');
   assert.ok(
     smartFrame.ops.some((o) => o.op === 'fillShape' && o.isRoundedBox),
-    'Smart Box draws rounded 3D background/pill shapes'
+    'Smart Box draws rounded 3D moving active-word pill shape'
   );
 
   // 2. Activate Box follow (purple animation_box = true)
@@ -752,13 +752,14 @@ test('Active preset card selection, branded palette bar, and custom saved preset
   assert.equal(pSapphire.getAttribute('aria-pressed'), 'false', 'Box palette highlight cleared when non-box Hormozi preset is active');
   assert.equal(pEmerald.getAttribute('aria-pressed'), 'false');
 
-  // 3. Clicking a branded box palette while on Hormozi cleanly activates the box style for that palette without yellow Hormozi highlight bleed
+  // 3. Clicking a branded palette while on Hormozi cleanly activates moving-pill karaoke-box mode (box=false, display_mode=karaoke-box) without yellow Hormozi highlight bleed
   pEmerald.click();
-  const paramsAfterPalette = byId('checkbox-captions-graphics-box').checked;
-  assert.equal(paramsAfterPalette, true, 'Clicking a box palette button enables the caption box so the chosen palette is immediately visible');
-  assert.equal(byId('checkbox-captions-graphics-animation-highlight').checked, false, 'Clicking box palette clears conflicting Hormozi text highlight');
+  assert.equal(byId('checkbox-captions-graphics-box').checked, false, 'Clicking a branded palette keeps full-phrase background box OFF (moving pill only)');
+  assert.equal(byId('select-captions-display-mode').value, 'karaoke-box', 'Clicking a branded palette activates moving karaoke-box mode');
+  assert.equal(byId('checkbox-captions-graphics-animation-highlight').checked, false, 'Clicking palette clears conflicting Hormozi text highlight');
 
   // 4. Saving a custom preset captures full selector/Pickr state and restores it cleanly even after switching to a completely different preset
+  byId('checkbox-captions-graphics-box').checked = true;
   byId('range-captions-graphics-font-size').value = '88';
   byId('input-captions-normal-box-colour').value = '#123456';
   byId('new-graphics-captions-preset-name').value = 'My Studio Look';
