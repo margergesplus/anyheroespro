@@ -42,6 +42,8 @@
             ModeChat: 'المحادثة', ModeStudio: 'الاستوديو · 22',
             DeptAll: 'كل الأقسام (22)', DeptProd: 'الإنتاج (8)', DeptPost: 'ما بعد الإنتاج (8)', DeptAudio: 'الهندسة الصوتية (6)',
             StudioBackText: 'كل الأدوات', StudioAspectLabel: 'الأبعاد', StudioRun: 'تشغيل الأداة',
+            StudioSearch: 'ابحث في 22 أداة استوديو…', StudioImportText: 'استيراد لبريمير',
+            StudioCaptureText: 'التقاط فريم المؤشر الحالي', StudioPickText: 'أو اختيار صورة من الجهاز',
             studioTag: 'استوديو anyheroespro المتكامل · 3D'
         },
         en: {
@@ -79,6 +81,8 @@
             ModeChat: 'Chat', ModeStudio: 'Studio · 22',
             DeptAll: 'All Tools (22)', DeptProd: 'Production (8)', DeptPost: 'Post-Production (8)', DeptAudio: 'Audio (6)',
             StudioBackText: 'All tools', StudioAspectLabel: 'Aspect', StudioRun: 'Run Studio Tool',
+            StudioSearch: 'Search 22 Studio tools…', StudioImportText: 'Import to Premiere',
+            StudioCaptureText: 'Capture current playhead frame', StudioPickText: 'Or pick local image',
             studioTag: 'anyheroespro 3D Studio Suite'
         }
     };
@@ -97,11 +101,11 @@
     const translatedLabels = new Map();
     let actionsLocked = false;
     let background = false, watcher = null, status = '', diagnostic = '';
-    let studioView = false, studioDept = 'all', activeStudioTool = null, studioBusy = false;
+    let studioView = false, studioDept = 'all', activeStudioTool = null, studioBusy = false, studioOptionValues = {};
     const FALLBACK_DEPTS = [
-        {id:'production',titleAr:'قسم الإنتاج السينمائي',titleEn:'Production Department',subtitleAr:'إخراج المشاهد، الكاميرات، الكابشن، والموشن جرافيك',subtitleEn:'Scene direction, multi-cam, captions, and motion graphics'},
-        {id:'post',titleAr:'قسم ما بعد الإنتاج والمؤثرات',titleEn:'Post-Production Department',subtitleAr:'عزل العناصر، المسح، رفع الدقة 4K، الإضاءة، والتأطير',subtitleEn:'Rotoscope, clean-plate, 4K upscale, relighting, and reframe'},
-        {id:'audio',titleAr:'قسم الهندسة الصوتية والدبلجة',titleEn:'Audio Department',subtitleAr:'السيناريو، التعليق الصوتي، المؤثرات، الموسيقى، وفصل المسارات',subtitleEn:'Story script, voiceover, SFX, music score, and stem mastering'}
+        {id:'production',titleAr:'استوديو الإخراج والإنتاج السينمائي',titleEn:'Cinema Direction & Production Studio',subtitleAr:'ابتكار الكادرات بالعدسات السينمائية، تزامن الكاميرات، المتحدث الرقمي، الكابشن، والموشن جرافيك الحتمي',subtitleEn:'Camera & lens master shots, multi-angle sync, digital presenter, kinetic captions, and motion graphics',cardSheet:'assets/anyheroespro-studio-cards-prod.png',sheetCols:4},
+        {id:'post',titleAr:'مختبر المؤثرات البصرية وما بعد الإنتاج',titleEn:'VFX, Color & Post-Production Lab',subtitleAr:'عزل العناصر بالليزر، تنظيف الكادر، ترقية 4K الفائقة، تتبع الحركة، إعادة إضاءة المشاهد، والتأطير الذكي',subtitleEn:'Alpha subject isolation, clean-plate erase, 4K upscale, motion tracking, relighting, and smart reframing',cardSheet:'assets/anyheroespro-studio-cards-post.png',sheetCols:4},
+        {id:'audio',titleAr:'جناح الهندسة الصوتية والسرد والدبلجة',titleEn:'Acoustic Mastering, Story & Dubbing Suite',subtitleAr:'تفريغ وسرد متعدد اللغات، تعليق صوتي إذاعي، مؤثرات Earshot السينمائية، تأليف موسيقي، وفصل المسارات -16 LUFS',subtitleEn:'Multilingual story transcription, broadcast voiceovers, Earshot SFX, custom scoring, and stem isolation',cardSheet:'assets/anyheroespro-studio-cards-audio.png',sheetCols:3}
     ];
     function getStudioCatalog() {
         const chat = service();
@@ -132,8 +136,56 @@
             if ($(k)) $(k).setAttribute('aria-pressed', String(studioDept === d));
         });
     }
+    function renderStudioToolControls(tool) {
+        const stepsBox = $('StudioSteps');
+        if (stepsBox) {
+            stepsBox.textContent = '';
+            const steps = lang === 'en' ? tool.stepsEn : tool.stepsAr;
+            if (Array.isArray(steps) && steps.length) {
+                stepsBox.hidden = false;
+                steps.forEach((st, idx) => {
+                    const pill = make(stepsBox, 'span', 'ahc-step-pill', `${idx + 1}. ${st}`);
+                    if (idx === 0) pill.setAttribute('data-active', 'true');
+                });
+            } else {
+                stepsBox.hidden = true;
+            }
+        }
+        const optBox = $('StudioToolOptions');
+        if (optBox) {
+            optBox.textContent = '';
+            if (Array.isArray(tool.controls) && tool.controls.length) {
+                optBox.hidden = false;
+                tool.controls.forEach(ctrl => {
+                    const wrap = make(optBox, 'div', 'ahc-tool-opt-field');
+                    const lbl = make(wrap, 'label', 'ahc-tool-opt-label', lang === 'en' ? ctrl.labelEn : ctrl.labelAr);
+                    const sel = make(wrap, 'select', 'ahc-tool-opt-select');
+                    const domId = 'ahpStudioOpt_' + ctrl.id;
+                    sel.id = domId;
+                    lbl.setAttribute('for', domId);
+                    (ctrl.options || []).forEach(optDef => {
+                        const o = make(sel, 'option', '', lang === 'en' ? optDef[2] : optDef[1]);
+                        o.value = optDef[0];
+                    });
+                    if (studioOptionValues[ctrl.id] && (ctrl.options || []).some(o => o[0] === studioOptionValues[ctrl.id])) {
+                        sel.value = studioOptionValues[ctrl.id];
+                    } else if (ctrl.options && ctrl.options[0]) {
+                        sel.value = studioOptionValues[ctrl.id] = ctrl.options[0][0];
+                    }
+                    sel.addEventListener('change', () => { studioOptionValues[ctrl.id] = sel.value; });
+                });
+            } else {
+                optBox.hidden = true;
+            }
+        }
+        const srcBar = $('StudioSourceBar');
+        if (srcBar) {
+            srcBar.hidden = !(tool.canCapturePlayheadFrame || tool.acceptsLocalImage);
+        }
+    }
     function openStudioWorkspace(tool) {
         activeStudioTool = tool;
+        studioOptionValues = {};
         if (!$('StudioWork')) return;
         $('StudioGrid').hidden = !!tool;
         $('StudioWork').hidden = !tool;
@@ -142,6 +194,7 @@
         $('StudioWorkEngine').textContent = tool.engine || '';
         $('StudioWorkDesc').textContent = lang === 'en' ? tool.descEn : tool.descAr;
         $('StudioPrompt').placeholder = (lang === 'en' ? tool.placeholderEn : tool.placeholderAr) || '';
+        renderStudioToolControls(tool);
         $('StudioOutput').textContent = '';
         $('StudioOutput').setAttribute('data-kind', '');
         $('StudioPrompt').focus();
@@ -152,18 +205,37 @@
         const cat = getStudioCatalog();
         const list = $('StudioGrid');
         list.textContent = '';
-        const filtered = (cat.tools || []).filter(t => studioDept === 'all' || t.department === studioDept);
+        const q = ($('StudioSearch') && $('StudioSearch').value || '').trim().toLowerCase();
+        const filtered = (cat.tools || []).filter(t => {
+            if (studioDept !== 'all' && t.department !== studioDept) return false;
+            if (!q) return true;
+            const hay = `${t.id} ${t.titleAr} ${t.titleEn} ${t.descAr} ${t.descEn} ${t.engine}`.toLowerCase();
+            return hay.includes(q);
+        });
         filtered.forEach(tool => {
             const card = make(list, 'button', 'ahc-studio-card');
             card.type = 'button';
             card.setAttribute('data-tool', tool.id);
             card.setAttribute('data-dept', tool.department);
             card.setAttribute('data-mode', tool.mode || 'local');
-            const top = make(card, 'div', 'ahc-card-top');
+            const sheet = tool.cardSheet || (tool.department === 'post' ? 'assets/anyheroespro-studio-cards-post.png' : (tool.department === 'audio' ? 'assets/anyheroespro-studio-cards-audio.png' : 'assets/anyheroespro-studio-cards-prod.png'));
+            const cols = Number(tool.sheetCols) || (tool.department === 'audio' ? 3 : 4);
+            const idx = Number(tool.tileIndex) || 0;
+            const col = idx % cols;
+            const row = Math.floor(idx / cols);
+            const art = make(card, 'span', 'ahc-card-art');
+            art.setAttribute('aria-hidden', 'true');
+            const xPct = cols > 1 ? Math.round((col / (cols - 1)) * 10000) / 100 : 0;
+            const yPct = row * 100;
+            art.style.backgroundImage = `url("${sheet}")`;
+            art.style.backgroundSize = `${cols * 100}% 200%`;
+            art.style.backgroundPosition = `${xPct}% ${yPct}%`;
+            const body = make(card, 'div', 'ahc-card-body');
+            const top = make(body, 'div', 'ahc-card-top');
             make(top, 'strong', 'ahc-card-title', lang === 'en' ? tool.titleEn : tool.titleAr).dir = 'auto';
             make(top, 'span', 'ahc-card-badge', lang === 'en' ? (tool.badgeEn || tool.mode) : (tool.badgeAr || tool.mode));
-            make(card, 'p', 'ahc-card-desc', lang === 'en' ? tool.descEn : tool.descAr).dir = 'auto';
-            make(card, 'span', 'ahc-card-engine', tool.engine || '').dir = 'ltr';
+            make(body, 'p', 'ahc-card-desc', lang === 'en' ? tool.descEn : tool.descAr).dir = 'auto';
+            make(body, 'span', 'ahc-card-engine', tool.engine || '').dir = 'ltr';
             card.addEventListener('click', () => { if (!busy && !studioBusy) openStudioWorkspace(tool); });
         });
         if (activeStudioTool) {
@@ -171,6 +243,7 @@
             $('StudioWorkEngine').textContent = activeStudioTool.engine || '';
             $('StudioWorkDesc').textContent = lang === 'en' ? activeStudioTool.descEn : activeStudioTool.descAr;
             $('StudioPrompt').placeholder = (lang === 'en' ? activeStudioTool.placeholderEn : activeStudioTool.placeholderAr) || '';
+            renderStudioToolControls(activeStudioTool);
         }
     }
     function setStudioView(openStudio) {
@@ -204,7 +277,11 @@
         try {
             const res = await chat.studioRun(activeStudioTool.id, {
                 prompt: $('StudioPrompt').value.trim(),
-                aspectRatio: $('StudioAspect') ? $('StudioAspect').value : '16:9'
+                aspectRatio: $('StudioAspect') ? $('StudioAspect').value : '16:9',
+                options: Object.assign({}, studioOptionValues),
+                importToPremiere: $('StudioImportCheck') ? $('StudioImportCheck').checked : true,
+                capturePlayhead: $('StudioCaptureFrame') && !$('StudioSourceBar').hidden ? $('StudioCaptureFrame').checked : false,
+                useLocalFile: $('StudioPickLocal') && !$('StudioSourceBar').hidden ? $('StudioPickLocal').checked : false
             }, lang);
             const body = (res && (res.reply || res.text)) || text('error');
             const isErr = !res || res.kind === 'error';
@@ -660,9 +737,13 @@
         $('Sessions').hidden = !(service() && service().chats);
         ['Lang','Kicker','Heading','Intro','ToolsText','AIText','PlanLabel','Confirm','Cancel','MediaNote','ModelLabel','AdvancedText','AdvancedHint','NewChat','SessionDismiss']
             .concat(prompts.concat(media).map(k => k + 'Text'), prompts.map(k => k + 'Hint')).forEach(k => { $(k).textContent = text(k); });
-        ['ModeChat','ModeStudio','DeptAll','DeptProd','DeptPost','DeptAudio','StudioBackText','StudioAspectLabel','StudioRun'].forEach(k => {
+        ['ModeChat','ModeStudio','DeptAll','DeptProd','DeptPost','DeptAudio','StudioBackText','StudioAspectLabel','StudioRun','StudioImportText','StudioCaptureText','StudioPickText'].forEach(k => {
             if ($(k)) $(k).textContent = text(k);
         });
+        if ($('StudioSearch')) {
+            $('StudioSearch').placeholder = text('StudioSearch');
+            label('StudioSearch', text('StudioSearch'));
+        }
         ['Close','Reset','Refresh','Thread','Back','Add','Stop','Send','Input','Query','Pager','Prev','Next','Sessions','Activity'].forEach(k => label(k, text(k)));
         if (plan && plan.ticket) $('PlanLabel').textContent = text('risk');
         label('Lang', text('language'));
@@ -982,6 +1063,7 @@
     });
     if ($('StudioBack')) $('StudioBack').addEventListener('click', () => openStudioWorkspace(null));
     if ($('StudioRun')) $('StudioRun').addEventListener('click', runStudioActiveTool);
+    if ($('StudioSearch')) $('StudioSearch').addEventListener('input', renderStudioGrid);
     media.forEach(k => $(k).addEventListener('click', () => runMedia(k)));
     prompts.forEach(k => $(k).addEventListener('click', () => {
         const prompt = text(k + 'Command');

@@ -62,7 +62,7 @@ Start with a sequence in Premiere. Review the transcript, compare takes and chec
 
 Use **Premiere Pro 2019 (v13) or later** with **CEP 9+** on Windows or macOS. Back up local panel changes first: the installers replace the installed panel and enable unsigned CEP extensions.
 
-1. **Download** [the latest release (v1.6.6)](https://github.com/margergesplus/anyheroespro/releases/latest) or the pinned [v1.6.2 panel ZIP](https://github.com/margergesplus/anyheroespro/releases/download/v1.6.2/anyheroespro-v1.6.2.zip). Choose the panel ZIP, not the website or source archive.
+1. **Download** [the latest release (v1.6.7)](https://github.com/margergesplus/anyheroespro/releases/latest) or the pinned [v1.6.2 panel ZIP](https://github.com/margergesplus/anyheroespro/releases/download/v1.6.2/anyheroespro-v1.6.2.zip). Choose the panel ZIP, not the website or source archive.
 2. **Close Premiere and extract the ZIP.** Review the installer, then run `install.ps1` with PowerShell on Windows or `bash install.sh` from the extracted folder on macOS.
 3. **Restart Premiere** and open **Window → Extensions → anyheroespro**. Follow the [English guide](docs/USER_GUIDE.md) or [دليل التثبيت](docs/USER_GUIDE.ar.md) to configure FFmpeg, companion engines and any providers you use.
 
@@ -111,6 +111,12 @@ The animation illustrates the workflow. The reports describe development, not a 
 | --- | --- | --- |
 | **Report #1** · Product direction | *“You steer AI agents with sharp product direction, catch interface drift, and need firmer release checks before shipping.”* | [Read #1](https://paxel.ycombinator.com/results/bxgplxpl) |
 | **Report #2** · Real-machine testing | *“You test your Premiere Pro plugin on real machines, spot broken customer flows, and steer your AI agent toward fixes.”* | [Read #2](https://paxel.ycombinator.com/results/dyvbgk1l) |
+
+## What's new in 1.6.7
+
+- **Complete Full-Stack `anyheroes Studio` (22 Tools + 3D Artwork & Motion):** Upgraded all 22 Studio tools across **Cinema Direction & Production (8)**, **VFX, Color & Post-Production (8)**, and **Acoustic Mastering, Story & Dubbing (6)** with custom **Nano Banana 3** 3D diorama card artwork, **Seedance 2.5** animated 3D hero department banners featuring the `anyheroespro` character, live tool search, step-by-step stage pills, per-tool configuration selectors (camera/lens rigs, 3D trajectories, transition styles, VFX packs, Lumetri lighting moods, voice personas, musical genres, ASR engines), live playhead frame capture, automatic cloud asset download & Premiere Pro bin import (`anyheroespro Studio Assets`), and direct local timeline execution.
+- **Add Captions Pro — 36 Bundled MOGRT Templates, 10 Branded Presets & 10 Motion Modes:** Bundled **36 animated Premiere Pro `.mogrt` subtitle templates** (12 motion families across `9:16`, `16:9`, and `1:1`) wired directly into the new **Premiere MOGRT Studio** card inside `Add Captions Pro`; expanded quick style presets to 10 (including **Smart Box**, **Royal Sapphire**, **Bronze Prestige**, **Ruby Cinema**, and **Midnight Ice**); and added 10 60fps text & keyword physics animations (`3D Elastic Pop`, `Sapphire Glide`, `Kinetic Whip`, `Magnetic Slam`, `Bouncy Spring`, `3D Flip Reveal`, `Velvet Focus Blur`, `Heartbeat Punch`, `3D Tilt Pop`).
+- **100% Pure `anyheroespro` Codebase Audit:** Verified zero legacy foreign brand identifiers anywhere across `plugin/` and `plugin-src/` via automated CI tests.
 
 ## What's new in 1.6.6
 

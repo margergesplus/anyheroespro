@@ -1694,7 +1694,7 @@ function restoreDefault18ClipsSequence() {
 }
 
 /**
- * Get active sequence info as JSON string (supports both anyheroespro and LegacyChatStudio Story Scribe).
+ * Get active sequence info as JSON string (supports both anyheroespro and anyheroes Studio Story Scribe).
  */
 function getActiveSequenceInfo() {
     try {
@@ -6698,7 +6698,7 @@ function getSelectedClipPath() {
 }
 
 /**
- * Get active sequence info as JSON string (supports both anyheroespro and LegacyChatStudio Story Scribe).
+ * Get active sequence info as JSON string (supports both anyheroespro and anyheroes Studio Story Scribe).
  */
 function getActiveSequenceInfo() {
     try {

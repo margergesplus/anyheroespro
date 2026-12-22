@@ -99,7 +99,7 @@
                 </button>
                 <button id="ahpLocale" type="button" class="ahp-icon-btn" title="English" aria-label="English">EN</button>
                 <button id="ahpAboutBtn" type="button" class="ahp-icon-btn" aria-controls="tabAbout" aria-pressed="false" title="من نحن" aria-label="من نحن"><svg class="ahp-icon"><use href="#ahp-i-info"/></svg></button>
-                <span class="version-badge ahp-version">v1.6.6</span>
+                <span class="version-badge ahp-version">v1.6.7</span>
             </div>
         </header>
 
@@ -6013,6 +6013,7 @@
             <button type="button" id="ahpChatDeptProd" aria-pressed="false"></button>
             <button type="button" id="ahpChatDeptPost" aria-pressed="false"></button>
             <button type="button" id="ahpChatDeptAudio" aria-pressed="false"></button>
+            <input id="ahpChatStudioSearch" type="search" maxlength="100" dir="auto" autocomplete="off">
         </div>
         <div id="ahpChatStudioGrid" class="ahc-studio-grid"></div>
         <div id="ahpChatStudioWork" class="ahc-studio-work" hidden>
@@ -6023,7 +6024,13 @@
                     <span id="ahpChatStudioWorkEngine" dir="ltr"></span>
                 </div>
             </div>
+            <div id="ahpChatStudioSteps" class="ahc-studio-steps" hidden></div>
             <p id="ahpChatStudioWorkDesc"></p>
+            <div id="ahpChatStudioToolOptions" class="ahc-studio-tool-options" hidden></div>
+            <div id="ahpChatStudioSourceBar" class="ahc-studio-source-bar" hidden>
+                <label class="ahc-studio-check"><input type="checkbox" id="ahpChatStudioCaptureFrame" checked><span id="ahpChatStudioCaptureText"></span></label>
+                <label class="ahc-studio-check"><input type="checkbox" id="ahpChatStudioPickLocal"><span id="ahpChatStudioPickText"></span></label>
+            </div>
             <div class="ahc-studio-controls">
                 <textarea id="ahpChatStudioPrompt" rows="3" maxlength="2000" dir="auto" spellcheck="false"></textarea>
                 <div class="ahc-studio-row">
@@ -6033,6 +6040,7 @@
                         <option value="9:16">9:16</option>
                         <option value="1:1">1:1</option>
                     </select>
+                    <label class="ahc-studio-check"><input type="checkbox" id="ahpChatStudioImportCheck" checked><span id="ahpChatStudioImportText"></span></label>
                     <button type="button" id="ahpChatStudioRun"></button>
                 </div>
             </div>

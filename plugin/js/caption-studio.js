@@ -395,6 +395,10 @@
                 ['elastic-3d-pop', 'انبثاق ثلاثي الأبعاد مرن (3D Elastic Pop)', '3D Elastic Spring Pop'],
                 ['sapphire-glide', 'انزلاق سافير سينمائي (Sapphire Glide)', 'Sapphire Smooth Glide'],
                 ['kinetic-whip', 'خطف حركي سريع (Kinetic Whip)', 'Kinetic Whip Overshoot'],
+                ['magnetic-slam', 'ارتطام مغناطيسي قوي (Magnetic Slam)', 'Magnetic Impact Slam'],
+                ['bouncy-spring', 'ارتداد زنبركي مرن (Bouncy Spring)', 'Squash & Bounce Spring'],
+                ['flip-3d-reveal', 'انقلاب ثلاثي الأبعاد (3D Flip Reveal)', '3D Vertical Flip Reveal'],
+                ['velvet-blur-in', 'بؤرة ضبابية مخملية (Velvet Focus Blur)', 'Velvet Optical Blur-In'],
                 ['cinema-grow', 'تكبير سينمائي متدرج (Cinema Grow)', 'Cinema Slow Zoom'],
                 ['broadcast-fade', 'ظهور وتلاشي احترافي (Broadcast Fade)', 'Broadcast Clean Dissolve'],
                 ['none', 'ثابت بدون حركة دخول (Static Clean)', 'Static Clean (No Entry Motion)']
@@ -415,6 +419,8 @@
                 ['volumetric-shimmer', 'لمعان ثلاثي الأبعاد + اهتزازة الشيب (الافتراضي)', '3D Volumetric Shimmer & Impact'],
                 ['neon-pulse', 'نبض هالة ضوئية (Halo Pulse)', 'Luminous Halo Pulse'],
                 ['impact-shake', 'اهتزازة تركيز ديناميكية (Impact Shake)', 'Dynamic Impact Shake'],
+                ['heartbeat-punch', 'نبض مزدوج قوي (Heartbeat Punch)', 'Double Heartbeat Punch'],
+                ['tilt-pop-3d', 'ميلان وقفزة ثلاثية الأبعاد (3D Tilt Pop)', '3D Dynamic Tilt & Pop'],
                 ['golden-sweep', 'مسحة ضوئية برونزية (Bronze Light Sweep)', 'Bronze-Gold Light Sweep'],
                 ['steady', 'تمييز لوني ثابت بدون نبض (Steady)', 'Steady Color Highlight']
             ].forEach(function (opt) {
@@ -444,6 +450,118 @@
             kwMotion.addEventListener('change', syncMotionControls);
 
             settings.insertBefore(motionCard, motion[0]);
+        }
+
+        // ── 3B. Animated Premiere MOGRT Templates Studio Card (Presets & Export Integration) ──
+        var legacyMogrtAspect = get('mogrtAspect');
+        var legacyMogrtSelect = get('mogrtTemplate');
+        var legacyMogrtApply = get('applyMogrtBtn');
+        if (library) {
+            var mogrtCard = make('div', 'ah-cs-card ah-cs-mogrt-card');
+            mogrtCard.setAttribute('id', 'ah-cs-mogrt-card');
+
+            var mgHead = make('div', 'ah-cs-card-head');
+            mgHead.appendChild(make('span', 'ah-cs-card-title', 'قوالب المورجت الحركية (Premiere MOGRT Studio)', 'Premiere Animated MOGRT Templates'));
+            var mgBadge = make('span', 'ah-cs-card-badge');
+            mgBadge.textContent = '12 STYLES · 36 MOGRT';
+            mgHead.appendChild(mgBadge);
+            mogrtCard.appendChild(mgHead);
+
+            var mgGrid = make('div', 'ah-cs-mogrt-controls');
+            var mgAspect = make('select', '');
+            mgAspect.setAttribute('id', 'ah-cs-mogrt-aspect');
+            [
+                ['9x16', '9:16 عمودي (Reels / Shorts / TikTok)', '9:16 Vertical (Reels / Shorts)'],
+                ['16x9', '16:9 أفقي (YouTube / Cinema)', '16:9 Landscape (YouTube / TV)'],
+                ['1x1', '1:1 مربع (Social Post)', '1:1 Square (Feed Post)']
+            ].forEach(function (a) {
+                mgAspect.appendChild(makeOption(a[0], a[1], a[2]));
+            });
+            mgAspect.value = (legacyMogrtAspect && legacyMogrtAspect.value) || '9x16';
+
+            var mgTemplate = make('select', '');
+            mgTemplate.setAttribute('id', 'ah-cs-mogrt-select');
+
+            var DEFAULT_MOGRT_FAMILIES = [
+                'Karaoke Subtitles', 'Tiktok Subtitles', 'Emphasis Subtitles', 'Mr Beast Words',
+                'Clean Subtitles', 'Typewriter Subtitles', 'Motion Blur Subtitles', 'Block Subtitles',
+                'Akira Subtitles', 'Glitch Subtitles', 'Obviously Subtitles', 'Spinning Subtitles'
+            ];
+
+            function syncMogrtOptions() {
+                if (legacyMogrtAspect) {
+                    legacyMogrtAspect.value = mgAspect.value;
+                    legacyMogrtAspect.dispatchEvent(new Event('change', { bubbles: true }));
+                }
+                if (typeof window._loadMogrtTemplates === 'function') {
+                    try { window._loadMogrtTemplates(); } catch (_) {}
+                }
+                mgTemplate.textContent = '';
+                var populated = false;
+                if (legacyMogrtSelect && legacyMogrtSelect.children && legacyMogrtSelect.children.length > 1) {
+                    for (var i = 0; i < legacyMogrtSelect.children.length; i++) {
+                        var srcOpt = legacyMogrtSelect.children[i];
+                        var v = srcOpt.getAttribute('value') || srcOpt.value || '';
+                        if (!v || v === 'none') continue;
+                        var cloneOpt = document.createElement('option');
+                        cloneOpt.setAttribute('value', v);
+                        cloneOpt.value = v;
+                        cloneOpt.textContent = srcOpt.textContent || v;
+                        mgTemplate.appendChild(cloneOpt);
+                        populated = true;
+                    }
+                }
+                if (!populated) {
+                    DEFAULT_MOGRT_FAMILIES.forEach(function (fam) {
+                        var o = document.createElement('option');
+                        o.setAttribute('value', fam);
+                        o.value = fam;
+                        o.textContent = '🎬 ' + fam;
+                        mgTemplate.appendChild(o);
+                    });
+                }
+                if (legacyMogrtSelect && mgTemplate.value) {
+                    legacyMogrtSelect.value = mgTemplate.value;
+                }
+            }
+
+            mgAspect.addEventListener('change', syncMogrtOptions);
+            mgTemplate.addEventListener('change', function () {
+                if (legacyMogrtSelect) {
+                    legacyMogrtSelect.value = mgTemplate.value;
+                    legacyMogrtSelect.dispatchEvent(new Event('change', { bubbles: true }));
+                }
+            });
+
+            var mgApply = make('button', 'ah-cs-btn-primary ah-cs-mogrt-apply', 'تطبيق قالب MOGRT المتحرك على السيكونس', 'Apply Animated MOGRT to Sequence');
+            mgApply.type = 'button';
+            mgApply.setAttribute('id', 'ah-cs-mogrt-apply');
+            var mgStatus = make('div', 'ah-cs-status-note');
+            mgStatus.setAttribute('id', 'ah-cs-mogrt-status');
+
+            mgApply.addEventListener('click', function () {
+                if (legacyMogrtAspect) legacyMogrtAspect.value = mgAspect.value;
+                if (legacyMogrtSelect && mgTemplate.value) legacyMogrtSelect.value = mgTemplate.value;
+                if (typeof window._applyWithMogrt === 'function') {
+                    window._applyWithMogrt();
+                    mgStatus.textContent = pane.getAttribute('data-cs-lang') === 'en'
+                        ? 'Dispatched MOGRT template to active Premiere sequence.'
+                        : 'تم إرسال قالب الـ MOGRT للتطبيق على السيكونس النشط.';
+                } else if (legacyMogrtApply) {
+                    legacyMogrtApply.click();
+                    mgStatus.textContent = pane.getAttribute('data-cs-lang') === 'en'
+                        ? 'Triggered MOGRT template application.'
+                        : 'جارٍ تطبيق قالب الـ MOGRT على التايم لاين...';
+                }
+            });
+
+            mgGrid.appendChild(mgAspect);
+            mgGrid.appendChild(mgTemplate);
+            mogrtCard.appendChild(mgGrid);
+            mogrtCard.appendChild(mgApply);
+            mogrtCard.appendChild(mgStatus);
+            library.appendChild(mogrtCard);
+            syncMogrtOptions();
         }
 
         // ── 4. Enable & Wire Review Studio Command Card + Editor Controls ──

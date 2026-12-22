@@ -61,27 +61,39 @@
   },
   {
     "file": "anyheroespro-studio-audio.png",
-    "sha256": "f513c3f9367cbcbdcefb5122b33b18f7a3d7fc22efd54eece4fe5e3dae67c45c"
+    "sha256": "92275931ef5975d883433d52ad5d915dbe3e688ac8a4e24c2ac007754e8cf92b"
   },
   {
     "file": "anyheroespro-studio-audio.webm",
-    "sha256": "d55ca6fe0f41f3ad9f6d4205029973a26f6f108bc3f82929db337a3301fd8d5a"
+    "sha256": "bacbd7b064c58ede967f581dcdaf1e2d7fcad88bd3c3c473e81d14ebd5b338d9"
+  },
+  {
+    "file": "anyheroespro-studio-cards-audio.png",
+    "sha256": "3189a2c87384103369acc1893f4f02c431604a04400401962b85be3518424539"
+  },
+  {
+    "file": "anyheroespro-studio-cards-post.png",
+    "sha256": "ff2405652b671e69d4723e3287867837a27f9cb4dd121708d07bf24139611b8f"
+  },
+  {
+    "file": "anyheroespro-studio-cards-prod.png",
+    "sha256": "0edd1147351a1689febe58667461986b340da0b6b27fd49547cf27240628f13d"
   },
   {
     "file": "anyheroespro-studio-post.png",
-    "sha256": "57c13d4d40255d5345439a1a483b689ee3600d8a5ea30e2350fa18fb206a899b"
+    "sha256": "1079acf0ee2ba3fe8edbc9c216f569577774663c46d7a59bbe3522b81c8c0264"
   },
   {
     "file": "anyheroespro-studio-post.webm",
-    "sha256": "97e05e6f20d9d5e9bb861dca404fc1fc9dada5f06105d48422162f7db4fced8f"
+    "sha256": "c6df3070a1e8860b7b40a77d3ba00c3e9c33a17c698f9c29b838590fe3533d02"
   },
   {
     "file": "anyheroespro-studio-production.png",
-    "sha256": "b94a4d6f4eaaf6cbd9b439183b7bc1b129cd158d50e34957e6fd7193a1073498"
+    "sha256": "0792ef69fb6060ffb5cb159fa5570047385e36b5f4184bb4fc8c5d312a45bfcc"
   },
   {
     "file": "anyheroespro-studio-production.webm",
-    "sha256": "391492e3c78cd12b992128f573928ef7acf2e7f34f3cfe2a7cb99a36abbb6bca"
+    "sha256": "ec62d0942d26610f67abea7c3073b45cea36ecfb9b7319178f21ef4c144abb74"
   },
   {
     "file": "earshot/CREDITS.md",
@@ -128,16 +140,16 @@
     "sha256": "74587d5d965d75365221bf8960c81e483d5a50d6637823be4b2b3ceb8e76cff9"
   },
   {
-    "file": "earshot/crisp/click-confirm_1.wav",
-    "sha256": "5579bdc88a414433aee9a7f0bad9cf874e4deae02e73cb3a7bca6dc24c6986e0"
-  },
-  {
     "file": "earshot/crisp/click_1.wav",
     "sha256": "74ae424991dd58176490106d97d6956c5da68215d62dad7a4da7a1e50fcc1275"
   },
   {
     "file": "earshot/crisp/click_2.wav",
     "sha256": "f2ba656265330d3bf345b3e56a2eee866f020493bcdc2665ec67ae25bd51c974"
+  },
+  {
+    "file": "earshot/crisp/click-confirm_1.wav",
+    "sha256": "5579bdc88a414433aee9a7f0bad9cf874e4deae02e73cb3a7bca6dc24c6986e0"
   },
   {
     "file": "earshot/crisp/drop_1.wav",
@@ -154,30 +166,6 @@
   {
     "file": "earshot/crisp/hit_3.wav",
     "sha256": "fa87de811433ec9252ce373f7ea9e5a9f5bab5fcc937cb148c0331246ec12403"
-  },
-  {
-    "file": "earshot/crisp/key-return_1.wav",
-    "sha256": "8fc9565c75896f2573d0b6f3d32b9e55bd2462c2f2d2a6b34813a6c56f646c6c"
-  },
-  {
-    "file": "earshot/crisp/key-return_2.wav",
-    "sha256": "e6f9f974310efcfce932dbd06e7f6c963125e4c32f2f00806f385a56eca2c388"
-  },
-  {
-    "file": "earshot/crisp/key-space_1.wav",
-    "sha256": "451b678ec5549825b5a5b5f06697b08d4ab62f52164c6ed1a30936a6c0dc921a"
-  },
-  {
-    "file": "earshot/crisp/key-space_2.wav",
-    "sha256": "c18cba5a8697aea66177e24844cdb5ca9455a6aef25417e1d116c40483ecd646"
-  },
-  {
-    "file": "earshot/crisp/key-space_3.wav",
-    "sha256": "bb919c1d721023d95b37a78fac47a29664a4a53f50ac0bad18597d23604b8b76"
-  },
-  {
-    "file": "earshot/crisp/key-space_4.wav",
-    "sha256": "9d9b83b762ed4679141a3df3dd641dcd87c58624239b0467213b24b653265adc"
   },
   {
     "file": "earshot/crisp/key_1.wav",
@@ -228,20 +216,32 @@
     "sha256": "0b41d7bf9388592e5be77d58be6b1137f460bb9f6397ac440fd04a298ce3ea08"
   },
   {
+    "file": "earshot/crisp/key-return_1.wav",
+    "sha256": "8fc9565c75896f2573d0b6f3d32b9e55bd2462c2f2d2a6b34813a6c56f646c6c"
+  },
+  {
+    "file": "earshot/crisp/key-return_2.wav",
+    "sha256": "e6f9f974310efcfce932dbd06e7f6c963125e4c32f2f00806f385a56eca2c388"
+  },
+  {
+    "file": "earshot/crisp/key-space_1.wav",
+    "sha256": "451b678ec5549825b5a5b5f06697b08d4ab62f52164c6ed1a30936a6c0dc921a"
+  },
+  {
+    "file": "earshot/crisp/key-space_2.wav",
+    "sha256": "c18cba5a8697aea66177e24844cdb5ca9455a6aef25417e1d116c40483ecd646"
+  },
+  {
+    "file": "earshot/crisp/key-space_3.wav",
+    "sha256": "bb919c1d721023d95b37a78fac47a29664a4a53f50ac0bad18597d23604b8b76"
+  },
+  {
+    "file": "earshot/crisp/key-space_4.wav",
+    "sha256": "9d9b83b762ed4679141a3df3dd641dcd87c58624239b0467213b24b653265adc"
+  },
+  {
     "file": "earshot/crisp/kit.lock.json",
     "sha256": "e8eb1919d7023c0008c37db143333652c5ccaa2a664dccdb9286562fdea3e4dd"
-  },
-  {
-    "file": "earshot/crisp/land-light_1.wav",
-    "sha256": "f128a93831d602db5bab4dcce68faf508727d012944e81650c3bb7d7d34331b8"
-  },
-  {
-    "file": "earshot/crisp/land-light_2.wav",
-    "sha256": "25ef8bea77d08dee5e7e5c5cdcbb402078bd8f6530682919a6c5b2bc683e385e"
-  },
-  {
-    "file": "earshot/crisp/land-light_3.wav",
-    "sha256": "65bb662e82793f06f0bc7dd478143daeb466af4a9017b647d744d38839f6af0c"
   },
   {
     "file": "earshot/crisp/land_1.wav",
@@ -254,6 +254,18 @@
   {
     "file": "earshot/crisp/land_3.wav",
     "sha256": "dc2cacfe03009b28c0e37aeafdd50a5db8f2afd7b578a00110c253942621347b"
+  },
+  {
+    "file": "earshot/crisp/land-light_1.wav",
+    "sha256": "f128a93831d602db5bab4dcce68faf508727d012944e81650c3bb7d7d34331b8"
+  },
+  {
+    "file": "earshot/crisp/land-light_2.wav",
+    "sha256": "25ef8bea77d08dee5e7e5c5cdcbb402078bd8f6530682919a6c5b2bc683e385e"
+  },
+  {
+    "file": "earshot/crisp/land-light_3.wav",
+    "sha256": "65bb662e82793f06f0bc7dd478143daeb466af4a9017b647d744d38839f6af0c"
   },
   {
     "file": "earshot/crisp/openverse/openverse_index.json",
@@ -308,18 +320,6 @@
     "sha256": "a285a81a321533594c82b6ea36e1cad443c88ad362de322a2b1334e170cba792"
   },
   {
-    "file": "earshot/crisp/tick-crisp_1.wav",
-    "sha256": "590b0d6d4ceb4856f5d999675b1dd4169457badfc16721baeec67588d617e64f"
-  },
-  {
-    "file": "earshot/crisp/tick-crisp_2.wav",
-    "sha256": "5f7cb2032f2e2f53aaee1a1a0c428aac76deb2b3c4e2364c172c770da0543308"
-  },
-  {
-    "file": "earshot/crisp/tick-crisp_3.wav",
-    "sha256": "818a78f30f2b8a00f9bf0c2de59b3e1c38536b25d693f750d98dc56027fd24ba"
-  },
-  {
     "file": "earshot/crisp/tick_1.wav",
     "sha256": "3f0691329a31e4e7a99b8840d82ca545a3a4c8507cc750c76b0dc97e1af6a593"
   },
@@ -330,6 +330,18 @@
   {
     "file": "earshot/crisp/tick_3.wav",
     "sha256": "e57dad19b1a068329de78634641aba3375964e58f38c4e44cc9bce86a97384f3"
+  },
+  {
+    "file": "earshot/crisp/tick-crisp_1.wav",
+    "sha256": "590b0d6d4ceb4856f5d999675b1dd4169457badfc16721baeec67588d617e64f"
+  },
+  {
+    "file": "earshot/crisp/tick-crisp_2.wav",
+    "sha256": "5f7cb2032f2e2f53aaee1a1a0c428aac76deb2b3c4e2364c172c770da0543308"
+  },
+  {
+    "file": "earshot/crisp/tick-crisp_3.wav",
+    "sha256": "818a78f30f2b8a00f9bf0c2de59b3e1c38536b25d693f750d98dc56027fd24ba"
   },
   {
     "file": "earshot/crisp/tock_1.wav",

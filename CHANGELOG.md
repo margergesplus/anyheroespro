@@ -2,6 +2,14 @@
 
 [Download the latest panel](https://github.com/margergesplus/anyheroespro/releases/latest) · [Installation](README.md#install) · [Documentation](docs/README.md)
 
+## 1.6.7
+
+### Full-Stack 22-Tool `anyheroes Studio`, 3D Nano Banana 3 + Seedance 2.5 Artwork & 36 Bundled MOGRTs
+
+- **Full Frontend + Backend 22-Tool `anyheroes Studio` (`chat-studio.cjs`, `anyheroes-chat-pro.js`, `anyheroes-chat-service.js`):** Generated bespoke **Nano Banana 3** 3D card illustrations for all 22 Studio tools and **Seedance 2.5** 3D hero-character department animations; added instant tool search, multi-step workflow indicators, per-tool parameter selectors, live Premiere playhead frame capture (`anyheroesproExportFrameAtTime`), automatic cloud output download + Premiere Project bin import (`anyheroesproImportStudioAsset`), and direct working-copy timeline execution for local tools.
+- **Add Captions Pro — 36 Bundled `.mogrt` Templates, 10 Presets & 10 Motion Physics Modes:** Bundled 36 Premiere Pro `.mogrt` templates (12 designs × `9:16`, `16:9`, `1:1`) with a dedicated **Premiere MOGRT Studio** card inside `Add Captions Pro`, 10 harmonized style presets, and 10 60fps text/keyword motion effects.
+- **100% `anyheroespro` Identity Audit:** Removed every remaining foreign internal comment/log identifier across JS, JSX, and worker modules, enforced by `scripts/test-studio-and-captions-v167.cjs`.
+
 ## 1.6.6
 
 ### Master 1 & Master 2 Live 6-Stage Progress Cockpit + Super Intelligence Fal Voice Timeline Replacement

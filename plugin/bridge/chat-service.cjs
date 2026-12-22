@@ -329,6 +329,9 @@ function createService(deps){
   allowCredits:()=>permission('allowPaidExternalCredits'),
   getFalKey:deps.getFalKey,
   falQueue:deps.falQueue,
+  executeHostStudioTool:deps.executeHostStudioTool,
+  downloadAndImportAssets:deps.downloadAndImportAssets,
+  prepareCloudSourceImage:deps.prepareCloudSourceImage,
   media:deps.media,
   runLocalMedia:async(act,l)=>{
    const picked=await deps.pick?.(act,l);

@@ -913,7 +913,7 @@ function _syncAnyheroesproProcessingEngineConfig(engine, vertexModel, falModel, 
         }
         _refreshSuperAnyheroesproEngineUiState();
 
-        // Sync live into anyheroespro Chat iframe & LegacyChatStudio/settings.json unless originated from anyheroespro Chat
+        // Sync live into anyheroes Chat Pro state unless originated from anyheroes Chat Pro
         if (!fromChat && !(typeof process !== 'undefined' && process.env && process.env.ANYHEROESPRO_TEST_NO_DISK_WRITE)) {
             try {
                 var nReq = (typeof window !== 'undefined' && window.require) ||

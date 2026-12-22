@@ -50,7 +50,7 @@ jobs:
         run: node --test scripts/test-engine-failover.cjs
       - name: Premiere Bridge lifecycle, catalog and interface
         run: |
-          node --test scripts/test-byok-vault.cjs scripts/test-panel-identity.cjs scripts/test-motion-quality.cjs scripts/test-website.cjs scripts/test-super*.cjs scripts/test-loading-scenes.cjs scripts/test-hero*.cjs scripts/test-chat*.cjs scripts/test-bridge*.cjs scripts/test-caption*.cjs scripts/test-add-captions-pro-v164.cjs scripts/test-master*.cjs scripts/test-editorial*.cjs scripts/test-montage*.cjs scripts/test-tool*.cjs
+          node --test scripts/test-byok-vault.cjs scripts/test-panel-identity.cjs scripts/test-motion-quality.cjs scripts/test-website.cjs scripts/test-super*.cjs scripts/test-loading-scenes.cjs scripts/test-hero*.cjs scripts/test-chat*.cjs scripts/test-bridge*.cjs scripts/test-caption*.cjs scripts/test-add-captions-pro-v164.cjs scripts/test-master*.cjs scripts/test-studio*.cjs scripts/test-editorial*.cjs scripts/test-montage*.cjs scripts/test-tool*.cjs
           node scripts/render-tool-guide.cjs --check
           node scripts/build-bridge.mjs --sync
           git diff --exit-code -- plugin

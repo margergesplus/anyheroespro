@@ -15,7 +15,7 @@ try {
         };
     }
 } catch (e) {
-    console.warn('[BetterCaptions] CSInterface init fallback:', e);
+    console.warn('[anyheroespro] CSInterface init fallback:', e);
     csInterface = {
         evalScript: function (script, callback) {
             console.log('[Mock CSInterface] evalScript:', script);
@@ -1495,7 +1495,7 @@ async function _generate() {
             _updateProgress(95, '🎬 جاري إظهار النتائج...');
             _showResults(_state.currentCaptions.length, _state.silentGaps.length, null);
 
-            // 2. Auto-sync directly to anyheroespro Chat (LegacyChatStudio v3.3.2)
+            // 2. Auto-sync directly to anyheroes Chat Pro
             if (typeof window !== 'undefined' && typeof window.syncCaptionsToAnyheroesproChat === 'function') {
                 window.syncCaptionsToAnyheroesproChat(false).catch(function (syncErr) {
                     console.warn('[Anyheroespro -> AnyheroesproChat] Auto-sync deferred until anyheroespro Chat loads:', syncErr);
@@ -2452,7 +2452,7 @@ function _getMogrtListDirectly() {
             }
         }
     } catch (e) {
-        console.warn('[BetterCaptions] Direct MOGRT read error:', e);
+        console.warn('[anyheroespro] Direct MOGRT read error:', e);
     }
     return null;
 }
@@ -2489,7 +2489,7 @@ function _loadMogrtTemplates() {
             select.selectedIndex = 1;
         }
 
-        console.log('[BetterCaptions] Loaded', filtered.length, 'MOGRTs for', aspect);
+        console.log('[anyheroespro] Loaded', filtered.length, 'MOGRTs for', aspect);
         _updateMogrtPreview();
     };
 
@@ -2508,7 +2508,7 @@ function _loadMogrtTemplates() {
 
     csInterface.evalScript("listMogrtTemplates('" + escapedDir + "')", function (result) {
         if (!result || result.indexOf('ERROR') === 0) {
-            console.warn('[BetterCaptions] No MOGRTs found via ExtendScript:', result);
+            console.warn('[anyheroespro] No MOGRTs found via ExtendScript:', result);
             return;
         }
 
@@ -2516,7 +2516,7 @@ function _loadMogrtTemplates() {
             var templates = JSON.parse(result);
             populateTemplates(templates);
         } catch (e) {
-            console.error('[BetterCaptions] MOGRT parse error:', e);
+            console.error('[anyheroespro] MOGRT parse error:', e);
         }
     });
 }
@@ -2610,7 +2610,7 @@ function _applyWithMogrt() {
     csInterface.evalScript(
         "applyCaptionsWithMogrt('" + escapedCaptions + "', '" + escapedPath + "', '" + escapedSettings + "')",
         function (result) {
-            console.log('[BetterCaptions] applyCaptionsWithMogrt result:', result);
+            console.log('[anyheroespro] applyCaptionsWithMogrt result:', result);
             if (result && result.indexOf('SUCCESS') === 0) {
                 _setStatus('✅ ' + result, 'success');
             } else {
@@ -2618,7 +2618,7 @@ function _applyWithMogrt() {
                 csInterface.evalScript(
                     "applyCaptionsMogrtV2('" + escapedCaptions + "', '" + escapedPath + "', '1', '" + escapedSettings + "')",
                     function (result2) {
-                        console.log('[BetterCaptions] applyCaptionsMogrtV2 result:', result2);
+                        console.log('[anyheroespro] applyCaptionsMogrtV2 result:', result2);
                         if (result2 && result2.indexOf('SUCCESS') === 0) {
                             _setStatus('✅ ' + result2, 'success');
                         } else {
@@ -2671,7 +2671,7 @@ function _upgradeAndAnimate() {
     if (srtPath) {
         var escapedSrtPath = srtPath.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
         csInterface.evalScript("importSRTToProject('" + escapedSrtPath + "')", function (importRes) {
-            console.log('[BetterCaptions] SRT Import:', importRes);
+            console.log('[anyheroespro] SRT Import:', importRes);
             _executeUpgradeAndAnimate(escapedSettings);
         });
     } else {
@@ -2682,7 +2682,7 @@ function _upgradeAndAnimate() {
 function _executeUpgradeAndAnimate(escapedSettings) {
     setTimeout(function () {
         csInterface.evalScript("upgradeCaptionsToGraphics()", function (upgradeRes) {
-            console.log('[BetterCaptions] Upgrade result:', upgradeRes);
+            console.log('[anyheroespro] Upgrade result:', upgradeRes);
             if (upgradeRes && upgradeRes.indexOf('ERROR') === 0) {
                 _setStatus('⚠️ ' + upgradeRes, 'warning');
             } else {
@@ -2691,7 +2691,7 @@ function _executeUpgradeAndAnimate(escapedSettings) {
 
             setTimeout(function () {
                 csInterface.evalScript("applyAnimationsToUpgradedGraphics('" + escapedSettings + "')", function (animRes) {
-                    console.log('[BetterCaptions] Animation result:', animRes);
+                    console.log('[anyheroespro] Animation result:', animRes);
                     if (animRes && animRes.indexOf('SUCCESS') === 0) {
                         _setStatus('✅ تم تطبيق الأنيميشن والحركات على التايم لاين بتزامن كامل مع الفيديو!', 'success');
                     } else {
@@ -2860,7 +2860,7 @@ function _executeGeminiDialogueCut() {
     var escapedPayload = payloadJson.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
 
     csInterface.evalScript("executeDialogueCut('" + escapedPayload + "')", function (result) {
-        console.log('[BetterCaptions] Dialogue Cut Result:', result);
+        console.log('[anyheroespro] Dialogue Cut Result:', result);
         if (result && result.indexOf('SUCCESS') === 0) {
             _setStatus('✅ ' + result, 'success');
         } else {

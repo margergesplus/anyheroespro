@@ -90,12 +90,12 @@ function resolveBackendFalKey() {
       }
     }
     const appData = process.env.APPDATA || path.join(home, 'AppData', 'Roaming');
-    const cvpSettingsPath = path.join(appData, 'LegacyChatStudio', 'settings.json');
-    if (fs.existsSync(cvpSettingsPath)) {
-      const cvp = JSON.parse(fs.readFileSync(cvpSettingsPath, 'utf8'));
-      const cvpKey = String(cvp?.falApiKey || cvp?.userFalApiKey || cvp?.falKey || '').trim();
-      if (cvpKey && cvpKey.includes(':')) {
-        return cvpKey;
+    const ahpSettingsPath = path.join(appData, 'anyheroespro', 'settings.json');
+    if (fs.existsSync(ahpSettingsPath)) {
+      const ahpCfg = JSON.parse(fs.readFileSync(ahpSettingsPath, 'utf8'));
+      const ahpKey = String(ahpCfg?.falApiKey || ahpCfg?.userFalApiKey || ahpCfg?.falKey || '').trim();
+      if (ahpKey && ahpKey.includes(':')) {
+        return ahpKey;
       }
     }
   } catch {

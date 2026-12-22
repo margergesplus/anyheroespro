@@ -604,8 +604,7 @@
     }
 
     /**
-     * Direct hook for LegacyChatStudio's `window.__anyheroesproExtractActiveTimelineAudio`
-     * in `9602.bbecd278.js`, `7221.50b3e923.js`, and `659.99286cb1.js`.
+     * Direct hook for anyheroes Chat Pro's `window.__anyheroesproExtractActiveTimelineAudio`.
      */
     async function extractForCvpHook(saveFolder, safeSeqName, useInOutRange, inPointSec, outPointSec, durationSecs, onProgress) {
         var n = getNodeDeps();
@@ -1296,14 +1295,14 @@
     }
 
     /**
-     * Direct replacement for LegacyChatStudio Studio Scribe adapters:
-     *   - `0x9083` (`falWhisperAdapter` -> `'fal-whisper-v3'`)
-     *   - `0x92bd` (`falScribeV2Adapter` -> `'fal-scribe-v2'`)
-     *   - `0x9e2f` (`localWhisperAdapter` -> `'local-whisper'` -> `large-v3`)
+     * Direct adapter for anyheroes Studio Story Scribe:
+     *   - `falWhisperAdapter` -> `'fal-whisper-v3'`
+     *   - `falScribeV2Adapter` -> `'fal-scribe-v2'`
+     *   - `localWhisperAdapter` -> `'local-whisper'` -> `large-v3`
      * Runs the real engine + parallel Gemini 2.5 Pro Golden Rules, saves to
-     * `AnyheroesproSharedState.setChatCaptions` (scoped strictly to anyheroespro Chat), and returns
+     * `AnyheroesproSharedState.setChatCaptions` (scoped strictly to anyheroes Chat Pro), and returns
      * the exact `{ source, language, totalDurationSec, speakers, segments }` schema
-     * expected by LegacyChatStudio Studio Scribe!
+     * expected by anyheroes Studio Story Scribe!
      */
     async function transcribeStudioAdapter(studioEngineName, adapterOpts) {
         adapterOpts = adapterOpts || {};

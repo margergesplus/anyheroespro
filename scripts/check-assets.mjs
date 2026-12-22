@@ -20,10 +20,10 @@ const html=read('index.html').replace(/<!--[\s\S]*?-->/g,'');
 const refs=new Set();
 for(const m of html.matchAll(/\b(?:src(?:-up|-down)?|href|poster)\s*=\s*['"](?:\.\/)?assets\/([^"'?#]+)(?:[?#][^"']*)?['"]/gi)) refs.add(decodeURIComponent(m[1]));
 for(const m of read('CSXS/manifest.xml').matchAll(/>\.\/assets\/([^<]+)</g))refs.add(m[1]);
-for(const d of ['js','css','jsx']) for(const f of readdirSync(join(panel,d))){
+for(const d of ['js','css','jsx','bridge']) for(const f of readdirSync(join(panel,d))){
   const text=read(d+'/'+f);
-  assert(!/\.select2\s*\(/.test(text),'Select2 call needs a dependency review');
-  for(const m of text.matchAll(/assets\/((?:images|safe-zones|videos)\/[\w ./-]+\.(?:png|svg|gif|webp|webm|mp4))/gi))refs.add(m[1]);
+  if(d!=='bridge')assert(!/\.select2\s*\(/.test(text),'Select2 call needs a dependency review');
+  for(const m of text.matchAll(/assets\/((?:(?:images|safe-zones|videos)\/[\w ./-]+|anyheroespro-studio-[\w.-]+)\.(?:png|svg|gif|webp|webm|mp4))/gi))refs.add(m[1]);
 }
 const expected=[...refs];
 const json=file=>{expected.push(file);return JSON.parse(read('assets/'+file));};

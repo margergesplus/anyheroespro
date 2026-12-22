@@ -132,6 +132,99 @@
             }
         },
         {
+            name: 'anyheroespro Bronze Prestige 🏅',
+            settings: {
+                '#select-captions-display-mode': 'karaoke-box',
+                '#range-captions-graphics-horizontal-position': '50',
+                '#range-captions-graphics-vertical-position': '68',
+                '#select-captions-graphics-font-family': 'Montserrat',
+                '#range-captions-graphics-font-size': '66',
+                '#range-captions-graphics-font-weight': '800',
+                '#checkbox-captions-graphics-box': true,
+                '#range-captions-graphics-box-size': '24',
+                '#range-captions-graphics-box-corner-radius': '18',
+                '#range-captions-graphics-box-opacity': '95',
+                '#input-captions-normal-box-colour': '#171F30',
+                '#input-captions-normal-font-colour': '#F5F7FF',
+                '#input-captions-keyword-box-colour': '#B45309',
+                '#input-captions-keyword-font-colour': '#FFFFFF',
+                '#checkbox-captions-graphics-outline': true,
+                '#range-captions-graphics-outline-width': '4',
+                'colour_captions_graphics_outline_colour': '#000000',
+                '#checkbox-captions-graphics-shadow': true,
+                '#range-captions-graphics-shadow-opacity': '85',
+                '#range-captions-graphics-shadow-blur': '12',
+                '#range-captions-graphics-max-words-per-line': '3',
+                '#checkbox-captions-graphics-line-breaks': true,
+                '#checkbox-captions-graphics-animation': true,
+                '#checkbox-captions-graphics-animation-pop': true,
+                '#checkbox-captions-graphics-animation-box-pop': true,
+                '#checkbox-captions-keyword-glow': true
+            }
+        },
+        {
+            name: 'anyheroespro Ruby Cinema 🎬',
+            settings: {
+                '#select-captions-display-mode': 'karaoke-box',
+                '#range-captions-graphics-horizontal-position': '50',
+                '#range-captions-graphics-vertical-position': '70',
+                '#select-captions-graphics-font-family': 'Montserrat',
+                '#range-captions-graphics-font-size': '66',
+                '#range-captions-graphics-font-weight': '900',
+                '#checkbox-captions-graphics-box': true,
+                '#range-captions-graphics-box-size': '25',
+                '#range-captions-graphics-box-corner-radius': '15',
+                '#range-captions-graphics-box-opacity': '95',
+                '#input-captions-normal-box-colour': '#141A26',
+                '#input-captions-normal-font-colour': '#F5F7FF',
+                '#input-captions-keyword-box-colour': '#FA263E',
+                '#input-captions-keyword-font-colour': '#FFFFFF',
+                '#checkbox-captions-graphics-outline': true,
+                '#range-captions-graphics-outline-width': '4',
+                'colour_captions_graphics_outline_colour': '#000000',
+                '#checkbox-captions-graphics-shadow': true,
+                '#range-captions-graphics-shadow-opacity': '85',
+                '#range-captions-graphics-shadow-blur': '12',
+                '#range-captions-graphics-max-words-per-line': '3',
+                '#checkbox-captions-graphics-line-breaks': true,
+                '#checkbox-captions-graphics-animation': true,
+                '#checkbox-captions-graphics-animation-pop': true,
+                '#checkbox-captions-graphics-animation-box-pop': true,
+                '#checkbox-captions-keyword-glow': true
+            }
+        },
+        {
+            name: 'anyheroespro Midnight Ice ❄️',
+            settings: {
+                '#select-captions-display-mode': 'karaoke-box',
+                '#range-captions-graphics-horizontal-position': '50',
+                '#range-captions-graphics-vertical-position': '68',
+                '#select-captions-graphics-font-family': 'Montserrat',
+                '#range-captions-graphics-font-size': '64',
+                '#range-captions-graphics-font-weight': '800',
+                '#checkbox-captions-graphics-box': true,
+                '#range-captions-graphics-box-size': '24',
+                '#range-captions-graphics-box-corner-radius': '16',
+                '#range-captions-graphics-box-opacity': '95',
+                '#input-captions-normal-box-colour': '#0F172A',
+                '#input-captions-normal-font-colour': '#FFFFFF',
+                '#input-captions-keyword-box-colour': '#0284C7',
+                '#input-captions-keyword-font-colour': '#FFFFFF',
+                '#checkbox-captions-graphics-outline': true,
+                '#range-captions-graphics-outline-width': '4',
+                'colour_captions_graphics_outline_colour': '#000000',
+                '#checkbox-captions-graphics-shadow': true,
+                '#range-captions-graphics-shadow-opacity': '80',
+                '#range-captions-graphics-shadow-blur': '10',
+                '#range-captions-graphics-max-words-per-line': '3',
+                '#checkbox-captions-graphics-line-breaks': true,
+                '#checkbox-captions-graphics-animation': true,
+                '#checkbox-captions-graphics-animation-pop': true,
+                '#checkbox-captions-graphics-animation-box-pop': true,
+                '#checkbox-captions-keyword-glow': true
+            }
+        },
+        {
             name: 'Hormozi',
             settings: {
                 '#range-captions-graphics-horizontal-position': '50',
@@ -1870,7 +1963,7 @@
         var textMotion = params.text_motion || 'elastic-3d-pop';
         var kwMotion = params.keyword_motion || 'volumetric-shimmer';
 
-        // 1. Elastic spring overshoot + damped impact shake ("اهتزازة الشيب") + Studio Motion Presets
+        // 1. Elastic spring overshoot + damped impact shake ("اهتزازة الشيب") + 10 Studio Motion Presets
         if (isLive && textMotion === 'sapphire-glide' && tW < 0.22) {
             var gEase = 1 - Math.pow(1 - Math.min(1, tW / 0.22), 3);
             boxOffsetY += (1 - gEase) * 18;
@@ -1882,6 +1975,29 @@
             boxScaleY *= whipOver;
             boxOffsetX += (1 - wEase) * -22;
             boxRotRad += (1 - wEase) * -0.06;
+        } else if (isLive && textMotion === 'magnetic-slam' && tW < 0.20) {
+            var slP = Math.min(1, tW / 0.20);
+            var slScale = slP < 0.55 ? (1.42 - 0.50 * (slP / 0.55)) : (0.92 + 0.08 * ((slP - 0.55) / 0.45));
+            boxScaleX *= slScale;
+            boxScaleY *= slScale;
+            boxOffsetY += (1 - slP) * -14;
+        } else if (isLive && textMotion === 'flip-3d-reveal' && tW < 0.24) {
+            var flP = 1 - Math.pow(1 - Math.min(1, tW / 0.24), 3);
+            boxScaleY *= Math.max(0.18, flP);
+            boxOffsetY += (1 - flP) * 12;
+            chunkAlpha = Math.min(chunkAlpha, 0.2 + 0.8 * flP);
+        } else if (isLive && textMotion === 'bouncy-spring' && tW < 0.34) {
+            var spDamp = Math.exp(-tW * 10.5);
+            var spOsc = 1 + 0.24 * spDamp * Math.cos(tW * 34.0);
+            boxScaleX *= spOsc;
+            boxScaleY *= (2 - spOsc);
+            boxOffsetY += -Math.abs(Math.sin(tW * 24.0)) * spDamp * 14;
+        } else if (isLive && textMotion === 'velvet-blur-in' && tW < 0.20) {
+            var vbP = Math.min(1, tW / 0.20);
+            textBlurPx = Math.max(textBlurPx, (1 - vbP) * 7.5);
+            chunkAlpha = Math.min(chunkAlpha, 0.3 + 0.7 * vbP);
+            boxScaleX *= (0.94 + 0.06 * vbP);
+            boxScaleY *= (0.94 + 0.06 * vbP);
         }
         if (isLive && textMotion !== 'none' && (hasPopAnim || hasBoxPop || params.wiggle)) {
             if (tW < 0.28 && (hasPopAnim || hasBoxPop)) {
@@ -1912,6 +2028,15 @@
             var kPulse = 1 + 0.045 * Math.sin(elapsed * 9.0);
             boxScaleX *= kPulse;
             boxScaleY *= kPulse;
+        } else if (isLive && isKeyword && kwMotion === 'heartbeat-punch' && tW < 0.36) {
+            var hb = 1 + 0.14 * Math.pow(Math.max(0, Math.sin(tW * 26.0)), 2) * Math.exp(-tW * 5.0);
+            boxScaleX *= hb;
+            boxScaleY *= hb;
+        } else if (isLive && isKeyword && kwMotion === 'tilt-pop-3d' && tW < 0.28) {
+            var tp = Math.exp(-tW * 10.0);
+            boxRotRad += ((chunkIndex || 0) % 2 === 0 ? 1 : -1) * 0.085 * tp;
+            boxScaleX *= (1 + 0.12 * tp);
+            boxScaleY *= (1 + 0.12 * tp);
         }
 
         // 2. Continuous Organic Wiggle (#checkbox-captions-graphics-wiggle)
