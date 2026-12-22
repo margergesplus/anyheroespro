@@ -1192,7 +1192,7 @@
             }
             var bh = Math.max(2, pVal * 22);
             var bx = barStartX + bi * (barAreaW / barCount);
-            ctx.fillStyle = (Math.abs(bi - barCount / 2) <= 2) ? 'rgba(236, 72, 153, 0.72)' : 'rgba(56, 189, 248, 0.28)';
+            ctx.fillStyle = (Math.abs(bi - barCount / 2) <= 2) ? 'rgba(223, 189, 150, 0.85)' : 'rgba(169, 199, 255, 0.32)';
             ctx.fillRect(bx, logicalH - 12 - bh, Math.max(2, (barAreaW / barCount) - 2), bh);
         }
 
@@ -1484,9 +1484,9 @@
             var hasFlag = Boolean(c.needsAuditoryReview || c.properNounNeedsConfirm);
 
             if (isAct) {
-                ctx.fillStyle = 'rgba(236, 72, 153, 0.24)';
+                ctx.fillStyle = 'rgba(38, 86, 215, 0.28)';
             } else if (hasFlag) {
-                ctx.fillStyle = 'rgba(245, 158, 11, 0.20)';
+                ctx.fillStyle = 'rgba(223, 189, 150, 0.20)';
             } else if (c.important) {
                 ctx.fillStyle = 'rgba(253, 125, 0, 0.16)';
             } else {
@@ -1495,7 +1495,7 @@
             ctx.fillRect(x0, 2, x1 - x0, h - 4);
 
             // Top thin cue marker bar
-            ctx.fillStyle = isAct ? '#EC4899' : (c.important ? '#FD7D00' : (hasFlag ? '#F59E0B' : 'rgba(16, 185, 129, 0.55)'));
+            ctx.fillStyle = isAct ? '#4975EB' : (c.important ? '#FD7D00' : (hasFlag ? '#DFBD96' : 'rgba(16, 185, 129, 0.55)'));
             ctx.fillRect(x0, 0, Math.max(1.5, x1 - x0 - 1), 2.5);
         }
 
@@ -1514,19 +1514,19 @@
             var amp = peaks[pIdx] || 0.03;
             var barH = Math.max(2, amp * (h * 0.78));
             var bx = b * stepX;
-            ctx.fillStyle = (bx <= playX) ? '#38BDF8' : 'rgba(148, 163, 184, 0.42)';
+            ctx.fillStyle = (bx <= playX) ? '#6FA8FF' : 'rgba(173, 183, 205, 0.36)';
             ctx.fillRect(bx, midY - barH / 2, Math.max(1.3, stepX - 1), barH);
         }
 
-        // 3. Playhead Needle
-        ctx.strokeStyle = '#EC4899';
+        // 3. Playhead Needle (Championship Bronze)
+        ctx.strokeStyle = '#DFBD96';
         ctx.lineWidth = 2;
         ctx.beginPath();
         ctx.moveTo(playX, 0);
         ctx.lineTo(playX, h);
         ctx.stroke();
 
-        ctx.fillStyle = '#EC4899';
+        ctx.fillStyle = '#DFBD96';
         ctx.beginPath();
         ctx.arc(playX, 5, 4, 0, Math.PI * 2);
         ctx.fill();
@@ -1627,7 +1627,7 @@
             '          <span>استوديو المراجعة الصوتية وتعديل الكابشن الحي</span>' +
             '          <span class="blcs-sync-pill" id="blcsSyncPill"><span class="blcs-sync-dot"></span><span id="blcsSyncText">متصل ومُسمّع في الجلسة</span></span>' +
             '          <span class="blcs-rev-badge" id="blcsRevBadge">Rev #1</span>' +
-            '          <span class="blcs-rev-badge" id="blcsScopeBadge" style="background:rgba(236,72,153,0.16);border-color:rgba(236,72,153,0.4);color:#F9A8D4;">Super Intelligence</span>' +
+            '          <span class="blcs-rev-badge blcs-scope-badge" id="blcsScopeBadge">Super Intelligence</span>' +
             '        </div>' +
             '        <div class="blcs-brand-subtitle">اسمع النطق الحقيقي مع حركة الكابشن وعدّل أي خطأ — التعديل يُحفظ في الجلسة الحالية فقط ويُصفَّر عند التحديث أو غلق البلجن</div>' +
             '      </div>' +

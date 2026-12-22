@@ -62,7 +62,7 @@ Start with a sequence in Premiere. Review the transcript, compare takes and chec
 
 Use **Premiere Pro 2019 (v13) or later** with **CEP 9+** on Windows or macOS. Back up local panel changes first: the installers replace the installed panel and enable unsigned CEP extensions.
 
-1. **Download** [the published panel ZIP (v1.6.2)](https://github.com/margergesplus/anyheroespro/releases/download/v1.6.2/anyheroespro-v1.6.2.zip) or check [the latest release](https://github.com/margergesplus/anyheroespro/releases/latest). Choose the panel ZIP, not the website or source archive.
+1. **Download** [the latest release (v1.6.5)](https://github.com/margergesplus/anyheroespro/releases/latest) or the pinned [v1.6.2 panel ZIP](https://github.com/margergesplus/anyheroespro/releases/download/v1.6.2/anyheroespro-v1.6.2.zip). Choose the panel ZIP, not the website or source archive.
 2. **Close Premiere and extract the ZIP.** Review the installer, then run `install.ps1` with PowerShell on Windows or `bash install.sh` from the extracted folder on macOS.
 3. **Restart Premiere** and open **Window → Extensions → anyheroespro**. Follow the [English guide](docs/USER_GUIDE.md) or [دليل التثبيت](docs/USER_GUIDE.ar.md) to configure FFmpeg, companion engines and any providers you use.
 
@@ -111,6 +111,11 @@ The animation illustrates the workflow. The reports describe development, not a 
 | --- | --- | --- |
 | **Report #1** · Product direction | *“You steer AI agents with sharp product direction, catch interface drift, and need firmer release checks before shipping.”* | [Read #1](https://paxel.ycombinator.com/results/bxgplxpl) |
 | **Report #2** · Real-machine testing | *“You test your Premiere Pro plugin on real machines, spot broken customer flows, and steer your AI agent toward fixes.”* | [Read #2](https://paxel.ycombinator.com/results/dyvbgk1l) |
+
+## What's new in 1.6.5
+
+- **Rebuilt `Add Captions Pro` Review Tab (`المراجعة`):** Added a unified **Caption Review & Audit Command Card** with one-click access to the **Live Audio & Motion Review Studio** and direct transcript sync; removed redundant legacy accordion headers; fixed keyword detection (`✨ Detect words` / `Clear all`) and `Emphasize words` toggle synchronization; upgraded all review toolbar buttons (`34px+` targets) and docked **Find & Replace** inline; replaced the legacy cloud profanity fetch error banner with a 100% offline Arabic/English profanity & custom blocklist/allowlist masking engine + working bleep audio preview.
+- **Unified `anyheroespro` Theme Across All Caption Review Triggers & Live Studio:** Unified the caption review buttons in **Super anyheroespro**, **Super Intelligence**, **Add Captions Pro**, and the full **Live Audio & Motion Caption Studio** (`AnyheroesproLiveCaptionStudio`) onto official `anyheroespro` Obsidian (`#0A0B0E` / `#11141C` / `#171F30`), Royal Sapphire (`#2656D7` / `#1D49C6`), Ice Blue (`#A9C7FF`), and Championship Bronze (`#DFBD96`) design tokens.
 
 ## What's new in 1.6.4
 

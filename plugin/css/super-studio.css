@@ -273,7 +273,8 @@
 @media (hover:hover) {
     .ahs-studio :is(.ahs-settings,.ahs-actions,.blcs-review-bar) button:enabled:hover,
     .ahs-studio > section:not(:first-of-type) button:enabled:hover {background:#1c283e !important;border-color:var(--ahs-active) !important;}
-    .ahs-studio .ahs-actions #superAnyheroesproMaster1ClickBtn:enabled:hover {background:#254dbf !important;border-color:#a3bfff !important;}
+    .ahs-studio .ahs-actions #superAnyheroesproMaster1ClickBtn:enabled:hover,
+    .ahs-studio #superAnyheroesproReviewCaptionsBtn:enabled:hover {background:#254dbf !important;border-color:#a3bfff !important;color:#fff !important;}
 }
 .ahs-studio .ahs-actions button:enabled:active {filter:brightness(.86);}
 .ahs-studio :is(.ahs-settings .info-box,.blcs-review-bar,#superAnyheroesproSessionCacheBanner),
@@ -282,10 +283,18 @@
     padding:11px !important; color:var(--ahs-soft) !important; font:500 12px/1.75 var(--ahs-body) !important;
     flex-wrap:wrap; min-width:0; box-shadow:none !important;
 }
-.ahs-studio #superAnyheroesproReviewCaptionsBar {gap:9px;border-color:#496696 !important;background:#141a26 !important;}
+.ahs-studio #superAnyheroesproReviewCaptionsBar {gap:10px;border-color:#354c7c !important;background:linear-gradient(165deg,#131a29 0%,#0f131d 100%) !important;border-radius:14px !important;padding:12px 14px !important;}
 .ahs-studio #superAnyheroesproReviewCaptionsBar .blcs-review-bar-title {color:var(--ahs-ink) !important;flex-wrap:wrap;}
 .ahs-studio #superAnyheroesproReviewCaptionsBar .blcs-review-bar-sub {color:var(--ahs-soft) !important;}
-.ahs-studio #superAnyheroesproReviewCaptionsBtn {color:var(--ahs-active) !important;background:#1b2c4a !important;border-color:#496696 !important;}
+.ahs-studio #superAnyheroesproReviewCaptionsBtn {
+    color:#ffffff !important;
+    background:linear-gradient(115deg,#2656d7 0%,#315dd1 100%) !important;
+    border:1px solid #4975eb !important;
+    border-radius:11px !important;
+    min-height:40px;
+    padding:8px 14px;
+    box-shadow:inset 0 1px rgba(181,205,255,.34),0 6px 20px rgba(23,54,124,.35) !important;
+}
 .ahs-studio > section:not(:first-of-type) .card-header {padding:12px;gap:8px;flex-wrap:wrap;}
 .ahs-studio > section:not(:first-of-type) .card-header > div {min-width:0;flex-wrap:wrap;}
 .ahs-studio > section:not(:first-of-type) .card-header h3 {font:700 14px/1.65 var(--ahs-display);color:var(--ahs-ink) !important;letter-spacing:normal;}

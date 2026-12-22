@@ -749,11 +749,65 @@
 
             // Safe Zone Overlay
             params.safe_zone = $('#select-captions-safezone').val() || 'none';
+
+            // Local Offline Profanity & Custom Blocklist / Allowlist Filter
+            params.profanity_enabled = $('#checkbox-captions-graphics-profanity').is(':checked');
+            params.profanity_mode = $('#select-captions-graphics-profanity-mode').val() || 'standard';
+            params.profanity_action = $('#select-captions-graphics-profanity-action').val() || 'stars';
+            params.profanity_mute_bleep = $('#select-captions-graphics-profanity-mute-bleep').val() || 'none';
+            params.profanity_bleep_sample = $('#select-captions-graphics-profanity-bleep-sample').val() || 'beep';
+            params.profanity_blocklist = $('#input-captions-graphics-profanity-blocklist').val() || '';
+            params.profanity_allowlist = $('#input-captions-graphics-profanity-allowlist').val() || '';
         } catch (e) {
             console.error('[getCaptionRenderParams Error]', e);
         }
         window.g_caption_render_params = params;
         return params;
+    }
+
+    var BUILTIN_STANDARD_BLOCKLIST = [
+        'shit', 'fuck', 'fucking', 'bitch', 'bastard', 'asshole', 'dick', 'crap', 'damn', 'wtf',
+        'شتيمة', 'شتيمه', 'قذر', 'تافه', 'غبي', 'أحمق', 'احمق', 'حقير', 'سافل', 'منحط', 'زبالة', 'زباله'
+    ];
+
+    function maskCaptionWordIfBlocked(rawWord, params) {
+        if (!rawWord || typeof rawWord !== 'string') return rawWord;
+        params = params || window.g_caption_render_params || {};
+        if (!params.profanity_enabled) return rawWord;
+
+        var stripped = rawWord.replace(/<[^>]+>/g, '').replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '').trim().toLowerCase();
+        if (!stripped) return rawWord;
+
+        var allowSet = {};
+        String(params.profanity_allowlist || '').split(/[,،;\n]+/).forEach(function (item) {
+            var k = item.trim().toLowerCase();
+            if (k) allowSet[k] = true;
+        });
+        if (allowSet[stripped]) return rawWord;
+
+        var blockSet = {};
+        if ((params.profanity_mode || 'standard') === 'standard') {
+            BUILTIN_STANDARD_BLOCKLIST.forEach(function (w) { blockSet[w] = true; });
+        }
+        String(params.profanity_blocklist || '').split(/[,،;\n]+/).forEach(function (item) {
+            var k = item.trim().toLowerCase();
+            if (k) blockSet[k] = true;
+        });
+        if (!blockSet[stripped]) return rawWord;
+
+        var action = params.profanity_action || 'stars';
+        var len = Math.max(3, Array.from(stripped).length);
+        if (action === 'stars-with-first-letter') {
+            var chars = Array.from(stripped);
+            return chars[0] + new Array(Math.max(3, chars.length)).join('*');
+        }
+        if (action === 'random-symbols') {
+            var syms = ['§', '#', '%', '!', '@', '&', '*'];
+            var masked = '';
+            for (var si = 0; si < len; si++) masked += syms[(si + stripped.charCodeAt(0)) % syms.length];
+            return masked;
+        }
+        return new Array(len + 1).join('*');
     }
 
     // ── Helper: Detect whether a word or phrase is an important keyword ──
@@ -762,22 +816,10 @@
         var clean = text.replace(/<[^>]+>/g, '').trim();
         if (!clean) return false;
         if (typeof window !== 'undefined' && typeof window._isGreetingOrReligiousCompound === 'function' && window._isGreetingOrReligiousCompound(clean)) {
-            if (params.text_motion && params.text_motion !== 'none') {
-            return true;
-        }
-        if (chunkHasKw && params.keyword_motion && params.keyword_motion !== 'steady') {
-            return true;
-        }
-        return false;
+            return false;
         }
         if (/^(السلام\s+عليكم|وعليكم\s+السلام|صباح\s+الخير|مساء\s+الخير|أهلاً\s+وسهلاً|اهلا\s+وسهلا|الحمد\s*لله|(?:إن|ان)\s*شاء\s*الله|ما\s*شاء\s*الله|بسم\s+الله|شكراً|شكرا)/i.test(clean)) {
-            if (params.text_motion && params.text_motion !== 'none') {
-            return true;
-        }
-        if (chunkHasKw && params.keyword_motion && params.keyword_motion !== 'steady') {
-            return true;
-        }
-        return false;
+            return false;
         }
 
         // 1. If global/gemini _isImportantTerm exists, check it first
@@ -867,12 +909,6 @@
             }
         }
 
-        if (params.text_motion && params.text_motion !== 'none') {
-            return true;
-        }
-        if (chunkHasKw && params.keyword_motion && params.keyword_motion !== 'steady') {
-            return true;
-        }
         return false;
     }
 
@@ -1171,13 +1207,7 @@
             try { if (window._isTrueAtomicCompoundEntity(t)) return true; } catch (_) {}
         }
         if (/\s+(وأنا|وانا|أنا|وهو|هو|وهي|هي|واحنا|إحنا|احنا|وانت|انت|وانتي|انتي|لما|علشان|عشان|و|ف)$/i.test(t)) {
-            if (params.text_motion && params.text_motion !== 'none') {
-            return true;
-        }
-        if (chunkHasKw && params.keyword_motion && params.keyword_motion !== 'steady') {
-            return true;
-        }
-        return false;
+            return false;
         }
         var core = t.replace(/^(?:مع|لـ|من|في|على|علي|إلى|الي|عن|بـ|كـ|يا|و|ف)\s+/i, '').trim();
 
@@ -1204,13 +1234,7 @@
             // 7. Numbers + Units / Percentages / Durations
             if (/^((?:لـ|ل|من|في|إلى|الي|مع|عن)\s+)?(?:\d+|[0-9٠-٩]+)(?:\.\d+)?%?\s+(?:في\s+المية|في\s+الميه|في\s+المئة|بالمية|بالمئة|ساعة|ساعات|سنة|سنوات|سنين|أيام|ايام|يوم|شهر|شهور|أشهر|اشهر|درجة|درجات|كيلو|متر|سم|مللي|ملي|جرام|جنيه|دولار|ريال|درهم|يورو|مرة|مرات|دقيقة|دقائق|ثانية|ثواني|أسبوع|اسبوع|أسابيع|اسابيع|جلسة|جلسات|حالة|حالات|مريض|مرضى|شخص|فرع|فروع|دكتور|جهاز|نقطة|خطوة|خطوات)$/i.test(s)) return true;
             if (/^(لمدة\s+(?:\d+|[0-9٠-٩]+)\s+[^\s]+|درجة\s+(?:\d+|[0-9٠-٩]+)|بعد\s+(?:أسبوعين|اسبوعين|شهرين|يومين|سنتين)|كل\s+سنة\s+و(?:انت|أنت)\s+طيب)$/i.test(s)) return true;
-            if (params.text_motion && params.text_motion !== 'none') {
-            return true;
-        }
-        if (chunkHasKw && params.keyword_motion && params.keyword_motion !== 'steady') {
-            return true;
-        }
-        return false;
+            return false;
         }
 
         return checkCore(t) || (core !== t && checkCore(core));
@@ -2083,6 +2107,10 @@
         var rawWords = chunk.words || [];
         var words = rawWords.filter(function (w) {
             return w && typeof w.text === 'string' && w.text.trim().length > 0;
+        }).map(function (w) {
+            return params && params.profanity_enabled
+                ? Object.assign({}, w, { text: maskCaptionWordIfBlocked(w.text, params) })
+                : w;
         });
         if (words.length === 0) return;
 
@@ -2826,7 +2854,7 @@
         var html = '';
         chunks.forEach(function (chunk, cIdx) {
             var isFocusedChunk = (cIdx === window.g_captions_styled.focusedCaptionChunkIndex);
-            var chunkBorder = isFocusedChunk ? 'border-purple-500/80 bg-purple-950/20' : 'border-shorts-500 bg-shorts-600/50';
+            var chunkBorder = isFocusedChunk ? 'is-focused-chunk border-blue-500/80' : 'border-shorts-500 bg-shorts-600/50';
 
             var chunkDir = baseDir;
             if (chunkDir === 'auto') {
@@ -2835,9 +2863,9 @@
             }
 
             html += '<div class="caption-chunk-row mb-2 p-2 rounded-lg border ' + chunkBorder + ' transition-all" data-chunk-index="' + cIdx + '">';
-            html += '  <div class="flex items-center justify-between mb-1.5 text-[10px] text-gray-400 select-none">';
+            html += '  <div class="caption-chunk-meta flex items-center justify-between mb-1.5 text-[10px] text-gray-400 select-none">';
             html += '    <div class="flex items-center gap-2">';
-            html += '      <span class="font-mono text-purple-400 font-bold">#' + (cIdx + 1) + '</span>';
+            html += '      <span class="ah-chunk-idx font-mono font-bold">#' + (cIdx + 1) + '</span>';
             html += '      <span class="caption-timestamp-span' + (showTimestamps ? '' : ' hidden') + '">⏱️ ' + formatSeconds(chunk.start) + ' ➔ ' + formatSeconds(chunk.end) + '</span>';
             html += '    </div>';
             html += '    <div class="flex items-center gap-1.5">';
@@ -2845,15 +2873,15 @@
             html += '      <button class="btn-delete-chunk text-gray-400 hover:text-red-400 p-0.5 rounded transition-all cursor-pointer" data-chunk-index="' + cIdx + '" title="حذف هذا السطر">🗑️</button>';
             html += '    </div>';
             html += '  </div>';
-            html += '  <div class="flex flex-wrap gap-1.5 items-center" dir="' + chunkDir + '">';
+            html += '  <div class="caption-chunk-words flex flex-wrap gap-1.5 items-center" dir="' + chunkDir + '">';
 
             if (chunk.words && chunk.words.length > 0) {
                 chunk.words.forEach(function (w, wIdx) {
                     var isFocusedWord = isFocusedChunk && (wIdx === window.g_captions_styled.focusedCaptionWordIndex);
-                    var wordBg = isFocusedWord ? 'bg-purple-600 text-white font-bold ring-2 ring-purple-400' : (w.important ? 'bg-amber-600/40 text-amber-200 border border-amber-500/60' : 'bg-shorts-500 text-gray-200 hover:bg-shorts-400');
-                    var starColor = w.important ? 'text-amber-400 font-bold' : 'text-gray-500 hover:text-amber-300';
+                    var wordBg = isFocusedWord ? 'is-focused-word text-white font-bold' : (w.important ? 'is-keyword-word bg-amber-600/40 text-amber-200 border border-amber-500/60' : 'bg-shorts-500 text-gray-200 hover:bg-shorts-400');
+                    var starColor = w.important ? 'is-starred text-amber-400 font-bold' : 'text-gray-500 hover:text-amber-300';
 
-                    html += '<div class="inline-flex items-center rounded bg-shorts-700/80 border border-shorts-500/50 overflow-hidden shadow-sm">';
+                    html += '<div class="caption-word-pill inline-flex items-center rounded bg-shorts-700/80 border border-shorts-500/50 overflow-hidden shadow-sm">';
                     html += '  <span class="caption-word-badge px-2 py-0.5 text-xs select-none transition-all ' + wordBg + '" data-chunk-index="' + cIdx + '" data-word-index="' + wIdx + '" contenteditable="true" dir="auto" style="unicode-bidi: isolate;" title="اضغط للمعاينة أو عدّل النص مباشرة">' + escapeHtml(w.text) + '</span>';
                     html += '  <button class="caption-star-btn px-1 py-0.5 text-[11px] ' + starColor + ' hover:bg-shorts-600 transition-colors" data-chunk-index="' + cIdx + '" data-word-index="' + wIdx + '" title="' + (w.important ? 'إلغاء تمييز ككلمة مفتاحية' : 'تمييز ككلمة مفتاحية ⭐') + '">★</button>';
                     html += '  <button class="caption-delete-word-btn px-1.5 py-0.5 text-[10px] text-gray-400 hover:text-red-400 hover:bg-red-950/50 transition-colors" data-chunk-index="' + cIdx + '" data-word-index="' + wIdx + '" title="حذف هذه الكلمة نهائياً">✕</button>';
@@ -4622,17 +4650,17 @@
             var displayText = '';
             if (!params.is_all_green && c.words && c.words.length > 0) {
                 displayText = c.words.map(function (w) {
-                    var clean = (w.text || '').replace(/<[^>]+>/g, '').trim();
+                    var clean = maskCaptionWordIfBlocked((w.text || '').replace(/<[^>]+>/g, '').trim(), params);
                     if (w.important) {
                         return '<font color="#FD7D00">' + clean + '</font>';
                     }
                     return clean;
                 }).join(' ');
             } else if (!params.is_all_green && c.important) {
-                var clean = (c.text || '').replace(/<[^>]+>/g, '').trim();
+                var clean = (c.text || '').replace(/<[^>]+>/g, '').trim().split(/\s+/).map(function (tok) { return maskCaptionWordIfBlocked(tok, params); }).join(' ');
                 displayText = '<font color="#FD7D00">' + clean + '</font>';
             } else {
-                displayText = (c.text || '').replace(/<[^>]+>/g, '').trim();
+                displayText = (c.text || '').replace(/<[^>]+>/g, '').trim().split(/\s+/).map(function (tok) { return maskCaptionWordIfBlocked(tok, params); }).join(' ');
             }
             out += displayText + '\n\n';
         });
@@ -4771,19 +4799,28 @@
         });
 
         // Emphasize words toggle checkbox sync
-        $('#edit-transcript-emphasize-words, #checkbox-captions-graphics-emphasize').off('change.empSync').on('change.empSync', function () {
-            var isChecked = $(this).is(':checked');
+        var syncEmphasizeToggleState = function (isChecked, triggerRepartition) {
             $('#edit-transcript-emphasize-words, #checkbox-captions-graphics-emphasize').prop('checked', isChecked);
             if (isChecked) {
                 $('#edit-transcript-emphasize-words-advanced, #emphasize-advanced').removeClass('hidden');
-                $('#radio-captions-keyword-orange').prop('checked', true).trigger('change');
+                if (triggerRepartition) {
+                    $('#radio-captions-keyword-orange').prop('checked', true).trigger('change');
+                }
             } else {
                 $('#edit-transcript-emphasize-words-advanced, #emphasize-advanced').addClass('hidden');
+                if (triggerRepartition) {
+                    $('#radio-captions-keyword-green').prop('checked', true).trigger('change');
+                }
             }
+        };
+        $('#edit-transcript-emphasize-words, #checkbox-captions-graphics-emphasize').off('change.empSync').on('change.empSync', function () {
+            syncEmphasizeToggleState($(this).is(':checked'), true);
         });
+        syncEmphasizeToggleState($('#edit-transcript-emphasize-words').is(':checked') || $('#checkbox-captions-graphics-emphasize').is(':checked'), false);
 
         // Feature Accordion & Sub-animation Advanced Panels
         var featurePanelMap = {
+            '#checkbox-captions-graphics-profanity': '#graphics-profanity-advanced',
             '#checkbox-captions-graphics-outline': '#outline-advanced',
             '#checkbox-captions-graphics-box': '#box-advanced',
             '#checkbox-captions-graphics-shadow': '#shadow-advanced',
@@ -4816,6 +4853,18 @@
             });
             syncPanel();
         });
+
+        // Profanity Mute / Bleep Sample Row Sync
+        var syncBleepSampleRow = function () {
+            var isBleep = ($('#select-captions-graphics-profanity-mute-bleep').val() === 'bleep');
+            $('#captions-graphics-profanity-bleep-sample').toggleClass('hidden', !isBleep);
+            $('.profanity-list-status-fetching, .profanity-list-status-failed').addClass('hidden');
+        };
+        $('#select-captions-graphics-profanity-mute-bleep').off('change.bleepSync').on('change.bleepSync', function () {
+            syncBleepSampleRow();
+            renderCaptionsPreview();
+        });
+        syncBleepSampleRow();
 
         $('#checkbox-captions-graphics-animation-box-pop, #checkbox-captions-graphics-animation-pop, #checkbox-captions-keyword-glow').off('change.shapePulse').on('change.shapePulse', function () {
             triggerPreviewShapePulse();
@@ -4918,6 +4967,7 @@
 
         if (window.g_captions_styled) {
             window.g_captions_styled.isImportantKeyword = isImportantKeyword;
+            window.g_captions_styled.maskCaptionWordIfBlocked = maskCaptionWordIfBlocked;
             window.g_captions_styled.isTrueAtomicCompoundText = isTrueAtomicCompoundText;
             window.g_captions_styled.splitCaptionsToChunks = splitCaptionsToChunks;
             window.g_captions_styled.getCaptionRenderParams = getCaptionRenderParams;
@@ -5398,13 +5448,7 @@
             return true;
         } catch (err) {
             console.warn('[deleteFolderRecursiveSafe error]', dirPath, err);
-            if (params.text_motion && params.text_motion !== 'none') {
-            return true;
-        }
-        if (chunkHasKw && params.keyword_motion && params.keyword_motion !== 'steady') {
-            return true;
-        }
-        return false;
+            return false;
         }
     }
 

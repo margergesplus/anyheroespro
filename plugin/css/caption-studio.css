@@ -270,13 +270,122 @@
 #tabAddCaptions.ah-cs .caption-preset-btn[data-preset='Small text']::before { font-size:13px; background:#111827; }
 #tabAddCaptions.ah-cs .caption-preset-btn[data-preset='One word']::before { font-size:19px; color:#ffb800; }
 
-/* Avoid the engine's redundant waiting banner when the review editor is populated. */
-#tabAddCaptions.ah-cs[data-cs-empty='false'] #captions-graphics-review-transcript-toggle-disabled { display:none; }
+/* Dedicated Review Inspector Tab — Clean Unified anyheroespro Controls & Zero Legacy Accordion/Fetch Noise */
+#tabAddCaptions.ah-cs #captions-graphics-review-transcript-toggle-disabled,
+#tabAddCaptions.ah-cs #captions-graphics-review-transcript-toggle,
+#tabAddCaptions.ah-cs .profanity-list-status-fetching,
+#tabAddCaptions.ah-cs .profanity-list-status-failed { display:none !important; }
+#tabAddCaptions.ah-cs [data-cs-view='review'] #captions-graphics-review-transcript-container {
+    display:flex !important; flex-direction:column; align-items:stretch; gap:8px; width:100%; margin:0;
+}
+#tabAddCaptions.ah-cs #captions-graphics-review-transcript-container > hr {
+    border-color:var(--cs-line); margin:4px 0; opacity:.75;
+}
 #tabAddCaptions.ah-cs #captions-graphics-review-transcript-container > div:not(.fixed):not(#captions-graphics-review-transcript-text),
-#tabAddCaptions.ah-cs #captions-graphics-review-transcript-container > div:not(#captions-graphics-review-transcript-text) > .flex { min-width:0; max-width:100%; flex-wrap:wrap; gap:5px; }
+#tabAddCaptions.ah-cs #captions-graphics-review-transcript-container > div:not(#captions-graphics-review-transcript-text) > .flex {
+    min-width:0; max-width:100%; flex-wrap:wrap; gap:6px;
+}
+#tabAddCaptions.ah-cs #captions-graphics-review-transcript-container .space-x-1 > *,
+#tabAddCaptions.ah-cs #captions-graphics-review-transcript-container .space-x-1\.5 > *,
+#tabAddCaptions.ah-cs #captions-graphics-review-transcript-container .space-x-2 > *,
+#tabAddCaptions.ah-cs #graphics-profanity-advanced .space-x-1 > * {
+    margin-left:0 !important; margin-right:0 !important;
+}
+#tabAddCaptions.ah-cs .ah-cs-review-card {
+    margin:0 0 4px; background:linear-gradient(165deg,#131a29 0%,#0f1420 100%);
+    border-color:#2f4470; box-shadow:inset 0 1px rgba(181,205,255,.12);
+}
+#tabAddCaptions.ah-cs .ah-cs-review-actions {
+    display:flex; flex-wrap:wrap; align-items:center; gap:7px; width:100%;
+}
+#tabAddCaptions.ah-cs .ah-cs-live-studio-btn {
+    flex:1 1 210px; min-height:38px; justify-content:center;
+}
+#tabAddCaptions.ah-cs .ah-cs-btn-tile,
+#tabAddCaptions.ah-cs #button-captions-graphics-translate-open,
+#tabAddCaptions.ah-cs #button-captions-graphics-translate-reset,
+#tabAddCaptions.ah-cs #button-captions-graphics-translate-last-used,
+#tabAddCaptions.ah-cs .caption-graphics-emphasize-words-detect,
+#tabAddCaptions.ah-cs #edit-transcript-emphasize-words-settings,
+#tabAddCaptions.ah-cs .caption-graphics-emphasize-words-clear,
+#tabAddCaptions.ah-cs #button-captions-graphics-review-transcript-reset,
+#tabAddCaptions.ah-cs #captions-graphics-undo-button,
+#tabAddCaptions.ah-cs #captions-graphics-redo-button,
+#tabAddCaptions.ah-cs #button-captions-graphics-copy-to-clipboard,
+#tabAddCaptions.ah-cs #button-captions-find-replace,
+#tabAddCaptions.ah-cs #captions-graphics-editor-emojis-detect-button,
+#tabAddCaptions.ah-cs #captions-graphics-editor-emojis-detect-button-loading,
+#tabAddCaptions.ah-cs #captions-graphics-editor-emojis-detect-button-success,
+#tabAddCaptions.ah-cs #btn-transcript-text-size-decrease,
+#tabAddCaptions.ah-cs #btn-transcript-text-size-increase,
+#tabAddCaptions.ah-cs #captions-graphics-profanity-bleep-play {
+    display:inline-flex; align-items:center; justify-content:center; gap:5px;
+    min-height:34px; min-width:34px; height:auto; width:auto; padding:5px 10px;
+    border-radius:9px; border:1px solid #3c4b66; background:var(--cs-tile);
+    color:var(--cs-fg); font:600 12px/1.35 var(--cs-face); cursor:pointer;
+}
+#tabAddCaptions.ah-cs .ah-cs-btn-tile:hover:not(:disabled),
+#tabAddCaptions.ah-cs #button-captions-graphics-translate-open:hover:not(:disabled),
+#tabAddCaptions.ah-cs #button-captions-graphics-translate-reset:hover:not(:disabled),
+#tabAddCaptions.ah-cs #button-captions-graphics-translate-last-used:hover:not(:disabled),
+#tabAddCaptions.ah-cs .caption-graphics-emphasize-words-detect:hover:not(:disabled),
+#tabAddCaptions.ah-cs #edit-transcript-emphasize-words-settings:hover:not(:disabled),
+#tabAddCaptions.ah-cs .caption-graphics-emphasize-words-clear:hover:not(:disabled),
+#tabAddCaptions.ah-cs #button-captions-graphics-review-transcript-reset:hover:not(:disabled),
+#tabAddCaptions.ah-cs #captions-graphics-undo-button:hover:not(:disabled),
+#tabAddCaptions.ah-cs #captions-graphics-redo-button:hover:not(:disabled),
+#tabAddCaptions.ah-cs #button-captions-graphics-copy-to-clipboard:hover:not(:disabled),
+#tabAddCaptions.ah-cs #button-captions-find-replace:hover:not(:disabled),
+#tabAddCaptions.ah-cs #captions-graphics-editor-emojis-detect-button:hover:not(:disabled),
+#tabAddCaptions.ah-cs #btn-transcript-text-size-decrease:hover:not(:disabled),
+#tabAddCaptions.ah-cs #btn-transcript-text-size-increase:hover:not(:disabled),
+#tabAddCaptions.ah-cs #captions-graphics-profanity-bleep-play:hover:not(:disabled) {
+    background:var(--cs-hover); border-color:var(--cs-ice); color:#fff;
+}
+#tabAddCaptions.ah-cs .caption-graphics-emphasize-words-detect {
+    background:var(--cs-primary); border-color:#4975eb; color:#fff; box-shadow:var(--cs-lift);
+}
+#tabAddCaptions.ah-cs .caption-graphics-emphasize-words-detect:hover:not(:disabled) {
+    background:#254dbf; border-color:#a3bfff;
+}
+#tabAddCaptions.ah-cs #captions-graphics-undo-button img,
+#tabAddCaptions.ah-cs #captions-graphics-redo-button img,
+#tabAddCaptions.ah-cs #button-captions-graphics-copy-to-clipboard svg,
+#tabAddCaptions.ah-cs #button-captions-find-replace svg {
+    width:13px; height:13px;
+}
+#tabAddCaptions.ah-cs #edit-transcript-emphasize-words-advanced:not(.hidden) {
+    display:flex; flex-direction:column; gap:6px; width:100%; margin-top:4px;
+}
+#tabAddCaptions.ah-cs #edit-transcript-emphasize-words-advanced > div:first-child {
+    display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:6px; width:100%;
+}
+#tabAddCaptions.ah-cs .ah-cs-review-feedback:empty { display:none; }
+#tabAddCaptions.ah-cs #modal-captions-find-replace:not(.hidden) {
+    position:static !important; inset:auto !important; width:100%; margin:4px 0 6px; padding:12px;
+    background:#121928; border:1px solid #385599; border-radius:12px; box-shadow:0 8px 24px rgba(0,0,0,.35);
+    direction:var(--cs-dir);
+}
+#tabAddCaptions.ah-cs #modal-captions-find-replace > div { position:relative; }
+#tabAddCaptions.ah-cs #modal-captions-find-replace input[type=text] {
+    min-height:32px; padding:5px 9px; background:#0b0f18; border:1px solid #3c4b66;
+    border-radius:8px; color:var(--cs-fg); font:500 12px/1.4 var(--cs-face);
+}
+#tabAddCaptions.ah-cs #modal-find-replace-buttons { gap:6px; flex-wrap:wrap; margin-top:6px; }
+#tabAddCaptions.ah-cs #modal-find-replace-buttons button {
+    min-height:31px; padding:4px 10px; margin:0 !important; border-radius:8px;
+    border:1px solid #3c4b66; background:var(--cs-tile); color:var(--cs-fg); font:600 11.5px/1.35 var(--cs-face);
+}
+#tabAddCaptions.ah-cs #modal-find-replace-buttons button:hover:not(:disabled) {
+    background:var(--cs-hover); border-color:var(--cs-ice); color:#fff;
+}
+#tabAddCaptions.ah-cs #graphics-profanity-advanced:not(.hidden) {
+    display:flex; flex-direction:column; gap:8px; margin-top:8px; padding:11px;
+    background:#121826; border:1px solid #2b3852; border-radius:12px;
+}
 #tabAddCaptions.ah-cs #captions-graphics-review-transcript-text-sample-text { font-family:var(--cs-face) !important; font-size:13px; }
 #tabAddCaptions.ah-cs #captions-graphics-review-transcript-text {
-    display:flex; flex-direction:column; flex-wrap:nowrap !important; width:100%; max-height:56vh;
+    display:flex; flex-direction:column !important; flex-wrap:nowrap !important; width:100%; max-height:56vh;
     overflow-y:auto; overflow-x:hidden; gap:8px; padding:10px; background:#0d131d;
     border:1px solid #263146; border-radius:12px; box-sizing:border-box;
 }
@@ -285,6 +394,20 @@
     border-radius:10px; border:1px solid #29354b; background:#131a27; overflow-wrap:anywhere;
 }
 #tabAddCaptions.ah-cs .caption-chunk-row:hover { border-color:#4c76b2; background:#162033; }
+#tabAddCaptions.ah-cs .caption-chunk-row.is-focused-chunk {
+    border-color:#4975eb; background:#16233d; box-shadow:inset 0 0 0 1px rgba(169,199,255,.22);
+}
+#tabAddCaptions.ah-cs .ah-chunk-idx { color:var(--cs-ice); }
+#tabAddCaptions.ah-cs .caption-word-pill {
+    background:#0f1522; border:1px solid #2d3b55; border-radius:7px;
+}
+#tabAddCaptions.ah-cs .caption-word-badge.is-focused-word {
+    background:var(--cs-sapphire); color:#fff; box-shadow:inset 0 0 0 1px var(--cs-ice);
+}
+#tabAddCaptions.ah-cs .caption-word-badge.is-keyword-word {
+    background:rgba(253,125,0,.22); color:#ffe4c4; border-color:rgba(253,125,0,.55);
+}
+#tabAddCaptions.ah-cs .caption-star-btn.is-starred { color:#fd7d00; }
 #tabAddCaptions.ah-cs .caption-word-badge:focus { outline:2px solid var(--cs-ice); background:#163563; color:#fff; }
 #tabAddCaptions.ah-cs.ah-cs-paint-active .caption-word-badge { cursor:pointer; box-shadow:0 0 0 1px #dfbd9688; }
 

@@ -113,6 +113,32 @@
             var eng = window.g_captions_styled;
             if (eng && typeof eng.renderTranscriptEditor === 'function') eng.renderTranscriptEditor();
         }
+        function setHiddenClass(el, shouldHide) {
+            if (!el) return;
+            if (el.classList && typeof el.classList.remove === 'function') {
+                if (shouldHide) el.classList.add('hidden');
+                else el.classList.remove('hidden');
+                return;
+            }
+            var parts = String(el.className || el.getAttribute('class') || '').split(/\s+/).filter(function (c) {
+                return c && c !== 'hidden';
+            });
+            if (shouldHide) parts.push('hidden');
+            el.setAttribute('class', parts.join(' '));
+        }
+        function findDescendantsByClass(rootEl, clsName) {
+            var found = [];
+            function walk(node) {
+                if (!node || !node.children) return;
+                for (var i = 0; i < node.children.length; i++) {
+                    var ch = node.children[i];
+                    if (ch.classList && ch.classList.contains(clsName)) found.push(ch);
+                    walk(ch);
+                }
+            }
+            walk(rootEl);
+            return found;
+        }
 
         // ── 1. On-Video X/Y Screen Position Studio Card (5%–95% + 9-Zone Anchors) ──
         var nativeX = get('range-captions-graphics-horizontal-position');
@@ -420,7 +446,88 @@
             settings.insertBefore(motionCard, motion[0]);
         }
 
-        // ── 4. Enable & Wire Previously Unimplemented Editor Actions ──
+        // ── 4. Enable & Wire Review Studio Command Card + Editor Controls ──
+        var reviewPanel = get('captions-graphics-review-transcript-container');
+        var reviewFeedbackEl = null;
+        var reviewCountBadgeEl = null;
+
+        function setReviewFeedback(arText, enText) {
+            if (!reviewFeedbackEl) return;
+            reviewFeedbackEl.textContent = pane.getAttribute('data-cs-lang') === 'en' ? enText : arText;
+        }
+        function updateReviewStatsBadge() {
+            if (!reviewCountBadgeEl) return;
+            var eng = window.g_captions_styled;
+            var chunks = (eng && eng.editedCaptions && eng.editedCaptions.chunks) || [];
+            var count = Array.isArray(chunks) ? chunks.length : 0;
+            var isEn = pane.getAttribute('data-cs-lang') === 'en';
+            reviewCountBadgeEl.textContent = isEn
+                ? (count + (count === 1 ? ' cue' : ' cues'))
+                : (count + ' سطر');
+        }
+
+        if (reviewPanel) {
+            setHiddenClass(reviewPanel, false);
+            var revCard = make('div', 'ah-cs-card ah-cs-review-card');
+            revCard.setAttribute('id', 'ah-cs-review-head');
+
+            var revHead = make('div', 'ah-cs-card-head');
+            revHead.appendChild(make('span', 'ah-cs-card-title', 'استوديو مراجعة وتدقيق الكابشن', 'Caption Review & Audit Studio'));
+            reviewCountBadgeEl = make('span', 'ah-cs-card-badge');
+            revHead.appendChild(reviewCountBadgeEl);
+            revCard.appendChild(revHead);
+
+            var revActions = make('div', 'ah-cs-review-actions');
+            var openLiveBtn = make('button', 'blcs-review-trigger-btn ah-cs-live-studio-btn');
+            openLiveBtn.type = 'button';
+            openLiveBtn.setAttribute('id', 'ah-cs-open-live-studio');
+            openLiveBtn.innerHTML = icon('M3 18v-6a9 9 0 0 1 18 0v6M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z');
+            openLiveBtn.appendChild(make('span', '', 'استوديو المراجعة الصوتية والحركية', 'Audio & Motion Review Studio'));
+            openLiveBtn.addEventListener('click', function () {
+                if (window.AnyheroesproLiveCaptionStudio && typeof window.AnyheroesproLiveCaptionStudio.openOrRefresh === 'function') {
+                    Promise.resolve(window.AnyheroesproLiveCaptionStudio.openOrRefresh({ theaterMode: true, autoLoadAudio: true })).then(function (opened) {
+                        if (opened === false) {
+                            setReviewFeedback('ولّد أو زامن الكابشن أولاً لفتح المراجعة الصوتية.', 'Generate or sync captions first to launch audio review.');
+                        }
+                    });
+                } else {
+                    setReviewFeedback('استوديو الصوت والحركة جاهز عند تحميل الجلسة.', 'Audio & Motion Studio activates once session loads.');
+                }
+            });
+
+            var syncNowBtn = make('button', 'ah-cs-btn-tile');
+            syncNowBtn.type = 'button';
+            syncNowBtn.setAttribute('id', 'ah-cs-sync-captions-btn');
+            syncNowBtn.innerHTML = icon('M21 12a9 9 0 0 0-15.3-6.4L3 8M3 3v5h5M3 12a9 9 0 0 0 15.3 6.4L21 16M21 21v-5h-5');
+            syncNowBtn.appendChild(make('span', '', 'مزامنة النص', 'Sync Captions'));
+            syncNowBtn.addEventListener('click', function () {
+                if (typeof window.initAddCaptionsFromAnyheroespro === 'function') {
+                    window.initAddCaptionsFromAnyheroespro(true);
+                }
+                updateReviewStatsBadge();
+                var eng = window.g_captions_styled;
+                var len = (eng && eng.editedCaptions && Array.isArray(eng.editedCaptions.chunks)) ? eng.editedCaptions.chunks.length : 0;
+                if (len > 0) {
+                    setReviewFeedback('تمت مزامنة ' + len + ' سطر كابشن بنجاح.', 'Synced ' + len + ' caption cues.');
+                } else {
+                    setReviewFeedback('لا يوجد تفريغ نشط حالياً — فرّغ الصوت من السوبر أو الذكاء الاصطناعي.', 'No active transcript yet — transcribe in Super or AI tab.');
+                }
+            });
+
+            revActions.appendChild(openLiveBtn);
+            revActions.appendChild(syncNowBtn);
+            revCard.appendChild(revActions);
+
+            reviewFeedbackEl = make('div', 'ah-cs-status-note ah-cs-review-feedback');
+            reviewFeedbackEl.setAttribute('id', 'ah-cs-review-feedback');
+            reviewFeedbackEl.setAttribute('role', 'status');
+            reviewFeedbackEl.setAttribute('aria-live', 'polite');
+            revCard.appendChild(reviewFeedbackEl);
+
+            reviewPanel.insertBefore(revCard, reviewPanel.firstElementChild);
+            updateReviewStatsBadge();
+        }
+
         [
             'button-captions-graphics-translate-open', 'button-captions-graphics-translate-reset',
             'button-captions-graphics-translate-last-used', 'edit-transcript-emphasize-words-settings',
@@ -561,12 +668,96 @@
             }
         }
 
-        // 4b. Emphasis Settings & Interactive Paint Mode
+        // 4b. Emphasis Toggle, Detect Words, Clear All, Settings & Interactive Paint Mode
+        var empToggle = get('edit-transcript-emphasize-words');
+        var empAdv = get('edit-transcript-emphasize-words-advanced');
+        var empTypeChk = get('checkbox-captions-graphics-emphasize');
+        var empTypeAdv = get('emphasize-advanced');
+        var kwRadioOrange = get('radio-captions-keyword-orange');
+        var kwRadioGreen = get('radio-captions-keyword-green');
         var empSettings = get('edit-transcript-emphasize-words-settings');
         var empAdd = get('emphasis-styles-add');
         var empDone = get('emphasis-paint-mode-done');
         var empPopup = get('emphasis-paint-mode-popup');
         var paintMode = false;
+
+        function syncEmphasisUi(active, emitPreview) {
+            if (empToggle) empToggle.checked = !!active;
+            if (empTypeChk) empTypeChk.checked = !!active;
+            setHiddenClass(empAdv, !active);
+            setHiddenClass(empTypeAdv, !active);
+            if (active && kwRadioOrange) kwRadioOrange.checked = true;
+            if (!active && kwRadioGreen) kwRadioGreen.checked = true;
+            if (emitPreview) triggerPreview(true);
+        }
+        if (empToggle) {
+            syncEmphasisUi(Boolean(empToggle.checked || (empTypeChk && empTypeChk.checked)), false);
+            empToggle.addEventListener('change', function () {
+                syncEmphasisUi(empToggle.checked, true);
+            });
+        }
+        if (empAdv) {
+            findDescendantsByClass(empAdv, 'caption-graphics-emphasize-words-detect').forEach(function (detBtn) {
+                detBtn.disabled = false;
+                if (typeof detBtn.removeAttribute === 'function') detBtn.removeAttribute('disabled');
+                detBtn.addEventListener('click', function () {
+                    var eng = window.g_captions_styled;
+                    var chunks = eng && eng.editedCaptions && eng.editedCaptions.chunks;
+                    if (!Array.isArray(chunks) || !chunks.length) {
+                        setReviewFeedback('زامن الكابشن أولاً لاكتشاف الكلمات المفتاحية.', 'Sync captions first to detect keywords.');
+                        return;
+                    }
+                    var checkKw = (eng && typeof eng.isImportantKeyword === 'function')
+                        ? eng.isImportantKeyword
+                        : function (w) { return String(w || '').trim().length >= 5; };
+                    var detected = 0;
+                    chunks.forEach(function (chunk) {
+                        if (Array.isArray(chunk.words) && chunk.words.length) {
+                            chunk.words.forEach(function (w) {
+                                var clean = String(w.text || '').replace(/<[^>]+>/g, '').trim();
+                                if (clean && checkKw(clean, chunk.text)) {
+                                    w.important = true;
+                                    detected++;
+                                }
+                            });
+                            chunk.important = chunk.words.some(function (w) { return !!w.important; });
+                        } else if (chunk.text && checkKw(chunk.text, chunk.text)) {
+                            chunk.important = true;
+                            detected++;
+                        }
+                    });
+                    if (typeof eng.pushHistory === 'function') eng.pushHistory();
+                    refreshTranscript();
+                    triggerPreview(true);
+                    setReviewFeedback(
+                        detected > 0 ? ('تم تمييز ' + detected + ' كلمة مفتاحية بنجاح ⭐') : 'لم يتم العثور على كلمات مفتاحية إضافية — اضغط ★ بجانب أي كلمة لتمييزها.',
+                        detected > 0 ? ('Highlighted ' + detected + ' keywords ⭐') : 'No extra keywords matched — click ★ next to any word to highlight.'
+                    );
+                });
+            });
+            findDescendantsByClass(empAdv, 'caption-graphics-emphasize-words-clear').forEach(function (clrBtn) {
+                clrBtn.disabled = false;
+                if (typeof clrBtn.removeAttribute === 'function') clrBtn.removeAttribute('disabled');
+                clrBtn.addEventListener('click', function () {
+                    var eng = window.g_captions_styled;
+                    var chunks = eng && eng.editedCaptions && eng.editedCaptions.chunks;
+                    if (!Array.isArray(chunks) || !chunks.length) {
+                        setReviewFeedback('لا توجد كلمات مميزة لمسحها حالياً.', 'No highlighted keywords to clear.');
+                        return;
+                    }
+                    chunks.forEach(function (chunk) {
+                        if (Array.isArray(chunk.words)) {
+                            chunk.words.forEach(function (w) { w.important = false; });
+                        }
+                        chunk.important = false;
+                    });
+                    if (typeof eng.pushHistory === 'function') eng.pushHistory();
+                    refreshTranscript();
+                    triggerPreview(false);
+                    setReviewFeedback('تم مسح تمييز جميع الكلمات المفتاحية.', 'Cleared all keyword highlights.');
+                });
+            });
+        }
 
         if (empSettings) {
             empSettings.addEventListener('click', function () {
@@ -609,7 +800,10 @@
         function detectContextualEmojis() {
             var eng = window.g_captions_styled;
             var chunks = eng && eng.editedCaptions && eng.editedCaptions.chunks;
-            if (!Array.isArray(chunks) || !chunks.length) return;
+            if (!Array.isArray(chunks) || !chunks.length) {
+                setReviewFeedback('زامن الكابشن أولاً لاكتشاف الرموز التعبيرية.', 'Sync captions first to detect emojis.');
+                return;
+            }
             var rules = [
                 [/(?:قلب|صحة|علاج|طبيب|دكتور|مستشف|عياد|دواء|health|doctor|clinic|medical|heart)/i, '🩺'],
                 [/(?:نجاح|ممتاز|أفضل|قمة|بطل|فوز|حلم|best|win|top|pro|hero|crown)/i, '👑'],
@@ -620,7 +814,7 @@
                 [/(?:تحذير|خطر|انتبه|مشكلة|غلط|warning|stop|error|risk)/i, '⚠️'],
                 [/(?:فيديو|كاميرا|تصوير|مونتاج|صوت|video|camera|edit|audio|studio)/i, '🎬']
             ];
-            var changed = false;
+            var addedCount = 0;
             chunks.forEach(function (c) {
                 if (!c || !c.text || /[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/u.test(c.text)) return;
                 for (var i = 0; i < rules.length; i++) {
@@ -630,15 +824,18 @@
                         if (Array.isArray(c.words) && c.words.length) {
                             c.words[c.words.length - 1].text = c.words[c.words.length - 1].text + ' ' + em;
                         }
-                        changed = true;
+                        addedCount++;
                         break;
                     }
                 }
             });
-            if (changed) {
+            if (addedCount > 0) {
                 if (typeof eng.pushHistory === 'function') eng.pushHistory();
                 refreshTranscript();
                 triggerPreview(true);
+                setReviewFeedback('تمت إضافة ' + addedCount + ' رمز تعبيري متوافق مع السياق.', 'Added ' + addedCount + ' contextual emojis.');
+            } else {
+                setReviewFeedback('النص يحتوي بالفعل على رموز تعبيرية أو لا توجد مطابقات جديدة.', 'Captions already contain emojis or no new context matches.');
             }
         }
         ['captions-graphics-editor-emojis-detect-button', 'captions-graphics-emojis-detect-button'].forEach(function (id) {
@@ -646,7 +843,56 @@
             if (eb) eb.addEventListener('click', detectContextualEmojis);
         });
 
-        // 4d. Punctuation Reset & Bleep Sound Audition
+        // 4d. Profanity Filter Collapse/Expand, Bleep Sample Row & Inline Blocklist/Allowlist Validation
+        var profToggle = get('checkbox-captions-graphics-profanity');
+        var profAdv = get('graphics-profanity-advanced');
+        var profMuteSel = get('select-captions-graphics-profanity-mute-bleep');
+        var profBleepRow = get('captions-graphics-profanity-bleep-sample');
+        var profBlockInp = get('input-captions-graphics-profanity-blocklist');
+        var profAllowInp = get('input-captions-graphics-profanity-allowlist');
+        var profAllowErr = get('input-captions-graphics-profanity-allowlist-error');
+
+        function syncProfanityControls(emitPreview) {
+            if (profAdv && profToggle) {
+                setHiddenClass(profAdv, !profToggle.checked);
+            }
+            if (profBleepRow && profMuteSel) {
+                setHiddenClass(profBleepRow, profMuteSel.value !== 'bleep');
+            }
+            if (emitPreview) triggerPreview(false);
+        }
+        function validateProfanityLists() {
+            if (!profBlockInp || !profAllowInp || !profAllowErr) return;
+            var blockMap = {};
+            String(profBlockInp.value || '').split(/[,،;\n]+/).forEach(function (w) {
+                var k = w.trim().toLowerCase();
+                if (k) blockMap[k] = true;
+            });
+            var overlap = [];
+            String(profAllowInp.value || '').split(/[,،;\n]+/).forEach(function (w) {
+                var k = w.trim().toLowerCase();
+                if (k && blockMap[k]) overlap.push(w.trim());
+            });
+            if (overlap.length) {
+                profAllowErr.textContent = pane.getAttribute('data-cs-lang') === 'en'
+                    ? ('Note: "' + overlap.join(', ') + '" is in both lists; Allowlist overrides Blocklist.')
+                    : ('تنبيه: "' + overlap.join('، ') + '" موجودة في القائمتين (قائمة السماح لها الأولوية).');
+            } else {
+                profAllowErr.textContent = '';
+            }
+            triggerPreview(false);
+        }
+        syncProfanityControls(false);
+        if (profToggle) {
+            profToggle.addEventListener('change', function () { syncProfanityControls(true); });
+        }
+        if (profMuteSel) {
+            profMuteSel.addEventListener('change', function () { syncProfanityControls(true); });
+        }
+        if (profBlockInp) profBlockInp.addEventListener('blur', validateProfanityLists);
+        if (profAllowInp) profAllowInp.addEventListener('blur', validateProfanityLists);
+
+        // 4e. Punctuation Reset & Bleep Sound Audition
         var punctReset = get('text-captions-graphics-remove-punctuation-characters-reset');
         var punctInput = get('text-captions-graphics-remove-punctuation-characters');
         if (punctReset && punctInput) {
@@ -774,6 +1020,7 @@
                 stage.setAttribute('data-cs-empty',blank);
                 pane.setAttribute('data-cs-empty',blank);
                 ask.hidden = !window.AnyheroesChatPro || typeof window.AnyheroesChatPro.open !== 'function';
+                updateReviewStatsBadge();
             }
             var observer = new window.MutationObserver(refresh);
             observer.observe(transcript, {childList:true});
@@ -791,6 +1038,7 @@
                 if (entry.aria) entry.node.setAttribute('aria-label',entry[lang]);
                 else entry.node.textContent = entry[lang];
             });
+            updateReviewStatsBadge();
         }
         localize();
         document.addEventListener('anyheroes:language',localize);

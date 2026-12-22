@@ -2,6 +2,13 @@
 
 [Download the latest panel](https://github.com/margergesplus/anyheroespro/releases/latest) · [Installation](README.md#install) · [Documentation](docs/README.md)
 
+## 1.6.5
+
+### Rebuilt `Add Captions Pro` Review Inspector & Unified `anyheroespro` Live Caption Review Theme
+
+- **Add Captions Pro Review Rebuild (`#tabAddCaptions → المراجعة`):** Added a unified **Caption Review & Audit Studio** header card (`#ah-cs-review-head`) launching the full **Live Audio & Motion Review Studio** directly from Review alongside instant transcript sync and live cue counters; eliminated redundant legacy accordion headers; fixed `isImportantKeyword` / `isTrueAtomicCompoundText` scope bug and wired `Emphasize words`, `✨ Detect words`, `Clear all`, contextual emoji detection, and inline docked **Find & Replace**; eliminated the legacy cloud profanity download error banner with a built-in offline Arabic/English blocklist/allowlist masking engine (`****`, `S***`, symbols) and bleep sound audition.
+- **100% Unified `anyheroespro` Theme for Caption Review (`Super anyheroespro` · `Super Intelligence` · `Add Captions`):** Replaced all legacy pink/violet review buttons, waveform markers, and studio chrome with official `anyheroespro` Obsidian (`#0A0B0E` / `#11141C` / `#171F30`), Royal Sapphire (`#2656D7` / `#1D49C6`), Ice Blue (`#A9C7FF`), and Championship Bronze (`#DFBD96`) tokens.
+
 ## 1.6.4
 
 ### Native 22-Tool `anyheroes Studio` & Add Captions Pro Motion/Palette Upgrade

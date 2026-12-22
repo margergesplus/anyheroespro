@@ -98,7 +98,7 @@
                 </button>
                 <button id="ahpLocale" type="button" class="ahp-icon-btn" title="English" aria-label="English">EN</button>
                 <button id="ahpAboutBtn" type="button" class="ahp-icon-btn" aria-controls="tabAbout" aria-pressed="false" title="من نحن" aria-label="من نحن"><svg class="ahp-icon"><use href="#ahp-i-info"/></svg></button>
-                <span class="version-badge ahp-version">v1.6.4</span>
+                <span class="version-badge ahp-version">v1.6.5</span>
             </div>
         </header>
 
@@ -1872,7 +1872,7 @@
       </div>
     </div>
     <div class="flex items-center gap-2">
-      <button type="button" class="px-3 py-1 text-xs font-semibold text-white rounded-lg transition-all" style="background: linear-gradient(135deg, #ec4899, #7c3aed);" onclick="if(window.AnyheroesproLiveCaptionStudio) window.AnyheroesproLiveCaptionStudio.openOrRefresh({ theaterMode: true, autoLoadAudio: true });">Live Audio &amp; Motion Studio</button>
+      <button type="button" class="blcs-review-trigger-btn px-3 py-1 text-xs font-semibold text-white rounded-lg transition-all" onclick="if(window.AnyheroesproLiveCaptionStudio) window.AnyheroesproLiveCaptionStudio.openOrRefresh({ theaterMode: true, autoLoadAudio: true });">Live Audio &amp; Motion Studio</button>
       <button id="btn-sync-from-ai-tab" class="px-3 py-1 text-xs font-semibold bg-purple-600 hover:bg-purple-500 text-white rounded-lg transition-all" onclick="if(window.initAddCaptionsFromAnyheroespro) window.initAddCaptionsFromAnyheroespro(true);">🔄 Sync from AI Tab</button>
     </div>
   </div>
@@ -4127,10 +4127,10 @@
                       </div>
                     </div>
 
-                    <div id="graphics-profanity-advanced">
-                      <div class="bg-shorts-800 text-shorts-100 my-2 rounded-md p-1 profanity-list-status-fetching">جارٍ محاولة تنزيل القائمة القياسية مرة أخرى...</div>
+                    <div id="graphics-profanity-advanced" class="hidden">
+                      <div class="bg-shorts-800 text-shorts-100 my-2 rounded-md p-1 hidden profanity-list-status-fetching">جارٍ محاولة تنزيل القائمة القياسية مرة أخرى...</div>
 
-                      <div class="text-shorts-100 my-2 rounded-md bg-red-600 p-1 profanity-list-status-failed">
+                      <div class="text-shorts-100 my-2 rounded-md bg-red-600 p-1 hidden profanity-list-status-failed">
                         حدث خطأ أثناء تنزيل القائمة القياسية. القائمة المخصصة فقط ستعمل حالياً.
                         <span class="cursor-pointer underline get-profanity-list-button">اضغط لإعادة المحاولة</span>
                       </div>
