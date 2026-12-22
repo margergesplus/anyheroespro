@@ -32,7 +32,7 @@
             if (!/^assets\/img\/classic-(hero|engines|captions|release-150)\.gif$/.test(value)) return;
             element.setAttribute(name, base + value);
           }
-          if (['src','data-src','data-motion-src','data-poster-src','data-paxel-motion','data-paxel-poster'].includes(name)) {
+          if (['src','data-src','data-motion-src','data-poster-src','data-paxel-motion','data-paxel-poster','data-studio-src'].includes(name)) {
             const icon = element.localName === 'img' && name === 'src' && /^assets\/img\/brand\/[a-z0-9]+-mono\.svg$/.test(value);
             if (!icon && !/^assets\/img\/[\w.-]+\.(png|webp|webm)$/.test(value)) return;
             element.setAttribute(name, base + value);
@@ -260,28 +260,32 @@
   if ($('#explainer')) initTour($('#explainer'));
 
   // Each archival clip loads on request and leaves the main player and tour untouched.
-  for (const button of $$('[data-reel-src]')) {
-    const image = $('#' + button.getAttribute('aria-controls'));
-    if (!image) continue;
-    const poster = image.getAttribute('src');
-    const still = () => {
-      image.src = poster;
-      button.setAttribute('aria-pressed','false');
-      localize($('span', button), 'tour.animate');
-    };
-    button.addEventListener('click', () => {
-      if (button.getAttribute('aria-pressed') === 'true') return still();
-      image.src = button.dataset.reelSrc;
-      button.setAttribute('aria-pressed','true');
-      localize($('span', button), 'tour.still');
-    });
-    image.addEventListener('error', () => {
-      if (button.getAttribute('aria-pressed') === 'true') still();
-    });
-    window.matchMedia?.('(prefers-reduced-motion: reduce)')?.addEventListener?.('change', e => {
-      if (e.matches) still();
-    });
+  function bindOptInReels(selector, attrKey) {
+    for (const button of $$(selector)) {
+      const image = $('#' + button.getAttribute('aria-controls'));
+      if (!image) continue;
+      const poster = image.getAttribute('src');
+      const still = () => {
+        image.src = poster;
+        button.setAttribute('aria-pressed','false');
+        localize($('span', button), 'tour.animate');
+      };
+      button.addEventListener('click', () => {
+        if (button.getAttribute('aria-pressed') === 'true') return still();
+        image.src = button.dataset[attrKey];
+        button.setAttribute('aria-pressed','true');
+        localize($('span', button), 'tour.still');
+      });
+      image.addEventListener('error', () => {
+        if (button.getAttribute('aria-pressed') === 'true') still();
+      });
+      window.matchMedia?.('(prefers-reduced-motion: reduce)')?.addEventListener?.('change', e => {
+        if (e.matches) still();
+      });
+    }
   }
+  bindOptInReels('[data-reel-src]', 'reelSrc');
+  bindOptInReels('[data-studio-src]', 'studioSrc');
 
   function initPaxelMotion(section) {
     const image = $('#paxelImage', section);

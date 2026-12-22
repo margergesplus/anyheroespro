@@ -212,7 +212,7 @@
             const hay = `${t.id} ${t.titleAr} ${t.titleEn} ${t.descAr} ${t.descEn} ${t.engine}`.toLowerCase();
             return hay.includes(q);
         });
-        filtered.forEach(tool => {
+        filtered.forEach((tool, idxInList) => {
             const card = make(list, 'button', 'ahc-studio-card');
             card.type = 'button';
             card.setAttribute('data-tool', tool.id);
@@ -223,17 +223,26 @@
             const idx = Number(tool.tileIndex) || 0;
             const col = idx % cols;
             const row = Math.floor(idx / cols);
-            const art = make(card, 'span', 'ahc-card-art');
-            art.setAttribute('aria-hidden', 'true');
             const xPct = cols > 1 ? Math.round((col / (cols - 1)) * 10000) / 100 : 0;
             const yPct = row * 100;
+
+            const top = make(card, 'div', 'ahc-card-top');
+            const lens = make(top, 'span', 'ahc-card-lens');
+            lens.setAttribute('aria-hidden', 'true');
+            const art = make(lens, 'span', 'ahc-card-art');
             art.style.backgroundImage = `url("${sheet}")`;
             art.style.backgroundSize = `${cols * 100}% 200%`;
             art.style.backgroundPosition = `${xPct}% ${yPct}%`;
+
+            const headMeta = make(top, 'div', 'ahc-card-head-meta');
+            const metaRow = make(headMeta, 'div', 'ahc-card-meta-row');
+            const toolNo = String((cat.tools || []).indexOf(tool) + 1 || (idxInList + 1)).padStart(2, '0');
+            const numSpan = make(metaRow, 'span', 'ahc-card-no', toolNo);
+            numSpan.dir = 'ltr';
+            make(metaRow, 'span', 'ahc-card-badge', lang === 'en' ? (tool.badgeEn || tool.mode) : (tool.badgeAr || tool.mode)).dir = 'auto';
+            make(headMeta, 'strong', 'ahc-card-title', lang === 'en' ? tool.titleEn : tool.titleAr).dir = 'auto';
+
             const body = make(card, 'div', 'ahc-card-body');
-            const top = make(body, 'div', 'ahc-card-top');
-            make(top, 'strong', 'ahc-card-title', lang === 'en' ? tool.titleEn : tool.titleAr).dir = 'auto';
-            make(top, 'span', 'ahc-card-badge', lang === 'en' ? (tool.badgeEn || tool.mode) : (tool.badgeAr || tool.mode));
             make(body, 'p', 'ahc-card-desc', lang === 'en' ? tool.descEn : tool.descAr).dir = 'auto';
             make(body, 'span', 'ahc-card-engine', tool.engine || '').dir = 'ltr';
             card.addEventListener('click', () => { if (!busy && !studioBusy) openStudioWorkspace(tool); });

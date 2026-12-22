@@ -18,7 +18,7 @@
   <p>Made by <a href="https://margergesplus.com">MarGerges Plus</a></p>
 
   <p><a href="docs/USER_GUIDE.md"><strong>EN</strong></a> | <a href="docs/USER_GUIDE.ar.md"><strong>العربية</strong></a></p>
-  <p><a href="https://github.com/margergesplus/anyheroespro/releases/latest"><strong>Download latest release</strong></a> · <a href="#install">Install</a> · <a href="#original-motion-series">Original motion series</a> · <a href="#paxel-builder-reports">YC Paxel Reports</a> · <a href="docs/README.md">Documentation</a> · <a href="docs/EVOLUTION.md">18-Month R&amp;D</a> · <a href="CHANGELOG.md">What's new</a> · <a href="#about">About</a> · <a href="https://github.com/margergesplus/anyheroespro/issues/new/choose">Get help</a></p>
+  <p><a href="https://github.com/margergesplus/anyheroespro/releases/latest"><strong>Download latest release</strong></a> · <a href="#install">Install</a> · <a href="#anyheroes-3d-studio--22-tools">3D Studio (22 tools)</a> · <a href="#original-motion-series">Original motion series</a> · <a href="#paxel-builder-reports">YC Paxel Reports</a> · <a href="docs/README.md">Documentation</a> · <a href="docs/EVOLUTION.md">18-Month R&amp;D</a> · <a href="CHANGELOG.md">What's new</a> · <a href="#about">About</a> · <a href="https://github.com/margergesplus/anyheroespro/issues/new/choose">Get help</a></p>
 </div>
 
 ## Feature tour
@@ -62,7 +62,7 @@ Start with a sequence in Premiere. Review the transcript, compare takes and chec
 
 Use **Premiere Pro 2019 (v13) or later** with **CEP 9+** on Windows or macOS. Back up local panel changes first: the installers replace the installed panel and enable unsigned CEP extensions.
 
-1. **Download** [the latest release (v1.6.8)](https://github.com/margergesplus/anyheroespro/releases/latest) or the pinned [v1.6.2 panel ZIP](https://github.com/margergesplus/anyheroespro/releases/download/v1.6.2/anyheroespro-v1.6.2.zip). Choose the panel ZIP, not the website or source archive.
+1. **Download** [the latest release (v1.6.9)](https://github.com/margergesplus/anyheroespro/releases/latest) or the pinned [v1.6.2 panel ZIP](https://github.com/margergesplus/anyheroespro/releases/download/v1.6.2/anyheroespro-v1.6.2.zip). Choose the panel ZIP, not the website or source archive.
 2. **Close Premiere and extract the ZIP.** Review the installer, then run `install.ps1` with PowerShell on Windows or `bash install.sh` from the extracted folder on macOS.
 3. **Restart Premiere** and open **Window → Extensions → anyheroespro**. Follow the [English guide](docs/USER_GUIDE.md) or [دليل التثبيت](docs/USER_GUIDE.ar.md) to configure FFmpeg, companion engines and any providers you use.
 
@@ -111,6 +111,41 @@ The animation illustrates the workflow. The reports describe development, not a 
 | --- | --- | --- |
 | **Report #1** · Product direction | *“You steer AI agents with sharp product direction, catch interface drift, and need firmer release checks before shipping.”* | [Read #1](https://paxel.ycombinator.com/results/bxgplxpl) |
 | **Report #2** · Real-machine testing | *“You test your Premiere Pro plugin on real machines, spot broken customer flows, and steer your AI agent toward fixes.”* | [Read #2](https://paxel.ycombinator.com/results/dyvbgk1l) |
+
+## anyheroes 3D Studio · 22 tools
+
+[Explore the 3D Studio reels on the website](https://margergesplus.com/#studio3d) · Three dedicated 3D production departments docked inside **Chat Pro** (`الاستوديو · 22`), pairing brand-unified 3D optical instrument icons (`Royal Sapphire`, `Ice Blue`, and `Championship Bronze`) with local Premiere Pro timeline engines and personal BYOK cloud models.
+
+<table>
+  <tr>
+    <td width="33.3%" valign="top">
+      <picture>
+        <source media="(prefers-reduced-motion: reduce)" srcset="media/studio-3d/studio-production.png">
+        <img src="media/studio-3d/studio-production.gif" width="100%" alt="Cinema Direction and Production 3D Studio">
+      </picture>
+      <br><strong>01 · Cinema Direction &amp; Production (8 tools)</strong><br>Cinematic Lab (camera &amp; lens rigs), Multi-Cam waveform sync, Motion Director 3D camera trajectories, AI Transitions, Avatar Studio, Captions Engine (36 MOGRTs), Reference Hub (<code>rea-video</code>) and HyperFrames Motion Graphics.
+    </td>
+    <td width="33.3%" valign="top">
+      <picture>
+        <source media="(prefers-reduced-motion: reduce)" srcset="media/studio-3d/studio-post.png">
+        <img src="media/studio-3d/studio-post.gif" width="100%" alt="VFX, Color and Post-Production 3D Lab">
+      </picture>
+      <br><strong>02 · VFX, Color &amp; Post-Production Lab (8 tools)</strong><br>Alpha Rotoscope cutout, Clean-Plate Erase Objects, Master 1 Add Effects, Reshoot complementary camera angles, 4K Crystal Upscale, Speaker Center-Lock Motion Capture, Lumetri Relight Scene and Zero-Black-Bar Smart Reframe.
+    </td>
+    <td width="33.3%" valign="top">
+      <picture>
+        <source media="(prefers-reduced-motion: reduce)" srcset="media/studio-3d/studio-audio.png">
+        <img src="media/studio-3d/studio-audio.gif" width="100%" alt="Acoustic Mastering, Story and Dubbing 3D Suite">
+      </picture>
+      <br><strong>03 · Acoustic Mastering, Story &amp; Dubbing (6 tools)</strong><br>Millisecond Golden-Rules Story Scribe, Broadcast Voiceover Lab, 116-cue Earshot SFX Studio on <code>A2</code>, Music Composer with auto-ducking, <code>-16 LUFS</code> Stem Separation with <code>A1</code> replacement and Timed Multilingual Dubbing Studio.
+    </td>
+  </tr>
+</table>
+
+## What's new in 1.6.9
+
+- **Redesigned 22-Tool `anyheroes Studio` Cards & Responsive Docked Header (`chat-studio.cjs`, `anyheroes-chat-pro.js`, `anyheroes-chat-pro.css`, `chat.html`):** Replaced busy square scene crops with 22 sculpted 3D optical instrument icons rendered on transparent RGBA atlases in official `anyheroespro` **Obsidian (`#0A0B0E`)**, **Royal Sapphire (`#2656D7`)**, **Ice Blue (`#A9C7FF`)**, and **Championship Bronze (`#DFBD96`)** tokens (matching `Super anyheroespro`), while keeping the 3 animated 3D hero department videos intact. Rebuilt the Chat Pro top bar, department tabs, and `1 → 2 → 3` column adaptive card grid so narrow docked Premiere Pro panels have zero button overlap or clipped Arabic/English titles.
+- **3D Studio Marketing Showcase on GitHub & Website:** Added the 3D Studio motion showcase (**Production**, **Post-Production**, and **Audio Suite**) to both `README.md`, `website/index.html` (with bilingual English/Arabic RTL support and reduced-motion poster fallbacks), and `squarespace/` alongside all existing approved demos, walkthroughs, and YC Paxel reports.
 
 ## What's new in 1.6.8
 

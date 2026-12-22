@@ -261,6 +261,23 @@ html[dir="rtl"] .paxel-kpi small { letter-spacing:0; font:700 12.5px/1.5 var(--b
   .paxel-fig { grid-template-columns:1fr }
   #paxelToggle { width:100% }
 }
+/* 3D Studio 22-Tool Department Reels Showcase */
+.studio3d-section h2 { max-width:22ch }
+.studio3d-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(18px,2.4vw,30px); margin-top:34px; align-items:stretch }
+.studio3d-card { display:flex; flex-direction:column; min-width:0; background:linear-gradient(168deg,#151c2d,#0e131e); border:1px solid #354769; border-radius:20px; overflow:hidden; box-shadow:0 16px 46px #060d1f66 }
+.studio3d-card:hover { border-color:#78a0f0 }
+.studio3d-screen.monitor { border:0; border-bottom:1px solid var(--line); border-radius:0; aspect-ratio:16/9; background:#090c13 }
+.studio3d-screen img { object-fit:cover }
+.studio3d-card figcaption { display:flex; flex-direction:column; justify-content:space-between; gap:16px; padding:18px 20px 20px; flex:1 }
+.studio3d-meta { display:flex; flex-direction:column; gap:8px }
+.studio3d-badge { width:fit-content; padding:3px 10px; border-radius:999px; font:600 11.5px/1.4 var(--mono); color:var(--bronze); background:#171f30; border:1px solid #3f4f6e }
+html[dir="rtl"] .studio3d-badge { font:700 12px/1.45 var(--body); letter-spacing:0 }
+.studio3d-card h3 { font-size:clamp(18px,1.45vw,22px); color:white; line-height:1.3 }
+.studio3d-card p { margin:0; font-size:14.5px; line-height:1.65; color:#c1cde3 }
+.studio3d-play { width:100%; min-height:44px; padding:8px 14px; font:600 14px/1.5 var(--body); color:var(--ice); border:1px solid #496696; border-radius:10px; background:#10192c }
+.studio3d-play:hover { background:#24334e; color:white; border-color:#81aafa }
+.studio3d-play[aria-pressed="true"] .reel-play,.studio3d-play[aria-pressed="false"] .reel-stop { display:none }
+@media(max-width:1050px) { .studio3d-grid { grid-template-columns:1fr } }
 /* Fallback for an older cached Squarespace block while the updated shell loads. */
 .hp { display:none }
 .nav__links { display:flex; flex-wrap:wrap; list-style:none; gap:12px }

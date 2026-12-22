@@ -50,7 +50,7 @@
     <a class="brand" href="#top" dir="ltr"><img src="assets/img/anyheroes-64.webp" width="38" height="38" alt=""><span>anyheroes<b>pro</b></span></a>
     <button class="menu-btn js-only" aria-expanded="false" aria-controls="navlinks" aria-label="Menu" data-label="menu"><svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg></button>
     <div class="links" id="navlinks">
-      <a href="#engines" data-i18n="tools">Tools</a><a href="#chat">Chat Pro</a><a href="#bridge">Bridge</a><a href="#paxel" data-i18n="paxelNav">Paxel reports</a><a href="#install" data-i18n="install">Install</a><a href="#contact" data-i18n="contact">Contact</a>
+      <a href="#engines" data-i18n="tools">Tools</a><a href="#chat">Chat Pro</a><a href="#bridge">Bridge</a><a href="#paxel" data-i18n="paxelNav">Paxel reports</a><a href="#studio3d" data-i18n="studioNav">3D Studio</a><a href="#install" data-i18n="install">Install</a><a href="#contact" data-i18n="contact">Contact</a>
     </div>
     <div class="nav-actions">
       <button class="js-only" id="langBtn"><svg class="icon" aria-hidden="true"><use href="#i-globe"/></svg><span lang="ar">العربية</span></button>
@@ -382,13 +382,59 @@ bash scripts/install.sh</pre><button class="js-only" data-copy="os-mac-code" dat
       </div>
     </div>
   </section>
+  <section id="studio3d" class="container section studio3d-section" aria-labelledby="studio3dHeading">
+    <div class="kicker" data-i18n="studioKicker">07 / anyheroes 3D Studio · 22 Tools</div>
+    <h2 id="studio3dHeading" data-i18n="studioTitle">Three 3D suites inside Chat Pro.</h2>
+    <p data-i18n="studioLead">Direct cinema cameras, isolate subjects and master -16 LUFS broadcast audio from one docked Premiere Pro workspace. Play each 3D department reel without leaving your place on the page.</p>
+    <div class="studio3d-grid">
+      <figure class="studio3d-card">
+        <div class="monitor tour-screen studio3d-screen">
+          <img loading="lazy" id="studio-reel-prod" width="720" height="405" src="assets/img/studio-production.png" alt="" aria-labelledby="studioTitle0" aria-describedby="studioDesc0">
+        </div>
+        <figcaption>
+          <div class="studio3d-meta">
+            <span class="studio3d-badge" data-i18n="studioBadge0">01 · Production · 8 tools</span>
+            <h3 id="studioTitle0" data-i18n="studioSuite0">Cinema Direction &amp; Production</h3>
+            <p id="studioDesc0" data-i18n="studioCopy0">Camera &amp; lens master shots, multi-angle sync, 3D camera trajectories, AI transitions, digital presenter, kinetic captions, reference decomposition and GSAP lower thirds.</p>
+          </div>
+          <button type="button" class="js-only studio3d-play" data-studio-src="assets/img/studio-production.webp" aria-controls="studio-reel-prod" aria-pressed="false" aria-describedby="studioTitle0"><svg class="icon" aria-hidden="true"><use class="reel-play" href="#i-play"/><use class="reel-stop" href="#i-pause"/></svg><span data-i18n="tour.animate">Play animation</span></button>
+        </figcaption>
+      </figure>
+      <figure class="studio3d-card">
+        <div class="monitor tour-screen studio3d-screen">
+          <img loading="lazy" id="studio-reel-post" width="720" height="405" src="assets/img/studio-post.png" alt="" aria-labelledby="studioTitle1" aria-describedby="studioDesc1">
+        </div>
+        <figcaption>
+          <div class="studio3d-meta">
+            <span class="studio3d-badge" data-i18n="studioBadge1">02 · Post-Production · 8 tools</span>
+            <h3 id="studioTitle1" data-i18n="studioSuite1">VFX, Color &amp; Post-Production Lab</h3>
+            <p id="studioDesc1" data-i18n="studioCopy1">Alpha subject rotoscoping, clean-plate object erase, Master 1 punch-zooms, complementary angle restaging, 4K crystal upscaling, speaker center-lock tracking, Lumetri relighting and zero-black-bar reframing.</p>
+          </div>
+          <button type="button" class="js-only studio3d-play" data-studio-src="assets/img/studio-post.webp" aria-controls="studio-reel-post" aria-pressed="false" aria-describedby="studioTitle1"><svg class="icon" aria-hidden="true"><use class="reel-play" href="#i-play"/><use class="reel-stop" href="#i-pause"/></svg><span data-i18n="tour.animate">Play animation</span></button>
+        </figcaption>
+      </figure>
+      <figure class="studio3d-card">
+        <div class="monitor tour-screen studio3d-screen">
+          <img loading="lazy" id="studio-reel-audio" width="720" height="405" src="assets/img/studio-audio.png" alt="" aria-labelledby="studioTitle2" aria-describedby="studioDesc2">
+        </div>
+        <figcaption>
+          <div class="studio3d-meta">
+            <span class="studio3d-badge" data-i18n="studioBadge2">03 · Audio Suite · 6 tools</span>
+            <h3 id="studioTitle2" data-i18n="studioSuite2">Acoustic Mastering, Story &amp; Dubbing</h3>
+            <p id="studioDesc2" data-i18n="studioCopy2">Millisecond Golden-Rules story transcription, broadcast TTS voiceovers, 116 bundled Earshot SFX cues on A2, custom instrumental scoring, -16 LUFS stem isolation with A1 replacement and timed multilingual dubbing.</p>
+          </div>
+          <button type="button" class="js-only studio3d-play" data-studio-src="assets/img/studio-audio.webp" aria-controls="studio-reel-audio" aria-pressed="false" aria-describedby="studioTitle2"><svg class="icon" aria-hidden="true"><use class="reel-play" href="#i-play"/><use class="reel-stop" href="#i-pause"/></svg><span data-i18n="tour.animate">Play animation</span></button>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
 </main>
 <footer class="container site-footer">
   <div class="footer-grid">
     <div><a class="brand" href="#top" dir="ltr"><img src="assets/img/anyheroes-64.webp" width="38" height="38" alt=""><span>anyheroes<b>pro</b></span></a>
       <a class="maker" href="https://margergesplus.com" dir="ltr"><img src="assets/img/margergesplus-64.webp" width="32" height="32" alt="" loading="lazy">MarGerges Plus</a><a href="mailto:margergesplus@gmail.com">margergesplus@gmail.com</a>
     </div>
-    <div><h3 data-i18n="product">Product</h3><a href="#explainer" data-i18n="tour">Panel tour</a><a href="#engines" data-i18n="tools">Tools</a><a href="#rules" data-i18n="readRules">Read the editing rules</a><a href="#captions" data-i18n="captions">Captions</a><a href="#classics" data-i18n="classicLabel">Original motion series</a><a href="#paxel" data-i18n="paxelNav">Paxel reports</a><a href="#install" data-i18n="install">Install</a><a href="#faq" data-i18n="faqLink">FAQ</a></div>
+    <div><h3 data-i18n="product">Product</h3><a href="#explainer" data-i18n="tour">Panel tour</a><a href="#engines" data-i18n="tools">Tools</a><a href="#rules" data-i18n="readRules">Read the editing rules</a><a href="#captions" data-i18n="captions">Captions</a><a href="#classics" data-i18n="classicLabel">Original motion series</a><a href="#paxel" data-i18n="paxelNav">Paxel reports</a><a href="#studio3d" data-i18n="studioNav">3D Studio</a><a href="#install" data-i18n="install">Install</a><a href="#faq" data-i18n="faqLink">FAQ</a></div>
     <div><h3><span class="brand-name" dir="ltr"><img class="brand-icon" src="assets/img/brand/github-mono.svg" alt="" width="16" height="16">GitHub</span></h3><a href="https://github.com/margergesplus/anyheroespro" data-i18n="repo">Repository</a><a href="https://github.com/margergesplus/anyheroespro/releases" data-i18n="releases">Releases</a><a href="https://github.com/margergesplus/anyheroespro/blob/main/CONTRIBUTING.md" data-i18n="contribute">Contributing</a><a href="https://github.com/margergesplus/anyheroespro/blob/main/LICENSE">MIT</a></div>
   </div>
   <div class="social">

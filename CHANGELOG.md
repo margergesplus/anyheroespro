@@ -2,6 +2,13 @@
 
 [Download the latest panel](https://github.com/margergesplus/anyheroespro/releases/latest) · [Installation](README.md#install) · [Documentation](docs/README.md)
 
+## 1.6.9
+
+### Brand-Unified 22-Tool `anyheroes Studio` Cards, Responsive Header Layout & 3D Studio Marketing Showcase
+
+- **22 Brand-Unified 3D Optical Instrument Icons & Adaptive Studio Grid (`plugin-src/assets/anyheroespro-studio-cards-*.png`, `anyheroes-chat-pro.js`, `anyheroes-chat-pro.css`, `chat.html`):** Replaced cropped square photo tiles with 22 transparent RGBA 3D optical instrument icons rendered exclusively in official `anyheroespro` & website design tokens (**Obsidian `#0A0B0E`**, **Royal Sapphire `#2656D7`**, **Ice Blue `#A9C7FF`**, and **Championship Bronze `#DFBD96`**) inside crisp `52×52` instrument lenses while preserving the 3 animated 3D hero department videos unchanged. Fixed narrow docked Premiere panel header overlap (`ahc-top` / `ahc-top-actions` / `ahc-modes`), department filter grid wrapping, and `1 → 2 → 3` column adaptive card widths with zero button overlap or clipped Arabic/English titles.
+- **3D Studio Video Showcase on GitHub & Official Website (`README.md`, `website/`, `squarespace/`):** Added a dedicated additive **anyheroes 3D Studio · 22 Tools** motion showcase (**Production**, **Post-Production**, and **Audio Suite**) across GitHub, the bilingual English/Arabic RTL website, and the Squarespace package while preserving every existing hero reaction, walkthrough chapter, classic demo, single-X channel mark, and YC Paxel report untouched.
+
 ## 1.6.8
 
 ### `Add Captions Pro` 100% Isolated Atomic Preset & Style Engine

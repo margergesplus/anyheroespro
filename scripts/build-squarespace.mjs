@@ -77,7 +77,7 @@ let body = html.slice(html.indexOf('<body>') + 6, html.lastIndexOf('</body>'));
 body = body
   .replace(/<script[^>]*src="assets\/js\/[^"]+"[^>]*><\/script>\s*/g, '')
   .replace(/<a class="skip"[^>]*>.*?<\/a>\s*/, '')
-  .replace(/(src|href|data-src|data-motion-src|data-poster-src|data-reel-src|data-paxel-motion|data-paxel-poster)="assets\//g, `$1="${CDN}/assets/`);
+  .replace(/(src|href|data-src|data-motion-src|data-poster-src|data-reel-src|data-paxel-motion|data-paxel-poster|data-studio-src)="assets\//g, `$1="${CDN}/assets/`);
 
 const fonts = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@700;800;900&family=Cairo:wght@400;600;700;800;900&family=JetBrains+Mono:wght@500&display=swap';
 const codeBlock = `<!-- anyheroespro · MarGerges Plus — Squarespace Code Block. Generated; do not edit by hand. -->
