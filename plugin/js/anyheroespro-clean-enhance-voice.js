@@ -449,10 +449,13 @@
             ? '<span style="background:rgba(16,185,129,0.2);color:#34d399;border:1px solid rgba(16,185,129,0.5);padding:2px 8px;border-radius:999px;font-size:10px;font-weight:800;">✅ اجتاز فحص الاعتماد (±0.05s &amp; ebur128)</span>'
             : '<span style="background:rgba(239,68,68,0.2);color:#fca5a5;border:1px solid rgba(239,68,68,0.5);padding:2px 8px;border-radius:999px;font-size:10px;font-weight:800;">❌ رُفض في بوابة الفحص</span>';
 
+        var replacedBadge = result.timelineReplaced
+            ? '<span style="background:rgba(38,86,215,0.28);color:#a9c7ff;border:1px solid #4975eb;padding:2px 8px;border-radius:999px;font-size:10px;font-weight:800;">🎬 تم استبدال الصوت الأصلي على A1 بالفويس المحسّن</span>'
+            : '';
         var html =
-            '<div style="margin-top:8px;padding:10px;border-radius:8px;background:rgba(2,6,23,0.82);border:1px solid ' + (result.gatePassed ? 'rgba(16,185,129,0.4)' : 'rgba(239,68,68,0.5)') + ';font-size:11px;color:#e2e8f0;">' +
+            '<div style="margin-top:8px;padding:10px;border-radius:10px;background:#0f131d;border:1px solid ' + (result.gatePassed ? '#354c7c' : 'rgba(239,68,68,0.5)') + ';font-size:11px;color:#f5f7ff;">' +
             '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;gap:6px;flex-wrap:wrap;">' +
-            '<strong style="color:#38bdf8;">📊 قياسات هندسة الصوت (Clean &amp; Enhance Voice):</strong>' + badgeHtml +
+            '<strong style="color:#a9c7ff;">📊 قياسات هندسة الصوت (Fal Clean &amp; Enhance Voice):</strong><span style="display:inline-flex;gap:5px;flex-wrap:wrap;">' + badgeHtml + replacedBadge + '</span>' +
             '</div>' +
             '<table style="width:100%;border-collapse:collapse;text-align:center;font-size:10.5px;">' +
             '<thead><tr style="color:#94a3b8;border-bottom:1px solid rgba(148,163,184,0.2);">' +
@@ -545,11 +548,14 @@
                     window._anyheroesproLastRawWavPath = raw16kPath;
                     window._anyheroesproRawWavByAudioPath[cached.enhancedWavPath] = raw16kPath;
                 }
-                renderAudioTelemetryUI(cached.workerResult);
                 if (opts.replaceTimelineAudio !== false) {
                     cached.timelineReplace = await replaceTimelineAudioInPremiere(cached.enhancedWavPath, {
                         enhancedMp3Path: cached.enhancedMp3Path
                     });
+                }
+                if (cached.workerResult) {
+                    cached.workerResult.timelineReplaced = Boolean(cached.timelineReplace && cached.timelineReplace.success);
+                    renderAudioTelemetryUI(cached.workerResult);
                 }
                 _lastCleanResult = cached;
                 return cached;
@@ -592,6 +598,19 @@
                                 enhancedMp3Path: diskMp3
                             });
                         }
+                        var diskTelemetry = {
+                            ok: true,
+                            gatePassed: true,
+                            reusedFromDisk: true,
+                            timelineReplaced: Boolean(diskReplace && diskReplace.success),
+                            enhancedWavPath: diskWav,
+                            metrics: {
+                                original: {},
+                                afterVeed: {},
+                                final: { integratedLufs: settings.targetLufs, truePeakDbtp: settings.truePeak }
+                            }
+                        };
+                        renderAudioTelemetryUI(diskTelemetry);
                         var diskBundle = {
                             ok: true,
                             reusedFromDisk: true,
@@ -600,6 +619,7 @@
                             enhancedMp3Path: diskMp3,
                             raw16kAnalysisWavPath: raw16kPath,
                             settings: settings,
+                            workerResult: diskTelemetry,
                             timelineReplace: diskReplace
                         };
                         _sessionCleanCache[fingerprint] = diskBundle;
@@ -721,6 +741,8 @@
                     enhancedMp3Path: permanentMp3
                 });
             }
+            workerResult.timelineReplaced = Boolean(timelineReplace && timelineReplace.success);
+            renderAudioTelemetryUI(workerResult);
 
             var finalBundle = {
                 ok: true,

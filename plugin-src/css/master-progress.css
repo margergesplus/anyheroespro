@@ -1,0 +1,406 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   anyheroespro Master 1 & Master 2 — Live 6-Stage Production Cockpit & HUD
+   100% Unified anyheroespro Website & Panel Identity Tokens:
+   Obsidian (#0A0B0E / #11141C / #171F30), Royal Sapphire (#2656D7 / #1D49C6),
+   Ice Blue (#A9C7FF), Championship Bronze (#DFBD96), Emerald Done (#10B981).
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.ahm-hud {
+    --ahm-bg: var(--ahp-bg, #0a0b0e);
+    --ahm-surface: var(--surface, #11141c);
+    --ahm-tile: #171f30;
+    --ahm-hover: #24334e;
+    --ahm-line: #2c3850;
+    --ahm-ink: #f5f7ff;
+    --ahm-muted: #adb7cd;
+    --ahm-ice: #a9c7ff;
+    --ahm-sapphire: #2656d7;
+    --ahm-bronze: #dfbd96;
+    --ahm-emerald: #10b981;
+    --ahm-font: 'Cairo', 'Inter', 'Segoe UI', Arial, sans-serif;
+    --ahm-mono: 'JetBrains Mono', Consolas, 'Cairo', monospace;
+    margin: 0 0 12px;
+    padding: 13px;
+    border-radius: 18px;
+    border: 1px solid #354c7c;
+    background:
+        radial-gradient(ellipse 90% 140% at 88% 0%, rgba(38, 86, 215, 0.22), transparent 72%),
+        linear-gradient(165deg, #121826 0%, #0d111a 100%);
+    color: var(--ahm-ink);
+    font-family: var(--ahm-font);
+    box-shadow: inset 0 1px rgba(181, 205, 255, 0.12), 0 12px 32px rgba(4, 7, 16, 0.52);
+    scroll-margin-top: 8px;
+}
+
+.ahm-hud[hidden] {
+    display: none !important;
+}
+
+.ahm-hud[data-state='done'] {
+    border-color: #2e6b56;
+    background:
+        radial-gradient(ellipse 90% 140% at 88% 0%, rgba(16, 185, 129, 0.16), transparent 72%),
+        linear-gradient(165deg, #111b22 0%, #0c1118 100%);
+}
+
+.ahm-hud[data-state='error'] {
+    border-color: #8c2a45;
+}
+
+/* Top Stage: Docked Animated Loading Character + Percentage + Elapsed & ETA */
+.ahm-top {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 12px;
+    align-items: center;
+    margin-bottom: 11px;
+}
+
+.ahm-hero-slot {
+    width: 108px;
+    min-height: 108px;
+    border-radius: 14px;
+    border: 1px solid #2f436e;
+    background: radial-gradient(circle at 50% 45%, rgba(73, 117, 235, 0.25), rgba(10, 11, 14, 0.92) 76%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    position: relative;
+    flex-shrink: 0;
+}
+
+.ahm-hero-slot:empty {
+    display: none;
+}
+
+/* Cleanly adapt the docked .ah-hero inside the HUD character pod (mirrors Super cockpit pattern) */
+.ahm-hero-slot .ah-hero {
+    display: flex !important;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    position: relative !important;
+}
+
+.ahm-hero-slot .ah-hero::before {
+    display: none;
+}
+
+.ahm-hero-slot .ah-hero .ah-art {
+    width: 100px;
+    height: 100px;
+    flex: none;
+}
+
+.ahm-hero-slot .ah-hero .ah-hero-copy,
+.ahm-hero-slot .ah-hero .ah-reading,
+.ahm-hero-slot .ah-hero .ah-transport .ah-track,
+.ahm-hero-slot .ah-hero .ah-transport .ah-time {
+    display: none !important;
+}
+
+.ahm-hero-slot .ah-hero .ah-counter {
+    position: absolute;
+    bottom: 4px;
+    right: 6px;
+    font-size: 10px;
+    opacity: 0.85;
+}
+
+.ahm-hero-slot .ah-hero .ah-transport {
+    position: absolute;
+    bottom: 3px;
+    left: 4px;
+    width: auto;
+    padding: 0;
+}
+
+.ahm-hero-slot .ah-hero button.ah-motion {
+    width: 24px;
+    height: 24px;
+    min-width: 24px;
+    min-height: 24px;
+    font-size: 10px;
+}
+
+.ahm-summary {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+}
+
+.ahm-kicker-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.ahm-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font: 700 11px/1.3 var(--ahm-mono);
+    letter-spacing: 0.05em;
+    color: var(--ahm-bronze);
+    text-transform: uppercase;
+}
+
+.ahm-kicker::before {
+    content: '';
+    width: 14px;
+    height: 2px;
+    background: var(--ahm-bronze);
+    display: inline-block;
+}
+
+.ahm-dismiss-btn {
+    min-height: 26px;
+    padding: 2px 9px;
+    border-radius: 7px;
+    border: 1px solid #3c4b66;
+    background: #141a26;
+    color: var(--ahm-muted);
+    font: 600 11px/1.3 var(--ahm-font);
+    cursor: pointer;
+}
+
+.ahm-dismiss-btn:hover {
+    border-color: var(--ahm-ice);
+    color: #ffffff;
+    background: var(--ahm-hover);
+}
+
+.ahm-metrics-bar {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.ahm-pct-wrap {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 2px;
+    direction: ltr;
+    font-variant-numeric: tabular-nums;
+}
+
+.ahm-pct-num {
+    font: 800 30px/1 'Inter Tight', 'Inter', var(--ahm-font);
+    color: var(--ahm-ice);
+    letter-spacing: -0.03em;
+}
+
+.ahm-hud[data-state='done'] .ahm-pct-num,
+.ahm-hud[data-state='done'] .ahm-pct-sign {
+    color: #7ef0be;
+}
+
+.ahm-pct-sign {
+    font: 700 15px/1 var(--ahm-mono);
+    color: var(--ahm-bronze);
+}
+
+.ahm-clocks {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.ahm-clock-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 8px;
+    border-radius: 8px;
+    background: #141b2b;
+    border: 1px solid #2e3e5c;
+    font-size: 11px;
+    color: var(--ahm-muted);
+}
+
+.ahm-clock-val {
+    font: 700 11.5px/1.2 var(--ahm-mono);
+    color: var(--ahm-ink);
+    font-variant-numeric: tabular-nums;
+    direction: ltr;
+}
+
+.ahm-clock-pill.is-eta .ahm-clock-val {
+    color: var(--ahm-bronze);
+}
+
+.ahm-headline {
+    font: 700 13px/1.45 var(--ahm-font);
+    color: var(--ahm-ink);
+    overflow-wrap: anywhere;
+}
+
+.ahm-detail {
+    font: 500 11.5px/1.5 var(--ahm-font);
+    color: var(--ahm-muted);
+    overflow-wrap: anywhere;
+}
+
+/* Sapphire Linear Progress Track */
+.ahm-bar-track {
+    position: relative;
+    width: 100%;
+    height: 7px;
+    border-radius: 999px;
+    background: #1a2438;
+    border: 1px solid #2b3a57;
+    overflow: hidden;
+    margin-bottom: 11px;
+}
+
+.ahm-bar-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: inherit;
+    background: linear-gradient(115deg, #2656d7 0%, #4975eb 60%, #a9c7ff 100%);
+    box-shadow: 0 0 12px rgba(73, 117, 235, 0.55);
+    transition: width 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ahm-hud[data-state='done'] .ahm-bar-fill {
+    background: linear-gradient(115deg, #0e6640 0%, #10b981 65%, #7ef0be 100%);
+    box-shadow: 0 0 12px rgba(16, 185, 129, 0.45);
+}
+
+/* 6-Stage Checklist Matrix with Live Checkmarks (✓) */
+.ahm-stages-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+}
+
+.ahm-stage-node {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 7px;
+    padding: 7px 9px;
+    border-radius: 10px;
+    border: 1px solid #263249;
+    background: #121826;
+    color: var(--ahm-muted);
+    min-width: 0;
+    transition: border-color 0.18s, background 0.18s, color 0.18s;
+}
+
+.ahm-stage-main {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+}
+
+.ahm-stage-num {
+    width: 20px;
+    height: 20px;
+    border-radius: 6px;
+    background: #1a2336;
+    border: 1px solid #334361;
+    color: var(--ahm-muted);
+    font: 700 10.5px/1 var(--ahm-mono);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.ahm-stage-label {
+    font: 600 11.5px/1.35 var(--ahm-font);
+    color: inherit;
+    overflow-wrap: anywhere;
+}
+
+.ahm-stage-badge {
+    font: 700 10px/1.2 var(--ahm-mono);
+    padding: 2px 6px;
+    border-radius: 999px;
+    background: #182134;
+    border: 1px solid #2d3c59;
+    color: var(--ahm-muted);
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.ahm-stage-node.is-active {
+    background: linear-gradient(135deg, rgba(38, 86, 215, 0.24) 0%, rgba(23, 31, 48, 0.96) 100%);
+    border-color: #4975eb;
+    color: #ffffff;
+    box-shadow: inset 0 0 0 1px rgba(169, 199, 255, 0.18);
+}
+
+.ahm-stage-node.is-active .ahm-stage-num {
+    background: #2656d7;
+    border-color: #a9c7ff;
+    color: #ffffff;
+}
+
+.ahm-stage-node.is-active .ahm-stage-badge {
+    background: rgba(38, 86, 215, 0.35);
+    border-color: #7399f0;
+    color: var(--ahm-ice);
+}
+
+.ahm-stage-node.is-done {
+    background: rgba(14, 102, 64, 0.22);
+    border-color: #2e6b56;
+    color: #d7fbe8;
+}
+
+.ahm-stage-node.is-done .ahm-stage-num {
+    background: #0e6640;
+    border-color: #34d399;
+    color: #ffffff;
+}
+
+.ahm-stage-node.is-done .ahm-stage-badge {
+    background: rgba(16, 185, 129, 0.22);
+    border-color: rgba(52, 211, 153, 0.55);
+    color: #7ef0be;
+}
+
+@media (max-width: 430px) {
+    .ahm-top {
+        grid-template-columns: 86px minmax(0, 1fr);
+        gap: 9px;
+    }
+    .ahm-hero-slot {
+        width: 86px;
+        min-height: 86px;
+    }
+    .ahm-hero-slot .ah-hero .ah-art {
+        width: 80px;
+        height: 80px;
+    }
+    .ahm-pct-num {
+        font-size: 24px;
+    }
+    .ahm-stages-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ahm-bar-fill,
+    .ahm-stage-node {
+        transition: none !important;
+    }
+}

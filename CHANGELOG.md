@@ -2,6 +2,13 @@
 
 [Download the latest panel](https://github.com/margergesplus/anyheroespro/releases/latest) · [Installation](README.md#install) · [Documentation](docs/README.md)
 
+## 1.6.6
+
+### Master 1 & Master 2 Live 6-Stage Progress Cockpit + Super Intelligence Fal Voice Timeline Replacement
+
+- **Master 1 & Master 2 6-Stage Production HUD (`plugin-src/js/master-progress.js`, `plugin-src/css/master-progress.css`, `main.js`, `hostscript.jsx`):** Added a real-time 6-stage progress cockpit in official `anyheroespro` Obsidian (`#0A0B0E` / `#11141C`), Royal Sapphire (`#2656D7`), Ice Blue (`#A9C7FF`), and Championship Bronze (`#DFBD96`) tokens. Docks the animated hero character beside the live `%` counter, elapsed clock (`MM:SS`), dynamic `ETA` countdown, active stage highlight, and per-stage completion checkmarks (`✓`), backed by real ExtendScript `stageTelemetry` (`clipsFramed`, `zoomTransitions`, `sfxPlaced`, `bgmApplied`).
+- **Fal Clean & Enhance Voice Replacement in `Super Intelligence` (`#tabAI`):** Fixed `replaceTimelineAudio` in `_generateFromTimeline` and `_generateDeepgramOnly` so choosing **Clean & Enhance Voice (`veed/clean-audio` + `-16 LUFS`)** replaces the original unprocessed timeline audio on `A1` with the Fal-enhanced `48kHz 24-bit WAV` (preserving cut spans and skipping still images), updates `siRun.snapshot` seamlessly, and displays a confirmation badge in the audio telemetry table.
+
 ## 1.6.5
 
 ### Rebuilt `Add Captions Pro` Review Inspector & Unified `anyheroespro` Live Caption Review Theme

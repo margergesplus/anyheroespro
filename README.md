@@ -62,7 +62,7 @@ Start with a sequence in Premiere. Review the transcript, compare takes and chec
 
 Use **Premiere Pro 2019 (v13) or later** with **CEP 9+** on Windows or macOS. Back up local panel changes first: the installers replace the installed panel and enable unsigned CEP extensions.
 
-1. **Download** [the latest release (v1.6.5)](https://github.com/margergesplus/anyheroespro/releases/latest) or the pinned [v1.6.2 panel ZIP](https://github.com/margergesplus/anyheroespro/releases/download/v1.6.2/anyheroespro-v1.6.2.zip). Choose the panel ZIP, not the website or source archive.
+1. **Download** [the latest release (v1.6.6)](https://github.com/margergesplus/anyheroespro/releases/latest) or the pinned [v1.6.2 panel ZIP](https://github.com/margergesplus/anyheroespro/releases/download/v1.6.2/anyheroespro-v1.6.2.zip). Choose the panel ZIP, not the website or source archive.
 2. **Close Premiere and extract the ZIP.** Review the installer, then run `install.ps1` with PowerShell on Windows or `bash install.sh` from the extracted folder on macOS.
 3. **Restart Premiere** and open **Window → Extensions → anyheroespro**. Follow the [English guide](docs/USER_GUIDE.md) or [دليل التثبيت](docs/USER_GUIDE.ar.md) to configure FFmpeg, companion engines and any providers you use.
 
@@ -111,6 +111,11 @@ The animation illustrates the workflow. The reports describe development, not a 
 | --- | --- | --- |
 | **Report #1** · Product direction | *“You steer AI agents with sharp product direction, catch interface drift, and need firmer release checks before shipping.”* | [Read #1](https://paxel.ycombinator.com/results/bxgplxpl) |
 | **Report #2** · Real-machine testing | *“You test your Premiere Pro plugin on real machines, spot broken customer flows, and steer your AI agent toward fixes.”* | [Read #2](https://paxel.ycombinator.com/results/dyvbgk1l) |
+
+## What's new in 1.6.6
+
+- **Master 1 & Master 2 Live 6-Stage Production HUD with Docked Hero Character & ETA:** Added a full-stack stage-by-stage progress cockpit (`master-progress.js` / `master-progress.css` + ExtendScript `stageTelemetry`) across **Master 1** and **Master 2** styled in official `anyheroespro` Obsidian, Royal Sapphire, Ice Blue, and Championship Bronze tokens. Docks the animated loading character beside the live `%` counter, elapsed timer, dynamic remaining-time `ETA`, and a 6-stage checklist that marks each completed stage with `✓`.
+- **Fal Clean & Enhance Voice Timeline Audio Replacement in `Super Intelligence`:** Selecting **Clean & Enhance Voice (`veed/clean-audio` · `-16 LUFS`)** inside **Super Intelligence** now automatically replaces the original raw audio on Premiere Pro track `A1` with the verified Fal-enhanced master voice (`enhanced_48k_24bit.wav` sliced cleanly across video/dialogue spans), refreshes the live sequence snapshot without false mismatch errors, and generates word-locked captions directly from the enhanced voice.
 
 ## What's new in 1.6.5
 

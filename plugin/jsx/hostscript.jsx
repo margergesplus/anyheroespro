@@ -4680,6 +4680,12 @@ var kwItem = _anyheroesproResolveSfxItem("keyword", config.keywordSfxPath);
             success: true,
             keywordHits: hitTimes.length,
             smartFraming: _smartFrame,
+            stageTelemetry: {
+                clipsFramed: vTrack0 ? vTrack0.clips.numItems : 0,
+                zoomTransitions: altPoints.length,
+                sfxPlaced: (seq.audioTracks && seq.audioTracks.numTracks > 1 && seq.audioTracks[1].clips) ? seq.audioTracks[1].clips.numItems : 0,
+                bgmApplied: Boolean(config.bgmPath && seq.audioTracks && seq.audioTracks.numTracks > 2 && seq.audioTracks[2].clips && seq.audioTracks[2].clips.numItems > 0)
+            },
             videoOutTime: videoOutTime + "s",
             flashMethod: "Brightness & Contrast (dynamic from AI captions)",
             message: "تم تطبيق قاعدة ريم 1 بنجاح! (" + hitTimes.length + " ضربة مفتاحية ديناميكية من الكابشن)"
@@ -10032,6 +10038,12 @@ var kwItem = _anyheroesproResolveSfxItem("keyword", config.keywordSfxPath);
             success: true,
             keywordHits: hitTimes.length,
             smartFraming: _smartFrame,
+            stageTelemetry: {
+                clipsFramed: vTrack0 ? vTrack0.clips.numItems : 0,
+                zoomTransitions: altPoints.length,
+                sfxPlaced: (seq.audioTracks && seq.audioTracks.numTracks > 1 && seq.audioTracks[1].clips) ? seq.audioTracks[1].clips.numItems : 0,
+                bgmApplied: Boolean(config.bgmPath && seq.audioTracks && seq.audioTracks.numTracks > 2 && seq.audioTracks[2].clips && seq.audioTracks[2].clips.numItems > 0)
+            },
             videoOutTime: videoOutTime + "s",
             flashMethod: "Brightness & Contrast (dynamic from AI captions)",
             message: "تم تطبيق قاعدة ريم 1 بنجاح! (" + hitTimes.length + " ضربة مفتاحية ديناميكية من الكابشن)"
@@ -13317,28 +13329,48 @@ function anyheroesproReplaceTimelineAudioWithEnhanced(payloadJsonStr) {
         var aTrack0 = (seq.audioTracks && seq.audioTracks.numTracks > 0) ? seq.audioTracks[0] : null;
         if (!aTrack0) return JSON.stringify({ success: false, error: 'Sequence has no audio track A1' });
 
-        // Remove unprocessed raw audio clips from A1 (preserving Undo in Premiere)
+        // Capture original A1 dialogue spans before removing unprocessed raw audio clips from A1 (preserving Undo in Premiere)
+        var origAudioSpans = [];
         var removedCount = 0;
         for (var c = aTrack0.clips.numItems - 1; c >= 0; c--) {
             try {
+                var acOld = aTrack0.clips[c];
+                if (acOld && acOld.start && acOld.end) {
+                    var os0 = Number(acOld.start.seconds) || 0;
+                    var oe0 = Number(acOld.end.seconds) || 0;
+                    if (oe0 - os0 >= 0.04) origAudioSpans.unshift({ start: os0, end: oe0 });
+                }
                 aTrack0.clips[c].remove(false, false);
                 removedCount++;
             } catch (_eRem) {}
         }
 
-        // Slice enhanced.wav to match V1 video clip spans if contiguous/present, else place single 0..seqEnd master clip
-        var vTrack0 = (seq.videoTracks && seq.videoTracks.numTracks > 0) ? seq.videoTracks[0] : null;
-        var placedSlices = 0;
-        if (cfg.matchVideoClips !== false && vTrack0 && vTrack0.clips && vTrack0.clips.numItems > 0) {
-            for (var v = 0; v < vTrack0.clips.numItems; v++) {
-                var vc = vTrack0.clips[v];
-                if (!vc) continue;
-                var vStart = Number(vc.start.seconds) || 0;
-                var vEnd = Number(vc.end.seconds) || 0;
-                if (vEnd - vStart < 0.04) continue;
-                var tIn = new Time(); tIn.seconds = vStart;
-                var tOut = new Time(); tOut.seconds = vEnd;
-                var tPos = new Time(); tPos.seconds = vStart;
+            // 3. Slice enhanced.wav to match V1 video clip spans (skipping pure still images) if present, else match original A1 dialogue clip spans, else place single 0..seqEnd master clip
+            var vTrack0 = (seq.videoTracks && seq.videoTracks.numTracks > 0) ? seq.videoTracks[0] : null;
+            var targetSpans = [];
+            if (cfg.matchVideoClips !== false && vTrack0 && vTrack0.clips && vTrack0.clips.numItems > 0) {
+                for (var v = 0; v < vTrack0.clips.numItems; v++) {
+                    var vc = vTrack0.clips[v];
+                    if (!vc) continue;
+                    var vMp = "";
+                    try { if (vc.projectItem && typeof vc.projectItem.getMediaPath === "function") vMp = String(vc.projectItem.getMediaPath() || ""); } catch (_eVm) {}
+                    if (_anyheroesproIsStillImageMediaPath(vMp || vc.name)) continue;
+                    var vStart = Number(vc.start.seconds) || 0;
+                    var vEnd = Number(vc.end.seconds) || 0;
+                    if (vEnd - vStart >= 0.04) targetSpans.push({ start: vStart, end: vEnd });
+                }
+            }
+            if (targetSpans.length === 0 && origAudioSpans.length > 0) {
+                targetSpans = origAudioSpans;
+            }
+
+            var placedSlices = 0;
+            for (var sp = 0; sp < targetSpans.length; sp++) {
+                var sStart = targetSpans[sp].start;
+                var sEnd = targetSpans[sp].end;
+                var tIn = new Time(); tIn.seconds = sStart;
+                var tOut = new Time(); tOut.seconds = sEnd;
+                var tPos = new Time(); tPos.seconds = sStart;
                 enhItem.setInPoint(tIn, 4);
                 enhItem.setOutPoint(tOut, 4);
                 if (typeof aTrack0.overwriteClip === 'function') {
@@ -13350,7 +13382,6 @@ function anyheroesproReplaceTimelineAudioWithEnhanced(payloadJsonStr) {
                 enhItem.clearOutPoint();
                 placedSlices++;
             }
-        }
 
         if (placedSlices === 0) {
             var zeroT = new Time(); zeroT.seconds = 0;

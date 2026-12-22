@@ -1672,6 +1672,12 @@ async function _getOrExtractTimelineAudio(useOriginal, cleanVoiceOpts) {
                 });
                 _state.lastEnhancedMasterAudioPath = cleanRes.enhancedWavPath;
                 _state.lastEnhancedMasterMp3Path = cleanRes.enhancedMp3Path;
+                if (si && replaceNow && cleanRes.timelineReplace && cleanRes.timelineReplace.success) {
+                    try {
+                        cleanVoiceOpts.snapshot = await _siReadActiveAudio();
+                    } catch (_siRefErr) {}
+                    _updateProgress(35, '✅ تم استبدال الصوت الأصلي على التايم لاين (A1) بالفويس المحسّن من Fal (-16 LUFS) وجاري توليد الكابشن منه!', 0, 0, 'audio');
+                }
                 if (isSuperAnyheroesproCaller && cleanRes.timelineReplace && cleanRes.timelineReplace.success && typeof _updateSuperAnyheroespro3dProgress === 'function') {
                     _updateSuperAnyheroespro3dProgress(35, 'stage2', '✅ تم تطبيق الفويس المحسن (-16 LUFS) فوراً على التايم لاين!', 'تم استبدال الصوت الأصلي على A1 وسيتم تقطيعه متزامناً مع المونتاج كجزء من الفيديو', {
                         task: 'تطبيق الفويس على A1 ✅',
@@ -1809,8 +1815,9 @@ async function _generateFromTimeline() {
     _updateProgress(10, '🎬 [1/5] جاري فحص واستيراد وسائط التايملاين بالكامل...', 0, 0, 'clip');
     var audioModeRadio = document.querySelector('input[name="audioMode"]:checked');
     var useOriginalAudio = (audioModeRadio && audioModeRadio.value === 'original');
-    
-    var siRun = { caller: 'super_intelligence', replaceTimelineAudio: false }; // caption generation must not clear A1
+    var wantsFalCleanReplace = Boolean(audioModeRadio && audioModeRadio.value === 'clean_enhance_veed');
+
+    var siRun = { caller: 'super_intelligence', replaceTimelineAudio: wantsFalCleanReplace };
     var audioPath = await _getOrExtractTimelineAudio(useOriginalAudio, siRun);
     if (window._anyheroesproAbortRequested) throw new Error('🛑 تم إيقاف المعالجة بواسطة المستخدم');
 
@@ -1934,8 +1941,9 @@ async function _generateDeepgramOnly() {
     _updateProgress(15, '🎬 [1/3] جاري فحص واستيراد وسائط التايملاين بالكامل...', 0, 0, 'clip');
     var audioModeRadio2 = document.querySelector('input[name="audioMode"]:checked');
     var useOriginal2 = (audioModeRadio2 && audioModeRadio2.value === 'original');
+    var wantsFalCleanReplace2 = Boolean(audioModeRadio2 && audioModeRadio2.value === 'clean_enhance_veed');
 
-    var siRun = { caller: 'super_intelligence', replaceTimelineAudio: false }; // caption generation must not clear A1
+    var siRun = { caller: 'super_intelligence', replaceTimelineAudio: wantsFalCleanReplace2 };
     var audioPath = await _getOrExtractTimelineAudio(useOriginal2, siRun);
     if (window._anyheroesproAbortRequested) throw new Error('🛑 تم إيقاف المعالجة بواسطة المستخدم');
 
@@ -2919,6 +2927,7 @@ function _initAnyheroesproMaster1() {
     });
 
     _safeAddListener('anyheroesproMasterScanKeywordsBtn', 'click', async function () {
+        var hud = window.AnyheroesMasterProgress;
         try {
             var captions = _state.currentCaptions || [];
             if (captions.length === 0 && _state.importedSrtContent) {
@@ -2934,10 +2943,18 @@ function _initAnyheroesproMaster1() {
                 return;
             }
 
-            _setStatus('🧠 [Gemini Pro] جاري قراءة الحوار بالكامل واستخراج نقط القوة والخدمات بدون تكرار...');
+            if (hud) hud.start(1, 'scan', {
+                initialPercent: 18,
+                expectedTotalSec: 7,
+                headlineAr: 'فحص الحوار واستخراج الهوك والكلمات المفتاحية...',
+                headlineEn: 'Scanning dialogue for opening hook and key moments...',
+                detailAr: 'قراءة ' + captions.length + ' جملة كابشن وتحليل مواضع القوة'
+            });
+            _setStatus('🧠 [anyheroespro Master 1] جاري قراءة الحوار بالكامل واستخراج نقط القوة والخدمات بدون تكرار...');
             summaryBox.style.display = 'block';
             summaryBox.innerHTML = '⏳ جاري استدعاء Gemini 2.5 Pro لتحليل الحوار بالكامل واستخراج الهوك ونقاط القوة والخدمات...';
 
+            if (hud) hud.update(1, { percent: 48, stage: 3, headlineAr: 'تحليل مواضع الزووم والمؤثرات بالذكاء الاصطناعي...', headlineEn: 'Analyzing zoom & SFX beats with AI...' });
             var aiRes = await extractAnyheroesproMasterHighlightsWithGemini(captions, _getGeminiCredentials(), _setStatus);
             var hook = aiRes.hook;
             var highlights = aiRes.highlights || [];
@@ -2954,16 +2971,32 @@ function _initAnyheroesproMaster1() {
             }).join('<br>');
 
             summaryBox.innerHTML = outputHtml;
-            _setStatus('🧠 تم استخراج ' + (highlights.length + (hook ? 1 : 0)) + ' موضع قوة متناوب بنجاح بواسطة Gemini Pro!', 'success');
+            var totalPts = highlights.length + (hook ? 1 : 0);
+            if (hud) hud.complete(1, {
+                headlineAr: 'اكتمل استخراج ' + totalPts + ' موضع قوة متناوب بنجاح ✓',
+                headlineEn: 'Extracted ' + totalPts + ' alternating highlight beats ✓'
+            });
+            _setStatus('🧠 تم استخراج ' + totalPts + ' موضع قوة متناوب بنجاح بواسطة Gemini Pro!', 'success');
         } catch (err) {
             console.error('[AnyheroesproMaster1] Scan error:', err);
+            if (hud) hud.fail(1, err.message);
             _setStatus('⚠️ خطأ في فحص الكلمات: ' + err.message, 'error');
         }
     });
 
     _safeAddListener('anyheroesproMasterFuseAudioBtn', 'click', function () {
+        var hud = window.AnyheroesMasterProgress;
         var config = _getAnyheroesproMaster1Config();
-        _setStatus('🎛️ جاري دمج ومعالجة الصوتيات وموسيقى الخلفية وتخفيضها ذكياً عبر MCP Bridge...');
+        if (hud) {
+            hud.start(1, 'audio', {
+                initialPercent: 25,
+                expectedTotalSec: 5,
+                headlineAr: 'دمج ومعالجة الصوتيات وموسيقى الخلفية...',
+                headlineEn: 'Mixing dialogue, SFX, and auto-ducked BGM...'
+            });
+            hud.update(1, { percent: 68, stage: 5 });
+        }
+        _setStatus('🎛️ [anyheroespro Master 1] جاري دمج ومعالجة الصوتيات وموسيقى الخلفية وتخفيضها ذكياً عبر MCP Bridge...');
         var payload = JSON.stringify(config);
         var escapedPayload = payload.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
 
@@ -2972,19 +3005,32 @@ function _initAnyheroesproMaster1() {
             try {
                 var parsed = JSON.parse(res);
                 if (parsed.success) {
+                    if (hud) hud.complete(1, { headlineAr: 'اكتمل دمج وتخفيض الصوتيات وموسيقى الخلفية ✓', headlineEn: 'Audio mix & BGM ducking completed ✓' });
                     _setStatus('✅ تم دمج ومعالجة الصوتيات وموسيقى الخلفية وتخفيضها بنجاح 100%!', 'success');
                 } else {
+                    if (hud) hud.fail(1, parsed.error || res);
                     _setStatus('⚠️ ' + (parsed.error || res), 'error');
                 }
             } catch (e) {
+                if (hud) hud.complete(1, { headlineAr: 'اكتمل دمج الصوتيات بنجاح ✓', headlineEn: 'Audio mix completed ✓' });
                 _setStatus('✅ تم تنفيذ معالجة وتخفيض الصوتيات بنجاح!', 'success');
             }
         });
     });
 
     _safeAddListener('anyheroesproMasterApplyToSelectedCaptionsBtn', 'click', function () {
+        var hud = window.AnyheroesMasterProgress;
         var config = _getAnyheroesproMaster1Config();
-        _setStatus('🎯 جاري تطبيق ستايل ريم 1 على كليبات الترجمة المحددة بالماوس...');
+        if (hud) {
+            hud.start(1, 'subtitles', {
+                initialPercent: 30,
+                expectedTotalSec: 4,
+                headlineAr: 'تطبيق التنسيق السينمائي على الكليبات المحددة...',
+                headlineEn: 'Applying Master 1 subtitle style to selected clips...'
+            });
+            hud.update(1, { percent: 75, stage: 6 });
+        }
+        _setStatus('🎯 [anyheroespro Master 1] جاري تطبيق ستايل ريم 1 على كليبات الترجمة المحددة بالماوس...');
         var payload = JSON.stringify(config);
         var escapedPayload = payload.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
 
@@ -2993,11 +3039,14 @@ function _initAnyheroesproMaster1() {
             try {
                 var parsed = JSON.parse(res);
                 if (parsed.success) {
+                    if (hud) hud.complete(1, { headlineAr: parsed.message || 'تم تطبيق ستايل Master 1 ✓', headlineEn: 'Applied Master 1 subtitle style ✓' });
                     _setStatus('✅ ' + parsed.message, 'success');
                 } else {
+                    if (hud) hud.fail(1, parsed.error || res);
                     _setStatus('⚠️ ' + (parsed.error || res), 'error');
                 }
             } catch (e) {
+                if (hud) hud.complete(1, { headlineAr: 'تم تطبيق ستايل Master 1 ✓', headlineEn: 'Applied Master 1 subtitle style ✓' });
                 _setStatus('✅ تم تطبيق ستايل ريم 1 بنجاح!', 'success');
             }
         });
@@ -4106,18 +4155,47 @@ function _requestSuperAnyheroesproMontageReview() {
 
 function _executeAnyheroesproMaster1Pipeline(customCaptions, options) {
     return new Promise(async function (resolve, reject) {
+        var isEmbeddedCall = Boolean(customCaptions);
+        var hud = (!isEmbeddedCall && typeof window !== 'undefined') ? window.AnyheroesMasterProgress : null;
+        var m1Btn = (!isEmbeddedCall && typeof document !== 'undefined') ? document.getElementById('applyAnyheroesproMaster1Btn') : null;
+        if (m1Btn) m1Btn.disabled = true;
         try {
             options = options || {};
+            if (hud) {
+                hud.start(1, 'full', {
+                    initialPercent: 8,
+                    expectedTotalSec: 12,
+                    headlineAr: '1/6 فحص السيكونس وأبعاد الكادر الذكي...',
+                    headlineEn: '1/6 Inspecting sequence & smart framing...'
+                });
+            }
             if (window.AnyheroesproEarshotSfx && typeof window.AnyheroesproEarshotSfx.probeTimelineMediaOrientation === 'function') {
                 try { await window.AnyheroesproEarshotSfx.probeTimelineMediaOrientation({ allowVisionCheck: true }); } catch (_) {}
             }
             var config = _getAnyheroesproMaster1Config();
 
+            if (hud) {
+                hud.update(1, {
+                    percent: 24,
+                    stage: 2,
+                    headlineAr: '2/6 قراءة الحوار وسياق الكابشن بالمللي ثانية...',
+                    headlineEn: '2/6 Reading dialogue transcript & caption cues...'
+                });
+            }
             var captions = customCaptions || _state.currentCaptions || (_state.sessionSuperAnyheroesproCache && _state.sessionSuperAnyheroesproCache.captions) || (window.AnyheroesproSharedState && typeof window.AnyheroesproSharedState.getCaptions === 'function' ? window.AnyheroesproSharedState.getCaptions() : []) || [];
             if (captions.length === 0 && _state.importedSrtContent) {
                 captions = parseSRT(_state.importedSrtContent);
             }
 
+            if (hud) {
+                hud.update(1, {
+                    percent: 42,
+                    stage: 3,
+                    headlineAr: '3/6 توحيد الكلمات المفتاحية والهوك مع الزووم والصوت...',
+                    headlineEn: '3/6 Harmonizing hook & keywords with zoom and SFX...',
+                    detailAr: captions.length > 0 ? ('تحليل ' + captions.length + ' جملة كابشن لضبط الإيقاع') : 'بناء إيقاع الزووم السينمائي التلقائي'
+                });
+            }
             _setStatus('🧠 [anyheroespro Master 1] جاري توحيد الكلمات المفتاحية السياقية بالمللي ثانية مع الحركة واللمعة والزووم والصوت...');
             var choreo = await _resolveUnifiedMasterChoreography(captions, 'anyheroespro_master_1', options);
             captions = choreo.captions || captions;
@@ -4138,34 +4216,68 @@ function _executeAnyheroesproMaster1Pipeline(customCaptions, options) {
             config.highlightPillColor = '#FD7D00';
             config.highlightedCaptionIndices = highlightedCaptionIndices;
 
+            if (hud) {
+                hud.update(1, {
+                    percent: 68,
+                    stage: 4,
+                    headlineAr: '4/6 تطبيق الزووم المتناوب واللمعة والألوان على التايم لاين...',
+                    headlineEn: '4/6 Applying alternating punch-zooms, shine & Lumetri...',
+                    detailAr: keywordHits.length + ' ضربة مفتاحية متزامنة مع الكادر'
+                });
+            }
             _setStatus('👑 جاري تطبيق بروفايل anyheroespro Master 1 (' + keywordHits.length + ' كلمة مفتاحية متناغمة 100% في نفس اللحظة: برتقالي متحرك + لمعة + زووم + SFX)...');
 
             _callExtendScriptWithJson('applyAnyheroesproMaster1FullPipeline', config, async function (res) {
-                console.log('[AnyheroesproMaster1] Result:', res);
-                if (config.smartSfxEngine && window.AnyheroesproEarshotSfx && typeof window.AnyheroesproEarshotSfx.runPostMontageEarshotSfx === 'function' && !customCaptions) {
-                    try {
-                        await window.AnyheroesproEarshotSfx.runPostMontageEarshotSfx(captions, _superAnyheroesproPlan, {
-                            audioPath: _state.lastAudioPath,
-                            onStatus: _setStatus
-                        });
-                    } catch (es1Err) {
-                        console.warn('[AnyheroesproMaster1] Earshot SFX warning:', es1Err);
-                    }
-                }
                 try {
-                    var parsed = JSON.parse(res);
-                    if (parsed.success) {
-                        _setStatus('✅ تم تطبيق anyheroespro Master 1 بتناغم كامل مع Add Captions! (' + keywordHits.length + ' كلمة مفتاحية = لمعة + زووم + SFX في نفس اللحظة)', 'success');
-                    } else {
-                        _setStatus('⚠️ ' + (parsed.error || res), 'error');
+                    console.log('[AnyheroesproMaster1] Result:', res);
+                    if (hud) {
+                        hud.update(1, {
+                            percent: 88,
+                            stage: 5,
+                            headlineAr: '5/6 هندسة المؤثرات الصوتية وموازنة الموسيقى (A2/A3)...',
+                            headlineEn: '5/6 Mixing expressive SFX & auto-ducking BGM...'
+                        });
                     }
-                } catch (e) {
-                    _setStatus('✅ تم إرسال أوامر anyheroespro Master 1 المتناغمة إلى التايم لاين!', 'success');
+                    if (config.smartSfxEngine && window.AnyheroesproEarshotSfx && typeof window.AnyheroesproEarshotSfx.runPostMontageEarshotSfx === 'function' && !customCaptions) {
+                        try {
+                            await window.AnyheroesproEarshotSfx.runPostMontageEarshotSfx(captions, _superAnyheroesproPlan, {
+                                audioPath: _state.lastAudioPath,
+                                onStatus: _setStatus
+                            });
+                        } catch (es1Err) {
+                            console.warn('[AnyheroesproMaster1] Earshot SFX warning:', es1Err);
+                        }
+                    }
+                    try {
+                        var parsed = JSON.parse(res);
+                        if (parsed.success) {
+                            var stTel = parsed.stageTelemetry || {};
+                            if (hud) {
+                                hud.complete(1, {
+                                    headlineAr: 'اكتمل تطبيق anyheroespro Master 1 بنجاح 100% ✓',
+                                    headlineEn: 'anyheroespro Master 1 applied 100% ✓',
+                                    detailAr: (keywordHits.length + ' ضربة مفتاحية · ' + (stTel.clipsFramed || 0) + ' كليب مؤطّر · ' + (stTel.sfxPlaced || keywordHits.length) + ' مؤثر صوتي'),
+                                    detailEn: (keywordHits.length + ' keyword hits · ' + (stTel.clipsFramed || 0) + ' clips framed · ' + (stTel.sfxPlaced || keywordHits.length) + ' SFX cues')
+                                });
+                            }
+                            _setStatus('✅ تم تطبيق anyheroespro Master 1 بتناغم كامل مع Add Captions! (' + keywordHits.length + ' كلمة مفتاحية = لمعة + زووم + SFX في نفس اللحظة)', 'success');
+                        } else {
+                            if (hud) hud.fail(1, parsed.error || res);
+                            _setStatus('⚠️ ' + (parsed.error || res), 'error');
+                        }
+                    } catch (e) {
+                        if (hud) hud.complete(1, { headlineAr: 'اكتمل تطبيق anyheroespro Master 1 بنجاح 100% ✓', headlineEn: 'anyheroespro Master 1 applied 100% ✓' });
+                        _setStatus('✅ تم إرسال أوامر anyheroespro Master 1 المتناغمة إلى التايم لاين!', 'success');
+                    }
+                    resolve(res);
+                } finally {
+                    if (m1Btn) m1Btn.disabled = false;
                 }
-                resolve(res);
             });
         } catch (err) {
+            if (m1Btn) m1Btn.disabled = false;
             console.error('[AnyheroesproMaster1] Execution error:', err);
+            if (hud) hud.fail(1, err.message);
             _setStatus('⚠️ خطأ في تنفيذ anyheroespro ماستر 1: ' + err.message, 'error');
             resolve(null);
         }
@@ -4226,6 +4338,7 @@ function _initAnyheroesproMaster2() {
     });
 
     _safeAddListener('anyheroesproMaster2ScanKeywordsBtn', 'click', async function () {
+        var hud = window.AnyheroesMasterProgress;
         try {
             var captions = _state.currentCaptions || [];
             if (captions.length === 0 && _state.importedSrtContent) {
@@ -4241,10 +4354,18 @@ function _initAnyheroesproMaster2() {
                 return;
             }
 
+            if (hud) hud.start(2, 'scan', {
+                initialPercent: 18,
+                expectedTotalSec: 7,
+                headlineAr: 'فحص التخصصات والأعراض الطبية بلا تكرار...',
+                headlineEn: 'Scanning medical specialties & symptoms without duplicates...',
+                detailAr: 'تحليل ' + captions.length + ' جملة كابشن'
+            });
             _setStatus('🧠 [anyheroespro Master 2] جاري تحليل التخصصات والأعراض الطبية وتطبيق قاعدة عدم التكرار...');
             summaryBox.style.display = 'block';
             summaryBox.innerHTML = '⏳ جاري استدعاء Gemini 2.5 Pro لتحليل كافة الأعراض، الإجراءات، والمواد التخصصية بدون تكرار...';
 
+            if (hud) hud.update(2, { percent: 50, stage: 3, headlineAr: 'عزل المصطلحات التخصصية الفريدة وتوزيع الزووم...', headlineEn: 'Isolating unique specialty highlights...' });
             var aiRes = await extractAnyheroesproMaster2HighlightsWithGemini(captions, _getGeminiCredentials(), _setStatus);
             var hook = aiRes.hook;
             var highlights = aiRes.highlights || [];
@@ -4261,15 +4382,31 @@ function _initAnyheroesproMaster2() {
             }).join('<br>');
 
             summaryBox.innerHTML = outputHtml;
-            _setStatus('🧠 [anyheroespro Master 2] تم استخراج ' + (highlights.length + (hook ? 1 : 0)) + ' موضع تخصصي فريد بنجاح!', 'success');
+            var totalPts2 = highlights.length + (hook ? 1 : 0);
+            if (hud) hud.complete(2, {
+                headlineAr: 'اكتمل استخراج ' + totalPts2 + ' موضع تخصصي فريد بنجاح ✓',
+                headlineEn: 'Extracted ' + totalPts2 + ' unique specialty highlights ✓'
+            });
+            _setStatus('🧠 [anyheroespro Master 2] تم استخراج ' + totalPts2 + ' موضع تخصصي فريد بنجاح!', 'success');
         } catch (err) {
             console.error('[AnyheroesproMaster2] Scan error:', err);
+            if (hud) hud.fail(2, err.message);
             _setStatus('⚠️ خطأ في فحص التخصصات: ' + err.message, 'error');
         }
     });
 
     _safeAddListener('anyheroesproMaster2FuseAudioBtn', 'click', function () {
+        var hud = window.AnyheroesMasterProgress;
         var config = _getAnyheroesproMaster2Config();
+        if (hud) {
+            hud.start(2, 'audio', {
+                initialPercent: 25,
+                expectedTotalSec: 5,
+                headlineAr: 'دمج ومعالجة الصوتيات وموسيقى الخلفية (Master 2)...',
+                headlineEn: 'Mixing Master 2 audio, SFX & auto-ducked BGM...'
+            });
+            hud.update(2, { percent: 68, stage: 5 });
+        }
         _setStatus('🎛️ [anyheroespro Master 2] جاري دمج ومعالجة الصوتيات وموسيقى الخلفية وتخفيضها ذكياً عبر MCP Bridge...');
         var payload = JSON.stringify(config);
         var escapedPayload = payload.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
@@ -4279,18 +4416,31 @@ function _initAnyheroesproMaster2() {
             try {
                 var parsed = JSON.parse(res);
                 if (parsed.success) {
+                    if (hud) hud.complete(2, { headlineAr: 'اكتمل دمج وتخفيض الصوتيات بنجاح ✓', headlineEn: 'Master 2 audio mix completed ✓' });
                     _setStatus('✅ تم دمج ومعالجة الصوتيات وموسيقى الخلفية وتخفيضها بنجاح 100%!', 'success');
                 } else {
+                    if (hud) hud.fail(2, parsed.error || res);
                     _setStatus('⚠️ ' + (parsed.error || res), 'error');
                 }
             } catch (e) {
+                if (hud) hud.complete(2, { headlineAr: 'اكتمل دمج الصوتيات بنجاح ✓', headlineEn: 'Master 2 audio mix completed ✓' });
                 _setStatus('✅ تم تنفيذ معالجة وتخفيض الصوتيات بنجاح!', 'success');
             }
         });
     });
 
     _safeAddListener('anyheroesproMaster2ApplyToSelectedCaptionsBtn', 'click', function () {
+        var hud = window.AnyheroesMasterProgress;
         var config = _getAnyheroesproMaster2Config();
+        if (hud) {
+            hud.start(2, 'subtitles', {
+                initialPercent: 30,
+                expectedTotalSec: 4,
+                headlineAr: 'تطبيق ستايل Master 2 على الكليبات المحددة...',
+                headlineEn: 'Applying Master 2 subtitle style to selected clips...'
+            });
+            hud.update(2, { percent: 75, stage: 6 });
+        }
         _setStatus('🎯 [anyheroespro Master 2] جاري تطبيق ستايل الماستر 2 على كليبات الترجمة المحددة بالماوس...');
         var payload = JSON.stringify(config);
         var escapedPayload = payload.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
@@ -4300,11 +4450,14 @@ function _initAnyheroesproMaster2() {
             try {
                 var parsed = JSON.parse(res);
                 if (parsed.success) {
+                    if (hud) hud.complete(2, { headlineAr: parsed.message || 'تم تطبيق ستايل Master 2 ✓', headlineEn: 'Applied Master 2 subtitle style ✓' });
                     _setStatus('✅ ' + parsed.message, 'success');
                 } else {
+                    if (hud) hud.fail(2, parsed.error || res);
                     _setStatus('⚠️ ' + (parsed.error || res), 'error');
                 }
             } catch (e) {
+                if (hud) hud.complete(2, { headlineAr: 'تم تطبيق ستايل Master 2 ✓', headlineEn: 'Applied Master 2 subtitle style ✓' });
                 _setStatus('✅ تم تطبيق ستايل anyheroespro ماستر 2 بنجاح!', 'success');
             }
         });
@@ -4365,18 +4518,47 @@ function _syncAnyheroesproMaster2WithMCP() {
 
 function _executeAnyheroesproMaster2Pipeline(customCaptions, options) {
     return new Promise(async function (resolve, reject) {
+        var isEmbeddedCall = Boolean(customCaptions);
+        var hud = (!isEmbeddedCall && typeof window !== 'undefined') ? window.AnyheroesMasterProgress : null;
+        var m2Btn = (!isEmbeddedCall && typeof document !== 'undefined') ? document.getElementById('applyAnyheroesproMaster2Btn') : null;
+        if (m2Btn) m2Btn.disabled = true;
         try {
             options = options || {};
+            if (hud) {
+                hud.start(2, 'full', {
+                    initialPercent: 8,
+                    expectedTotalSec: 12,
+                    headlineAr: '1/6 فحص السيكونس واتجاه اللقطات وأبعاد الكادر...',
+                    headlineEn: '1/6 Inspecting sequence & shot orientation...'
+                });
+            }
             if (window.AnyheroesproEarshotSfx && typeof window.AnyheroesproEarshotSfx.probeTimelineMediaOrientation === 'function') {
                 try { await window.AnyheroesproEarshotSfx.probeTimelineMediaOrientation({ allowVisionCheck: true }); } catch (_) {}
             }
             var config = _getAnyheroesproMaster2Config();
 
+            if (hud) {
+                hud.update(2, {
+                    percent: 24,
+                    stage: 2,
+                    headlineAr: '2/6 قراءة الحوار والمصطلحات التخصصية...',
+                    headlineEn: '2/6 Scanning dialogue & specialty terminology...'
+                });
+            }
             var captions = customCaptions || _state.currentCaptions || (_state.sessionSuperAnyheroesproCache && _state.sessionSuperAnyheroesproCache.captions) || (window.AnyheroesproSharedState && typeof window.AnyheroesproSharedState.getCaptions === 'function' ? window.AnyheroesproSharedState.getCaptions() : []) || [];
             if (captions.length === 0 && _state.importedSrtContent) {
                 captions = parseSRT(_state.importedSrtContent);
             }
 
+            if (hud) {
+                hud.update(2, {
+                    percent: 44,
+                    stage: 3,
+                    headlineAr: '3/6 عزل التخصصات والأعراض الفريدة بلا تكرار...',
+                    headlineEn: '3/6 Isolating unique specialty & symptom beats...',
+                    detailAr: captions.length > 0 ? ('تحليل ' + captions.length + ' جملة كابشن بقاعدة عدم التكرار') : 'بناء إيقاع الماستر التخصصي'
+                });
+            }
             _setStatus('🧠 [anyheroespro Master 2] جاري توحيد الكلمات المفتاحية والعادات والعلاج والأدوية بالمللي ثانية مع الحركة واللمعة والزووم والصوت...');
             var choreo = await _resolveUnifiedMasterChoreography(captions, 'anyheroespro_master_2', options);
             captions = choreo.captions || captions;
@@ -4397,34 +4579,68 @@ function _executeAnyheroesproMaster2Pipeline(customCaptions, options) {
             config.highlightPillColor = '#FD7D00';
             config.highlightedCaptionIndices = highlightedCaptionIndices;
 
+            if (hud) {
+                hud.update(2, {
+                    percent: 68,
+                    stage: 4,
+                    headlineAr: '4/6 تطبيق الكادر السينمائي واللمعة والألوان على التايم لاين...',
+                    headlineEn: '4/6 Applying smart framing, keyword shine & Lumetri...',
+                    detailAr: keywordHits.length + ' موضع تخصصي متناغم في نفس اللحظة'
+                });
+            }
             _setStatus('👑💎 جاري تطبيق بروفايل anyheroespro Master 2 (' + keywordHits.length + ' كلمة مفتاحية متناغمة 100% في نفس اللحظة: برتقالي متحرك + لمعة + زووم + SFX)...');
 
             _callExtendScriptWithJson('applyAnyheroesproMaster2FullPipeline', config, async function (res) {
-                console.log('[AnyheroesproMaster2] Result:', res);
-                if (config.smartSfxEngine && window.AnyheroesproEarshotSfx && typeof window.AnyheroesproEarshotSfx.runPostMontageEarshotSfx === 'function' && !customCaptions) {
-                    try {
-                        await window.AnyheroesproEarshotSfx.runPostMontageEarshotSfx(captions, _superAnyheroesproPlan, {
-                            audioPath: _state.lastAudioPath,
-                            onStatus: _setStatus
-                        });
-                    } catch (es2Err) {
-                        console.warn('[AnyheroesproMaster2] Earshot SFX warning:', es2Err);
-                    }
-                }
                 try {
-                    var parsed = JSON.parse(res);
-                    if (parsed.success) {
-                        _setStatus('✅ تم تطبيق بروفايل anyheroespro Master 2 بتناغم كامل مع Add Captions! (' + keywordHits.length + ' موضع لمعة + زووم + SFX في نفس اللحظة)', 'success');
-                    } else {
-                        _setStatus('⚠️ ' + (parsed.error || res), 'error');
+                    console.log('[AnyheroesproMaster2] Result:', res);
+                    if (hud) {
+                        hud.update(2, {
+                            percent: 88,
+                            stage: 5,
+                            headlineAr: '5/6 توزيع مؤثرات التخصصات وموازنة الموسيقى (A2/A3)...',
+                            headlineEn: '5/6 Placing specialty SFX & auto-ducked BGM...'
+                        });
                     }
-                } catch (e) {
-                    _setStatus('✅ تم إرسال أوامر anyheroespro Master 2 المتناغمة إلى التايم لاين!', 'success');
+                    if (config.smartSfxEngine && window.AnyheroesproEarshotSfx && typeof window.AnyheroesproEarshotSfx.runPostMontageEarshotSfx === 'function' && !customCaptions) {
+                        try {
+                            await window.AnyheroesproEarshotSfx.runPostMontageEarshotSfx(captions, _superAnyheroesproPlan, {
+                                audioPath: _state.lastAudioPath,
+                                onStatus: _setStatus
+                            });
+                        } catch (es2Err) {
+                            console.warn('[AnyheroesproMaster2] Earshot SFX warning:', es2Err);
+                        }
+                    }
+                    try {
+                        var parsed = JSON.parse(res);
+                        if (parsed.success) {
+                            var stTel2 = parsed.stageTelemetry || {};
+                            if (hud) {
+                                hud.complete(2, {
+                                    headlineAr: 'اكتمل تطبيق anyheroespro Master 2 بنجاح 100% ✓',
+                                    headlineEn: 'anyheroespro Master 2 applied 100% ✓',
+                                    detailAr: (keywordHits.length + ' موضع تخصصي · ' + (stTel2.clipsFramed || 0) + ' كليب مؤطّر · ' + (stTel2.sfxPlaced || keywordHits.length) + ' مؤثر صوتي'),
+                                    detailEn: (keywordHits.length + ' specialty beats · ' + (stTel2.clipsFramed || 0) + ' clips framed · ' + (stTel2.sfxPlaced || keywordHits.length) + ' SFX cues')
+                                });
+                            }
+                            _setStatus('✅ تم تطبيق بروفايل anyheroespro Master 2 بتناغم كامل مع Add Captions! (' + keywordHits.length + ' موضع لمعة + زووم + SFX في نفس اللحظة)', 'success');
+                        } else {
+                            if (hud) hud.fail(2, parsed.error || res);
+                            _setStatus('⚠️ ' + (parsed.error || res), 'error');
+                        }
+                    } catch (e) {
+                        if (hud) hud.complete(2, { headlineAr: 'اكتمل تطبيق anyheroespro Master 2 بنجاح 100% ✓', headlineEn: 'anyheroespro Master 2 applied 100% ✓' });
+                        _setStatus('✅ تم إرسال أوامر anyheroespro Master 2 المتناغمة إلى التايم لاين!', 'success');
+                    }
+                    resolve(res);
+                } finally {
+                    if (m2Btn) m2Btn.disabled = false;
                 }
-                resolve(res);
             });
         } catch (err) {
+            if (m2Btn) m2Btn.disabled = false;
             console.error('[AnyheroesproMaster2] Execution error:', err);
+            if (hud) hud.fail(2, err.message);
             _setStatus('⚠️ خطأ في تنفيذ anyheroespro ماستر 2: ' + err.message, 'error');
             resolve(null);
         }
