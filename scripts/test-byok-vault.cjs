@@ -208,8 +208,8 @@ test('Chat Pro retries HTTP 404 on retired AI Studio model (gemini-2.5-pro) with
 test('fal.ai incomplete Key ID (without :secret) is rejected by keystore & keys-center, while full fal_sk_id:secret is preserved intact', async () => {
   const { ks, tmpHome } = loadKeystoreInTempHome();
   try {
-    const keyIdOnly = 'fal_sk_' + '206a3826cccf4e1f89a59c8c6f549748';
-    const fullFalKey = keyIdOnly + ':038f9a8b7c6d5e4f3a2b1c0d9e8f93da';
+    const keyIdOnly = 'fal_sk_' + '00001111222233334444555566667777';
+    const fullFalKey = keyIdOnly + ':aaaa1111bbbb2222cccc3333dddd4444';
 
     assert.equal(ks.isIncompleteFalKeyId(keyIdOnly), true);
     assert.equal(ks.isValidFalKeyShape(keyIdOnly), false);
@@ -278,7 +278,7 @@ test('pasting raw Vertex Service Account JSON materializes vertex-sa.local.json 
       type: 'service_account',
       project_id: 'demo-vertex-proj',
       private_key_id: 'kid123',
-      private_key: '-----BEGIN PRIVATE KEY-----\nMIIEvAIBADANBgkqhkiG9w0BAQEFAASCBKYwggSiAgEAAoIBAQC\n-----END PRIVATE KEY-----\n',
+      private_key: 'SYNTHETIC_FIXTURE_NOT_A_PEM_KEY',
       client_email: 'sa@demo-vertex-proj.iam.gserviceaccount.com'
     });
     ks.saveKeys({ vertexApiKey: saJson, geminiAuthMode: 'vertex' });
