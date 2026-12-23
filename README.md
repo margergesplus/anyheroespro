@@ -12,7 +12,7 @@
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-b08d6a?style=flat-square"></a>
   <a href="#install"><img alt="Premiere Pro 2019+ · CEP 9+" src="https://img.shields.io/badge/Premiere_Pro-2019%2B_%C2%B7_CEP_9%2B-514e94?style=flat-square"></a>
   <a href="https://github.com/margergesplus/anyheroespro/actions/workflows/ci.yml"><img alt="Continuous integration status" src="https://img.shields.io/github/actions/workflow/status/margergesplus/anyheroespro/ci.yml?branch=main&amp;label=CI&amp;style=flat-square"></a>
-  <a href="https://paxel.ycombinator.com/results/dyvbgk1l"><img alt="Paxel builder reports · 41 sessions" src="https://img.shields.io/badge/YC_Paxel-Reports_%C2%B7_41_sessions-f26522?style=flat-square"></a>
+  <a href="https://paxel.ycombinator.com/results/sdfk1jtj"><img alt="Paxel builder reports · 101 sessions" src="https://img.shields.io/badge/YC_Paxel-Reports_%C2%B7_101_sessions-f26522?style=flat-square"></a>
   <a href="https://www.facebook.com/margergesplus"><img src="website/assets/img/margergesplus-64.png" height="20" align="top" alt="MarGerges Plus on Facebook" title="MarGerges Plus on Facebook"></a>
 
   <p>Made by <a href="https://margergesplus.com">MarGerges Plus</a></p>
@@ -98,7 +98,7 @@ The ZIP does not include provider credentials or companion engines. For a first 
 
 ## Paxel builder reports
 
-Two public accounts of the **same 41 development sessions** on December 20, 2026. Paxel reports 38 commits and 162,314 lines. Its builder labels include *The Architect* and *Product Thinker*.
+Three public Y Combinator Paxel reports spanning **101 verified coding sessions** (`99 hours`, `54 commits`, `181,183 lines`, and `758` local files audited across `14` quality dimensions) from the **Bebo Cut Pro Lab** engineering heritage through **anyheroespro v1.7.1**, alongside the earlier **41-session** snapshots from December 20, 2026. Builder labels include *The Architect*, *Product Thinker*, *Dances with Robots (34 evidence points)*, and *Cognitive Breadth*.
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="website/assets/img/paxel-certificate.png">
@@ -109,8 +109,9 @@ The animation illustrates the workflow. The reports describe development, not a 
 
 | <picture><source media="(prefers-color-scheme: dark)" srcset="media/brand/ycombinator-mono.svg"><img src="media/brand/ycombinator.svg" width="16" height="16" alt=""></picture> YC Paxel Public Report | Report excerpt | Direct link |
 | --- | --- | --- |
-| **Report #1** · Product direction | *“You steer AI agents with sharp product direction, catch interface drift, and need firmer release checks before shipping.”* | [Read #1](https://paxel.ycombinator.com/results/bxgplxpl) |
-| **Report #2** · Real-machine testing | *“You test your Premiere Pro plugin on real machines, spot broken customer flows, and steer your AI agent toward fixes.”* | [Read #2](https://paxel.ycombinator.com/results/dyvbgk1l) |
+| **Report #1** · Product direction (41 sessions) | *“You steer AI agents with sharp product direction, catch interface drift, and need firmer release checks before shipping.”* | [Read #1](https://paxel.ycombinator.com/results/bxgplxpl) |
+| **Report #2** · Real-machine testing (41 sessions) | *“You test your Premiere Pro plugin on real machines, spot broken customer flows, and steer your AI agent toward fixes.”* | [Read #2](https://paxel.ycombinator.com/results/dyvbgk1l) |
+| **Report #3** · Full merged lineage (101 sessions) | *“You direct agents across bilingual apps and Adobe plugins, then challenge their claims when the product tells a different story.”* | [Read #3](https://paxel.ycombinator.com/results/sdfk1jtj) |
 
 ## anyheroes 3D Studio · 22 tools
 

@@ -475,6 +475,7 @@ test('only a published package at or above the preview version enables the local
 test('title, YC Paxel motion showcase and motion state follow the chosen language and controls', async () => {
   assert.ok(html.includes('https://paxel.ycombinator.com/results/bxgplxpl'), 'Report #1 link');
   assert.ok(html.includes('https://paxel.ycombinator.com/results/dyvbgk1l'), 'Report #2 link');
+  assert.ok(html.includes('https://paxel.ycombinator.com/results/sdfk1jtj'), 'Report #3 merged 101-session link');
   assert.ok(fs.existsSync(path.join(site, 'assets/img/paxel-certificate.webp')), 'Paxel animated WebP');
   assert.ok(fs.existsSync(path.join(site, 'assets/img/paxel-certificate.png')), 'Paxel poster PNG');
   const {nodes,document}=await loadSite({reduce:true});
