@@ -277,7 +277,7 @@
         by('brDir').value=bridge?bridge.snapshot().dir:'';
         modal.showModal();translate();show('home');by('brClose').focus();
         timer=setInterval(render,1000);
-        if(bridge && bridge.snapshot().owned)check();
+        if(bridge)check();
     }
     modal.addEventListener('close',function(){clearInterval(timer);by('brText').value='';trigger.focus();});
     by('brClose').onclick=function(){modal.close();};trigger.onclick=open;

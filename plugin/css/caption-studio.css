@@ -511,18 +511,6 @@
     min-height:31px; padding:4px 11px; border-radius:9px; border:1px solid #4975eb;
     background:var(--cs-primary); color:#fff; font:600 11.5px/1.35 var(--cs-face); cursor:pointer;
 }
-#tabAddCaptions.ah-cs .ah-cs-mogrt-card { margin-top:10px; }
-#tabAddCaptions.ah-cs .ah-cs-mogrt-controls {
-    display:grid; grid-template-columns:minmax(0,1fr); gap:7px;
-}
-#tabAddCaptions.ah-cs .ah-cs-mogrt-controls select {
-    width:100%; min-height:34px; padding:5px 8px; border-radius:10px;
-    background:#0d121c; border:1px solid #3c4b66; color:var(--cs-fg); font:600 12px/1.4 var(--cs-face);
-}
-#tabAddCaptions.ah-cs .ah-cs-mogrt-apply {
-    width:100%; min-height:38px; justify-content:center; box-shadow:var(--cs-lift); font-size:12.5px;
-}
-#tabAddCaptions.ah-cs .ah-cs-mogrt-apply:hover { background:#254dbf; border-color:#a3bfff; }
 #tabAddCaptions.ah-cs .ah-cs-status-note {
     font:500 11px/1.4 var(--cs-face); color:var(--cs-ice); width:100%;
 }

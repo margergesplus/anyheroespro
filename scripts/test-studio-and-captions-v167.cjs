@@ -114,11 +114,9 @@ test('22 Studio tools carry bespoke 3D Nano Banana 3 sprite tiles, 3 Seedance 2.
   assert.equal(runPayloads[0].params.options.voiceId, 'Adam');
 });
 
-test('Add Captions Pro includes 36 bundled MOGRT templates, MOGRT Studio card, 10 caption presets, and 10 kinetic motion physics modes', () => {
+test('Add Captions Pro includes 10 isolated caption presets and 10 kinetic motion physics modes with zero legacy MOGRT templates', () => {
   const mogrtsDir = path.join(ROOT, 'plugin/mogrts');
-  assert.ok(fs.existsSync(mogrtsDir), 'plugin/mogrts directory exists');
-  const mogrts = fs.readdirSync(mogrtsDir).filter((f) => f.endsWith('.mogrt'));
-  assert.equal(mogrts.length, 36, '36 Premiere MOGRT templates (12 styles × 3 aspect ratios) bundled');
+  assert.equal(fs.existsSync(mogrtsDir), false, 'Legacy plugin/mogrts directory removed');
 
   const addCaptionsSrc = read('plugin/js/addCaptions.js');
   for (const presetName of [
@@ -138,5 +136,5 @@ test('Add Captions Pro includes 36 bundled MOGRT templates, MOGRT Studio card, 1
   }
 
   const captionStudioSrc = read('plugin-src/js/caption-studio.js');
-  assert.match(captionStudioSrc, /ah-cs-mogrt-card/, 'MOGRT Studio card wired inside Add Captions Pro');
+  assert.doesNotMatch(captionStudioSrc, /ah-cs-mogrt-card/, 'MOGRT Studio card cleanly removed from Add Captions Pro');
 });

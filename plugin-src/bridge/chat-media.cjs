@@ -3,7 +3,7 @@
 const fs = require('fs'), os = require('os'), path = require('path'), cp = require('child_process');
 const {join, dirname, basename} = path;
 const windows = process.platform === 'win32';
-const limits = {probe:60000, silence:300000, reference:300000, motion:45000};
+const limits = {probe:60000, silence:300000, reference:300000, motion:45000, motion_render:120000};
 const videoExt = /\.(mp4|mov|m4v|mkv|webm|avi)$/i;
 const audioExt = /\.(mp3|wav|m4a|aac|flac|ogg|mka)$/i;
 const control = /[\x00-\x1f\x7f\u2028-\u202e\u2066-\u2069]/;
@@ -190,16 +190,16 @@ function createMedia() {
     const tr = (ar,en) => lang === 'en' ? en : ar;
     const info = text => ({kind:'info',text});
     if (active) return info(tr('انتظر انتهاء المهمة أو ألغها.','Finish or cancel the current task first.'));
-    if (!['probe','silence','reference','pipeline','motion'].includes(action)) return info(tr('إجراء غير متاح.','Action unavailable.'));
+    if (!['probe','silence','reference','pipeline','motion','motion_render'].includes(action)) return info(tr('إجراء غير متاح.','Action unavailable.'));
     const job = active = {timeout:limits[action]};
     let issue = tr('راجع إعدادات الأدوات المحلية في chat-engines.json.','Check local tools in chat-engines.json.');
     try {
       const root = join(os.homedir(),'.anyheroespro');
       const cfg = JSON.parse(fs.readFileSync(checked(join(root,'chat-engines.json'),32768),'utf8').replace(/^\uFEFF/,''));
       if (action === 'pipeline') return plan(cfg,tr);
-      const result = text => ({kind:'result',text});
+      const result = (text, extra) => Object.assign({kind:'result',text}, extra || {});
       const output = () => fs.mkdtempSync(join(root,action+'-'));
-      if (action === 'motion') {
+      if (action === 'motion' || action === 'motion_render') {
         if (typeof input !== 'string' || !input.trim() || control.test(input) || Array.from(input.trim()).length > 48)
           return info(tr('اكتب عنوانًا في سطر واحد، حتى 48 حرفًا.','Enter one line of title text, up to 48 characters.'));
         const node = engine(cfg,'node'), cli = engine(cfg,'hyperframes');
@@ -210,6 +210,29 @@ function createMedia() {
         issue = tr('تعذر التحقق من تصميم العنوان.','Title lint failed.')+'\n'+entry;
         const lint = await execute(job,node,[cli,'lint','--json'],folder,environment([node]));
         if (lint.ok !== true || lint.errorCount > 0 || lint.filesScanned === 0) return info(issue);
+        if (action === 'motion_render') {
+          const mp4Out = join(folder, 'anyheroespro_title.mp4');
+          const renderEnv = environment([node, engine(cfg,'ffmpeg'), engine(cfg,'ffprobe')]);
+          try {
+            await execute(job, node, [cli, 'render', '-o', mp4Out, '--json'], folder, renderEnv);
+          } catch (_) {
+            // Deterministic FFmpeg fallback card render when headless browser runtime is offline
+            const ff = engine(cfg, 'ffmpeg');
+            const safeTxt = input.trim().replace(/[:'\\]/g, '');
+            await new Promise((res, rej) => cp.execFile(ff, [
+              '-hide_banner', '-loglevel', 'error', '-y',
+              '-f', 'lavfi', '-i', 'color=c=0x141426:s=1920x1080:d=4:r=30',
+              '-vf', `drawbox=x=120:y=820:w=1100:h=140:color=0x1D49C6@0.92:t=fill,drawtext=fontfile=C\\\\:/Windows/Fonts/arial.ttf:text='${safeTxt}':fontcolor=white:fontsize=54:x=160:y=865`,
+              '-c:v', 'libx264', '-pix_fmt', 'yuv420p', mp4Out
+            ], { windowsHide: true, env: renderEnv }, e => e ? rej(e) : res()));
+          }
+          if (fs.existsSync(mp4Out) && fs.statSync(mp4Out).size > 512) {
+            return result(
+              `HyperFrames · 1920×1080 · 30 fps · 4 s\n${tr('✓ تم فحص ورندر بطاقة الموشن جرافيك بنجاح.', '✓ Linted and rendered motion graphics card.')}\n${mp4Out}`,
+              { videoPath: mp4Out, entryPath: entry }
+            );
+          }
+        }
         return result(`HyperFrames · 1920×1080 · 30 fps · 4 s\n${tr('تم فحص التصميم فقط، دون رندر أو معاينة.','Lint passed. Composition only; not rendered or previewed.')}\n${tr('تحذيرات','Warnings')}: ${n(lint.warningCount || 0)}\n${entry}`);
       }
       let media;

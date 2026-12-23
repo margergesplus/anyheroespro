@@ -535,10 +535,6 @@
                     return { kind: 'result', tab: 'tabAddCaptions', text: tr('تم فتح استوديو Add Captions Pro الكامل.', 'Opened full Add Captions Pro studio.') };
                 }
                 if (!editAllowed) return { kind: 'error', code: 'EDIT_OFF', text: tr('فعّل صلاحية تعديل التايم لاين أولاً.', 'Enable timeline editing access first.') };
-                if (act === 'render_mogrt' && typeof w._applyWithMogrt === 'function') {
-                    w._applyWithMogrt();
-                    return { kind: 'result', tab: 'tabAddCaptions', text: tr('✓ تم إرسال قالب الكابشن المتحرك (MOGRT) للتطبيق على التايم لاين.', '✓ Dispatched animated MOGRT caption template to the active timeline.') };
-                }
                 if (w.g_captions_styled && typeof w.g_captions_styled.renderAndInsertStyledCaptionsHeadless === 'function') {
                     if (typeof w.initAddCaptionsFromAnyheroespro === 'function') w.initAddCaptionsFromAnyheroespro(false);
                     const overrides = act === 'render_sapphire'
@@ -554,13 +550,73 @@
 
             if (tool.id === 'motion_graphics') {
                 const titleText = String(params.prompt || tr('عنوان anyheroespro الاحترافي', 'anyheroespro Studio Title')).slice(0, 60);
-                const lintRes = await media.run('motion', titleText.slice(0, 48), lang);
-                return lintRes;
+                const renderRes = await media.run('motion_render', titleText.slice(0, 48), lang);
+                if (renderRes && renderRes.videoPath && params.importToPremiere !== false) {
+                    const impPayload = JSON.stringify({
+                        filePath: renderRes.videoPath,
+                        binName: 'anyheroespro Studio Assets',
+                        placeOnTimeline: Boolean(editAllowed && params.placeOnTimeline !== false)
+                    }).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+                    await evalHostJsx("typeof anyheroesproImportStudioAsset==='function'?anyheroesproImportStudioAsset('" + impPayload + "'):''", 20000);
+                    return {
+                        kind: 'result',
+                        text: renderRes.text + '\n' + tr('✓ تم استيراد بطاقة الموشن جرافيك مباشرة إلى مشروع Premiere Pro.', '✓ Imported motion graphics card directly into Premiere Pro.')
+                    };
+                }
+                return renderRes;
+            }
+
+            if (tool.id === 'avatar_studio') {
+                const fs = require('fs'), os = require('os');
+                const scriptBrief = String(params.prompt || tr('مرحباً بكم في حلقة اليوم من استوديو anyheroespro', 'Welcome to today’s production from anyheroespro Studio')).trim();
+                const persona = opt.personaStyle || 'executive_studio';
+                const planRes = await media.run('pipeline', '', lang);
+                const outDir = path.join(os.homedir(), '.anyheroespro', 'openmontage_plans');
+                fs.mkdirSync(outDir, { recursive: true });
+                const planFile = path.join(outDir, 'avatar_plan_' + Date.now() + '.json');
+                const words = scriptBrief.split(/\s+/).filter(Boolean);
+                const estSec = Math.max(6, Math.round((words.length / 2.4) * 10) / 10);
+                const structuredPlan = {
+                    pipeline: 'avatar-spokesperson',
+                    persona,
+                    estimatedDurationSec: estSec,
+                    wordCount: words.length,
+                    script: scriptBrief,
+                    beats: [
+                        { stage: 'hook', startSec: 0, endSec: Math.min(4, estSec), text: words.slice(0, 10).join(' ') },
+                        { stage: 'body', startSec: Math.min(4, estSec), endSec: Math.max(4, estSec - 3), text: words.slice(10, Math.max(10, words.length - 6)).join(' ') },
+                        { stage: 'cta', startSec: Math.max(4, estSec - 3), endSec: estSec, text: words.slice(-6).join(' ') }
+                    ],
+                    createdAt: new Date().toISOString()
+                };
+                fs.writeFileSync(planFile, JSON.stringify(structuredPlan, null, 2), 'utf8');
+                return {
+                    kind: 'result',
+                    text: [
+                        tr(`✓ تم بناء وحفظ مخطط إنتاج المتحدث الرقمي (${persona} · ~${estSec} ثانية):`, `✓ Built and saved Avatar Studio production plan (${persona} · ~${estSec}s):`),
+                        planRes && planRes.text ? planRes.text : '',
+                        planFile
+                    ].filter(Boolean).join('\n')
+                };
             }
 
             if (tool.id === 'add_effects') {
                 if (!editAllowed) return { kind: 'error', code: 'EDIT_OFF', text: tr('فعّل صلاحية التعديل الكامل أولاً.', 'Enable full editing access first.') };
                 const preset = opt.vfxPreset || 'master1_full';
+                if (preset === 'smart_speed_music_safe') {
+                    const rampPayload = JSON.stringify({ targetMaxSeconds: 180, loadingSpeedFactor: 4.5, preserveMusicTrackIndex: 1 }).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+                    const rawRamp = await evalHostJsx("typeof anyheroesproSmartSpeedRampTimeline==='function'?anyheroesproSmartSpeedRampTimeline('" + rampPayload + "'):''", 60000);
+                    let parsedRamp = null; try { parsedRamp = rawRamp ? JSON.parse(rawRamp) : null; } catch (_) {}
+                    if (parsedRamp && parsedRamp.success) {
+                        return {
+                            kind: 'result',
+                            text: tr(
+                                `✓ تم إنشاء وفتح نسخة عمل «${parsedRamp.sequenceName || 'Smart Speed'}» (${Math.round(parsedRamp.durationSec || 0)} ثانية): تسريع مقاطع التحميل مع إبقاء تراك الموسيقى بسرعة 1.0x طبيعية وخفضها تلقائيًا وقت الكلام.`,
+                                `✓ Created and opened working copy "${parsedRamp.sequenceName || 'Smart Speed'}" (${Math.round(parsedRamp.durationSec || 0)}s): sped up loading spans while keeping music at 1.0x with auto-ducking & fade-out.`
+                            )
+                        };
+                    }
+                }
                 if (preset === 'master1_full' && typeof w._executeAnyheroesproMaster1Pipeline === 'function') {
                     await runChatHostOps({ duplicateSequence: true });
                     await w._executeAnyheroesproMaster1Pipeline();
@@ -626,12 +682,33 @@
             if (tool.id === 'multi_cam') {
                 const ctx = await readContext(lang);
                 if (!ctx || !ctx.context) return { kind: 'error', code: 'NO_SEQUENCE', text: tr('افتح سيكونس يحتوي على زوايا الكاميرات أولاً.', 'Open a sequence with camera tracks first.') };
+                const fs = require('fs'), os = require('os'), cp = require('child_process');
+                const pairJson = await evalHostJsx("(function(){try{var s=app.project.activeSequence;if(!s)return '';var paths=[];for(var a=0;a<s.audioTracks.numTracks&&paths.length<2;a++){var tr=s.audioTracks[a];for(var c=0;c<tr.clips.numItems;c++){var mp=tr.clips[c].projectItem?String(tr.clips[c].projectItem.getMediaPath()||''):'';if(mp&&paths.indexOf(mp)===-1){paths.push(mp);break;}}}return JSON.stringify(paths);}catch(e){return '';}})()", 10000);
+                let mediaPair = [];
+                try { mediaPair = pairJson ? JSON.parse(pairJson) : []; } catch (_) {}
+                let syncNote = '';
+                if (mediaPair.length >= 2) {
+                    try {
+                        const cfg = JSON.parse(fs.readFileSync(path.join(os.homedir(), '.anyheroespro', 'chat-engines.json'), 'utf8').replace(/^\uFEFF/, ''));
+                        const syncScript = path.join(cfg.ffmpegSkill, 'scripts', 'sync.py');
+                        if (fs.existsSync(cfg.python) && fs.existsSync(syncScript)) {
+                            const syncOut = await new Promise((res) => cp.execFile(cfg.python, ['-B', syncScript, mediaPair[0], mediaPair[1], '--dry-run', '--json'], { windowsHide: true, timeout: 30000 }, (e, stdout) => res(e ? '' : String(stdout || ''))));
+                            const syncData = syncOut ? JSON.parse(syncOut.slice(syncOut.indexOf('{'))) : null;
+                            if (syncData && typeof syncData.offset_seconds === 'number') {
+                                syncNote = '\n' + tr(
+                                    `✓ قياس فرق التزامن الصوتي (multicam_sync): ${syncData.offset_seconds.toFixed(3)} ثانية (ثقة ${Math.round((syncData.confidence || 0) * 100)}%).`,
+                                    `✓ Measured waveform sync offset (multicam_sync): ${syncData.offset_seconds.toFixed(3)}s (confidence ${Math.round((syncData.confidence || 0) * 100)}%).`
+                                );
+                            }
+                        }
+                    } catch (_) {}
+                }
                 return {
                     kind: 'result',
                     tools: ['sync_clips_by_audio', 'plan_multicam_angle_switches'],
                     text: tr(
-                        `فحص Multi-Cam على «${ctx.context.name}»: ${ctx.context.videoTracks} تراك فيديو · ${ctx.context.audioTracks} تراك صوت (${ctx.context.clips} كليب).\nاضغط على أداة المزامنة أدناه لمطابقة الموجات الصوتية وتوزيع القطع (${opt.switchStyle || 'speaker_active'}).`,
-                        `Multi-Cam inspection on "${ctx.context.name}": ${ctx.context.videoTracks} video tracks · ${ctx.context.audioTracks} audio tracks (${ctx.context.clips} clips).\nClick a sync tool below to align waveforms and switch angles (${opt.switchStyle || 'speaker_active'}).`
+                        `فحص ومزامنة Multi-Cam على «${ctx.context.name}»: ${ctx.context.videoTracks} تراك فيديو · ${ctx.context.audioTracks} تراك صوت (${ctx.context.clips} كليب).${syncNote}\nنمط التبديل الجاهز: (${opt.switchStyle || 'speaker_active'}).`,
+                        `Multi-Cam waveform inspection on "${ctx.context.name}": ${ctx.context.videoTracks} video tracks · ${ctx.context.audioTracks} audio tracks (${ctx.context.clips} clips).${syncNote}\nSwitch cadence ready: (${opt.switchStyle || 'speaker_active'}).`
                     )
                 };
             }
@@ -714,12 +791,33 @@
                         else if (typeof fal === 'function') translated = await fal('google/gemini-2.5-flash', reqObj, false);
                     } catch (_) {}
                     if (translated) {
+                        const cleanScript = String(translated).trim().slice(0, 2200);
+                        let dubImportNote = '';
+                        const allowPaid = !!(snapshot().permissions && snapshot().permissions.allowPaidExternalCredits === true);
+                        if (allowPaid && String(getFalKey() || '').trim()) {
+                            try {
+                                const ttsOut = await falQueue('elevenlabs/tts/eleven-v4-turbo', {
+                                    text: cleanScript.replace(/^\d+\.\s*/gm, '').slice(0, 1200),
+                                    voice: opt.voiceId || 'Rachel'
+                                });
+                                const aUrl = (ttsOut && ttsOut.audio && ttsOut.audio.url) || (ttsOut && ttsOut.audio_file && ttsOut.audio_file.url) || '';
+                                if (aUrl) {
+                                    const imp = await downloadAndImportAssets('dubbing_studio', [aUrl], { placeOnTimeline: false });
+                                    if (imp.length) {
+                                        dubImportNote = '\n' + tr(
+                                            '✓ تم توليد مسار الدبلجة الصوتية واستيراده إلى مجلد anyheroespro Studio Assets في بريمير.',
+                                            '✓ Synthesized dubbed voiceover track and imported it into Premiere bin "anyheroespro Studio Assets".'
+                                        );
+                                    }
+                                }
+                            } catch (_) {}
+                        }
                         return {
                             kind: 'result',
                             tab: 'tabAddCaptions',
                             text: tr(
-                                `✓ نص الدبلجة والترجمة الزمنية (${targetCode.toUpperCase()}):\n${String(translated).trim().slice(0, 2200)}`,
-                                `✓ Time-aligned Dubbing & Localization Script (${targetCode.toUpperCase()}):\n${String(translated).trim().slice(0, 2200)}`
+                                `✓ نص الدبلجة والترجمة الزمنية (${targetCode.toUpperCase()}):\n${cleanScript}${dubImportNote}`,
+                                `✓ Time-aligned Dubbing & Localization Script (${targetCode.toUpperCase()}):\n${cleanScript}${dubImportNote}`
                             )
                         };
                     }

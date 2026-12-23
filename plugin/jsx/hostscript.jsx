@@ -947,6 +947,7 @@ function getTimelineMediaClipsInfo(activeAudioOnly) {
         if (activeAudioOnly && !seq) return JSON.stringify({success:false,error:'افتح السيكونس المطلوبة أولاً.'});
         if (!seq && app.project && app.project.sequences && app.project.sequences.numSequences > 0) {
             seq = app.project.sequences[app.project.sequences.numSequences - 1];
+            try { app.project.openSequence(seq.sequenceID); } catch(_eOp0) {}
             try { app.project.activeSequence = seq; } catch(_eAct0) {}
         }
         if (!seq) return JSON.stringify({ success: false, error: "لا يوجد سيكونس نشط في بريمير برو" });
@@ -1198,6 +1199,11 @@ function getTimelineMediaClipsInfo(activeAudioOnly) {
 function restoreAnyheroesproOriginalSnapshot(fallbackJsonStr) {
     try {
         var seq = app.project.activeSequence;
+        if (!seq && app.project && app.project.sequences && app.project.sequences.numSequences > 0) {
+            seq = app.project.sequences[app.project.sequences.numSequences - 1];
+            try { app.project.openSequence(seq.sequenceID); } catch(_eOpRest) {}
+            try { app.project.activeSequence = seq; } catch(_eActRest) {}
+        }
         if (!seq) return JSON.stringify({ success: false, error: "لا يوجد سيكونس نشط في بريمير برو" });
 
         // 1. Resolve snapshot: either from ExtendScript memory or passed fallback JSON from CEP JS
@@ -5014,6 +5020,7 @@ function executeSuperAnyheroesproMasterDirector(planJsonStr) {
         }
         if (!seq && app.project && app.project.sequences && app.project.sequences.numSequences > 0) {
             seq = app.project.sequences[app.project.sequences.numSequences - 1];
+            try { app.project.openSequence(seq.sequenceID); } catch(_eOpDir) {}
             try { app.project.activeSequence = seq; } catch(_eActDir) {}
         }
         if (!seq) return JSON.stringify({ success: false, error: "لا يوجد سيكونس نشط في بريمير برو" });
@@ -5038,6 +5045,7 @@ function executeSuperAnyheroesproMasterDirector(planJsonStr) {
             }
             if (bestSourceSeq) {
                 seq = bestSourceSeq;
+                try { app.project.openSequence(seq.sequenceID); } catch(_eOpOrigSeq) {}
                 try { app.project.activeSequence = seq; } catch(_eRestoreOrigSeq) {}
             }
         }
@@ -11017,7 +11025,8 @@ function executeAnyheroesproChatExtendScriptOps(opsJsonStr) {
                 if (app.project.sequences && app.project.sequences.numSequences > 0) {
                     var newestSeq = app.project.sequences[app.project.sequences.numSequences - 1];
                     if (newestSeq && newestSeq.sequenceID !== seq.sequenceID) {
-                        app.project.activeSequence = newestSeq;
+                        try { app.project.openSequence(newestSeq.sequenceID); } catch (_eOpenDup) {}
+                        try { app.project.activeSequence = newestSeq; } catch (_eActDup) {}
                         seq = newestSeq;
                     }
                 }
@@ -11425,24 +11434,38 @@ function executeAnyheroesproChatExtendScriptOps(opsJsonStr) {
                 try {
                     var qeSeqSpd = DialogueOps.getQE();
                     if (qeSeqSpd) {
-                        for (var svt = 0; svt < qeSeqSpd.numVideoTracks; svt++) {
+                        var maxVideoTrackForSpeed = ops.includeOverlayTracks ? qeSeqSpd.numVideoTracks : 1;
+                        for (var svt = 0; svt < maxVideoTrackForSpeed && svt < qeSeqSpd.numVideoTracks; svt++) {
                             var qvt0 = qeSeqSpd.getVideoTrackAt(svt);
+                            var domVt0 = seq.videoTracks && seq.videoTracks[svt] ? seq.videoTracks[svt] : null;
                             if (qvt0) {
                                 for (var qi = 0; qi < qvt0.numItems; qi++) {
                                     var qItem = qvt0.getItemAt(qi);
+                                    var domClipV = domVt0 && domVt0.clips && qi < domVt0.clips.numItems ? domVt0.clips[qi] : null;
+                                    var vOrigTicks = domClipV && domClipV.duration ? Number(domClipV.duration.ticks) : 0;
+                                    var vTargetTicks = (vOrigTicks > 0 && spd > 0) ? String(Math.round(vOrigTicks / spd)) : "";
                                     if (qItem && typeof qItem.setSpeed === "function") {
-                                        try { qItem.setSpeed(spd, "", false, true, false); spdCount++; } catch (eSp1) {}
+                                        try { qItem.setSpeed(spd, vTargetTicks, false, true, true); spdCount++; } catch (eSp1) {
+                                            try { qItem.setSpeed(spd, "", false, true, true); spdCount++; } catch (eSp1b) {}
+                                        }
                                     }
                                 }
                             }
                         }
-                        for (var sat = 0; sat < qeSeqSpd.numAudioTracks; sat++) {
+                        var maxAudioTrackForSpeed = ops.includeMusicTracks ? qeSeqSpd.numAudioTracks : 1;
+                        for (var sat = 0; sat < maxAudioTrackForSpeed && sat < qeSeqSpd.numAudioTracks; sat++) {
                             var qat0 = qeSeqSpd.getAudioTrackAt(sat);
+                            var domAt0 = seq.audioTracks && seq.audioTracks[sat] ? seq.audioTracks[sat] : null;
                             if (qat0) {
                                 for (var qai = 0; qai < qat0.numItems; qai++) {
                                     var qaItem = qat0.getItemAt(qai);
+                                    var domClipA = domAt0 && domAt0.clips && qai < domAt0.clips.numItems ? domAt0.clips[qai] : null;
+                                    var aOrigTicks = domClipA && domClipA.duration ? Number(domClipA.duration.ticks) : 0;
+                                    var aTargetTicks = (aOrigTicks > 0 && spd > 0) ? String(Math.round(aOrigTicks / spd)) : "";
                                     if (qaItem && typeof qaItem.setSpeed === "function") {
-                                        try { qaItem.setSpeed(spd, "", false, true, false); } catch (eSp2) {}
+                                        try { qaItem.setSpeed(spd, aTargetTicks, false, true, true); } catch (eSp2) {
+                                            try { qaItem.setSpeed(spd, "", false, true, true); } catch (eSp2b) {}
+                                        }
                                     }
                                 }
                             }
@@ -11596,6 +11619,7 @@ function _anyheroesproGuardSequence(expectedSeqId) {
     var seq = app.project ? app.project.activeSequence : null;
     if (!seq && app.project && app.project.sequences && app.project.sequences.numSequences > 0) {
         seq = app.project.sequences[app.project.sequences.numSequences - 1];
+        try { app.project.openSequence(seq.sequenceID); } catch (eOpG) {}
         try { app.project.activeSequence = seq; } catch (eActG) {}
     }
     if (!seq) {
@@ -12806,32 +12830,44 @@ function anyheroesproExecuteMontageEdit(payloadJson) {
             }
         }
 
-        // D. Speed adjustment via QE setSpeed (with ripple)
+        // D. Speed adjustment via QE setSpeed (5-arg ripple with target duration ticks; skips A2+ music tracks)
         if (payload.speedFactor !== undefined && payload.speedFactor !== null) {
             var spdVal = parseFloat(payload.speedFactor);
-            if (!isNaN(spdVal) && spdVal >= 0.2 && spdVal <= 8.0) {
+            if (!isNaN(spdVal) && spdVal >= 0.2 && spdVal <= 20.0) {
                 app.enableQE();
                 var qeSeqSp = qe.project.getActiveSequence();
                 var targetClipIdx = payload.clipIndex !== undefined ? parseInt(payload.clipIndex, 10) : -1;
                 var updatedSpd = 0;
                 if (qeSeqSp) {
                     var qvt = qeSeqSp.getVideoTrackAt(0);
+                    var domVt = (seq.videoTracks && seq.videoTracks.numTracks > 0) ? seq.videoTracks[0] : null;
                     if (qvt) {
-                        for (var qi = 0; qi < qvt.numItems; qi++) {
+                        for (var qi = qvt.numItems - 1; qi >= 0; qi--) {
                             if (targetClipIdx >= 0 && qi !== targetClipIdx) continue;
                             var qIt = qvt.getItemAt(qi);
+                            var domVClip = (domVt && domVt.clips && qi < domVt.clips.numItems) ? domVt.clips[qi] : null;
+                            var mOrigTicks = domVClip && domVClip.duration ? Number(domVClip.duration.ticks) : 0;
+                            var mTargetTicks = (mOrigTicks > 0 && spdVal > 0) ? String(Math.round(mOrigTicks / spdVal)) : "";
                             if (qIt && typeof qIt.setSpeed === "function") {
-                                try { qIt.setSpeed(spdVal, "", false, true, false); updatedSpd++; } catch (eS1) {}
+                                try { qIt.setSpeed(spdVal, mTargetTicks, false, true, true); updatedSpd++; } catch (eS1) {
+                                    try { qIt.setSpeed(spdVal, "", false, true, true); updatedSpd++; } catch (eS1b) {}
+                                }
                             }
                         }
                     }
                     var qat = qeSeqSp.getAudioTrackAt(0);
+                    var domAt = (seq.audioTracks && seq.audioTracks.numTracks > 0) ? seq.audioTracks[0] : null;
                     if (qat) {
-                        for (var qai = 0; qai < qat.numItems; qai++) {
+                        for (var qai = qat.numItems - 1; qai >= 0; qai--) {
                             if (targetClipIdx >= 0 && qai !== targetClipIdx) continue;
                             var qaIt = qat.getItemAt(qai);
+                            var domAClip = (domAt && domAt.clips && qai < domAt.clips.numItems) ? domAt.clips[qai] : null;
+                            var maOrigTicks = domAClip && domAClip.duration ? Number(domAClip.duration.ticks) : 0;
+                            var mTargetTicksA = (maOrigTicks > 0 && spdVal > 0) ? String(Math.round(maOrigTicks / spdVal)) : "";
                             if (qaIt && typeof qaIt.setSpeed === "function") {
-                                try { qaIt.setSpeed(spdVal, "", false, true, false); } catch (eS2) {}
+                                try { qaIt.setSpeed(spdVal, mTargetTicksA, false, true, true); } catch (eS2) {
+                                    try { qaIt.setSpeed(spdVal, "", false, true, true); } catch (eS2b) {}
+                                }
                             }
                         }
                     }
@@ -13479,6 +13515,7 @@ function anyheroesproInspectFullEventTimelineJson() {
         var seq = app.project && app.project.activeSequence;
         if (!seq && app.project && app.project.sequences && app.project.sequences.numSequences > 0) {
             seq = app.project.sequences[app.project.sequences.numSequences - 1];
+            try { app.project.openSequence(seq.sequenceID); } catch (_eOpEv0) {}
             try { app.project.activeSequence = seq; } catch (_eAct0) {}
         }
         if (!seq) {
@@ -14039,6 +14076,7 @@ function executeAnyheroesproVisualEventDirector(planJsonStr) {
         var seq = app.project && app.project.activeSequence;
         if (!seq && app.project && app.project.sequences && app.project.sequences.numSequences > 0) {
             seq = app.project.sequences[app.project.sequences.numSequences - 1];
+            try { app.project.openSequence(seq.sequenceID); } catch (_eOpEvS) {}
             try { app.project.activeSequence = seq; } catch (_eActS) {}
         }
         if (!seq) {
@@ -14787,5 +14825,193 @@ function anyheroesproSmoothMotionAndTransitions(payloadJson) {
         return JSON.stringify({ success: true, sequence: seq.name, zoomFixed: zoomFixed, easedKeys: eased, transitions: transitions, transitionTc: tc, fps: fps, maxZoomPct: maxZoom, log: log.slice(0, 20) });
     } catch (e) {
         return JSON.stringify({ success: false, error: String(e), line: e.line });
+    }
+}
+
+// Non-destructive Smart Speed-Ramp & 1.0x Music Preservation Engine:
+// Clones the active sequence, opens the clone visually in the Premiere Timeline tab via app.project.openSequence,
+// accelerates non-1.0x / loading clips on V1+A1 while keeping 1.0x spoken clips intact, never warps A2+ music tracks,
+// trims music/logo overlays to the final timeline duration, and applies auto-ducking (-18 dB) under 1.0x spoken clips + fade-out.
+function anyheroesproSmartSpeedRampTimeline(payloadJson) {
+    try {
+        var opts = (typeof payloadJson === "string" && payloadJson) ? JSON.parse(payloadJson) : (payloadJson || {});
+        var origSeq = app.project.activeSequence;
+        if (!origSeq) {
+            return JSON.stringify({ success: false, error: "No active sequence in Premiere Pro" });
+        }
+        var TICKS_PER_SECOND = 254016000000;
+        var UNIT_0DB = 0.17782793939114;
+        var MUSIC_BED = 0.079432823;
+        var MUSIC_DUCK = 0.022387211;
+        var MUSIC_SILENT = 0.00001;
+
+        var origName = String(origSeq.name || "Sequence");
+        var seq = origSeq;
+        if (opts.inPlace !== true) {
+            origSeq.clone();
+            if (app.project.sequences && app.project.sequences.numSequences > 0) {
+                var newest = app.project.sequences[app.project.sequences.numSequences - 1];
+                if (newest && String(newest.sequenceID) !== String(origSeq.sequenceID)) {
+                    seq = newest;
+                    try { seq.name = origName + " - Smart Speed"; } catch (_eNm) {}
+                }
+            }
+        }
+        try { app.project.openSequence(seq.sequenceID); } catch (_eOpen) {}
+        try { app.project.activeSequence = seq; } catch (_eAct) {}
+
+        app.enableQE();
+        var qeSeq = (typeof qe !== "undefined" && qe.project) ? qe.project.getActiveSequence() : null;
+        var loadingBoost = Math.max(1.25, Math.min(20.0, Number(opts.loadingSpeedFactor) || 3.5));
+        var spedClips = 0;
+
+        if (qeSeq && seq.videoTracks && seq.videoTracks.numTracks > 0) {
+            var domV0 = seq.videoTracks[0];
+            var qeV0 = qeSeq.getVideoTrackAt(0);
+            var domA0 = (seq.audioTracks && seq.audioTracks.numTracks > 0) ? seq.audioTracks[0] : null;
+            var qeA0 = (qeSeq.numAudioTracks > 0) ? qeSeq.getAudioTrackAt(0) : null;
+
+            for (var ci = domV0.clips.numItems - 1; ci >= 0; ci--) {
+                var vc = domV0.clips[ci];
+                var curSpd = 1.0;
+                try { curSpd = Number(vc.getSpeed()) || 1.0; } catch (_eSp) {}
+                if (curSpd > 1.05) {
+                    var nextRatio = Math.min(20.0, curSpd * loadingBoost);
+                    var vTicks = Number(vc.duration.ticks) || 0;
+                    var vTarget = vTicks > 0 ? String(Math.max(20321280000, Math.round((vTicks * curSpd) / nextRatio))) : "";
+                    if (qeV0 && ci < qeV0.numItems) {
+                        var qv = qeV0.getItemAt(ci);
+                        if (qv && typeof qv.setSpeed === "function") {
+                            try { qv.setSpeed(nextRatio, vTarget, false, true, true); spedClips++; } catch (_eQv) {}
+                        }
+                    }
+                    if (qeA0 && domA0 && ci < domA0.clips.numItems && ci < qeA0.numItems) {
+                        var qa = qeA0.getItemAt(ci);
+                        if (qa && typeof qa.setSpeed === "function") {
+                            try { qa.setSpeed(nextRatio, vTarget, false, true, true); } catch (_eQa) {}
+                        }
+                    }
+                }
+            }
+        }
+
+        // Mute sped-up A1 clips so zero pitch-warped noise plays, and keep 1.0x spoken clips clean at 0 dB
+        var speechWindows = [];
+        var endSec = 0;
+        if (seq.videoTracks && seq.videoTracks.numTracks > 0 && seq.videoTracks[0].clips.numItems > 0) {
+            var lastVc = seq.videoTracks[0].clips[seq.videoTracks[0].clips.numItems - 1];
+            endSec = Number(lastVc.end.seconds) || (Number(seq.end) / TICKS_PER_SECOND);
+        } else {
+            endSec = Number(seq.end) / TICKS_PER_SECOND;
+        }
+
+        if (seq.audioTracks && seq.audioTracks.numTracks > 0) {
+            var a0 = seq.audioTracks[0];
+            for (var ai = 0; ai < a0.clips.numItems; ai++) {
+                var ac = a0.clips[ai];
+                var aSpd = 1.0;
+                try { aSpd = Number(ac.getSpeed()) || 1.0; } catch (_eAs) {}
+                var isPure1x = Math.abs(aSpd - 1.0) <= 0.05;
+                if (isPure1x) {
+                    speechWindows.push([Number(ac.start.seconds) || 0, Number(ac.end.seconds) || 0]);
+                }
+                try { ac.disabled = !isPure1x; } catch (_eDis) {}
+                for (var aci = 0; aci < ac.components.numItems; aci++) {
+                    if (ac.components[aci].displayName === "Volume") {
+                        for (var api = 0; api < ac.components[aci].properties.numItems; api++) {
+                            var apr = ac.components[aci].properties[api];
+                            if (apr.displayName === "Level") {
+                                try { apr.setTimeVarying(false); apr.setValue(isPure1x ? UNIT_0DB : 0.0, true); } catch (_eLv) {}
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // Preserve A2 music track at pure 1.0x speed, trim end to endSec, and add auto-ducking + smooth 2.4s fade-out
+        var musicTrackIdx = opts.preserveMusicTrackIndex !== undefined ? parseInt(opts.preserveMusicTrackIndex, 10) : 1;
+        var musicKeyframes = 0;
+        if (seq.audioTracks && musicTrackIdx >= 0 && musicTrackIdx < seq.audioTracks.numTracks) {
+            var mTrack = seq.audioTracks[musicTrackIdx];
+            if (mTrack && mTrack.clips.numItems > 0) {
+                var mc = mTrack.clips[0];
+                try {
+                    if (endSec > 1 && mc.end && mc.end.seconds > endSec + 0.1) {
+                        var tEnd = new Time();
+                        tEnd.seconds = endSec;
+                        mc.end = tEnd;
+                    }
+                } catch (_eTrimM) {}
+                var mInTicks = Number(mc.inPoint.ticks) || 0;
+                var mStartTicks = Number(mc.start.ticks) || 0;
+                var mVol = null;
+                for (var mci = 0; mci < mc.components.numItems; mci++) {
+                    if (mc.components[mci].displayName === "Volume") {
+                        for (var mpi = 0; mpi < mc.components[mci].properties.numItems; mpi++) {
+                            if (mc.components[mci].properties[mpi].displayName === "Level") {
+                                mVol = mc.components[mci].properties[mpi];
+                            }
+                        }
+                    }
+                }
+                if (mVol) {
+                    mVol.setTimeVarying(false);
+                    mVol.setTimeVarying(true);
+                    var kfPoints = [[0.0, MUSIC_BED]];
+                    for (var sw = 0; sw < speechWindows.length; sw++) {
+                        var ws = speechWindows[sw][0];
+                        var we = speechWindows[sw][1];
+                        if (we - ws >= 1.0 && ws < endSec) {
+                            if (ws > 0.6) kfPoints.push([Math.max(0, ws - 0.5), MUSIC_BED]);
+                            kfPoints.push([ws + 0.1, MUSIC_DUCK]);
+                            kfPoints.push([Math.min(endSec, we - 0.1), MUSIC_DUCK]);
+                            if (we + 0.6 < endSec - 2.5) kfPoints.push([we + 0.6, MUSIC_BED]);
+                        }
+                    }
+                    if (endSec > 3.0) {
+                        kfPoints.push([Math.max(0.5, endSec - 2.4), MUSIC_BED]);
+                        kfPoints.push([Math.max(1.0, endSec - 0.05), MUSIC_SILENT]);
+                    }
+                    for (var kp = 0; kp < kfPoints.length; kp++) {
+                        var tlTicks = Math.round(kfPoints[kp][0] * TICKS_PER_SECOND);
+                        var srcKeyTicks = String(Math.max(0, mInTicks + (tlTicks - mStartTicks)));
+                        mVol.addKey(srcKeyTicks);
+                        mVol.setValueAtKey(srcKeyTicks, kfPoints[kp][1], true);
+                        musicKeyframes++;
+                    }
+                }
+            }
+        }
+
+        // Trim V3+ graphic/logo overlays to match endSec
+        if (seq.videoTracks && seq.videoTracks.numTracks > 1 && endSec > 1) {
+            for (var vti = 1; vti < seq.videoTracks.numTracks; vti++) {
+                var ovTr = seq.videoTracks[vti];
+                for (var oci = 0; oci < ovTr.clips.numItems; oci++) {
+                    var oc = ovTr.clips[oci];
+                    try {
+                        if (oc.end && oc.end.seconds > endSec + 0.1) {
+                            var tOv = new Time();
+                            tOv.seconds = endSec;
+                            oc.end = tOv;
+                        }
+                    } catch (_eOv) {}
+                }
+            }
+        }
+
+        try { seq.setPlayerPosition("0"); } catch (_ePos) {}
+        return JSON.stringify({
+            success: true,
+            sequenceId: String(seq.sequenceID || ""),
+            sequenceName: String(seq.name || ""),
+            durationSec: Math.round(endSec * 100) / 100,
+            spedClips: spedClips,
+            speechWindowsPreserved: speechWindows.length,
+            musicKeyframesAdded: musicKeyframes
+        });
+    } catch (err) {
+        return JSON.stringify({ success: false, error: String(err) });
     }
 }

@@ -96,7 +96,9 @@
         var bR = _el('button', { class: 'brv-reject', 'data-act': 'reject' }, '⛔ غير مقبول');
         var bOk = _el('button', { class: 'brv-accept', 'data-act': 'accept', hidden: 'hidden' }, '✅ اعتمد التعديل');
         var bTalk = _el('button', { class: 'brv-ghost', 'data-act': 'talk', hidden: 'hidden' }, '💬 مش ده — كمّل معايا');
-        row.appendChild(bA); row.appendChild(bR); row.appendChild(bOk); row.appendChild(bTalk);
+        var bThink = _el('button', { class: 'brv-accept', 'data-act': 'think', hidden: 'hidden' }, '🧠 فكّر وصلّح بالأدوات');
+        var bRun = _el('button', { class: 'brv-approve', 'data-act': 'run', hidden: 'hidden' }, '✅ نفّذ التعديل على نسخة');
+        row.appendChild(bA); row.appendChild(bR); row.appendChild(bOk); row.appendChild(bTalk); row.appendChild(bThink); row.appendChild(bRun);
         card.appendChild(row);
         card.appendChild(_el('div', { class: 'brv-status', role: 'status' }));
         dock.appendChild(card);
@@ -104,7 +106,35 @@
         document.addEventListener('keydown', _onKey, true);
         _renderLog(review);
         var hasProposal = review.proposals && review.proposals.length && review.status !== 'resolved';
-        if (hasProposal) { bOk.hidden = false; bTalk.hidden = false; }
+        var Brain = function () { return root.AnyheroesproRepairBrain || null; };
+        var pendingPlan = (review.repairPlans || []).filter(function (p) { return p.status === 'awaiting_user'; }).pop() || null;
+        if (hasProposal) { bOk.hidden = false; bTalk.hidden = false; if (Brain()) bThink.hidden = false; }
+        if (pendingPlan && Brain()) bRun.hidden = false;
+
+        bThink.onclick = async function () {
+            if (_busy || !Brain()) return;
+            _setBusy(true, '🧠 محرك الإصلاح يفحص التايم لاين ويجهّز خطة تعديل آمنة على نسخة عمل...');
+            var res = await Brain().planRepair(review.id);
+            if (res.ok) {
+                pendingPlan = res.plan; _renderLog(res.review); bRun.hidden = false;
+                _setBusy(false, 'راجع خطة الإصلاح أعلاه. لو موافق اضغط «نفّذ التعديل على نسخة».'); bRun.focus();
+            } else {
+                _setBusy(false, '⚠️ لم تتوفر خطة آمنة (' + res.error + ').' + (res.fallbackText ? ' الاقتراح المبدئي ما زال ظاهراً أعلاه.' : ''));
+            }
+        };
+        bRun.onclick = async function () {
+            if (_busy || !Brain() || !pendingPlan) return;
+            _setBusy(true, '🔧 جارٍ إنشاء نسخة عمل من السيكونس وتنفيذ الخطوات بالترتيب...');
+            var out = await Brain().executeRepair(review.id, pendingPlan.id, { progress: function (p, m) { _setBusy(true, m + ' (' + p + '%)'); } });
+            var fresh = R().getReview(review.id); if (fresh) _renderLog(fresh);
+            if (out.ok) {
+                bRun.hidden = true; pendingPlan = null;
+                _setBusy(false, '✅ تم تنفيذ الإصلاح على نسخة عمل جديدة. جارٍ فتح مراجعتها...');
+                setTimeout(function () { try { open(out.nextReviewId); } catch (_) {} }, 1200);
+            } else {
+                _setBusy(false, out.error === 'full_editing_access_off' ? '🔒 فعّل صلاحية تعديل التايم لاين أولاً للتنفيذ.' : ('⚠️ توقف الإصلاح: ' + out.error + (out.failedStep ? (' (خطوة ' + out.failedStep + ')') : '') + ' — السيكونس الأصلي لم يُلمس.'));
+            }
+        };
 
         bA.onclick = function () {
             if (_busy) return;
@@ -118,7 +148,7 @@
             _setBusy(true, '🧠 بفكر في ملاحظتك وبجهز التعديل...');
             var res = await R().reject(review.id, txt);
             _setBusy(false, res.ok ? 'راجع التعديل المقترح تحت.' : ('⚠️ ' + res.error));
-            if (res.ok) { ta.value = ''; _renderLog(res.review); bOk.hidden = false; bTalk.hidden = false; bOk.focus(); }
+            if (res.ok) { ta.value = ''; _renderLog(res.review); bOk.hidden = false; bTalk.hidden = false; if (Brain()) bThink.hidden = false; bOk.focus(); }
         };
         bTalk.onclick = async function () {
             if (_busy) return;

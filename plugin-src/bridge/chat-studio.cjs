@@ -213,13 +213,13 @@ const TOOLS = [
     department: 'production',
     tileIndex: 5,
     mode: 'local',
-    engine: 'Add Captions Pro + 36 MOGRTs',
+    engine: 'Add Captions Pro · 3D Kinetic Shader',
     badgeAr: 'محلي · فوري للتايم لاين',
     badgeEn: 'Local · Direct Render',
     titleAr: 'محرك الكابشن السينمائي',
     titleEn: 'Captions Engine',
-    descAr: 'تطبيق الكابشن المنسّق بالباليتة المختارة أو قوالب MOGRT المتحركة مباشرة على السيكونس، أو فتح Add Captions Pro.',
-    descEn: 'Render styled 3D captions or animated MOGRT templates directly onto the active sequence, or open Add Captions Pro.',
+    descAr: 'تطبيق الكابشن المنسّق بالباليتة المختارة مع حركة الكلمات المميزة مباشرة على السيكونس، أو فتح Add Captions Pro.',
+    descEn: 'Render styled 3D kinetic captions directly onto the active sequence, or open Add Captions Pro.',
     placeholderAr: 'ملاحظة اختيارية أو اضغط تشغيل لتطبيق الكابشن النشط مباشرة…',
     placeholderEn: 'Optional note, or click Run to apply active captions directly to your timeline…',
     tab: 'tabAddCaptions',
@@ -234,7 +234,6 @@ const TOOLS = [
         options: [
           ['render_emerald', 'تطبيق كابشن 3D الأخضر والأورنج الأساسي على التايم لاين الآن', 'Render Classic Emerald & Orange 3D Captions Now'],
           ['render_sapphire', 'تطبيق كابشن هوية الموقع (Royal Sapphire & Bronze) الآن', 'Render Website Royal Sapphire & Bronze Captions Now'],
-          ['render_mogrt', 'تطبيق قالب MOGRT سينمائي متحرك على التايم لاين', 'Apply Animated Premiere MOGRT Template Now'],
           ['open_inspector', 'فتح لوحة تحرير Add Captions Pro الكاملة', 'Open Full Add Captions Pro Inspector']
         ]
       }
@@ -368,6 +367,7 @@ const TOOLS = [
         labelEn: 'Effects Package',
         options: [
           ['master1_full', 'بروفايل Master 1 الكامل (زووم متناوب + لمعة + SFX)', 'Full Master 1 Choreography (Zoom + Shine + SFX)'],
+          ['smart_speed_music_safe', 'تسريع التحميل الذكي (تحت 3 دقائق) مع حماية الموسيقى 1.0x وخفضها وقت الكلام', 'Smart Speed-Ramp (<3 Min) + 1.0x Music Safe-Ducking'],
           ['dynamic_zoom_only', 'زووم ديناميكي متناوب داخل الكادر بدون حواف سوداء', 'In-Frame Dynamic Alternating Zoom (Zero Black Bars)'],
           ['warp_stabilize', 'تثبيت اهتزاز الكاميرا (Warp Stabilizer · 20% Smooth)', 'Camera Shake Stabilization (Warp Stabilizer)']
         ]

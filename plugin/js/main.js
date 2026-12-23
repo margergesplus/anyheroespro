@@ -4092,9 +4092,9 @@ function _anyHeroesNeedsVisualOnlyRoute(plan, captions) {
 }
 
 async function _runAnyHeroesVisualOnlyMontage(reason) {
-    var reg = (typeof window !== 'undefined') ? window.AnyheroesproToolRegistry : null;
-    if (!reg || typeof reg.execute !== 'function' || !reg.getTool('montage.fal_visual_event_director')) {
-        return { ok: false, error: 'visual_event_director_missing' };
+    var Director = (typeof window !== 'undefined') ? window.AnyheroesproVisualEventDirector : null;
+    if (!Director || typeof Director.probeAndClassifyTimelineAssets !== 'function') {
+        return { ok: false, error: 'visual_director_unavailable' };
     }
     var kw = (typeof _superAnyheroesproPlan !== 'undefined' && _superAnyheroesproPlan && Array.isArray(_superAnyheroesproPlan.hot_keywords)) ? _superAnyheroesproPlan.hot_keywords.slice(0, 12) : [];
     var brief = [
@@ -4104,21 +4104,70 @@ async function _runAnyHeroesVisualOnlyMontage(reason) {
         'وحّد الألوان والإضاءة على لقطة مرجعية، وطبّق anyheroespro Master 1 (زووم + لمعة + SFX) على الإيقاع.',
         kw.length ? ('الكلمات المحورية: ' + kw.join('، ')) : ''
     ].filter(Boolean).join('\n');
-    _setStatus('🦸 ANY HEROES: مفيش حوار كفاية للعمود الفقري — بيتم مونتاج الصور والمشاهد الصامتة بالتحليل البصري (720p Fal Vision) تلقائياً...');
+    try {
+        if (window.AnyheroesproRecipes && typeof window.AnyheroesproRecipes.buildRecipePromptBlock === 'function') {
+            var recipeBrief = window.AnyheroesproRecipes.buildRecipePromptBlock({ workflowMode: 'any_heroes_super_pro', materialRoute: 'visual_only', family: 'event_conference', text: brief, compact: true, max: 1, maxChars: 3500 });
+            if (recipeBrief) brief += '\n\n' + recipeBrief;
+        }
+    } catch (_) {}
+    _setStatus('🦸 ANY HEROES: لا يوجد حوار كافٍ للعمود الفقري — جارٍ مونتاج الصور والمشاهد الصامتة عبر المخرج البصري (720p Vision)...');
     if (typeof _updateSuperAnyheroespro3dProgress === 'function') {
         _updateSuperAnyheroespro3dProgress(80, 'stage5', '🦸 [ANY HEROES] مونتاج بصري للصور والمشاهد الصامتة...', 'تحليل بصري 720p + ترتيب سردي + Ken Burns + توحيد ألوان + anyheroespro Master 1', {
             task: 'المخرج البصري 720', log: 'Visual-only route: ' + (reason || 'no_dialogue_spine')
         });
     }
-    var env = await reg.execute('montage.fal_visual_event_director', {
-        userBrief: brief,
-        photoMotion: 'softflow_v2',
-        stylePreset: 'auto_tombola',
-        applyCaptions: true,
-        cloneSequence: true,
-        applyMasterProfile: 'anyheroespro_master_1'
-    }, { opId: 'any_heroes_visual_' + Date.now() });
-    return env || { ok: false, error: 'empty_result' };
+    try {
+        var rawSnapStr = await new Promise(function (resolve) {
+            try {
+                var cs = (typeof CSInterface !== 'undefined') ? new CSInterface() : null;
+                if (!cs) return resolve('');
+                cs.evalScript('anyheroesproInspectFullEventTimelineJson()', function (r) { resolve(String(r || '')); });
+            } catch (_) { resolve(''); }
+        });
+        var rawSnap = rawSnapStr ? JSON.parse(rawSnapStr) : null;
+        if (!rawSnap || rawSnap.success === false) {
+            return { ok: false, error: (rawSnap && rawSnap.error) || 'inspect_timeline_failed' };
+        }
+        var classified = await Director.probeAndClassifyTimelineAssets(rawSnap, {});
+        var style = Director.drawTombolaEventStyle({ styleId: 'auto_tombola', contentHint: brief });
+        var falKey = Director.resolveFalApiKey('');
+        var plan = null;
+        if (falKey && typeof Director.build720pProxyAndStoryboards === 'function' && typeof Director.uploadVisualPackageToFal === 'function') {
+            var pkg = await Director.build720pProxyAndStoryboards(classified, {});
+            var uploaded = await Director.uploadVisualPackageToFal(pkg, falKey, {});
+            var selectedModel = (typeof window._getSelectedAnyheroesproFalModel === 'function' && window._getSelectedAnyheroesproFalModel()) || 'google/gemini-2.5-pro';
+            plan = await Director.planVisualEventMontageOnFal({
+                modelId: selectedModel,
+                falUrls: uploaded,
+                geometryManifest: pkg.geometryManifest,
+                transcriptWords: [],
+                tombolaStyle: style,
+                userBrief: brief,
+                falKey: falKey,
+                classifiedBundle: classified
+            });
+        } else {
+            plan = Director.validateAndClampVisualEventPlan({ edit_mode: 'visual_highlights_reel', v1_story_spine: [] }, classified, style, { hasSpeech: false });
+        }
+        plan.clone_sequence = true;
+        plan.photo_motion = 'softflow_v2';
+        var fs = require('fs'), path = require('path'), os = require('os');
+        var tmpDir = path.join(os.homedir(), '.anyheroespro', 'visual_plans');
+        fs.mkdirSync(tmpDir, { recursive: true });
+        var planFile = path.join(tmpDir, 'visual_plan_' + Date.now() + '.json');
+        fs.writeFileSync(planFile, JSON.stringify(plan, null, 2), 'utf8');
+        var safeFile = planFile.replace(/\\/g, '/').replace(/'/g, "\\'");
+        var execStr = await new Promise(function (resolve) {
+            try {
+                var cs = new CSInterface();
+                cs.evalScript("executeAnyheroesproVisualEventDirectorFromFile('" + safeFile + "')", function (r) { resolve(String(r || '')); });
+            } catch (_) { resolve(''); }
+        });
+        var execRes = execStr ? JSON.parse(execStr) : null;
+        return execRes && execRes.success ? { ok: true, result: execRes } : { ok: false, error: (execRes && execRes.error) || 'visual_exec_failed' };
+    } catch (errVis) {
+        return { ok: false, error: String(errVis && errVis.message || errVis) };
+    }
 }
 
 // 🎓 After every SUPER anyheroespro montage: ask for the user's verdict (مونتاج مبدع / غير مقبول) BEFORE learning anything.

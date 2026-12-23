@@ -263,10 +263,9 @@ writeOut('.debug', readFileSync(join(SHELL, 'debug.xml'), 'utf8'));
   const resultsStart = find(/id="resultSection"/);
   const resultsEnd = L.findIndex((l, k) => k >= resultsStart && /<\/section>/.test(l)) + 1;
   const results = slice(resultsStart, resultsEnd).filter(l => !/openInBeboChatResultBtn/.test(l)).join('\n');
-  // Hidden settings host: main.js reads caption style / MOGRT inputs that lived in the dropped
-  // Style / MOGRT / Motion tabs. They stay in the DOM (invisible, no tab button) so every engine keeps
-  // its exact defaults and bindings.
-  const legacy = ['tabMogrts', 'tabMotion', 'tabStyle'].map(id => {
+  // Hidden settings host: main.js reads caption style / motion inputs that lived in the dropped
+  // Style / Motion tabs. (Legacy MOGRT templates tab is excluded completely.)
+  const legacy = ['tabMotion', 'tabStyle'].map(id => {
     const s = find(new RegExp(`<div class="tab-pane[^"]*" id="${id}"`));
     return slice(s, paneEnd(s)).join('\n').replace(/class="tab-pane hidden" id="/, 'class="ahp-legacy-host" id="legacy_');
   }).join('\n');
