@@ -62,7 +62,7 @@ Start with a sequence in Premiere. Review the transcript, compare takes and chec
 
 Use **Premiere Pro 2019 (v13) or later** with **CEP 9+** on Windows or macOS. Back up local panel changes first: the installers replace the installed panel and enable unsigned CEP extensions.
 
-1. **Download** [the latest release (v1.7.0)](https://github.com/margergesplus/anyheroespro/releases/latest) or the pinned [v1.6.2 panel ZIP](https://github.com/margergesplus/anyheroespro/releases/download/v1.6.2/anyheroespro-v1.6.2.zip). Choose the panel ZIP, not the website or source archive.
+1. **Download** [the latest release (v1.7.1)](https://github.com/margergesplus/anyheroespro/releases/latest) or the pinned [v1.6.2 panel ZIP](https://github.com/margergesplus/anyheroespro/releases/download/v1.6.2/anyheroespro-v1.6.2.zip). Choose the panel ZIP, not the website or source archive.
 2. **Close Premiere and extract the ZIP.** Review the installer, then run `install.ps1` with PowerShell on Windows or `bash install.sh` from the extracted folder on macOS.
 3. **Restart Premiere** and open **Window → Extensions → anyheroespro**. Follow the [English guide](docs/USER_GUIDE.md) or [دليل التثبيت](docs/USER_GUIDE.ar.md) to configure FFmpeg, companion engines and any providers you use.
 
@@ -123,7 +123,7 @@ The animation illustrates the workflow. The reports describe development, not a 
         <source media="(prefers-reduced-motion: reduce)" srcset="media/studio-3d/studio-production.png">
         <img src="media/studio-3d/studio-production.gif" width="100%" alt="Cinema Direction and Production 3D Studio">
       </picture>
-      <br><strong>01 · Cinema Direction &amp; Production (8 tools)</strong><br>Cinematic Lab (camera &amp; lens rigs), Multi-Cam waveform sync, Motion Director 3D camera trajectories, AI Transitions, Avatar Studio, Captions Engine (36 MOGRTs), Reference Hub (<code>rea-video</code>) and HyperFrames Motion Graphics.
+      <br><strong>01 · Cinema Direction &amp; Production (8 tools)</strong><br>Cinematic Lab (camera &amp; lens rigs), Multi-Cam waveform sync, Motion Director 3D camera trajectories, AI Transitions, Avatar Studio, Captions Engine (3D Moving-Pill Shader &amp; Post-Trim Realign), Reference Hub (<code>rea-video</code>) and HyperFrames Motion Graphics.
     </td>
     <td width="33.3%" valign="top">
       <picture>
@@ -141,6 +141,11 @@ The animation illustrates the workflow. The reports describe development, not a 
     </td>
   </tr>
 </table>
+
+## What's new in 1.7.1
+
+- **Full Premiere Pro `26.3.0` Bridge Parity & Music-Safe Smart Speed-Ramping:** Added `app.project.openSequence(seq.sequenceID)` across all 7 sequence-switching/restore routines, unified 5-argument `qeClip.setSpeed` ripple retiming that preserves `1.0x` continuous music on `A2+`, added **`anyheroesproSmartSpeedRampTimeline`** (`smart_speed_music_safe` with `-18 dB` dialogue auto-ducking and smooth fade-out), and enabled live Bridge connection checks alongside active headless engines.
+- **100% Native 3D Moving-Pill Captions + Deterministic Post-Trim Realignment:** Removed legacy `.mogrt` templates completely in favor of the deterministic 60fps 3D moving-pill RGBA shader and added **`AnyheroesproCaptionRealign`** (token-LCS post-cut caption retiming without re-running cloud ASR), alongside **`AnyheroesproRecipes`**, **`AnyheroesproRepairBrain`** in Interactive Montage Review, direct `AnyheroesproVisualEventDirector` wiring for Mode #10 visual-only sequences, and completed local MP4/audio outputs across `HyperFrames`, `Multi-Cam Sync`, `Dubbing Studio`, and `Avatar Studio`.
 
 ## What's new in 1.7.0
 

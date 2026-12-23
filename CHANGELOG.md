@@ -2,6 +2,14 @@
 
 [Download the latest panel](https://github.com/margergesplus/anyheroespro/releases/latest) · [Installation](README.md#install) · [Documentation](docs/README.md)
 
+## 1.7.1
+
+### Full Premiere Pro 26.3 Bridge Parity, Post-Trim Caption Realignment, Smart Speed-Ramp & Native 3D Caption Pipeline
+
+- **Unified Premiere Pro `26.3.0` Sequence Focus & Music-Safe Speed-Ramping (`plugin/jsx/hostscript.jsx`, `plugin-src/js/bridge-center.js`, `plugin-src/bridge/chat-studio.cjs`):** Added `app.project.openSequence(seq.sequenceID)` across all 7 working-copy, snapshot-restore, and undo sequence-switching routines so Premiere Pro `26.3.0+` visually focuses the edited sequence tab; unified 5-argument `qeClip.setSpeed(ratio, targetTicks, false, true, true)` across montage and chat edit operators while skipping `A2+` music tracks; added **`anyheroesproSmartSpeedRampTimeline`** (`smart_speed_music_safe` in Studio `Add Effects`) for accelerating loading/silent spans while preserving `1.0x` continuous background music on `A2` with `-18 dB` speech auto-ducking and smooth fade-out; and enabled `BridgeCenter.open()` to verify live Premiere connections even when headless engines hold the bridge directory lock.
+- **Native 3D Moving-Pill Captions Only — Legacy `.mogrt` Templates Removed (`caption-studio.js`, `chat-studio.cjs`, `anyheroes-chat-service.js`):** Removed the legacy bundled `.mogrt` template directory (`plugin/mogrts`) and MOGRT Studio card completely so `Add Captions Pro` and Studio `Captions Engine` run 100% on the deterministic 60fps 3D moving-pill RGBA renderer, live `SRT`/`VTT` subtitle tracks, and timed multilingual translation.
+- **First-Party Post-Trim Caption Realignment, Editorial Recipes & Interactive Repair Brain (`anyheroespro-caption-realign.js`, `anyheroespro-recipes.js`, `anyheroespro-repair-brain.js`, `anyheroespro-montage-review-panel.js`, `main.js`):** Added deterministic token-LCS post-cut caption realignment (`AnyheroesproCaptionRealign`) that maps kept timeline intervals and collapses split fragments after dialogue trims without re-running cloud ASR; added named Arabic/English editorial presets (`AnyheroesproRecipes`) and natural-language cut feedback classification (`AnyheroesproRepairBrain`) inside Interactive Montage Review; rewired Mode #10 silent/photo visual montage directly to `AnyheroesproVisualEventDirector`; and completed local MP4 `HyperFrames` rendering, `FFmpeg` waveform multi-cam offset measurement, ElevenLabs `Dubbing Studio` audio synthesis, and `OpenMontage` timed Avatar production plans.
+
 ## 1.7.0
 
 ### Symmetric Moving-Pill `Add Captions Pro` Presets & Unified 6-Stage Master Production HUD Across All 5 Tabs
