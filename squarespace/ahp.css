@@ -50,16 +50,17 @@
 .ahp .text-link{display:inline-flex; align-items:center; min-height:44px; font-weight:600; color:var(--ice); text-decoration:underline; text-underline-offset:5px; text-decoration-color:#6382bb; overflow-wrap:anywhere}
 .ahp .text-link:hover{text-decoration-color:currentColor; color:white}
 .ahp .masthead{position:sticky; top:0; z-index:40; background:#0a0b0ef2; border-bottom:1px solid #ffffff16; backdrop-filter:blur(17px)}
-.ahp .nav{min-height:76px; justify-content:space-between; gap:14px; position:relative; flex-wrap:nowrap}
-.ahp .brand{gap:9px; min-height:44px; font:800 22px/1 'Inter Tight',Inter,Arial,sans-serif; letter-spacing:-.04em; color:var(--ink); flex:0 0 auto; white-space:nowrap}
+.ahp .nav{min-height:76px; justify-content:space-between; gap:12px; position:relative; flex-wrap:nowrap}
+.ahp .brand{gap:8px; min-height:44px; font:800 20px/1 'Inter Tight',Inter,Arial,sans-serif; letter-spacing:-.04em; color:var(--ink); flex:0 0 auto; white-space:nowrap}
 .ahp .brand b{color:var(--ice); font-weight:inherit}
 .ahp .brand img, .ahp .maker img{border-radius:9px; flex:none}
-.ahp .links{flex:1 1 auto; min-width:0; justify-content:center; gap:clamp(10px,1.25vw,22px); font-size:14px; color:#c8d2e4; font-weight:600; white-space:nowrap}
-.ahp .links a, .ahp .footer-grid a:not(.brand){min-height:44px; display:inline-flex; align-items:center; white-space:nowrap}
+.ahp .maker img, .ahp .channel-row h3 img{border:1px solid #485b80; background:#141b2c; box-shadow:0 2px 10px #0008}
+.ahp .links{flex:1 1 auto; min-width:0; justify-content:center; gap:clamp(7px,.75vw,15px); font-size:12.75px; color:#c8d2e4; font-weight:600; white-space:nowrap; padding-inline:4px}
+.ahp .links a{min-height:40px; display:inline-flex; align-items:center; white-space:nowrap}
 .ahp .links a:hover, .ahp #langBtn:hover, .ahp .footer-grid a:hover{color:white}
-.ahp .nav-actions{flex:0 0 auto; gap:10px; white-space:nowrap}
-.ahp .nav-actions .btn.small{min-height:40px; padding:8px 13px; font-size:13px; gap:7px; white-space:nowrap; border-radius:10px}
-.ahp #langBtn{min-height:40px; padding:6px 10px; border-radius:9px; border:1px solid #2b364d; background:#121826; font:700 13.5px/1 Cairo,Inter,sans-serif; color:#dce5f7; white-space:nowrap; flex:none}
+.ahp .nav-actions{flex:0 0 auto; gap:7px; white-space:nowrap}
+.ahp .nav-actions .btn.small{min-height:36px; padding:6px 10px; font-size:12.25px; gap:5px; white-space:nowrap; border-radius:9px}
+.ahp #langBtn{min-height:36px; padding:5px 9px; border-radius:9px; border:1px solid #2b364d; background:#121826; font:700 12.75px/1 Cairo,Inter,sans-serif; color:#dce5f7; white-space:nowrap; flex:none}
 .ahp #langBtn:hover{border-color:var(--ice); background:#1a2438}
 .ahp #statStars{color:var(--ice)}
 .ahp.js .menu-btn.js-only:not([hidden]){display:none!important}
@@ -185,10 +186,14 @@
 .ahp [aria-invalid="true"]{border-color:var(--error)}
 .ahp .err, .ahp .err:not(:empty){font-size:14px; color:var(--error)}
 .ahp .err:empty, .ahp #formStatus:empty{display:none}
-.ahp .footer-grid{display:grid; grid-template-columns:1.4fr .85fr .8fr; gap:24px; padding-block:44px}
-.ahp .footer-grid a:not(.brand){font-size:14px; color:var(--ahp-text-muted); width:fit-content; overflow-wrap:anywhere}
-.ahp .footer-grid .brand{width:fit-content; margin-bottom:12px}
-.ahp .footer-grid h3{font:600 16px/1.6 var(--body); letter-spacing:0; margin:10px 0}
+.ahp .footer-grid{display:grid; grid-template-columns:1.25fr 1fr .9fr; gap:32px; padding-block:46px; align-items:start}
+.ahp .footer-grid > div{display:flex; flex-direction:column; align-items:flex-start; gap:2px; min-width:0}
+.ahp .footer-grid .footer-brand-col{gap:10px}
+.ahp .footer-grid a:not(.brand){display:flex; align-items:center; gap:10px; min-height:36px; padding-block:3px; font-size:14px; color:var(--ahp-text-muted); width:fit-content; overflow-wrap:anywhere}
+.ahp .footer-grid .maker{font-weight:700; font-size:15px; color:#e6eeff; min-height:42px; gap:10px}
+.ahp .footer-grid .footer-mail{font:500 13.5px/1.4 var(--mono); color:var(--ice); min-height:32px}
+.ahp .footer-grid .brand{width:fit-content; margin-bottom:4px}
+.ahp .footer-grid h3{font:700 15.5px/1.5 var(--body); letter-spacing:0; margin:4px 0 8px; color:#fff}
 .ahp .site-footer .social{padding-block:26px; border-top:1px solid var(--line)}
 .ahp .site-footer .channel-row{display:grid; grid-template-columns:minmax(180px,20%) 1fr; align-items:start; gap:8px 20px; margin-block:18px}
 .ahp .channel-row h3{display:flex; gap:10px; align-items:center; min-height:44px; font:600 16px/1.5 var(--body); letter-spacing:0}
@@ -420,7 +425,7 @@
 .ahp .hp{display:none}
 .ahp .nav__links{display:flex; flex-wrap:wrap; list-style:none; gap:12px}
 .ahp .reveal{opacity:1; transform:none}
-@media(max-width:1180px){.ahp .container{width:94%}
+@media(max-width:1240px){.ahp .container{width:94%}
 .ahp .links{display:none}
 .ahp.js .menu-btn.js-only:not([hidden]){display:flex!important; min-width:42px; min-height:40px; border:1px solid #2e3b55; border-radius:10px; background:#131a29; order:3}
 .ahp.js .links{display:none; position:absolute; inset-inline:0; top:100%; background:#111725; padding:14px; border:1px solid var(--line); border-radius:0 0 16px 16px; box-shadow:0 16px 36px #000b}

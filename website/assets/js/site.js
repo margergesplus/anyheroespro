@@ -348,7 +348,7 @@
 
   // Keep setup as the default until GitHub confirms a public package for this edition.
   async function github() {
-    const key = 'ahp.gh.1.5.public';
+    const key = 'ahp.gh.2.5.public';
     try {
       const cached = JSON.parse(sessionStorage.getItem(key));
       if (cached?.at > Date.now() - 300000) return cached.data;
