@@ -1,0 +1,28 @@
+name: Feature request
+description: Propose an improvement to an editing workflow or the documentation.
+title: "[Feature] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        English or Arabic is welcome. Please search existing requests first. Use a fictional example instead of private footage, credentials or transcripts.
+  - type: textarea
+    id: task
+    attributes:
+      label: What are you trying to do?
+      description: Describe the editing task, the part of the panel you use and where you get stuck.
+      placeholder: When I caption an interview with Arabic and English names…
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: What should happen instead?
+      description: Give a short example of the result. If the timeline would change, what should the editor preview or confirm first?
+    validations:
+      required: true
+  - type: textarea
+    id: workaround
+    attributes:
+      label: Current workaround or alternatives
+      description: How do you handle this now? Mention relevant languages, accessibility needs or Premiere versions.

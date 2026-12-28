@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Subscription and private support
+    url: https://margergesplus.com/
+    about: For accounts, licences or anything private, email anyheroespro@margergesplus.com.
+  - name: User guides · أدلة الاستخدام
+    url: https://github.com/margergesplus/anyheroespro/blob/main/docs/README.md
+    about: Find setup instructions, activation and editing guidance in English and Arabic.
+  - name: ANYHEROES and MarGerges Plus · Contact
+    url: https://github.com/margergesplus/anyheroespro/blob/main/README.md#about
+    about: Find the product support email, producing company and official social profiles.

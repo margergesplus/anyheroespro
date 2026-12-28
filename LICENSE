@@ -1,0 +1,37 @@
+ANYHEROESPRO COMMERCIAL END-USER LICENSE AGREEMENT (EULA)
+Version 2.0.0 — Commercial Cloud & Subscription Edition
+Copyright (c) 2026-2027 MarGerges Plus <anyheroespro@margergesplus.com>
+Official Website: https://margergesplus.com
+All Rights Reserved.
+
+IMPORTANT — READ CAREFULLY: This End-User License Agreement ("Agreement") is a binding legal contract between you (either an individual creator or a single legal entity, "Licensee") and MarGerges Plus ("Licensor") for the anyheroespro Adobe Premiere Pro extension, desktop installers, Timeline Vision, Motion Core, Presenter Director, caption shaders, cloud credit synchronization clients, and associated media/documentation (collectively, the "Software").
+
+1. PROPRIETARY OWNERSHIP
+The Software is licensed, not sold. The Software is proprietary commercial software protected by copyright, trade secret, and international intellectual property laws. MarGerges Plus retains all right, title, and interest in and to the Software, branding, characters, algorithms, and cloud services. This Software is NOT open-source software.
+
+2. COMMERCIAL SUBSCRIPTION & WORKSTATION GRANT
+Subject to active subscription status and compliance with this Agreement, MarGerges Plus grants Licensee a limited, non-exclusive, non-transferable, revocable license to install and run the Software within Adobe Premiere Pro solely on the number of authorized workstations permitted by Licensee's active monthly credit tier purchased or activated at https://margergesplus.com:
+  - Beginner Plan (1,000 Credits/mo): up to 1 bound workstation
+  - Advanced Plan (2,000 Credits/mo): up to 2 bound workstations
+  - Pro Plan (3,000 Credits/mo): up to 3 bound workstations
+  - Pro Max Plan (7,000 Credits/mo): up to 5 bound workstations
+
+3. LICENSE KEY & REAL-TIME CLOUD CREDIT SYNCHRONIZATION
+Activation requires a valid cryptographic License Key (AHP-XXXX-XXXX-XXXX-XXXX) issued through MarGerges Plus's official subscription platform. The Software communicates with MarGerges Plus cloud infrastructure (Google Cloud / Firebase) to verify license status, enforce workstation binding limits, and deduct/synchronize monthly or recharged usage credits.
+
+4. STRICT RESTRICTIONS
+Licensee shall NOT, directly or indirectly:
+  (a) copy, redistribute, resell, sublicense, rent, lease, or publicly host the Software or its installers;
+  (b) reverse-engineer, decompile, disassemble, unminify, or attempt to derive the source code of the Software;
+  (c) bypass, tamper with, spoof, or disable License Key verification, workstation hardware binding, or cloud credit accounting;
+  (d) share a single License Key across unauthorized third parties outside Licensee's organization; or
+  (e) remove or alter any MarGerges Plus or anyheroespro copyright, trademark, or proprietary notices.
+
+5. CLIENT DELIVERABLES & COMMERCIAL OUTPUTS
+All video edits, timelines, audio masters, rendered captions, and motion graphics produced by Licensee using a validly licensed copy of the Software belong to Licensee (and Licensee's clients) royalty-free for commercial broadcast, social media, and client delivery.
+
+6. TERMINATION & WARRANTY DISCLAIMER
+This license terminates automatically upon subscription expiration, non-payment, or breach of Section 4. THE SOFTWARE IS PROVIDED "AS IS" TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, WITHOUT WARRANTIES OF UNINTERRUPTED OPERATION OR FITNESS FOR A PARTICULAR PURPOSE. IN NO EVENT SHALL MARGERGES PLUS'S AGGREGATE LIABILITY EXCEED THE SUBSCRIPTION FEES PAID BY LICENSEE IN THE PRECEDING ONE (1) MONTH.
+
+7. THIRD-PARTY RUNTIME NOTICES
+The binary distribution bundles unmodified jQuery and Pickr UI runtime libraries under their respective permissive notices and curated acoustic cues documented in assets/earshot/CREDITS.md. Adobe and Premiere Pro are registered trademarks of Adobe Inc.

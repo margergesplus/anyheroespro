@@ -1,0 +1,22 @@
+# Only product pages, media and the website are published here.
+/*
+!/.gitattributes
+!/.gitignore
+!/.github/
+!/CHANGELOG.md
+!/LICENSE
+!/README.md
+!/docs/
+!/media/
+!/squarespace/
+!/website/
+*.cjs
+*.mjs
+*.map
+*.log
+*.pem
+*-key.json
+*service-account*.json
+.env*
+.DS_Store
+Thumbs.db
