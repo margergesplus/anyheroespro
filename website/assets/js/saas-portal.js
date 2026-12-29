@@ -42,6 +42,7 @@ const ADMIN_EMAIL = 'anyheroespro@margergesplus.com';
 const CLOUD_HTML_MAILER_URL = 'https://script.google.com/macros/s/AKfycbwHvClahIzE2SkdxcU0ZsLnZ395AXmpC-0Xdzn8OaCjIdMpsVjBXOsMsdWyi97AiG3KOg/exec';
 const CURRENT_PANEL_VERSION = '2.5.0';
 const OFFICIAL_INSTALLER_URL = 'https://github.com/margergesplus/anyheroespro/releases/download/v2.5.0/anyheroespro-v2.5.0.zip';
+const OFFICIAL_INSTALL_PAGE_URL = 'https://margergesplus.com/#install';
 
 const PLANS = Object.freeze({
   beginner: {
@@ -285,8 +286,15 @@ async function connectAdminGmailSender() {
   return '';
 }
 
-const CDN_SITE_EMAIL = 'https://cdn.jsdelivr.net/gh/margergesplus/anyheroespro@main/website/assets/img';
-const CDN_BRAND_EMAIL = 'https://cdn.jsdelivr.net/gh/margergesplus/anyheroespro@main/media/brand/email';
+const CDN_SITE_EMAIL = 'https://margergesplus.com/assets/img';
+const CDN_BRAND_EMAIL = 'https://margergesplus.com/assets/img/email';
+
+function armorEmailHtmlEntities(html) {
+  return Array.from(String(html || '').replace(/\uFFFD+/g, '')).map((ch) => {
+    const cp = ch.codePointAt(0) || 0;
+    return cp > 0xFFFF ? `&#x${cp.toString(16).toUpperCase()};` : ch;
+  }).join('');
+}
 
 function wrapWebsiteEmailShell({ subject, preheader, badgeText, subtitleHtml, bodyHtml, englishSummaryHtml }) {
   return `<!doctype html>
@@ -392,12 +400,12 @@ function buildMultipartMime({ toEmail, subject, plainText, html }) {
 
 function buildWelcomeEmailContent({ toEmail, customerName }) {
   const safeName = customerName || (toEmail || '').split('@')[0] || 'Creator';
-  const subject = `مرحباً بك في سحابة anyheroespro — تم إنشاء حسابك الرسمي · Welcome to anyheroespro Cloud`;
-  const plainText = `أهلاً بك ${safeName} في سحابة anyheroespro لبرنامج Adobe Premiere Pro!\nتم إنشاء حسابك المستقل (${toEmail}) بنجاح.\nاختر باقة الكريدت الشهرية من https://margergesplus.com/#pricing لاستلام مفتاح الترخيص الرسمي وتفعيل الإضافة.`;
+  const subject = `مرحباً بك في سحابة anyheroespro — تم إنشاء حسابك الرسمي`;
+  const plainText = `أهلاً بك ${safeName} في سحابة anyheroespro لبرنامج Adobe Premiere Pro!\nتم إنشاء حسابك المستقل (${toEmail}) بنجاح.\nاختر باقة الكريدت الشهرية من https://margergesplus.com/#pricing أو حمّل المثبّت الرسمي v${CURRENT_PANEL_VERSION} من ${OFFICIAL_INSTALL_PAGE_URL}`;
   const html = wrapWebsiteEmailShell({
     subject,
     preheader: `تم إنشاء حسابك الرسمي (${toEmail}) في سحابة anyheroespro بنجاح — اختر باقتك لاستلام مفتاح الترخيص المشفّر.`,
-    badgeText: '✨ حساب رسمي مستقل · OFFICIAL STUDIO ACCOUNT',
+    badgeText: '● حساب رسمي مستقل · Official Studio Account',
     subtitleHtml: 'تم إنشاء حسابك المستقل لبرنامج <span dir="ltr" style="color:#ffffff;font-weight:800;">Adobe Premiere Pro</span>',
     bodyHtml: `
       <tr>
@@ -416,8 +424,8 @@ function buildWelcomeEmailContent({ toEmail, customerName }) {
             </tr>
           </table>
           <div style="text-align:center;margin:20px 0 6px;">
-            <a href="https://margergesplus.com/#pricing" style="display:inline-block;padding:14px 26px;background:linear-gradient(115deg,#2656d7,#3764e3);border:1px solid #6b95ff;color:#ffffff;text-decoration:none;border-radius:13px;font-weight:800;font-size:15px;margin:4px;">⚡ اختيار الباقة وطلب العضوية</a>
-            <a href="${OFFICIAL_INSTALLER_URL}" style="display:inline-block;padding:14px 22px;background:#151e31;border:1px solid #4a6799;color:#dce7ff;text-decoration:none;border-radius:13px;font-weight:700;font-size:14px;margin:4px;">⬇ تحميل المثبّت v${CURRENT_PANEL_VERSION}</a>
+            <a href="https://margergesplus.com/#pricing" style="display:inline-block;padding:14px 26px;background:linear-gradient(115deg,#2656d7,#3764e3);border:1px solid #6b95ff;color:#ffffff;text-decoration:none;border-radius:13px;font-weight:800;font-size:15px;margin:4px;">اختيار الباقة وطلب العضوية</a>
+            <a href="${OFFICIAL_INSTALL_PAGE_URL}" style="display:inline-block;padding:14px 22px;background:#151e31;border:1px solid #4a6799;color:#dce7ff;text-decoration:none;border-radius:13px;font-weight:700;font-size:14px;margin:4px;">تحميل المثبّت الرسمي v${CURRENT_PANEL_VERSION}</a>
           </div>
         </td>
       </tr>`,
@@ -438,7 +446,7 @@ function buildOrderReceivedEmailContent({ toEmail, customerName, orderId, plan, 
   const planBadgeUrl = `${CDN_SITE_EMAIL}/${planIconName}`;
   const creditsStr = fmtNum(creditsRequested || plan?.credits || 3000);
   const priceStr = fmtNum(amountEgp || plan?.priceEgp || 500);
-  const subject = `📩 تم استلام طلب عضويتك في anyheroespro (${orderId} · ${planTitle}) — Membership Request Received`;
+  const subject = `تأكيد استلام طلب عضويتك في anyheroespro (${orderId} · ${planTitle})`;
   const plainText = [
     `مرحباً ${safeName}،`,
     `تم استلام طلب عضويتك بنجاح في سحابة anyheroespro:`,
@@ -452,7 +460,7 @@ function buildOrderReceivedEmailContent({ toEmail, customerName, orderId, plan, 
   const html = wrapWebsiteEmailShell({
     subject,
     preheader: `تم تسجيل طلب العضوية (${orderId}) لباقة ${planTitle} — سيصلك مفتاح الترخيص الرسمي فور موافقة الإدارة.`,
-    badgeText: '📩 تأكيد استلام طلب العضوية · MEMBERSHIP REQUEST',
+    badgeText: '● تأكيد استلام طلب العضوية · Membership Request',
     subtitleHtml: 'تم تسجيل طلب اشتراكك في سحابة <span dir="ltr" style="color:#ffffff;font-weight:800;">anyheroespro</span> وجارٍ اعتماده',
     bodyHtml: `
       <tr>
@@ -470,7 +478,7 @@ function buildOrderReceivedEmailContent({ toEmail, customerName, orderId, plan, 
                 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-top:1px solid #24324d;padding-top:12px;">
                   <tr>
                     <td width="33%" align="center" style="padding:6px;"><div style="font-size:11.5px;color:#93a5c6;">الباقة</div><div style="font-size:14px;font-weight:800;color:#fff;margin-top:3px;">${esc(planTitleAr)}</div></td>
-                    <td width="33%" align="center" style="padding:6px;border-right:1px solid #1e2a42;"><div style="font-size:11.5px;color:#93a5c6;">رصيد الباقة</div><div dir="ltr" style="font-size:14px;font-weight:900;color:#6ef2c0;margin-top:3px;">⚡ ${esc(creditsStr)} Cr</div></td>
+                    <td width="33%" align="center" style="padding:6px;border-right:1px solid #1e2a42;"><div style="font-size:11.5px;color:#93a5c6;">رصيد الباقة</div><div dir="ltr" style="font-size:14px;font-weight:900;color:#6ef2c0;margin-top:3px;">${esc(creditsStr)} Cr</div></td>
                     <td width="33%" align="center" style="padding:6px;border-right:1px solid #1e2a42;"><div style="font-size:11.5px;color:#93a5c6;">القيمة والمرجع</div><div dir="ltr" style="font-size:13.5px;font-weight:800;color:#dfbd96;margin-top:3px;">${esc(priceStr)} EGP · ${esc(paymentRef)}</div></td>
                   </tr>
                 </table>
@@ -478,7 +486,7 @@ function buildOrderReceivedEmailContent({ toEmail, customerName, orderId, plan, 
             </tr>
           </table>
           <div style="text-align:center;">
-            <a href="https://margergesplus.com/#account" style="display:inline-block;padding:14px 26px;background:linear-gradient(115deg,#2656d7,#3764e3);border:1px solid #6b95ff;color:#ffffff;text-decoration:none;border-radius:13px;font-weight:800;font-size:15px;">📊 متابعة الطلب من بوابة حسابي</a>
+            <a href="https://margergesplus.com/#account" style="display:inline-block;padding:14px 26px;background:linear-gradient(115deg,#2656d7,#3764e3);border:1px solid #6b95ff;color:#ffffff;text-decoration:none;border-radius:13px;font-weight:800;font-size:15px;">متابعة الطلب من بوابة حسابي</a>
           </div>
         </td>
       </tr>`,
@@ -493,12 +501,12 @@ function buildOrderReceivedEmailContent({ toEmail, customerName, orderId, plan, 
 
 function buildCancellationEmailContent({ toEmail, customerName, licenseKey = '', planName = '', reason = '' }) {
   const safeName = customerName || (toEmail || '').split('@')[0] || 'Creator';
-  const subject = `⚠️ إشعار رسمي بإلغاء العضوية في anyheroespro — Membership Cancellation Notice`;
+  const subject = `إشعار رسمي بحالة العضوية في anyheroespro (${toEmail})`;
   const plainText = `مرحباً ${safeName}، تم إيقاف وإلغاء العضوية المرتبطة بالحساب (${toEmail})${licenseKey ? ` والترخيص (${licenseKey})` : ''} في سحابة anyheroespro. يمكنك الاشتراك في باقة جديدة في أي وقت من https://margergesplus.com/#pricing`;
   const html = wrapWebsiteEmailShell({
     subject,
     preheader: `تم إلغاء وإيقاف العضوية المرتبطة ببريدك ${toEmail} في سحابة anyheroespro.`,
-    badgeText: '⚠️ إشعار إدارة العضويات · MEMBERSHIP CANCELLED',
+    badgeText: '● إشعار إدارة العضويات · Membership Update',
     subtitleHtml: 'إشعار رسمي بحالة العضوية والترخيص · <span dir="ltr" style="color:#ffffff;">MarGerges Plus</span>',
     bodyHtml: `
       <tr>
@@ -534,7 +542,7 @@ function buildLicenseEmailContent({ toEmail, customerName, plan, licenseKey, cre
   const step1Img = `${CDN_SITE_EMAIL}/onboard-register.png`;
   const step2Img = `${CDN_SITE_EMAIL}/onboard-install.png`;
   const step3Img = `${CDN_SITE_EMAIL}/onboard-activate.png`;
-  const subject = `🔑 مفتاح ترخيصك الرسمي في anyheroespro (${planTitle} · ${creditsStr} Cr) — Official License Certificate`;
+  const subject = `مفتاح ترخيصك الرسمي في anyheroespro (${planTitle} · ${creditsStr} Cr)`;
 
   const plainText = [
     `مرحباً ${safeName}،`,
@@ -543,7 +551,7 @@ function buildLicenseEmailContent({ toEmail, customerName, plan, licenseKey, cre
     `تمت الموافقة على عضويتك وإصدار مفتاح الترخيص الرسمي الخاص بحسابك في إضافة anyheroespro لبرنامج Adobe Premiere Pro.`,
     '',
     `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`,
-    `🔑 مفتاح الترخيص الرسمي (انسخه وأضفه بنفسك داخل الإضافة):`,
+    `مفتاح الترخيص الرسمي (انسخه وأضفه بنفسك داخل الإضافة):`,
     `   ${licenseKey}`,
     `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`,
     `• الحساب المربوط بالترخيص: ${toEmail}`,
@@ -553,7 +561,7 @@ function buildLicenseEmailContent({ toEmail, customerName, plan, licenseKey, cre
     `• صالح حتى: ${expDate}`,
     '',
     `خطوات تفعيل البليجن بنفسك داخل Adobe Premiere Pro:`,
-    `1) حمّل المثبّت الرسمي v${CURRENT_PANEL_VERSION} وثبّته بضغطة واحدة: ${OFFICIAL_INSTALLER_URL}`,
+    `1) حمّل المثبّت الرسمي v${CURRENT_PANEL_VERSION} من الموقع الرسمي: ${OFFICIAL_INSTALL_PAGE_URL}`,
     `2) افتح Adobe Premiere Pro ← Window ← Extensions ← anyheroespro`,
     `3) سجّل الدخول إلى حسابك الشخصي بنفس إيميلك (${toEmail}) أو عبر مصادقة Google الرسمية.`,
     `4) الصق مفتاح الترخيص (${licenseKey}) بنفسك في خانة التفعيل داخل الإضافة واضغط «تفعيل الترخيص» لفتح كافة المحركات وعداد الكريدت فوراً.`,
@@ -566,7 +574,7 @@ function buildLicenseEmailContent({ toEmail, customerName, plan, licenseKey, cre
   const html = wrapWebsiteEmailShell({
     subject,
     preheader: `مفتاح ترخيصك الرسمي في anyheroespro (${licenseKey}) جاهز — سجّل دخولك داخل Premiere Pro وأضف المفتاح بنفسك للتفعيل الفوري.`,
-    badgeText: '✨ ترخيص رسمي معتمد · OFFICIAL LICENSE CERTIFICATE',
+    badgeText: '✓ ترخيص رسمي معتمد · Official License Certificate',
     subtitleHtml: 'شهادة تفعيل الاشتراك الرسمي لبرنامج <span dir="ltr" style="color:#ffffff;font-weight:800;">Adobe Premiere Pro</span>',
     bodyHtml: `
           <tr>
@@ -581,7 +589,7 @@ function buildLicenseEmailContent({ toEmail, customerName, plan, licenseKey, cre
                   <td style="padding:24px 22px;text-align:center;">
                     <img src="${planBadgeUrl}" width="88" height="88" alt="${esc(planTitle)}" style="display:inline-block;border-radius:20px;border:1.5px solid #dfbd96;margin-bottom:10px;">
                     <div style="font-size:11.5px;color:#dfbd96;letter-spacing:0.14em;font-weight:800;text-transform:uppercase;margin-bottom:8px;">
-                      🔑 مفتاح الترخيص الخاص بك · YOUR LICENSE KEY
+                      مفتاح الترخيص الخاص بك · YOUR LICENSE KEY
                     </div>
 
                     <div dir="ltr" style="margin:6px auto 12px;padding:14px 20px;background-color:#05070b;border:1.5px dashed #6b93e8;border-radius:14px;font-family:'JetBrains Mono','Consolas','Courier New',monospace;font-size:23px;font-weight:900;letter-spacing:0.08em;color:#ffe6ba;display:inline-block;user-select:all;">
@@ -600,7 +608,7 @@ function buildLicenseEmailContent({ toEmail, customerName, plan, licenseKey, cre
                         </td>
                         <td width="25%" align="center" style="padding:8px 4px;border-right:1px solid #1e2a42;">
                           <div style="font-size:11.5px;color:#93a5c6;">رصيد الكريدت</div>
-                          <div dir="ltr" style="font-size:14px;font-weight:900;color:#6ef2c0;margin-top:3px;">⚡ ${esc(creditsStr)} Cr</div>
+                          <div dir="ltr" style="font-size:14px;font-weight:900;color:#6ef2c0;margin-top:3px;">${esc(creditsStr)} Cr</div>
                         </td>
                         <td width="25%" align="center" style="padding:8px 4px;border-right:1px solid #1e2a42;">
                           <div style="font-size:11.5px;color:#93a5c6;">عدد الأجهزة</div>
@@ -660,8 +668,8 @@ function buildLicenseEmailContent({ toEmail, customerName, plan, licenseKey, cre
               </table>
 
               <div style="text-align:center;margin:26px 0 10px;">
-                <a href="${OFFICIAL_INSTALLER_URL}" style="display:inline-block;padding:14px 28px;background:linear-gradient(115deg,#2656d7,#3764e3);border:1px solid #6b95ff;color:#ffffff;text-decoration:none;border-radius:13px;font-weight:800;font-size:15px;margin:5px;">⬇ تحميل مثبّت البليجن v${CURRENT_PANEL_VERSION} (Win &amp; Mac)</a>
-                <a href="https://margergesplus.com/#account" style="display:inline-block;padding:14px 24px;background:linear-gradient(135deg,#826750,#b08d6a 55%,#e3c9a6);color:#140f08;text-decoration:none;border-radius:13px;font-weight:800;font-size:14.5px;margin:5px;">📊 بوابة حسابي وأرشيف العمليات</a>
+                <a href="${OFFICIAL_INSTALL_PAGE_URL}" style="display:inline-block;padding:14px 28px;background:linear-gradient(115deg,#2656d7,#3764e3);border:1px solid #6b95ff;color:#ffffff;text-decoration:none;border-radius:13px;font-weight:800;font-size:15px;margin:5px;">تحميل مثبّت البليجن الرسمي v${CURRENT_PANEL_VERSION} (Win &amp; Mac)</a>
+                <a href="https://margergesplus.com/#account" style="display:inline-block;padding:14px 24px;background:linear-gradient(135deg,#826750,#b08d6a 55%,#e3c9a6);color:#140f08;text-decoration:none;border-radius:13px;font-weight:800;font-size:14.5px;margin:5px;">بوابة حسابي وأرشيف العمليات</a>
               </div>
             </td>
           </tr>`,
@@ -728,7 +736,7 @@ async function dispatchWebsiteThemedHtmlEmail({ eventType, toEmail, built, order
           toEmail: target,
           subject: built.subject,
           plainText: built.plainText,
-          html: built.html,
+          html: armorEmailHtmlEntities(built.html),
           orderId,
           notifyAdmin,
           idToken
