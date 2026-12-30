@@ -27,7 +27,7 @@ body:
     attributes:
       label: Versions and environment
       description: Include the panel version, Premiere build, OS and interface language, or the browser for a website issue.
-      placeholder: "2.5.0 · Premiere 26.3 · Windows 11 · Arabic"
+      placeholder: "2.6.0 · Premiere 26.3 · Windows 11 · Arabic"
     validations:
       required: true
   - type: textarea

@@ -1,6 +1,6 @@
 <div align="center">
   <img src="website/assets/img/anyheroes-192.png" width="96" height="96" alt="ANYHEROES">
-  <h1>anyheroespro · Commercial Cloud Edition v2.5.0</h1>
+  <h1>anyheroespro · Commercial Cloud Edition v2.6.0</h1>
   <p><strong>Cut an interview from its transcript. Master -16 LUFS broadcast voice. Caption the words you keep.</strong><br>Commercial AI editing, 22-tool 3D Studio, and bilingual Arabic/English captioning suite for Adobe Premiere Pro.</p>
 
   <picture>
@@ -8,7 +8,7 @@
     <img src="media/release-151/hero.gif" width="100%" alt="anyheroespro — dialogue editing and bilingual captions in Adobe Premiere Pro">
   </picture>
 
-  <a href="https://github.com/margergesplus/anyheroespro/releases/latest"><img alt="Commercial Release v2.5.0" src="https://img.shields.io/badge/release-v2.5.0_Commercial-2656d7?style=flat-square"></a>
+  <a href="https://github.com/margergesplus/anyheroespro/releases/latest"><img alt="Commercial Release v2.6.0" src="https://img.shields.io/badge/release-v2.6.0_Commercial-2656d7?style=flat-square"></a>
   <a href="LICENSE"><img alt="Commercial Cloud EULA" src="https://img.shields.io/badge/license-Commercial_EULA-b08d6a?style=flat-square"></a>
   <a href="https://margergesplus.com/#pricing"><img alt="Monthly Credit Plans" src="https://img.shields.io/badge/plans-1%2C000_to_7%2C000_Credits%2Fmo-1d49c6?style=flat-square"></a>
   <a href="#install"><img alt="Premiere Pro 2019+ · CEP 9+" src="https://img.shields.io/badge/Premiere_Pro-2019%2B_%C2%B7_CEP_9%2B-514e94?style=flat-square"></a>
@@ -18,14 +18,14 @@
   <p>Produced by <a href="https://margergesplus.com">MarGerges Plus</a></p>
 
   <p><a href="docs/USER_GUIDE.md"><strong>EN Guide</strong></a> | <a href="docs/USER_GUIDE.ar.md"><strong>الدليل بالعربية</strong></a></p>
-  <p><a href="https://margergesplus.com/#pricing"><strong>Subscribe &amp; Get License Key</strong></a> · <a href="https://github.com/margergesplus/anyheroespro/releases/download/v2.5.0/anyheroespro-v2.5.0-setup.exe"><strong>Windows installer</strong></a> · <a href="https://github.com/margergesplus/anyheroespro/releases/download/v2.5.0/anyheroespro-v2.5.0.zip"><strong>Mac setup</strong></a> · <a href="#montage-11"><strong>Montage 11</strong></a> · <a href="https://github.com/margergesplus/anyheroespro/releases/download/v2.5.0/anyheroespro-v2.5.0.zip"><strong>Download v2.5.0 Commercial Installer</strong></a> · <a href="#three-steps-and-youre-editing">3-Step Start</a> · <a href="#monthly-credit-plans--instant-cloud-sync">Plans &amp; Pricing</a> · <a href="#anyheroes-3d-studio--22-tools">3D Studio (22 tools)</a> · <a href="#original-motion-series">Original motion series</a> · <a href="#paxel-builder-reports">YC Paxel Reports</a> · <a href="https://margergesplus.com/terms.html">Terms &amp; Refunds</a> · <a href="https://margergesplus.com/privacy.html">Privacy</a> · <a href="CHANGELOG.md">What's new</a> · <a href="#about">Official Channels</a></p>
+  <p><a href="https://margergesplus.com/#pricing"><strong>Subscribe &amp; Get License Key</strong></a> · <a href="https://github.com/margergesplus/anyheroespro/releases/download/v2.6.0/anyheroespro-v2.6.0-setup.exe"><strong>Windows installer</strong></a> · <a href="https://github.com/margergesplus/anyheroespro/releases/download/v2.6.0/anyheroespro-v2.6.0.zip"><strong>Mac setup</strong></a> · <a href="#montage-11"><strong>Montage 11</strong></a> · <a href="https://github.com/margergesplus/anyheroespro/releases/download/v2.6.0/anyheroespro-v2.6.0.zip"><strong>Download v2.6.0 Commercial Installer</strong></a> · <a href="#three-steps-and-youre-editing">3-Step Start</a> · <a href="#monthly-credit-plans--instant-cloud-sync">Plans &amp; Pricing</a> · <a href="#anyheroes-3d-studio--22-tools">3D Studio (22 tools)</a> · <a href="#original-motion-series">Original motion series</a> · <a href="#paxel-builder-reports">YC Paxel Reports</a> · <a href="https://margergesplus.com/terms.html">Terms &amp; Refunds</a> · <a href="https://margergesplus.com/privacy.html">Privacy</a> · <a href="CHANGELOG.md">What's new</a> · <a href="#about">Official Channels</a></p>
 </div>
 
 ---
 
 ## Monthly Credit Plans & Instant Cloud Sync
 
-**anyheroespro v2.5.0** is a commercial subscription platform powered by real-time **Firebase Cloud** account sign-in (Email/Password + Google Auth), official website-themed HTML email delivery of your `AHP-XXXX-XXXX-XXXX-XXXX` License Key from `anyheroespro@margergesplus.com` (entered manually by the subscriber inside Premiere Pro after signing in), a weighted 39-feature credit accounting engine with live usage archives, an integrated Firebase-encrypted Cloud AI Provider Gateway (zero external API keys required from users), workstation hardware binding, and direct in-panel support inside Adobe Premiere Pro. Credits are rechargeable anytime at your editing pace on **[margergesplus.com](https://margergesplus.com/#pricing)**.
+**anyheroespro v2.6.0** is a commercial subscription platform powered by real-time **Firebase Cloud** account sign-in (Email/Password + Google Auth), official website-themed HTML email delivery of your `AHP-XXXX-XXXX-XXXX-XXXX` License Key from `anyheroespro@margergesplus.com` (entered manually by the subscriber inside Premiere Pro after signing in), a weighted 39-feature credit accounting engine with live usage archives, an integrated Firebase-encrypted Cloud AI Provider Gateway (zero external API keys required from users), workstation hardware binding, and direct in-panel support inside Adobe Premiere Pro. Credits are rechargeable anytime at your editing pace on **[margergesplus.com](https://margergesplus.com/#pricing)**.
 
 <p align="center">
   <img src="media/release-200/commercial-v2-launch.png" width="100%" alt="anyheroespro v2.0.0 Commercial Cloud Edition — Four Hero Credit Tiers">
@@ -86,7 +86,7 @@
         <source media="(prefers-reduced-motion: reduce)" srcset="media/onboarding/onboard-install.png">
         <img src="media/onboarding/onboard-install.gif" width="100%" alt="Step 2 — One-click automated Premiere Pro installer">
       </picture>
-      <br><strong>02 · One-Click Automated Setup</strong><br>Run the <strong>Windows</strong> installer. Or extract <strong>anyheroespro-v2.5.0.zip</strong>, then run <code>install.ps1</code> (Windows) or <code>install.sh</code> (macOS Apple Silicon &amp; Intel) — it installs directly into Premiere Pro 2019–2026+ with zero manual folder copying.
+      <br><strong>02 · One-Click Automated Setup</strong><br>Run the <strong>Windows</strong> installer. Or extract <strong>anyheroespro-v2.6.0.zip</strong>, then run <code>install.ps1</code> (Windows) or <code>install.sh</code> (macOS Apple Silicon &amp; Intel) — it installs directly into Premiere Pro 2019–2026+ with zero manual folder copying.
     </td>
     <td width="33.3%" valign="top">
       <picture>
@@ -135,6 +135,43 @@
 
 ---
 
+## Montage 12
+
+**Your key word stands behind the speaker.** Montage 12 separates the speaker in the strongest moments and builds one set behind them for the whole video. The word that carries the line sits between the two. Icons, captions, music and sound follow what is said.
+
+<table>
+  <tr>
+    <td width="25%" valign="top"><picture><source media="(prefers-reduced-motion: reduce)" srcset="website/assets/img/montage12-medical.webp"><img src="website/assets/img/montage12-medical-motion.webp" width="100%" alt="Montage 12 Clinical Teal style preview"></picture><br><strong>Clinical Teal</strong></td>
+    <td width="25%" valign="top"><picture><source media="(prefers-reduced-motion: reduce)" srcset="website/assets/img/montage12-white.webp"><img src="website/assets/img/montage12-white-motion.webp" width="100%" alt="Montage 12 White Studio Red style preview"></picture><br><strong>White Studio Red</strong></td>
+    <td width="25%" valign="top"><picture><source media="(prefers-reduced-motion: reduce)" srcset="website/assets/img/montage12-neon.webp"><img src="website/assets/img/montage12-neon-motion.webp" width="100%" alt="Montage 12 Neon Wall style preview"></picture><br><strong>Neon Wall</strong></td>
+    <td width="25%" valign="top"><picture><source media="(prefers-reduced-motion: reduce)" srcset="website/assets/img/montage12-studio.webp"><img src="website/assets/img/montage12-studio-motion.webp" width="100%" alt="Montage 12 Studio Orange style preview"></picture><br><strong>Studio Orange</strong></td>
+  </tr>
+</table>
+
+## Montage 13
+
+**A new background from first frame to last.** Montage 13 separates the speaker for the full length of the video, then places one moving background behind them. Every style brings its own colours, titles and caption look.
+
+<table>
+  <tr>
+    <td width="25%" valign="top"><picture><source media="(prefers-reduced-motion: reduce)" srcset="website/assets/img/montage13-editorial.webp"><img src="website/assets/img/montage13-editorial-motion.webp" width="100%" alt="Montage 13 Editorial Red style preview"></picture><br><strong>Editorial Red</strong></td>
+    <td width="25%" valign="top"><picture><source media="(prefers-reduced-motion: reduce)" srcset="website/assets/img/montage13-olive.webp"><img src="website/assets/img/montage13-olive-motion.webp" width="100%" alt="Montage 13 Olive Story style preview"></picture><br><strong>Olive Story</strong></td>
+    <td width="25%" valign="top"><picture><source media="(prefers-reduced-motion: reduce)" srcset="website/assets/img/montage13-orbit.webp"><img src="website/assets/img/montage13-orbit-motion.webp" width="100%" alt="Montage 13 Neon Orbit style preview"></picture><br><strong>Neon Orbit</strong></td>
+    <td width="25%" valign="top"><picture><source media="(prefers-reduced-motion: reduce)" srcset="website/assets/img/montage13-magenta.webp"><img src="website/assets/img/montage13-magenta-motion.webp" width="100%" alt="Montage 13 Plum and Blue style preview"></picture><br><strong>Plum and Blue</strong></td>
+  </tr>
+</table>
+
+Both offer twelve styles. [See all of them on the website](https://margergesplus.com/#montage12). Previews are drawn by the same code as the panel, with the anyheroes character in place of a speaker.
+
+- The first run downloads the separation tools once. It needs 64-bit Windows and an internet connection.
+- Separation works frame by frame, so a long video takes time. Check hair and fast hands before you export.
+
+### Title editor
+
+Montages 11, 12 and 13 now share one title editor. Set the text, colours, font, size and design for each style. After the edit, load the titles, correct a line and update the timeline.
+
+---
+
 ## Feature tour
 
 Start with a sequence in Premiere. Review the transcript, compare takes and check the captions against your final cut. [Skip the animations](#install).
@@ -177,7 +214,7 @@ Start with a sequence in Premiere. Review the transcript, compare takes and chec
 Use **Premiere Pro 2019 (v13) or later** with **CEP 9+** on Windows or macOS.
 
 1. **Create Account & Receive Key by Email:** Register at **[margergesplus.com/#pricing](https://margergesplus.com/#pricing)** (Email/Password or Google Auth) and choose your monthly credit plan (`Beginner`, `Advanced`, `Pro`, or `Pro Max`). Once verified, your `AHP-XXXX-XXXX-XXXX-XXXX` License Key is sent automatically to your registered email address and saved in your Customer Vault.
-2. **Download Commercial Installer:** Download the **[Windows installer](https://github.com/margergesplus/anyheroespro/releases/download/v2.5.0/anyheroespro-v2.5.0-setup.exe)** or the **[Mac ZIP](https://github.com/margergesplus/anyheroespro/releases/download/v2.5.0/anyheroespro-v2.5.0.zip)**. The Windows installer is not code-signed yet, so choose More info > Run anyway. On Mac extract the ZIP and run `bash install.sh`. For a manual setup download **[anyheroespro-v2.5.0.zip](https://github.com/margergesplus/anyheroespro/releases/download/v2.5.0/anyheroespro-v2.5.0.zip)**, close Premiere Pro, extract the archive, and run `install.ps1` (Windows PowerShell) or `bash install.sh` (macOS).
+2. **Download Commercial Installer:** Download the **[Windows installer](https://github.com/margergesplus/anyheroespro/releases/download/v2.6.0/anyheroespro-v2.6.0-setup.exe)** or the **[Mac ZIP](https://github.com/margergesplus/anyheroespro/releases/download/v2.6.0/anyheroespro-v2.6.0.zip)**. The Windows installer is not code-signed yet, so choose More info > Run anyway. On Mac extract the ZIP and run `bash install.sh`. For a manual setup download **[anyheroespro-v2.6.0.zip](https://github.com/margergesplus/anyheroespro/releases/download/v2.6.0/anyheroespro-v2.6.0.zip)**, close Premiere Pro, extract the archive, and run `install.ps1` (Windows PowerShell) or `bash install.sh` (macOS).
 3. **Sign In & Activate in Premiere Pro:** Open **Window → Extensions → anyheroespro**. Following the animated loading video splash, sign in with your registered Email or Google Auth and paste your emailed `AHP-XXXX-XXXX-XXXX-XXXX` License Key for instant real-time Firebase credit synchronization.
 
 [Editing rules](docs/USER_GUIDE.md#10-the-golden-rules) · [18-Month R&amp;D](docs/EVOLUTION.md) · [English User Guide](docs/USER_GUIDE.md) · [الدليل بالعربية](docs/USER_GUIDE.ar.md)
@@ -241,6 +278,15 @@ Three public Y Combinator Paxel reports spanning **101 verified coding sessions*
     </td>
   </tr>
 </table>
+
+## What's new in 2.6.0
+
+- **Montage 12:** the speaker is separated in the strongest moments, with one set for the whole video and the key word behind them.
+- **Montage 13:** the speaker is separated for the full video, over one moving background in the colours of the style.
+- **Title editor:** text, colours, font, size and design for Montages 11, 12 and 13, before or after the edit.
+- **Library:** 258 moving icons, 124 still icons and 90 music tracks, chosen from what is said.
+- **Calmer sound:** one plan places the effects, at least 5 seconds apart.
+- **Solid caption shapes:** 98% opacity in the preview and in the render.
 
 ## What's new in 2.5.0
 

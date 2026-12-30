@@ -1,6 +1,7 @@
 /* Static English is in the HTML; dynamic messages are provided in both languages. */
 window.AHP_I18N = {
   en: {
+    m12Nav: "Montage 12 and 13", m12Title: "Montage 12. Your key word stands behind the speaker.", m12Lead: "Montage 12 separates the speaker in the strongest moments and builds one set behind them for the whole video. The word that carries the line sits between the two. Icons, captions, music and sound follow what is said.", m12Fact0: "One set for the whole video, so every scene belongs to the same place.", m12Fact1: "Titles come from the words that were spoken.", m12Fact2: "It edits a copy. Your sequence stays as it is.", m12Fact3: "Captions use your own Add Captions settings.", m13Title: "Montage 13. A new background from first frame to last.", m13Lead: "Montage 13 separates the speaker for the full length of the video, then places one moving background behind them. Every style brings its own colours, titles and caption look.", m13Fact0: "The moving background is drawn on your computer, with no generated video to pay for.", m13Fact1: "The first run downloads the separation tools once. It needs 64-bit Windows and an internet connection.", m13Fact2: "Separation works frame by frame, so a long video takes time.", m13Fact3: "Check hair and fast hands before you export.", edTitle: "Change the titles without starting again.", edLead: "Montages 11, 12 and 13 now share one title editor. Set the text, colours, font, size and design for each style. After the edit, load the titles, correct a line and update the timeline.", edFact0: "6 title designs and 3 sizes in Montages 12 and 13.", edFact1: "258 moving icons and 124 still icons, chosen by meaning.", edFact2: "90 music tracks, chosen for the story.", edFact3: "Sound effects keep at least 5 seconds between them.", prevNote: "Previews are drawn by the same code as the panel, with the anyheroes character in place of a speaker.", m12Name0: "Clinical Teal", m12Name1: "White Studio Red", m12Name2: "Editorial Red", m12Name3: "Olive Story", m12Name4: "Neon Orbit", m12Name5: "Neon Wall", m12Name6: "Liquid Glass", m12Name7: "Studio Orange", m12Name8: "Plum and Blue", m12Name9: "Warm Halation", m12Name10: "Warm Storyteller", m12Name11: "Clean Karaoke",
     m11Nav: 'Montage 11', m11Title: 'Montage 11. One click, ten complete styles.', m11Lead: 'Choose a look and Montage 11 edits on a copy of your sequence. It removes pauses, frames and grades the shots, levels the voice, then builds graphics and moving icons from what the speaker actually says. Captions, transitions and sound come from the same design.',
     m11Fact0: 'Every word and number on screen was spoken in your video.', m11Fact1: 'Graphics are placed clear of the face and the captions.', m11Fact2: 'Your original sequence stays as it is.', m11Fact3: 'Works in Arabic and English, vertical and horizontal.',
     m11Name0: 'Liquid Glass', m11Copy0: 'Calm and premium, for services and products.',
@@ -99,7 +100,7 @@ window.AHP_I18N = {
     qsStep1Copy: 'Sign up with Email & Password or Google Auth and select your monthly tier. Once payment is confirmed, your AHP-XXXX-XXXX-XXXX-XXXX License Key is emailed automatically to your registered address and saved in your account vault.',
     qsStep2Badge: 'Step 02 · One-Click Installer',
     qsStep2Title: 'Download & install in place automatically',
-    qsStep2Copy: 'Extract the official v2.5.0 installer ZIP and launch the automated setup on Windows or macOS (Apple Silicon & Intel) — it installs directly into Premiere Pro 2019–2026+ with zero manual folder copying.',
+    qsStep2Copy: 'Extract the official v2.6.0 installer ZIP and launch the automated setup on Windows or macOS (Apple Silicon & Intel) — it installs directly into Premiere Pro 2019–2026+ with zero manual folder copying.',
     qsStep3Badge: 'Step 03 · Premiere Pro Sign-In & Key',
     qsStep3Title: 'Open in Premiere, sign in & unlock',
     qsStep3Copy: 'Open Window → Extensions → anyheroespro inside Premiere Pro. After the startup loading video, sign in with your registered Email or Google Auth and paste your emailed License Key to unlock all tools with live credit sync.',
@@ -119,7 +120,7 @@ window.AHP_I18N = {
     'scene.focus': 'Guest Focus puts the interviewee’s voice first.',
     'scene.caption': 'Add Captions Pro places styled words on the timeline.',
     'scene.export': 'Export timed subtitles as SRT or VTT files.',
-    download: 'Download Installer', published: 'Commercial v2.5.0 Release',
+    download: 'Download Installer', published: 'Commercial v2.6.0 Release',
     'scene.bridge': 'Bridge connects editing tasks to the tool catalog.',
     'scene.review': 'Review the marked cuts on your working copy.',
     'hint.review': 'Check timing and spelling against the spoken words.',
@@ -134,6 +135,7 @@ window.AHP_I18N = {
     'st.mailto': 'Finish sending in your mail app. If it didn’t open, email anyheroespro@margergesplus.com.'
   },
   ar: {
+    m12Nav: "مونتاج 12 و13", m12Title: "مونتاج 12. أهم كلمة واقفة ورا المتحدث.", m12Lead: "مونتاج 12 بيعزل المتحدث في أقوى اللحظات، ويبني وراه خلفية واحدة للفيديو كله، ويحط أهم كلمة في الجملة بين الاتنين. الأيقونات والكابشن والموسيقى والصوت ماشيين مع الكلام.", m12Fact0: "خلفية واحدة للفيديو كله، فكل المشاهد في نفس المكان.", m12Fact1: "العناوين من الكلام اللي اتقال.", m12Fact2: "الشغل على نسخة، والسيكونس الأصلي زي ما هو.", m12Fact3: "الكابشن بإعداداتك في Add Captions.", m13Title: "مونتاج 13. خلفية جديدة من أول كادر لآخر كادر.", m13Lead: "مونتاج 13 بيعزل المتحدث في الفيديو كله، ويحط وراه خلفية واحدة متحركة. كل أسلوب ليه ألوانه وعناوينه وشكل الكابشن بتاعه.", m13Fact0: "الخلفية المتحركة بتترسم على جهازك، من غير فيديو مولّد بفلوس.", m13Fact1: "أول تشغيل بينزّل أدوات العزل مرة واحدة. محتاج ويندوز 64 بت وإنترنت.", m13Fact2: "العزل كادر كادر، فالفيديو الطويل بياخد وقت.", m13Fact3: "راجع الشعر وحركة الإيد السريعة قبل التصدير.", edTitle: "عدّل العناوين من غير ما تبدأ من الأول.", edLead: "مونتاج 11 و12 و13 ليهم محرر عناوين واحد. غيّر النص والألوان والخط والحجم والتصميم لكل أسلوب. وبعد المونتاج حمّل العناوين، صلّح السطر، وحدّث التايم لاين.", edFact0: "6 تصميمات و3 أحجام للعناوين في مونتاج 12 و13.", edFact1: "258 أيقونة متحركة و124 ثابتة، بتتختار بالمعنى.", edFact2: "90 مقطع موسيقى، بيتختاروا على حسب القصة.", edFact3: "بين كل مؤثر صوتي والتاني 5 ثواني على الأقل.", prevNote: "المعاينات مرسومة بنفس كود الإضافة، وشخصية anyheroes مكان المتحدث.", m12Name0: "طبي تركواز", m12Name1: "استوديو أبيض وأحمر", m12Name2: "صفحات مجلة", m12Name3: "استوديو زيتوني", m12Name4: "شريط ضوء", m12Name5: "نيون على الحيطة", m12Name6: "زجاج بيكسر الضوء", m12Name7: "استوديو برتقالي", m12Name8: "عنابي وأزرق", m12Name9: "توهج دافي", m12Name10: "حكّاء دافي", m12Name11: "كلام نضيف وسريع",
     m11Nav: 'مونتاج 11', m11Title: 'مونتاج 11. ضغطة واحدة وعشر أساليب كاملة.', m11Lead: 'اختار الشكل، ومونتاج 11 يشتغل على نسخة من السيكونس. بيشيل السكتات، ويظبط الكادر واللون والصوت، وبعدها يبني جرافيك وأيقونات متحركة من كلام المتحدث نفسه. الكابشن والانتقالات والصوت من نفس التصميم.',
     m11Fact0: 'كل كلمة ورقم على الشاشة اتقالوا في الفيديو.', m11Fact1: 'الجرافيك بعيد عن الوش وعن الكابشن.', m11Fact2: 'السيكونس الأصلي زي ما هو.', m11Fact3: 'بيشتغل عربي وإنجليزي، طولي وعرضي.',
     m11Name0: 'زجاج سائل', m11Copy0: 'هادي وفخم للخدمات والمنتجات.',
@@ -164,7 +166,7 @@ window.AHP_I18N = {
     skip: 'انتقل إلى المحتوى', mainNav: 'التنقل الرئيسي', menu: 'القائمة', tools: 'الأدوات', install: 'التثبيت', contact: 'تواصل معنا',
     premiere: 'إضافة لبرنامج Adobe Premiere Pro', headline: 'احذف الزوائد.', accent: 'واحتفظ بالقصة.',
     intro: 'ابدأ بتفريغ الحوار. احذف الإعادات، وراجع التعديلات مع Chat Pro، ونسّق الكابشن بالعربية والإنجليزية داخل Premiere Pro.',
-    setup: 'الباقات والترخيص', pending: 'تفعيل سحابي فوري للترخيص · مزامنة لحظية للكريدت', stableZip: 'تنزيل المثبّت التجاري · v2.5.0', published: 'الإصدار التجاري v2.5.0',
+    setup: 'الباقات والترخيص', pending: 'تفعيل سحابي فوري للترخيص · مزامنة لحظية للكريدت', stableZip: 'تنزيل المثبّت التجاري · v2.6.0', published: 'الإصدار التجاري v2.6.0',
     download: 'تنزيل المثبّت', explore: 'استكشف الأدوات', license: 'الإصدار التجاري السحابي · ويندوز وماك',
     preview: 'حركات الشخصية', selectScene: 'اختر حركة للشخصية', replay: 'اختر حركة. اضغط عليها مرة أخرى لإعادتها.', pause: 'إيقاف المعاينة مؤقتًا', play: 'تشغيل المعاينة',
     'motion.error': 'تعذّر تشغيل الحركة. تظهر صورة ثابتة بدلًا منها.',
@@ -293,7 +295,7 @@ window.AHP_I18N = {
     qsStep1Copy: 'سجّل بالبريد وكلمة المرور أو بمصادقة Google واختار باقتك الشهرية. أول ما الدفع يتأكد، بيوصلك مفتاح الترخيص AHP-XXXX-XXXX-XXXX-XXXX تلقائياً على إيميلك اللي سجّلت بيه وفي خزنة حسابك.',
     qsStep2Badge: 'الخطوة ٠٢ · نزّل وثبّت بضغطة',
     qsStep2Title: 'نزّل وثبّت الإضافة في مكانها لوحدها',
-    qsStep2Copy: 'فكّ الضغط وشغّل المثبّت الرسمي v2.5.0 على ويندوز أو الماك (Apple Silicon وIntel) — بيحط الإضافة في مكانها داخل بريمير 2019 حتى 2026+ تلقائياً من غير أي خطوات يدوية.',
+    qsStep2Copy: 'فكّ الضغط وشغّل المثبّت الرسمي v2.6.0 على ويندوز أو الماك (Apple Silicon وIntel) — بيحط الإضافة في مكانها داخل بريمير 2019 حتى 2026+ تلقائياً من غير أي خطوات يدوية.',
     qsStep3Badge: 'الخطوة ٠٣ · افتحها وسجّل وفعّل',
     qsStep3Title: 'افتحها جوه بريمير، سجّل دخولك، واشتغل',
     qsStep3Copy: 'من بريمير: Window ← Extensions ← anyheroespro. بعد فيديو الترحيب، سجّل دخولك بنفس إيميلك أو بمصادقة Google والصق مفتاح الترخيص المرسل لإيميلك عشان تفتح كل الأدوات بمزامنة لحظية.',

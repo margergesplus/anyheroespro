@@ -1,6 +1,6 @@
 <img src="../website/assets/img/anyheroes-192.png" width="56" height="56" alt="ANYHEROES">
 
-# anyheroespro — Commercial User Documentation (v2.5.0)
+# anyheroespro — Commercial User Documentation (v2.6.0)
 
 [Home](../README.md) · [Plans & Cloud License](https://margergesplus.com/#pricing) · [Official Channels](../README.md#about) · [Release Notes](../CHANGELOG.md) · [Commercial EULA](../LICENSE)
 

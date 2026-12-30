@@ -10,7 +10,7 @@
   // A previously pasted Squarespace code block still references @main scripts.
   // Upgrade only that shell. Never import a remote script, a head tag or an event handler.
   async function upgradeEmbed() {
-    if (!embedded || ($('.ahp-site[data-edition="2.5.0"]') && $$('[data-scene]').length >= 10 && $$('[data-brand-links]').length === 2 && $$('[data-explain]').length === 6 && $('.brand-icon'))) return;
+    if (!embedded || ($('.ahp-site[data-edition="2.6.0"]') && $$('[data-scene]').length >= 10 && $$('[data-brand-links]').length === 2 && $$('[data-explain]').length === 6 && $('.brand-icon'))) return;
     const base = `https://cdn.jsdelivr.net/gh/${REPO}@main/website/`;
     if (document.currentScript?.src !== base + 'assets/js/site.js') return;
     const abort = new AbortController();
@@ -20,7 +20,7 @@
       if (!response.ok) return;
       const template = document.createElement('template');
       template.innerHTML = await response.text();
-      const site = template.content.querySelector('.ahp-site[data-edition="2.5.0"]');
+      const site = template.content.querySelector('.ahp-site[data-edition="2.6.0"]');
       if (!site || !site.querySelector('#contactForm') || !site.querySelector('#showcase') || site.querySelectorAll('[data-scene]').length !== 10) return;
       const tags = new Set('div svg symbol path circle rect use header nav a img span b button main section h1 h2 h3 em p figure video figcaption details summary i ul li mark ol dl dt dd pre form label input select option textarea footer br article small strong code'.split(' '));
       const allowed = /^(id|class|lang|dir|role|hidden|open|aria-[\w-]+|data-[\w-]+|width|height|viewBox|d|cx|cy|r|rx|x|y|stroke-width|fill|src|href|alt|loading|fetchpriority|muted|loop|playsinline|preload|novalidate|method|action|enctype|type|for|name|autocomplete|required|tabindex|value)$/;
@@ -96,7 +96,7 @@
     lang = next;
     root.lang = lang;
     if (!embedded) {
-      const version = $('#statVersion')?.textContent || 'v2.5.0';
+      const version = $('#statVersion')?.textContent || 'v2.6.0';
       document.title = `anyheroespro ${version} — ` + (lang === 'ar' ? 'مونتاج وشات وكابشن داخل Premiere Pro' : 'Editing, Chat Pro & captions for Premiere Pro');
     }
     root.dir = lang === 'ar' ? 'rtl' : 'ltr';
@@ -370,7 +370,7 @@
     if (count && stars > 0) { count.textContent = stars.toLocaleString(); count.hidden = false; }
     // The GitHub response and CDN may refresh at different times during a release.
     if (!/^v?\d+\.\d+\.\d+$/.test(tag) || !/^[\w.-]+\.(zip|zxp)$/i.test(asset)) return;
-    const current = $('.ahp-site')?.dataset.panelVersion || '2.5.0';
+    const current = $('.ahp-site')?.dataset.panelVersion || '2.6.0';
     if (tag.replace(/^v/, '').localeCompare(current, 'en', { numeric:true }) < 0) return;
     if ($('#statVersion')) $('#statVersion').textContent = tag;
     if (!embedded) document.title = document.title.replace(/^anyheroespro v?\d+\.\d+\.\d+ /, `anyheroespro ${tag} `);

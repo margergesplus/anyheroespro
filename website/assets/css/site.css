@@ -535,3 +535,11 @@ html[dir="rtl"] .plan-ribbon { letter-spacing:0; font:800 11.5px/1.35 var(--body
 @media (min-width:1000px){.m11-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:16px}.m11-card p{font-size:.92rem}}
 @media (max-width:900px){.m11-lead{columns:auto}}
 @media (max-width:520px){.m11-grid,.m11-facts{grid-template-columns:minmax(0,1fr)}}
+
+/* Montages 12 and 13: vertical previews */
+.m12-screen{aspect-ratio:9/16}
+.m12-lead{max-width:72ch}
+.m12-note{margin:16px 0 0;font-size:.88rem;color:var(--muted,#c6cede)}
+@media (min-width:1000px){.m12-grid{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media (min-width:600px) and (max-width:999px){.m12-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:520px){.m12-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}}

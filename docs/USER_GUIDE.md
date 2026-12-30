@@ -38,8 +38,8 @@
 
 ## 2. Install
 
-- **Windows:** download and open [anyheroespro-v2.5.0-setup.exe](https://github.com/margergesplus/anyheroespro/releases/download/v2.5.0/anyheroespro-v2.5.0-setup.exe). It installs for your account without administrator rights. If Windows shows a warning, choose **More info**, then **Run anyway**.
-- **Mac:** download [anyheroespro-v2.5.0.zip](https://github.com/margergesplus/anyheroespro/releases/download/v2.5.0/anyheroespro-v2.5.0.zip), extract it, open Terminal in that folder and run `bash install.sh`.
+- **Windows:** download and open [anyheroespro-v2.6.0-setup.exe](https://github.com/margergesplus/anyheroespro/releases/download/v2.6.0/anyheroespro-v2.6.0-setup.exe). It installs for your account without administrator rights. If Windows shows a warning, choose **More info**, then **Run anyway**.
+- **Mac:** download [anyheroespro-v2.6.0.zip](https://github.com/margergesplus/anyheroespro/releases/download/v2.6.0/anyheroespro-v2.6.0.zip), extract it, open Terminal in that folder and run `bash install.sh`.
 - **Manual setup on Windows:** extract the same ZIP, right-click `install.ps1` and choose *Run with PowerShell*.
 
 Close Premiere Pro first, then open it again and go to **Window → Extensions → anyheroespro**. The installer downloads FFmpeg when it is missing and keeps your saved settings. To remove the panel on Windows, use **Settings > Apps**.
@@ -182,3 +182,13 @@ Protected content is never cut: numbers, steps, cause → effect, definitions, s
 4. Press **1. Analyze** to read the plan, or **Start one-click edit** to build it on a copy.
 
 The result lists every step. A line marked △ needs your check. Your original sequence is not changed.
+
+## Montages 12 and 13
+
+1. Open **Super** and choose **Montage 12** or **Montage 13**.
+2. Pick one of the twelve styles. Montage 12 separates the speaker in chosen moments. Montage 13 separates them for the whole video.
+3. Open the title editor to change the colours, font, size and design.
+4. Press **Start one-click edit**. The first run downloads the separation tools once, so keep the internet connected.
+5. To correct a title later, open the edited sequence, press **Load titles of the open sequence**, change the line and press **Update titles on the timeline**.
+
+Separation works frame by frame, so a long video takes time. Check hair and fast hands before you export. Speaker separation needs 64-bit Windows and has not been tested on a Mac.

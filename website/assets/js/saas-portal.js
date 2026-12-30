@@ -40,8 +40,8 @@ const FIREBASE_CONFIG = Object.freeze({
 
 const ADMIN_EMAIL = 'anyheroespro@margergesplus.com';
 const CLOUD_HTML_MAILER_URL = 'https://script.google.com/macros/s/AKfycbwHvClahIzE2SkdxcU0ZsLnZ395AXmpC-0Xdzn8OaCjIdMpsVjBXOsMsdWyi97AiG3KOg/exec';
-const CURRENT_PANEL_VERSION = '2.5.0';
-const OFFICIAL_INSTALLER_URL = 'https://github.com/margergesplus/anyheroespro/releases/download/v2.5.0/anyheroespro-v2.5.0.zip';
+const CURRENT_PANEL_VERSION = '2.6.0';
+const OFFICIAL_INSTALLER_URL = 'https://github.com/margergesplus/anyheroespro/releases/download/v2.6.0/anyheroespro-v2.6.0.zip';
 const OFFICIAL_INSTALL_PAGE_URL = 'https://margergesplus.com/#install';
 
 const PLANS = Object.freeze({
