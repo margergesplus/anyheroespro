@@ -532,6 +532,8 @@ html[dir="rtl"] .plan-ribbon { letter-spacing:0; font:800 11.5px/1.35 var(--body
 .m11-facts li{padding-inline-start:18px;position:relative}
 .m11-facts li::before{content:"";position:absolute;inset-inline-start:0;top:.62em;width:7px;height:7px;border-radius:50%;background:var(--bronze)}
 .setup-files{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 4px}
+.exe-tour-card{margin-top:22px}
+.exe-tour-card .studio3d-screen img{object-fit:contain}
 @media (min-width:1000px){.m11-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:16px}.m11-card p{font-size:.92rem}}
 @media (max-width:900px){.m11-lead{columns:auto}}
 @media (max-width:520px){.m11-grid,.m11-facts{grid-template-columns:minmax(0,1fr)}}

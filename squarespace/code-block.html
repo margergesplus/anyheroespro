@@ -3,7 +3,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@700;800;900&family=Cairo:wght@400;600;700;800;900&family=JetBrains+Mono:wght@500&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/margergesplus/anyheroespro@main/squarespace/ahp.css">
 <div class="ahp" id="ahp-root" lang="en" dir="ltr">
-<div class="ahp-site" data-edition="2.6.0" data-panel-version="2.6.0">
+<div class="ahp-site" data-edition="2.6.1" data-panel-version="2.6.1">
 <svg width="0" height="0" class="sprite" aria-hidden="true">
   <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></symbol>
   <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
@@ -42,7 +42,7 @@
   <section id="top" class="hero">
     <div class="container hero-grid">
       <div class="intro">
-        <div class="eyebrow"><a href="#pricing" dir="ltr" id="statVersion">v2.6.0</a><span data-i18n="premiere">For Adobe Premiere Pro</span></div>
+        <div class="eyebrow"><a href="#pricing" dir="ltr" id="statVersion">v2.6.1</a><span data-i18n="premiere">For Adobe Premiere Pro</span></div>
         <h1><span data-i18n="headline">Cut the noise.</span> <em data-i18n="accent">Keep the story.</em></h1>
         <p data-i18n="intro">Start with a transcript. Cut retakes, review changes in Chat Pro and style Arabic and English captions without leaving Premiere Pro.</p>
         <div class="actions">
@@ -450,15 +450,28 @@
         <div class="kicker" data-i18n="start">05 / Setup</div>
         <h2 data-i18n="getStarted">Open your first edit.</h2>
         <p data-i18n="requirements">Windows or macOS · Premiere Pro 2019+ with CEP support. FFmpeg handles audio analysis. Voice cleanup needs Node.js 20+ and local Whisper needs Python 3.10+.</p>
-        <a class="btn btn--primary" id="packageBtn" href="https://github.com/margergesplus/anyheroespro/releases/download/v2.6.0/anyheroespro-v2.6.0.zip"><span data-i18n="zip">Download Installer ·</span> <span class="brand-name" dir="ltr"><img class="brand-icon" src="https://cdn.jsdelivr.net/gh/margergesplus/anyheroespro@main/website/assets/img/brand/github-mono.svg" alt="" width="16" height="16">GitHub</span></a>
-        <a class="text-link" id="stableZip" href="https://github.com/margergesplus/anyheroespro/releases/download/v2.6.0/anyheroespro-v2.6.0.zip" data-i18n="stableZip">Download Commercial Installer ZIP · v2.6.0</a>
+        <a class="btn btn--primary" id="packageBtn" href="https://github.com/margergesplus/anyheroespro/releases/download/v2.6.1/anyheroespro-v2.6.1.zip"><span data-i18n="zip">Download Installer ·</span> <span class="brand-name" dir="ltr"><img class="brand-icon" src="https://cdn.jsdelivr.net/gh/margergesplus/anyheroespro@main/website/assets/img/brand/github-mono.svg" alt="" width="16" height="16">GitHub</span></a>
+        <a class="text-link" id="stableZip" href="https://github.com/margergesplus/anyheroespro/releases/download/v2.6.1/anyheroespro-v2.6.1.zip" data-i18n="stableZip">Download Commercial Installer ZIP · v2.6.1</a>
         <div class="setup-files">
-          <a class="btn" id="winSetup" href="https://github.com/margergesplus/anyheroespro/releases/download/v2.6.0/anyheroespro-v2.6.0-setup.exe"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg><span data-i18n="winSetup">Windows installer (.exe)</span></a>
-          <a class="btn" id="macSetup" href="https://github.com/margergesplus/anyheroespro/releases/download/v2.6.0/anyheroespro-v2.6.0.zip"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg><span data-i18n="macSetup">Mac setup (.zip)</span></a>
+          <a class="btn" id="winSetup" href="https://github.com/margergesplus/anyheroespro/releases/download/v2.6.1/anyheroespro-v2.6.1-setup.exe"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg><span data-i18n="winSetup">Windows installer (.exe)</span></a>
+          <a class="btn" id="macSetup" href="https://github.com/margergesplus/anyheroespro/releases/download/v2.6.1/anyheroespro-v2.6.1.zip"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg><span data-i18n="macSetup">Mac setup (.zip)</span></a>
         </div>
-        <p data-i18n="setupNote">The Windows installer is not code-signed yet, so choose More info, then Run anyway. On Mac, extract the ZIP and run bash install.sh in Terminal. Checksums are on the release page.</p>
+        <p data-i18n="setupNote">The Windows installer includes a built-in SHA-256 digital fingerprint check and Commercial EULA viewer (if Windows SmartScreen prompts, choose More info, then Run anyway). On Mac, extract the ZIP and run bash install.sh in Terminal. Checksums are on the release page.</p>
         <p data-i18n="unzip">Extract the commercial installer ZIP, run install.ps1 with PowerShell on Windows or bash install.sh on macOS, restart Premiere Pro and activate your License Key inside:</p>
         <p class="path" dir="ltr">Window → Extensions → anyheroespro</p>
+        <figure class="studio3d-card exe-tour-card">
+          <div class="monitor tour-screen studio3d-screen">
+            <img loading="lazy" id="win-exe-reel" width="960" height="540" src="https://cdn.jsdelivr.net/gh/margergesplus/anyheroespro@main/website/assets/img/windows-exe-tour.png" alt="" aria-labelledby="winExeTitle" aria-describedby="winExeDesc">
+          </div>
+          <figcaption>
+            <div class="studio3d-meta">
+              <span class="studio3d-badge" data-i18n="winExeBadge">Windows .exe · SHA-256 &amp; 8-Chapter Tour</span>
+              <h3 id="winExeTitle" data-i18n="winExeTitle">One-click Windows setup with verified SHA-256 fingerprint</h3>
+              <p id="winExeDesc" data-i18n="winExeDesc">Preview all eight editing engines, Montage 12 &amp; 13 styles, 22-tool 3D Studio, and the embedded MarGerges Plus Commercial EULA while setup verifies package integrity for your user account.</p>
+            </div>
+            <button type="button" class="js-only studio3d-play" data-studio-src="https://cdn.jsdelivr.net/gh/margergesplus/anyheroespro@main/website/assets/img/windows-exe-tour.webp" aria-controls="win-exe-reel" aria-pressed="false" aria-describedby="winExeTitle"><svg class="icon" aria-hidden="true"><use class="reel-play" href="#i-play"/><use class="reel-stop" href="#i-pause"/></svg><span data-i18n="tour.animate">Play animation</span></button>
+          </figcaption>
+        </figure>
       </div>
       <div class="setup">
         <h3 id="keys" data-i18n="providers">Firebase-Protected License &amp; Integrated Cloud AI Gateway</h3>
@@ -817,7 +830,7 @@
           <div class="studio3d-meta">
             <span class="studio3d-badge" data-i18n="qsStep2Badge">Step 02 · One-Click Installer</span>
             <h3 id="qsTitle1" data-i18n="qsStep2Title">Download &amp; install in place automatically</h3>
-            <p id="qsDesc1" data-i18n="qsStep2Copy">Extract the official v2.6.0 installer ZIP and launch the automated setup on Windows or macOS (Apple Silicon &amp; Intel) — it installs directly into Premiere Pro 2019–2026+ with zero manual folder copying.</p>
+            <p id="qsDesc1" data-i18n="qsStep2Copy">Extract the official v2.6.1 installer ZIP and launch the automated setup on Windows or macOS (Apple Silicon &amp; Intel) — it installs directly into Premiere Pro 2019–2026+ with zero manual folder copying.</p>
           </div>
           <button type="button" class="js-only studio3d-play" data-studio-src="https://cdn.jsdelivr.net/gh/margergesplus/anyheroespro@main/website/assets/img/onboard-install.webp" aria-controls="onboard-reel-install" aria-pressed="false" aria-describedby="qsTitle1"><svg class="icon" aria-hidden="true"><use class="reel-play" href="#i-play"/><use class="reel-stop" href="#i-pause"/></svg><span data-i18n="tour.animate">Play animation</span></button>
         </figcaption>

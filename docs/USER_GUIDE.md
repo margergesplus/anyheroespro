@@ -38,8 +38,8 @@
 
 ## 2. Install
 
-- **Windows:** download and open [anyheroespro-v2.6.0-setup.exe](https://github.com/margergesplus/anyheroespro/releases/download/v2.6.0/anyheroespro-v2.6.0-setup.exe). It installs for your account without administrator rights. If Windows shows a warning, choose **More info**, then **Run anyway**.
-- **Mac:** download [anyheroespro-v2.6.0.zip](https://github.com/margergesplus/anyheroespro/releases/download/v2.6.0/anyheroespro-v2.6.0.zip), extract it, open Terminal in that folder and run `bash install.sh`.
+- **Windows:** download and open [anyheroespro-v2.6.1-setup.exe](https://github.com/margergesplus/anyheroespro/releases/download/v2.6.1/anyheroespro-v2.6.1-setup.exe). It installs for your account without administrator rights. If Windows shows a warning, choose **More info**, then **Run anyway**.
+- **Mac:** download [anyheroespro-v2.6.1.zip](https://github.com/margergesplus/anyheroespro/releases/download/v2.6.1/anyheroespro-v2.6.1.zip), extract it, open Terminal in that folder and run `bash install.sh`.
 - **Manual setup on Windows:** extract the same ZIP, right-click `install.ps1` and choose *Run with PowerShell*.
 
 Close Premiere Pro first, then open it again and go to **Window → Extensions → anyheroespro**. The installer downloads FFmpeg when it is missing and keeps your saved settings. To remove the panel on Windows, use **Settings > Apps**.

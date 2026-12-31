@@ -1,6 +1,6 @@
 <div align="center">
   <img src="website/assets/img/anyheroes-192.png" width="96" height="96" alt="ANYHEROES">
-  <h1>anyheroespro · Commercial Cloud Edition v2.6.0</h1>
+  <h1>anyheroespro · Commercial Cloud Edition v2.6.1</h1>
   <p><strong>Cut an interview from its transcript. Master -16 LUFS broadcast voice. Caption the words you keep.</strong><br>Commercial AI editing, 22-tool 3D Studio, and bilingual Arabic/English captioning suite for Adobe Premiere Pro.</p>
 
   <picture>
@@ -8,7 +8,7 @@
     <img src="media/release-151/hero.gif" width="100%" alt="anyheroespro — dialogue editing and bilingual captions in Adobe Premiere Pro">
   </picture>
 
-  <a href="https://github.com/margergesplus/anyheroespro/releases/latest"><img alt="Commercial Release v2.6.0" src="https://img.shields.io/badge/release-v2.6.0_Commercial-2656d7?style=flat-square"></a>
+  <a href="https://github.com/margergesplus/anyheroespro/releases/latest"><img alt="Commercial Release v2.6.1" src="https://img.shields.io/badge/release-v2.6.1_Commercial-2656d7?style=flat-square"></a>
   <a href="LICENSE"><img alt="Commercial Cloud EULA" src="https://img.shields.io/badge/license-Commercial_EULA-b08d6a?style=flat-square"></a>
   <a href="https://margergesplus.com/#pricing"><img alt="Monthly Credit Plans" src="https://img.shields.io/badge/plans-1%2C000_to_7%2C000_Credits%2Fmo-1d49c6?style=flat-square"></a>
   <a href="#install"><img alt="Premiere Pro 2019+ · CEP 9+" src="https://img.shields.io/badge/Premiere_Pro-2019%2B_%C2%B7_CEP_9%2B-514e94?style=flat-square"></a>
@@ -18,14 +18,14 @@
   <p>Produced by <a href="https://margergesplus.com">MarGerges Plus</a></p>
 
   <p><a href="docs/USER_GUIDE.md"><strong>EN Guide</strong></a> | <a href="docs/USER_GUIDE.ar.md"><strong>الدليل بالعربية</strong></a></p>
-  <p><a href="https://margergesplus.com/#pricing"><strong>Subscribe &amp; Get License Key</strong></a> · <a href="https://github.com/margergesplus/anyheroespro/releases/download/v2.6.0/anyheroespro-v2.6.0-setup.exe"><strong>Windows installer</strong></a> · <a href="https://github.com/margergesplus/anyheroespro/releases/download/v2.6.0/anyheroespro-v2.6.0.zip"><strong>Mac setup</strong></a> · <a href="#montage-11"><strong>Montage 11</strong></a> · <a href="https://github.com/margergesplus/anyheroespro/releases/download/v2.6.0/anyheroespro-v2.6.0.zip"><strong>Download v2.6.0 Commercial Installer</strong></a> · <a href="#three-steps-and-youre-editing">3-Step Start</a> · <a href="#monthly-credit-plans--instant-cloud-sync">Plans &amp; Pricing</a> · <a href="#anyheroes-3d-studio--22-tools">3D Studio (22 tools)</a> · <a href="#original-motion-series">Original motion series</a> · <a href="#paxel-builder-reports">YC Paxel Reports</a> · <a href="https://margergesplus.com/terms.html">Terms &amp; Refunds</a> · <a href="https://margergesplus.com/privacy.html">Privacy</a> · <a href="CHANGELOG.md">What's new</a> · <a href="#about">Official Channels</a></p>
+  <p><a href="https://margergesplus.com/#pricing"><strong>Subscribe &amp; Get License Key</strong></a> · <a href="https://github.com/margergesplus/anyheroespro/releases/download/v2.6.1/anyheroespro-v2.6.1-setup.exe"><strong>Windows installer</strong></a> · <a href="https://github.com/margergesplus/anyheroespro/releases/download/v2.6.1/anyheroespro-v2.6.1.zip"><strong>Mac setup</strong></a> · <a href="#montage-11"><strong>Montage 11</strong></a> · <a href="https://github.com/margergesplus/anyheroespro/releases/download/v2.6.1/anyheroespro-v2.6.1.zip"><strong>Download v2.6.1 Commercial Installer</strong></a> · <a href="#three-steps-and-youre-editing">3-Step Start</a> · <a href="#monthly-credit-plans--instant-cloud-sync">Plans &amp; Pricing</a> · <a href="#anyheroes-3d-studio--22-tools">3D Studio (22 tools)</a> · <a href="#original-motion-series">Original motion series</a> · <a href="#paxel-builder-reports">YC Paxel Reports</a> · <a href="https://margergesplus.com/terms.html">Terms &amp; Refunds</a> · <a href="https://margergesplus.com/privacy.html">Privacy</a> · <a href="CHANGELOG.md">What's new</a> · <a href="#about">Official Channels</a></p>
 </div>
 
 ---
 
 ## Monthly Credit Plans & Instant Cloud Sync
 
-**anyheroespro v2.6.0** is a commercial subscription platform powered by real-time **Firebase Cloud** account sign-in (Email/Password + Google Auth), official website-themed HTML email delivery of your `AHP-XXXX-XXXX-XXXX-XXXX` License Key from `anyheroespro@margergesplus.com` (entered manually by the subscriber inside Premiere Pro after signing in), a weighted 39-feature credit accounting engine with live usage archives, an integrated Firebase-encrypted Cloud AI Provider Gateway (zero external API keys required from users), workstation hardware binding, and direct in-panel support inside Adobe Premiere Pro. Credits are rechargeable anytime at your editing pace on **[margergesplus.com](https://margergesplus.com/#pricing)**.
+**anyheroespro v2.6.1** is a commercial subscription platform powered by real-time **Firebase Cloud** account sign-in (Email/Password + Google Auth), official website-themed HTML email delivery of your `AHP-XXXX-XXXX-XXXX-XXXX` License Key from `anyheroespro@margergesplus.com` (entered manually by the subscriber inside Premiere Pro after signing in), a weighted 39-feature credit accounting engine with live usage archives, an integrated Firebase-encrypted Cloud AI Provider Gateway (zero external API keys required from users), workstation hardware binding, and direct in-panel support inside Adobe Premiere Pro. Credits are rechargeable anytime at your editing pace on **[margergesplus.com](https://margergesplus.com/#pricing)**.
 
 <p align="center">
   <img src="media/release-200/commercial-v2-launch.png" width="100%" alt="anyheroespro v2.0.0 Commercial Cloud Edition — Four Hero Credit Tiers">
@@ -86,7 +86,7 @@
         <source media="(prefers-reduced-motion: reduce)" srcset="media/onboarding/onboard-install.png">
         <img src="media/onboarding/onboard-install.gif" width="100%" alt="Step 2 — One-click automated Premiere Pro installer">
       </picture>
-      <br><strong>02 · One-Click Automated Setup</strong><br>Run the <strong>Windows</strong> installer. Or extract <strong>anyheroespro-v2.6.0.zip</strong>, then run <code>install.ps1</code> (Windows) or <code>install.sh</code> (macOS Apple Silicon &amp; Intel) — it installs directly into Premiere Pro 2019–2026+ with zero manual folder copying.
+      <br><strong>02 · One-Click Automated Setup</strong><br>Run the <strong>Windows</strong> installer. Or extract <strong>anyheroespro-v2.6.1.zip</strong>, then run <code>install.ps1</code> (Windows) or <code>install.sh</code> (macOS Apple Silicon &amp; Intel) — it installs directly into Premiere Pro 2019–2026+ with zero manual folder copying.
     </td>
     <td width="33.3%" valign="top">
       <picture>
@@ -214,8 +214,13 @@ Start with a sequence in Premiere. Review the transcript, compare takes and chec
 Use **Premiere Pro 2019 (v13) or later** with **CEP 9+** on Windows or macOS.
 
 1. **Create Account & Receive Key by Email:** Register at **[margergesplus.com/#pricing](https://margergesplus.com/#pricing)** (Email/Password or Google Auth) and choose your monthly credit plan (`Beginner`, `Advanced`, `Pro`, or `Pro Max`). Once verified, your `AHP-XXXX-XXXX-XXXX-XXXX` License Key is sent automatically to your registered email address and saved in your Customer Vault.
-2. **Download Commercial Installer:** Download the **[Windows installer](https://github.com/margergesplus/anyheroespro/releases/download/v2.6.0/anyheroespro-v2.6.0-setup.exe)** or the **[Mac ZIP](https://github.com/margergesplus/anyheroespro/releases/download/v2.6.0/anyheroespro-v2.6.0.zip)**. The Windows installer is not code-signed yet, so choose More info > Run anyway. On Mac extract the ZIP and run `bash install.sh`. For a manual setup download **[anyheroespro-v2.6.0.zip](https://github.com/margergesplus/anyheroespro/releases/download/v2.6.0/anyheroespro-v2.6.0.zip)**, close Premiere Pro, extract the archive, and run `install.ps1` (Windows PowerShell) or `bash install.sh` (macOS).
+2. **Download Commercial Installer:** Download the **[Windows installer](https://github.com/margergesplus/anyheroespro/releases/download/v2.6.1/anyheroespro-v2.6.1-setup.exe)** or the **[Mac ZIP](https://github.com/margergesplus/anyheroespro/releases/download/v2.6.1/anyheroespro-v2.6.1.zip)**. The Windows installer includes an interactive 8-chapter product tour, Commercial EULA viewer, and built-in SHA-256 package fingerprint verification (if Windows SmartScreen prompts, choose More info > Run anyway). On Mac extract the ZIP and run `bash install.sh`. For a manual setup download **[anyheroespro-v2.6.1.zip](https://github.com/margergesplus/anyheroespro/releases/download/v2.6.1/anyheroespro-v2.6.1.zip)**, close Premiere Pro, extract the archive, and run `install.ps1` (Windows PowerShell) or `bash install.sh` (macOS).
 3. **Sign In & Activate in Premiere Pro:** Open **Window → Extensions → anyheroespro**. Following the animated loading video splash, sign in with your registered Email or Google Auth and paste your emailed `AHP-XXXX-XXXX-XXXX-XXXX` License Key for instant real-time Firebase credit synchronization.
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="website/assets/img/windows-exe-tour.png">
+  <img src="website/assets/img/windows-exe-tour.webp" width="100%" alt="anyheroespro v2.6.1 Windows .exe installer 8-chapter showcase, Commercial EULA, and verified SHA-256 fingerprint">
+</picture>
 
 [Editing rules](docs/USER_GUIDE.md#10-the-golden-rules) · [18-Month R&amp;D](docs/EVOLUTION.md) · [English User Guide](docs/USER_GUIDE.md) · [الدليل بالعربية](docs/USER_GUIDE.ar.md)
 
@@ -278,6 +283,11 @@ Three public Y Combinator Paxel reports spanning **101 verified coding sessions*
     </td>
   </tr>
 </table>
+
+## What's new in 2.6.1
+
+- **Live website style videos in Montages 12 & 13:** all 24 style picker cards inside the Premiere Pro panel (12 in Montage 12 and 12 in Montage 13) now display and play the exact character and animated title previews shown on the website.
+- **Unified Windows `.exe` installer showcase:** redesigned around the official `anyheroespro` design system with an 8-chapter bilingual product tour, animated character header, embedded Commercial EULA viewer, and live SHA-256 digital fingerprint verification before extracting the panel.
 
 ## What's new in 2.6.0
 

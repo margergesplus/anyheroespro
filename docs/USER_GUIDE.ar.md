@@ -34,8 +34,8 @@
 
 ## 2. التثبيت
 
-- **ويندوز:** نزّل [anyheroespro-v2.6.0-setup.exe](https://github.com/margergesplus/anyheroespro/releases/download/v2.6.0/anyheroespro-v2.6.0-setup.exe) وافتحه. بيتثبت لحسابك من غير صلاحيات مدير. لو ويندوز عرض تحذير اختار **More info** وبعدها **Run anyway**.
-- **ماك:** نزّل [anyheroespro-v2.6.0.zip](https://github.com/margergesplus/anyheroespro/releases/download/v2.6.0/anyheroespro-v2.6.0.zip) وفك الضغط، وافتح Terminal في المجلد وشغّل `bash install.sh`.
+- **ويندوز:** نزّل [anyheroespro-v2.6.1-setup.exe](https://github.com/margergesplus/anyheroespro/releases/download/v2.6.1/anyheroespro-v2.6.1-setup.exe) وافتحه. بيتثبت لحسابك من غير صلاحيات مدير. لو ويندوز عرض تحذير اختار **More info** وبعدها **Run anyway**.
+- **ماك:** نزّل [anyheroespro-v2.6.1.zip](https://github.com/margergesplus/anyheroespro/releases/download/v2.6.1/anyheroespro-v2.6.1.zip) وفك الضغط، وافتح Terminal في المجلد وشغّل `bash install.sh`.
 - **تثبيت يدوي على ويندوز:** فك نفس الملف، وكليك يمين على `install.ps1` واختار *Run with PowerShell*.
 
 اقفل Premiere قبل التثبيت، وبعدها افتحه وادخل على **Window ← Extensions ← anyheroespro**. المثبّت بينزّل FFmpeg لو ناقص وبيحافظ على إعداداتك. للإزالة على ويندوز استخدم **Settings > Apps**.

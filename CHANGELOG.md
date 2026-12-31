@@ -2,6 +2,15 @@
 
 [Subscribe & Activate](https://margergesplus.com/#pricing) · [Download Commercial Installer](https://github.com/margergesplus/anyheroespro/releases/latest) · [Terms & Refunds](https://margergesplus.com/terms.html) · [Privacy Policy](https://margergesplus.com/privacy.html) · [Installation](README.md#install--activate)
 
+## 2.6.1 — Website style video previews in Montages 12 and 13, unified Windows installer showcase & SHA-256 verification
+
+### Added
+- **Montage 12 & Montage 13 style previews in Premiere Pro:** all 24 style cards inside the panel (12 in Montage 12 and 12 in Montage 13) now play the exact high-contrast character and animated title videos shown on the website.
+- **Unified Windows `.exe` installer showcase (`anyheroespro-v2.6.1-setup.exe`):** rebuilt around the official `anyheroespro` design system with an interactive 8-chapter bilingual product tour, animated character header, full Commercial EULA viewer, and live SHA-256 digital fingerprint verification before installation.
+
+### Changed
+- Existing editing, audio mastering, 98% 3D captioning, speaker separation, and montage rules from `2.6.0` remain unchanged.
+
 ## 2.6.0 — Montages 12 and 13, title editor and media library
 
 ### Added
